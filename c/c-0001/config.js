@@ -1,0 +1,9 @@
+// إشراقة — إعدادات صفحات tailor gift (C-0001)
+self.ISH = {
+  slug: "c-0001",
+  exec: "https://script.google.com/macros/s/CLIENT_DEPLOYMENT_ID/exec",
+  name: "tailor gift",
+  title: "tailor gift",
+  colors: { brand: '#12365a', head: '#3b97d3' },
+  v: 1
+};
