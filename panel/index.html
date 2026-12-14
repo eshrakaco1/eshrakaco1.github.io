@@ -319,7 +319,7 @@ function boot(id) {
       '<textarea id="bt_' + id + '" rows="7">' + esc(r.file0) + '</textarea><button class="a" onclick="box(\'' + id + '\')">قفل</button>');
   });
 }
-if (PANEL.indexOf('AKfycby9zjVdciHbzKEpDuQGtSZGJdIfQZzgK4PGBZ8eXN7vjmVf7TkU2nS1X42c1gq-l4qu') >= 0) { document.body.innerHTML = '<p style="padding:30px">الصفحة لسه ماتربطتش بلينك اللوحة.</p>'; }
+if (PANEL.indexOf('PANEL_' + 'DEPLOYMENT_ID') >= 0) { document.body.innerHTML = '<p style="padding:30px">الصفحة لسه ماتربطتش بلينك اللوحة.</p>'; }
 else if (sessionStorage.getItem(SK)) { $('app').classList.remove('hide'); $('tools').classList.remove('hide'); load(); }
 else showLogin(false);
 </script>
