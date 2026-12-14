@@ -1,0 +1,18 @@
+{
+  "name": "متحكم — شركة تجريبية",
+  "short_name": "المتحكم",
+  "description": "صفحة المتحكم — نظام إشراقة لتتبع الحضور والانصراف",
+  "lang": "ar",
+  "dir": "rtl",
+  "id": "./admin.html",
+  "start_url": "./admin.html",
+  "scope": "./admin.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f5f8",
+  "theme_color": "#12365a",
+  "icons": [
+    { "src": "ctl-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "ctl-mask-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

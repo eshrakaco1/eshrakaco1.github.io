@@ -1,0 +1,2676 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>المتحكم — الحضور والانصراف</title>
+<script src="config.js"></script>
+<script>/* إشراقة: إعدادات العميل من config.js (اللينك والاسم والألوان) — الصفحات نفسها واحدة لكل العملاء */
+var ISH = self.ISH || { slug: 'x', exec: '', name: 'شركتك', title: 'شركتك', colors: {} };
+var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين باسم العميل (كل العملاء على نفس الدومين)
+(function(){ var c = ISH.colors || {}, r = document.documentElement.style;
+  Object.keys(c).forEach(function(k){ if (/^#[0-9a-fA-F]{3,8}$/.test(String(c[k]))) r.setProperty('--' + k, c[k]); });
+  if (c.brand) document.write('<meta name="theme-color" content="' + c.brand + '">'); })();
+</script>
+
+<link rel="manifest" href="ctl.webmanifest">
+<link rel="icon" href="ctl-512.png">
+<link rel="apple-touch-icon" href="ctl-apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="المتحكم">
+<style>
+  /* الألوان الافتراضية — ألوان كل عميل بتيجي من config.js */
+  :root { --brand: #12365a; --ok: #1f9d55; --bad: #d64545; --bg: #f3f5f8; --ink: #1d2430; --head: #3b97d3; }
+  * { box-sizing: border-box; }
+  .licbar { max-width: 1400px; margin: 12px auto 0; padding: 10px 16px; border-radius: 12px; background: #eef6ff; color: #12365a; font-size: 14px; line-height: 1.8; }
+  .licbar.bad { background: #fdecec; color: #9b1c1c; font-weight: bold; }
+  body { margin: 0; font-family: Tahoma, "Segoe UI", Arial, sans-serif; background: var(--bg); color: var(--ink); font-size: 15px; }
+  header { background: var(--brand); color: #fff; padding: 14px 20px; display: flex; align-items: center; gap: 14px; }
+  header img { width: 38px; height: 38px; border-radius: 8px; }
+  header h1 { font-size: 20px; margin: 0; flex: 1; }
+  header button { background: transparent; color: #fff; border: 1px solid #ffffff66; border-radius: 8px; padding: 6px 12px; font-family: inherit; cursor: pointer; }
+  .wrap { max-width: 1400px; margin: 20px auto; padding: 0 16px; display: grid; gap: 18px; }
+  .wrap { grid-template-columns: minmax(0, 1fr); } .wrap > * { min-width: 0; } .tw { max-width: 100%; }
+  .card { background: #fff; border-radius: 14px; padding: 18px 20px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+  h2 { font-size: 17px; margin: 0 0 14px; color: var(--brand); }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
+  label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5b6575; }
+  input { font-family: inherit; font-size: 16px; padding: 10px 12px; border: 1px solid #c7ced8; border-radius: 10px; min-width: 240px; }
+  input:focus { outline: 2px solid #12365a33; border-color: var(--brand); }
+  .btn { font-family: inherit; font-size: 15px; border: 0; border-radius: 10px; padding: 11px 18px; cursor: pointer; font-weight: bold; }
+  .pri { background: var(--brand); color: #fff; }
+  .wa { background: var(--ok); color: #fff; text-decoration: none; display: inline-block; }
+  .sec { background: #eef1f5; color: var(--brand); }
+  .sm { padding: 6px 10px; font-size: 13px; font-weight: normal; }
+  .btn[disabled] { opacity: .5; cursor: default; }
+  .msg { margin-top: 12px; padding: 10px 12px; border-radius: 10px; display: none; }
+  .msg.err { display: block; background: #fdecec; color: #b42318; }
+  .msg.ok { display: block; background: #e7f6ee; color: #146c3c; }
+  .result { margin-top: 16px; padding: 16px; border: 2px dashed var(--ok); border-radius: 12px; display: none; }
+  .result .lk { direction: ltr; text-align: left; font-family: monospace; background: #f6f8fa; padding: 8px; border-radius: 8px; margin: 10px 0; word-break: break-all; font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: right; padding: 10px 8px; border-bottom: 1px solid #eef1f5; vertical-align: middle; }
+  th { font-size: 13px; color: #fff; font-weight: bold; background: var(--head); }
+  .pill { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 12px; }
+  .in { background: #e7f6ee; color: #146c3c; } .out { background: #fdecec; color: #b42318; } .off { background: #eef1f5; color: #6b7280; }
+  tr.stopped td { color: #9aa3af; }
+  .acts { display: flex; gap: 6px; flex-wrap: nowrap; }
+  .tw { overflow-x: auto; }
+  td.nw { white-space: nowrap; }
+  .sm { white-space: nowrap; }
+  .muted { color: #9aa3af; font-size: 13px; }
+  .hide { display: none !important; }
+  #login { max-width: 420px; margin: 60px auto; }
+  .search { min-width: 200px; }
+  input.code { min-width: 0; width: 130px; direction: ltr; text-align: right; }
+  input.pct { min-width: 0; width: 80px; padding: 6px 8px; font-size: 15px; direction: ltr; text-align: center; }
+  .wplace { color: #9b1c1c; }
+  /* المرحلة 2: تعديل البصمات */
+  select { font-family: inherit; font-size: 16px; padding: 10px 12px; border: 1px solid #c7ced8; border-radius: 10px; background: #fff; min-width: 180px; }
+  .pcard input { min-width: 0; }
+  .pform { background: #f6f8fa; border: 1px solid #dfe5ec; border-radius: 12px; padding: 14px 16px; margin: 12px 0; }
+  .pform .ttl { font-weight: bold; color: var(--brand); margin-bottom: 10px; }
+  .seg { display: flex; border-radius: 10px; overflow: hidden; border: 1px solid #c7ced8; }
+  .seg button { font-family: inherit; font-size: 16px; border: 0; padding: 10px 18px; background: #fff; color: #5b6575; cursor: pointer; }
+  .seg button.on.i { background: var(--ok); color: #fff; font-weight: bold; }
+  .seg button.on.o { background: var(--bad); color: #fff; font-weight: bold; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .chip { font-family: inherit; font-size: 13px; border: 1px solid #c7ced8; background: #fff; border-radius: 20px; padding: 4px 12px; cursor: pointer; color: var(--brand); }
+  tr.cx td { color: #9aa3af; text-decoration: line-through; }
+  tr.cx td.acts2, tr.cx td .rv { text-decoration: none; }
+  tr.cxrow td { color: #6b7280; font-style: italic; background: #f6f8fa; }
+  .rv { font-size: 12px; color: #6b7280; margin-top: 3px; }
+  .man { background: #fff4e5; color: #9a5b00; }
+  /* المرحلة 3: التصاريح */
+  .kind { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 12px; background: #fff4e5; color: #9a5b00; }
+  .why { background: #f6f8fa; border-radius: 8px; padding: 4px 8px; }
+  .yes { background: var(--ok); color: #fff; } .no { background: var(--bad); color: #fff; }
+  .rcard h2 .n { background: var(--bad); color: #fff; border-radius: 20px; padding: 0 10px; font-size: 14px; }
+  input.chk { min-width: 0; width: 20px; height: 20px; cursor: pointer; }
+  .pill.rest { background: #e6f0fb; color: #1f4f86; }
+  /* شريط تمرير للجداول الطويلة + زرار التحديث بيلف */
+  .scrollbox { max-height: 380px; overflow: auto; border: 1px solid #eef1f5; border-radius: 10px; }
+  .scrollbox thead th { position: sticky; top: 0; background: var(--head); z-index: 1; box-shadow: 0 1px 0 #eef1f5; }
+  .spinning { display: inline-block; animation: rot .8s linear infinite; }
+  @keyframes rot { to { transform: rotate(360deg); } }
+  .btn.done { background: #e7f6ee; color: #146c3c; }
+  /* المرحلة 6 */
+  .banner { background: var(--brand); color: #fff; border-radius: 12px; padding: 14px 16px; margin-bottom: 16px; line-height: 1.8; font-size: 16px; text-align: center; }
+  .banner img { width: 64px; height: 64px; border-radius: 12px; background: #fff; display: block; margin: 0 auto 8px; }
+  th.srt { cursor: pointer; user-select: none; white-space: nowrap; }
+  th.srt:hover { color: #fff; background: #2f86c0; }
+  th.srt .ar { font-size: 11px; color: #ffffffaa; margin-right: 3px; }
+  th.srt .ar.on { color: #fff; }
+  tr.restday td { background: #fff8d6; } /* اتغيرت لأزرق تحت (1ب) */
+  .wd { color: #6b7280; font-size: 12px; }
+  @keyframes shk { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-4px); } 40% { transform: translateX(4px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
+  .shk { animation: shk .35s ease; }
+  input.num { min-width: 0; width: 110px; direction: ltr; text-align: center; }
+  .numhint { font-size: 12px; color: #146c3c; min-height: 16px; }
+  .numhint.bad { color: #b42318; }
+  /* 3ب: زرار التحديث الموحد (تحت التابات على الشمال) + إخفاء الكل في تاب التصاريح */
+  .tabtools { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; margin: 10px 0 12px; }
+  .tabtools .btn { min-width: 150px; }
+  #refAll.done { background: var(--ok); color: #fff; }
+  td.hidec { text-align: left; width: 1%; white-space: nowrap; }
+  /* 3ب: إعدادات الشركة */
+  .setsec { border-top: 1px solid #eef1f5; padding-top: 14px; margin-top: 14px; }
+  .setsec h3 { font-size: 15px; color: var(--brand); margin: 0 0 10px; }
+  .setsec input.tm { min-width: 0; width: 130px; direction: ltr; text-align: center; }
+  .setsec input.nm { min-width: 0; width: 220px; }
+  .setsec input.n2 { min-width: 0; width: 100px; direction: ltr; text-align: center; }
+  .setsec select { min-width: 0; }
+  .sbox { background: #f6f8fa; border: 1px solid #dfe5ec; border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
+  .sbox .hd { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; font-weight: bold; color: var(--brand); }
+  .days7 { display: flex; flex-wrap: wrap; gap: 8px; }
+  .days7 label { flex-direction: row; align-items: center; gap: 6px; background: #f6f8fa; border: 1px solid #dfe5ec; border-radius: 10px; padding: 8px 12px; font-size: 15px; color: var(--ink); cursor: pointer; }
+  .days7 input { min-width: 0; width: 18px; height: 18px; }
+  .days7 label.on { background: #dbeafe; border-color: #3b82f6; color: #1e3a8a; font-weight: bold; }
+  .pendbox { background: #fff4e5; color: #9a5b00; border: 1px solid #f0c27a; border-radius: 12px; padding: 12px 14px; margin: 10px 0; line-height: 1.8; }
+  .dsel2 { margin-top: 6px; font-size: 13px; padding: 6px 8px; }
+  /* المرحلة 7: الحسابات */
+  #who { font-size: 14px; opacity: .9; }
+  .lnk { background: none; border: 0; color: var(--brand); text-decoration: underline; cursor: pointer; font-family: inherit; font-size: 14px; padding: 4px 0; }
+  .auth label { margin-top: 10px; }
+  .auth input { width: 100%; min-width: 0; }
+  .danger { background: var(--bad); color: #fff; }
+  .rvk { max-width: 460px; margin: 60px auto; text-align: center; }
+  .rvk .big { font-size: 22px; color: #b42318; font-weight: bold; margin: 12px 0; }
+  .opt { display: flex; gap: 8px; align-items: center; flex-direction: row; font-size: 15px; color: var(--ink); margin: 4px 0; }
+  .opt input { min-width: 0; width: auto; }
+  #installBtn { margin-top: 12px; }
+  /* 13/12: البانر العلوي على الموبايل + القايمة */
+  header { position: relative; }
+  .hmenu { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  #menuBtn { display: none; font-size: 20px; line-height: 1; padding: 6px 12px; }
+  @media (max-width: 760px) {
+    header { padding: 10px 12px; gap: 10px; }
+    header img { width: 32px; height: 32px; }
+    header h1 { font-size: 15px; line-height: 1.4; }
+    body.in #menuBtn { display: block; }
+    body.in .hmenu { display: none; position: absolute; top: 100%; left: 8px; z-index: 50; background: var(--brand); border-radius: 0 0 12px 12px; padding: 12px; flex-direction: column; align-items: stretch; min-width: 220px; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+    body.in .hmenu.open { display: flex; }
+    .hmenu button { text-align: right; padding: 10px 12px; }
+    .wrap { margin: 12px auto; padding: 0 8px; }
+    .card { padding: 14px 12px; }
+    input { min-width: 0; width: 100%; }
+    #login, .rvk { margin: 16px 10px; }
+  }
+  .hint { background: #fff4e5; color: #9a5b00; border-radius: 10px; padding: 10px 12px; }
+  /* 13/12: لوحة الموظفين أعرض */
+  .wrap { max-width: 1800px; }
+  #wbox th, #wbox td { padding: 8px 6px; }
+  #wbox .dsel { min-width: 0; padding: 6px 8px; font-size: 14px; }
+  #wbox .acts .sm { padding: 5px 8px; }
+  /* 13/12: الموبايل — البصمات والتعديل اليدوي والأماكن الجديدة كروت */
+  @media (max-width: 760px) {
+    .row > label { flex: 1 1 100%; }
+    select { min-width: 0; width: 100%; }
+    .seg button { flex: 1; padding: 12px 10px; }
+    .row > .btn { flex: 1 1 auto; min-height: 44px; }
+    .pform { padding: 12px 10px; }
+    .chip { padding: 8px 14px; font-size: 14px; }
+    .scrollbox { max-height: 70vh; }
+    table.mc, table.mc tbody { display: block; }
+    table.mc thead { display: block; position: sticky; top: 0; z-index: 2; background: #f6f8fa; }
+    table.mc thead tr { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; }
+    table.mc thead th { position: static; border-radius: 16px; padding: 6px 12px; font-size: 13px; box-shadow: none; }
+    table.mc thead th:not(.srt) { display: none; }
+    table.mc tbody tr { display: block; border: 1px solid #dfe5ec; border-radius: 12px; margin: 8px; padding: 8px 12px; background: #fff; }
+    table.mc tbody td { display: flex; gap: 10px; align-items: baseline; border: 0; padding: 5px 0; white-space: normal; font-size: 15px; background: transparent; }
+    table.mc tbody td:empty { display: none; }
+    table.mc tbody td[data-l]::before { content: attr(data-l); color: #5b6575; font-size: 12px; min-width: 64px; flex: none; text-decoration: none; }
+    table.mc tbody tr.restday { background: #dbeafe; }
+    table.mc tbody tr.cxrow { background: #f6f8fa; }
+    table.mc td.muted { display: block; text-align: center; }
+    table.mc .acts { flex-wrap: wrap; width: 100%; padding-top: 4px; }
+    table.mc .acts .btn { flex: 1 1 auto; min-height: 42px; font-size: 14px; padding: 8px 10px; }
+    table.mc .acts select { flex: 1 1 100%; font-size: 16px !important; padding: 10px !important; }
+  }
+  .howto { background: #f6f8fa; border-radius: 10px; padding: 10px 12px; margin-top: 10px; line-height: 1.9; font-size: 14px; }
+  /* المرحلة 2 (14/12): النهارده + تقرير الشهر */
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-top: 12px; }
+  .kpi { background: #f6f8fa; border-radius: 12px; padding: 12px; text-align: center; cursor: pointer; border: 1px solid #eef1f5; font-family: inherit; }
+  .kpi:hover { border-color: #c7ced8; }
+  .kpi b { display: block; font-size: 30px; color: var(--brand); line-height: 1.2; }
+  .kpi span { font-size: 13px; color: #5b6575; }
+  .kpi.g b { color: #146c3c; } .kpi.r b { color: #b42318; } .kpi.o b { color: #b7791f; } .kpi.v b { color: #8e44ad; }
+  .wk { display: flex; gap: 8px; align-items: flex-end; height: 170px; padding: 8px 4px 0; }
+  .wk .c { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; font-size: 12px; color: #5b6575; }
+  .wk .bar { width: 70%; max-width: 46px; background: var(--head); border-radius: 8px 8px 0 0; min-height: 3px; }
+  .wk .c.off .bar { background: #c7ced8; }
+  .wk .c b { color: var(--brand); font-size: 14px; margin-bottom: 3px; }
+  .ll { display: flex; justify-content: space-between; padding: 8px 4px; border-bottom: 1px solid #eef1f5; }
+  .ll .m { color: #b42318; font-weight: bold; white-space: nowrap; }
+  /* 3ب: ✕ جنب تاريخ الحضور اليومي */
+  .dwrap { display: inline-flex; align-items: center; gap: 6px; }
+  .dx { border: 1px solid #f0b4b4; background: #fdecec; color: #b42318; border-radius: 8px; width: 34px; height: 34px; font-size: 16px; cursor: pointer; font-family: inherit; flex: none; }
+  /* 3ب: تقويم السنة */
+  .cyear { display: flex; align-items: center; gap: 8px; }
+  .cyear b { font-size: 22px; color: var(--brand); min-width: 60px; text-align: center; }
+  .cleg { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 14px; margin-bottom: 12px; align-items: center; }
+  .cleg span { display: inline-flex; align-items: center; gap: 6px; }
+  .cleg i { width: 18px; height: 18px; border-radius: 5px; display: inline-block; border: 1px solid #c7ced8; }
+  .cleg i.c-off { background: #dbeafe; } .cleg i.c-hol { background: #000; } .cleg i.c-today { border: 2px solid var(--bad); }
+  .cgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  @media (max-width: 1100px) { .cgrid { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 760px) { .cgrid { grid-template-columns: repeat(2, 1fr); gap: 10px; } }
+  @media (max-width: 460px) { .cgrid { grid-template-columns: 1fr; } }
+  .cm { border: 1px solid #e3e8ef; border-radius: 12px; padding: 8px; background: #fff; }
+  .cm h3 { margin: 0 0 6px; font-size: 15px; text-align: center; color: var(--brand); }
+  .cm table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .cm th { font-size: 11px; color: #6b7280; font-weight: normal; padding: 2px 0; background: none; }
+  .cm td { text-align: center; padding: 0; height: 30px; }
+  .cm td button { width: 100%; height: 28px; border: 1px solid transparent; background: none; border-radius: 7px; font-family: inherit; font-size: 13px; cursor: pointer; color: var(--ink); }
+  .cm td button:hover { border-color: var(--head); }
+  .cm td button.off { background: #dbeafe; color: #1e3a8a; }
+  .cm td button.hol { background: #000; color: #fff; }
+  .cm td button.today { border: 2px solid var(--bad); font-weight: bold; }
+  /* 3ب: قوايم النهارده بتتفتح وتتقفل بسهم */
+  .dl { border-bottom: 1px solid #eef1f5; }
+  .dl:last-child { border-bottom: 0; }
+  .dl summary { list-style: none; cursor: pointer; padding: 12px 4px; font-size: 17px; font-weight: bold; color: var(--brand); user-select: none; }
+  .dl summary::-webkit-details-marker { display: none; }
+  .dl .ar2 { display: inline-block; transition: transform .15s; color: var(--head); }
+  .dl[open] .ar2 { transform: rotate(-90deg); }
+  .dl #lateH { font-size: 13px; font-weight: normal; color: #6b7280; }
+  .dl .n2 { background: #eef1f5; color: var(--brand); border-radius: 20px; padding: 1px 10px; font-size: 14px; margin-inline-start: 4px; }
+  .dl > div { padding: 0 4px 10px; }
+  #rep td.num, #rep td.nw { text-align: center; }
+  /* 1ب (13/12): النوافذ + الشرح ورا «؟» + كروت الموبايل */
+  .mdl { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; z-index: 200; padding: 12px; }
+  .mbox { background: #fff; width: 100%; max-width: 480px; border-radius: 16px; padding: 18px 18px 16px; box-shadow: 0 10px 30px rgba(0,0,0,.25); max-height: 90vh; overflow: auto; }
+  .mbox h3 { margin: 0 0 6px; color: var(--brand); font-size: 18px; }
+  .mbox .mm { color: #5b6575; white-space: pre-line; line-height: 1.7; margin-bottom: 8px; }
+  .mbox label { margin-top: 10px; }
+  .mbox input, .mbox textarea { width: 100%; min-width: 0; font-family: inherit; font-size: 16px; padding: 10px 12px; border: 1px solid #c7ced8; border-radius: 10px; }
+  .mbox .chips { margin-top: 8px; }
+  .mbox .mb { display: flex; gap: 10px; margin-top: 16px; }
+  .mbox .mb .btn { flex: 1; }
+  .mbox .merr { color: #b42318; font-size: 13px; margin-top: 6px; }
+  .toast { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 11px 18px; border-radius: 12px; z-index: 210; max-width: 92%; text-align: center; }
+  .toast.ok { background: #146c3c; } .toast.err { background: #b42318; }
+  details.help { margin: 0 0 10px; }
+  details.help summary { cursor: pointer; color: #2b6cb0; font-size: 14px; list-style: none; display: inline-flex; align-items: center; gap: 6px; }
+  details.help summary::-webkit-details-marker { display: none; }
+  details.help summary::before { content: '؟'; background: #2b6cb0; color: #fff; border-radius: 50%; width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; font-weight: bold; font-size: 13px; }
+  details.help[open] .muted { background: #f6f8fa; border-radius: 10px; padding: 10px 12px; margin-top: 6px; line-height: 1.8; }
+  .msort, .mo, .foldbtn { display: none; }
+  #emHint .x { float: left; background: none; border: 0; font-size: 18px; cursor: pointer; color: #9a5b00; }
+  #backApp { background: #ffffff22; }
+  tr.restday td { background: #dbeafe; }
+  @media (max-width: 760px) {
+    .mdl { align-items: flex-end; padding: 0; }
+    .mbox { border-radius: 18px 18px 0 0; max-width: none; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+    #app .scrollbox { max-height: none !important; overflow: visible !important; border: 0; border-radius: 0; }
+    #app table.mc thead { display: none; }
+    .msort { display: flex; gap: 8px; margin: 4px 0 8px; align-items: center; font-size: 13px; color: #5b6575; }
+    .msort select { flex: 1; min-width: 0; padding: 8px 10px; font-size: 15px; }
+    .msort button { width: 44px; height: 40px; border: 1px solid #c7ced8; border-radius: 10px; background: #fff; font-size: 18px; color: var(--brand); }
+    #app table.mc tbody tr { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 0 0 10px; padding: 10px 12px; border: 1px solid #dfe5ec; border-radius: 12px; background: #fff; border-right-width: 5px; }
+    #app table.mc tbody td { display: block; flex: 1 1 40%; min-width: 0; padding: 4px 0; border: 0; background: transparent !important; color: inherit; white-space: normal; font-size: 15px; }
+    #app table.mc tbody td[data-l]::before { content: attr(data-l); display: block; font-size: 11px; color: #6b7280; min-width: 0; margin-bottom: 1px; }
+    #app table.mc tbody td.ct { flex-basis: 100%; order: -1; font-size: 17px; font-weight: bold; color: var(--brand); }
+    #app table.mc tbody td.ct::before, #app table.mc tbody td.ca::before { display: none; }
+    #app table.mc tbody td.ca { flex-basis: 100%; order: 20; padding-top: 8px; }
+    #app table.mc tbody td.muted { flex-basis: 100%; text-align: center; }
+    #app table.mc tbody tr.c-red { background: #fdecec; color: #9b1c1c; border-right-color: var(--bad); }
+    #app table.mc tbody tr.c-yellow { background: #fff3b0; color: #7a5b00; border-right-color: #e0b100; }
+    #app table.mc tbody tr.c-black { background: #111; color: #fff; border-right-color: #000; }
+    #app table.mc tbody tr.c-black td.ct { color: #fff; }
+    #app table.mc tbody tr.c-blue, #app table.mc tbody tr.restday { background: #dbeafe; color: #1e3a8a; border-right-color: #3b82f6; }
+    #app table.mc tbody tr.stopped { opacity: .65; }
+    #app table.mc tbody tr.cx, #app table.mc tbody tr.cxrow { background: #f6f8fa; }
+    #app table.mc .acts { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; }
+    #app table.mc .acts .btn, #app table.mc .acts a.btn { flex: 1 1 auto; min-height: 42px; font-size: 14px; padding: 8px 10px; display: inline-flex; align-items: center; justify-content: center; }
+    #app table.mc input.chk { width: 26px; height: 26px; }
+    #app table.mc select { width: 100%; font-size: 15px !important; padding: 8px !important; }
+    #tbody .acts:not(.more) > :nth-child(n+3):not(.mo) { display: none !important; }
+    #tbody .acts .mo { display: inline-flex; flex: 0 0 48px !important; }
+    .foldc > h2 { cursor: pointer; display: flex; justify-content: space-between; margin: 0; }
+    .foldc > h2::after { content: '▾'; color: #6b7280; }
+    .foldc.open > h2 { margin-bottom: 14px; } .foldc.open > h2::after { content: '▴'; }
+    .foldc:not(.open) > :not(h2) { display: none !important; }
+    .foldbtn { display: block; width: 100%; margin: 8px 0; }
+    .foldr:not(.open) { display: none !important; }
+  }
+  /* المرحلة 9: كلاس «in» بتاع الحضور الأخضر كان بيلوّن الصفحة كلها بعد الدخول */
+  body.in { background: var(--bg); color: var(--ink); }
+  /* المرحلة 9 (13/12): تابات ملونة زي فواصل الملفات */
+  .tabbar { display: flex; gap: 4px; align-items: flex-end; overflow-x: auto; overflow-y: hidden; padding: 14px 6px 0; border-bottom: 4px solid var(--tc, var(--brand));
+            position: sticky; top: 0; z-index: 30; background: var(--bg); scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+  .tab { flex: none; border: 0; border-radius: 12px 12px 0 0; padding: 9px 14px; font-family: inherit; font-size: 14px; font-weight: bold; color: #fff;
+         cursor: pointer; opacity: .6; white-space: nowrap; user-select: none; -webkit-user-select: none; touch-action: pan-x;
+         box-shadow: 0 -1px 3px rgba(0,0,0,.15); transition: opacity .15s, padding .15s; }
+  .tab.wide { padding-left: 24px; padding-right: 24px; }
+  .tab.on { opacity: 1; padding-top: 23px; font-size: 15px; box-shadow: 0 -4px 12px rgba(0,0,0,.28); position: relative; z-index: 1; }   /* 3ب: التاب المفتوح أعلى بـ 14 بكسل */
+  .tab .tb { background: #fff; color: #b42318; border-radius: 20px; padding: 0 7px; font-size: 12px; margin-right: 4px; }
+  .tab.drag { opacity: .95; transform: translateY(-3px) scale(1.05); box-shadow: 0 6px 14px rgba(0,0,0,.3); position: relative; z-index: 2; }
+  .tabhint { font-size: 12px; color: #6b7280; padding: 4px 8px 0; }
+  .tabp { display: none; gap: 18px; grid-template-columns: minmax(0, 1fr); }
+  .tabp.on { display: grid; }
+  .tabp > * { min-width: 0; }
+  /* ألوان الحضور: أحمر > أصفر > أسود > أزرق */
+  tr.c-red td { background: #fdecec; color: #9b1c1c; }
+  tr.c-yellow td { background: #fff3b0; color: #7a5b00; }
+  tr.c-black td { background: #000; color: #fff; }
+  tr.c-black td .muted, tr.c-black td .tg { color: #d1d5db; }
+  tr.c-blue td { background: #dbeafe; color: #1e3a8a; }
+  .legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 13px; margin: 6px 0 10px; }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .legend i { width: 16px; height: 16px; border-radius: 4px; display: inline-block; border: 1px solid #c7ced8; }
+  .tg { font-size: 12px; color: #6b7280; display: block; }
+  .fwhint { font-size: 12px; color: #146c3c; margin-top: 6px; }
+  @media print {
+    header, .tabbar, .tabhint, .noprint, #emHint, #mail, #login { display: none !important; }
+    body { background: #fff; }
+    .wrap { margin: 0; max-width: none; padding: 0; }
+    .card { box-shadow: none; padding: 0; }
+    .scrollbox { max-height: none !important; overflow: visible !important; border: 0; }
+    .scrollbox thead th { position: static; }
+    th, tr[class^="c-"] td { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .tabp:not(.on) { display: none !important; }
+    th .ar { display: none; }
+    /* 3ب: طباعة جدول مضغوط بدل الكروت */
+    .msort, .tabtools, .help > summary, #dX { display: none !important; }
+    html, body, #app, .tabp { background: #fff !important; }
+    body::before { content: attr(data-co); display: block; font-size: 12px; color: #6b7280; margin-bottom: 2px; }
+    .legend i, tr[class] td, .pill { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .legend { font-size: 10px; margin: 2px 0 6px; }
+    .legend i { width: 11px; height: 11px; }
+    h2 { font-size: 15px !important; margin: 2px 0 4px !important; }
+    table { font-size: 10.5px; width: 100%; }
+    th, td { padding: 3px 5px !important; }
+    th { font-size: 10.5px; }
+    tr { page-break-inside: avoid; }
+    .tg { font-size: 9px; }
+    .hint { font-size: 10px; padding: 4px 6px; }
+    /* 3ب: طباعة تابات الجداول (الموظفين، الإجازات، الأماكن، التصاريح، البصمات): الجداول بس */
+    body.pgen::before { content: attr(data-ptitle); font-size: 13px; font-weight: bold; color: var(--brand); margin-bottom: 6px; }
+    body.pgen .tabp.on .card:not(:has(.tw)) { display: none !important; }
+    body.pgen .tabp.on .card > :not(.tw):not(h2):not(.row) { display: none !important; }
+    body.pgen .tabp.on .card > .row:not(:has(> h2)) { display: none !important; }
+    body.pgen .tabp.on .card > .row > :not(h2) { display: none !important; }
+    body.pgen .tabp.on .card { margin-bottom: 10px; }
+    body.pgen .phide, body.pgen .pctl { display: none !important; }
+    body.pgen td .btn, body.pgen td button, body.pgen td a[href*="maps"] { display: none !important; }
+    body.pgen tr.stopped { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <img src="logo.png" alt="">
+  <h1>شاشة المتحكم — <span class="coApp">الحضور</span></h1>
+  <button id="backApp" class="hide" onclick="location.href='index.html'">↩ التطبيق</button>
+  <button id="menuBtn" onclick="toggleMenu(event)" aria-label="القايمة">☰</button>
+  <div id="hmenu" class="hmenu">
+    <span id="who" class="hide"></span>
+    <button id="instBtn2" class="hide" onclick="installApp()">📲 أيقونة المتحكم</button>
+    <button id="logBtn2" class="hide" onclick="openLog(true)">📊 شيت السجل</button>
+    <button id="chpwBtn" class="hide" onclick="openChpw()">🔑 تغيير كلمة السر</button>
+    <button id="logout" class="hide" onclick="logout()">خروج</button>
+  </div>
+</header>
+
+<div id="licBar" class="licbar hide"></div>
+<!-- لينكات إيميل الشركة: الموافقة وإدارة المتحكمين -->
+<div id="mail" class="card hide">
+  <h2 id="mlT" style="color:var(--brand);margin-top:0"></h2>
+  <div id="mlB" style="line-height:1.9"></div>
+  <div class="msg" id="mlMsg"></div>
+</div>
+
+<!-- الدخول -->
+<div id="login" class="card">
+  <div class="banner"><img src="logo.png" alt="">هذه صفحة المتحكم في نظام الحضور والانصراف لشركة <span class="coTitle"></span></div>
+  <!-- الدخول -->
+  <form id="fLogin" class="auth" onsubmit="login(); return false;" autocomplete="on">
+    <h2>دخول المتحكم</h2>
+    <label>اسم المستخدم<input id="lu" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" dir="ltr" placeholder="مثلاً: shehab"></label>
+    <label>كلمة السر<input type="password" id="pw" name="password" autocomplete="current-password" dir="ltr"></label>
+    <label class="opt"><input type="checkbox" id="remember" checked> افتكرني على الجهاز ده</label>
+    <div style="margin-top:14px"><button class="btn pri" id="loginBtn" type="submit">دخول</button></div>
+    <div class="msg" id="loginMsg"></div>
+    <div style="margin-top:14px;display:flex;gap:18px;flex-wrap:wrap">
+      <button type="button" class="lnk" onclick="showAuth('fForgot')">نسيت كلمة السر؟</button>
+      <button type="button" class="lnk" onclick="showAuth('fJoin')">طلب انضمام كمتحكم جديد</button>
+    </div>
+    <div class="muted" style="margin-top:10px">على الموبايل: بعد أول دخول الموبايل هيعرض يحفظ اسم المستخدم وكلمة السر، ومرة بعد كده يملاهم ببصمة صباعك أو قفل الشاشة.</div>
+    <button type="button" class="btn sec hide" id="installBtn" onclick="installApp()">📲 ثبّت أيقونة المتحكم على الموبايل</button>
+    <div id="howto" class="howto hide"></div>
+  </form>
+  <!-- طلب انضمام -->
+  <form id="fJoin" class="auth hide" onsubmit="join(); return false;" autocomplete="on">
+    <h2>طلب انضمام كمتحكم جديد</h2>
+    <div class="muted">الطلب بيروح لإيميل الشركة، وأول ما صاحبه يوافق تقدر تدخل باسم المستخدم وكلمة السر دول.</div>
+    <label>رقم موبايلك (اسمك بيتجاب من قايمة الموظفين بيه)<input id="jPhone" name="tel" autocomplete="tel" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx"></label>
+    <label id="jNameL" class="hide">اسمك كامل (رقمك مش في قايمة الموظفين)<input id="jName" name="name" autocomplete="name"></label>
+    <label>إيميل جوجل بتاعك (Gmail) — بيتفتحلك بيه السجل على Drive<input id="jEmail" type="email" name="email" autocomplete="email" autocapitalize="none" spellcheck="false" dir="ltr" placeholder="name@gmail.com"></label>
+    <label>اسم المستخدم (بالإنجليزي، من غير مسافات)<input id="jU" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" dir="ltr" placeholder="مثلاً: ahmed.ali"></label>
+    <label>كلمة السر (8 على الأقل)<input type="password" id="jP" name="new-password" autocomplete="new-password" dir="ltr"></label>
+    <label>اكتب كلمة السر تاني<input type="password" id="jP2" autocomplete="new-password" dir="ltr"></label>
+    <div style="margin-top:14px"><button class="btn pri" id="jBtn" type="submit">ابعت الطلب</button></div>
+    <div class="msg" id="jMsg"></div>
+    <div style="margin-top:12px"><button type="button" class="lnk" onclick="showAuth('fLogin')">↩ رجوع للدخول</button></div>
+  </form>
+  <!-- نسيت كلمة السر -->
+  <form id="fForgot" class="auth hide" onsubmit="forgot(); return false;" autocomplete="on">
+    <h2>نسيت كلمة السر</h2>
+    <div class="muted">اكتب اسم المستخدم وكلمة سر جديدة. الطلب بيروح لإيميل الشركة، وأول ما يوافق تدخل بالجديدة. لو نسيت اسم المستخدم، صاحب إيميل الشركة يقدر يقولهولك من صفحة إدارة المتحكمين.</div>
+    <label>اسم المستخدم<input id="fu" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" dir="ltr"></label>
+    <label>كلمة السر الجديدة (8 على الأقل)<input type="password" id="fP" name="new-password" autocomplete="new-password" dir="ltr"></label>
+    <label>اكتبها تاني<input type="password" id="fP2" autocomplete="new-password" dir="ltr"></label>
+    <div style="margin-top:14px"><button class="btn pri" id="fBtn" type="submit">ابعت الطلب</button></div>
+    <div class="msg" id="fMsg"></div>
+    <div style="margin-top:12px"><button type="button" class="lnk" onclick="showAuth('fLogin')">↩ رجوع للدخول</button></div>
+  </form>
+</div>
+
+<!-- اتلغت الصلاحية -->
+<div id="revoked" class="card rvk hide">
+  <img src="logo.png" alt="" style="width:72px;height:72px;border-radius:14px">
+  <div class="big">تم إلغاء صلاحيتك</div>
+  <div class="muted">الحساب ده اتوقف من صاحب إيميل الشركة، فمينفعش تفتح شاشة المتحكم. تقدر تمسح الأيقونة من موبايلك.</div>
+  <div style="margin-top:16px"><button class="btn sec" onclick="backToLogin()">دخول بحساب تاني</button></div>
+</div>
+
+<!-- تغيير كلمة السر -->
+<div id="chpw" class="card hide" style="max-width:420px;margin:30px auto">
+  <form class="auth" onsubmit="chpw(); return false;">
+    <h2>🔑 تغيير كلمة السر</h2>
+    <input type="text" id="cU" name="username" autocomplete="username" style="display:none">
+    <label>كلمة السر الحالية<input type="password" id="cOld" autocomplete="current-password" dir="ltr"></label>
+    <label>كلمة السر الجديدة (8 على الأقل)<input type="password" id="cNew" autocomplete="new-password" dir="ltr"></label>
+    <label>اكتبها تاني<input type="password" id="cNew2" autocomplete="new-password" dir="ltr"></label>
+    <div style="margin-top:14px;display:flex;gap:10px"><button class="btn pri" type="submit">حفظ</button><button type="button" class="btn sec" onclick="closeChpw()">إلغاء</button></div>
+    <div class="msg" id="cMsg"></div>
+  </form>
+</div>
+
+<div id="app" class="wrap hide">
+  <div class="tabbar" id="tabbar"></div>
+  <div class="tabtools noprint"><button class="btn sec" id="refAll" onclick="refreshTab(this)" title="تحديث التاب المفتوح">🔄 تحديث</button><button class="btn sec hide" id="hideAll" onclick="reqHideAll(this)" title="بيخفي كل الطلبات اللي اتحسمت من الشاشة (بتفضل في الشيت)">🙈 إخفاء الكل</button><button class="btn sec hide" id="prtBtn" onclick="printTab()" title="طباعة جدول التاب ده">🖨️ طباعة</button></div>
+  <div class="tabhint">اسحب أي تاب يمين أو شمال علشان تغيّر الترتيب (على الموبايل: ضغطة طويلة وبعدين اسحب) — الترتيب بيتحفظ لحسابك.</div>
+  <div id="emHint" class="hint hide"><button class="x" onclick="hideEmHint()" aria-label="إخفاء">✕</button>📧 ضيف إيميل جوجل بتاعك من كارت «👥 حسابات المتحكمين» تحت — هو اللي هيتفتحلك بيه السجل على Drive.</div>
+  <section class="tabp" data-tab="reqs">
+  <!-- طلبات التصاريح (المرحلة 3) -->
+  <div class="card rcard">
+    <div class="row" style="justify-content:space-between;margin-bottom:6px">
+      <h2 style="margin:0">📋 طلبات التصاريح <span class="n hide" id="reqN"></span></h2>
+    </div>
+    <div class="row" style="margin-bottom:10px">
+      <label>📱 موبايل المتحكم (الموظفين بيبعتوله تنبيه واتساب بطلباتهم)<input id="ctlPhone" placeholder="01xxxxxxxxx" inputmode="tel" style="direction:ltr;text-align:right;min-width:200px" onkeydown="if(event.key==='Enter')saveCtlPhone()"></label>
+      <button class="btn sec" onclick="saveCtlPhone()">💾 حفظ</button>
+    </div>
+    <div class="muted" style="margin-bottom:10px"><span id="rulesA">المواعيد: حضور 8:00–9:03، انصراف 4:45–8:00 م، الجمعة إجازة (حضور الجمعة محتاج تصريح، وانصرافها مش محتاج إلا بعد 8 م، وشغل يوم الراحة بيتلوّن أزرق في السجل).</span> البصمة من مكان مش متسجل بتبقى طلب للمتحكم. الطلب المستني مبيوقفش الموظف — يقدر يبصم انصراف عادي والتصريح يتعمل في أي وقت. طلبات «🌴 راحة» بتيجي للمتحكم بس، والموافقة بتسجل يوم راحة في السجل لكل يوم. بره كده البصمة بتبقى طلب لحد ما مسؤول (✔ في عمود «مسؤول تصاريح» تحت) أو المتحكم يقرر. الطلب بيروح لمسؤول الموقع اللي الموظف بصم فيه (بتختاره من جدول المواقع تحت)، وبره المواقع أو موقع من غير مسؤول ← للمتحكم بس. الموافقة بتتسجل بوقت الطلب. <span id="rulesB">الرفض: حضور بدري ← 8:00، تأخير ← بوقته + «تأخير مرفوض»، سهر بعد 8 م ← 8:00 م، انصراف بدري أو جمعة ← مبيتسجلش.</span> اسمك بيتسجل مع أي قرار أوتوماتيك من حسابك.</div>
+    <div class="msg" id="reqMsg"></div>
+    <div class="tw scrollbox"><table>
+      <thead><tr><th class="srt" onclick="sortBy('reqs','id')">رقم<span class="ar" data-t="reqs" data-k="id">⇅</span></th><th class="srt" onclick="sortBy('reqs','time')">الوقت<span class="ar" data-t="reqs" data-k="time">⇅</span></th><th class="srt" onclick="sortBy('reqs','who')">الموظف<span class="ar" data-t="reqs" data-k="who">⇅</span></th><th class="srt" onclick="sortBy('reqs','kind')">الطلب<span class="ar" data-t="reqs" data-k="kind">⇅</span></th><th class="srt" onclick="sortBy('reqs','why')">السبب<span class="ar" data-t="reqs" data-k="why">⇅</span></th><th class="srt" onclick="sortBy('reqs','place')">المكان<span class="ar" data-t="reqs" data-k="place">⇅</span></th><th class="srt" onclick="sortBy('reqs','st')">القرار<span class="ar" data-t="reqs" data-k="st">⇅</span></th><th></th></tr></thead>
+      <tbody id="reqs"><tr><td colspan="8" class="muted">جاري التحميل…</td></tr></tbody>
+    </table></div>
+  </div>
+
+  </section>
+
+  <section class="tabp" data-tab="workers">
+  <!-- إضافة موظف -->
+  <div class="card foldc" id="addCard">
+    <h2 onclick="if(innerWidth<=760)this.parentNode.classList.toggle('open')">➕ إضافة موظف جديد</h2>
+    <div class="row">
+      <label>اسم الموظف (ثلاثي)<input id="name" placeholder="مثلاً: محمد أحمد علي"></label>
+      <label>رقم الموبايل (واتساب) — اختياري<input id="phone" placeholder="01xxxxxxxxx" inputmode="tel" style="direction:ltr;text-align:right"></label>
+      <label>الكود — اختياري<input id="code" class="code" placeholder="تلقائي"></label>
+      <button class="btn pri" id="addBtn" onclick="addWorker()">إضافة وعمل اللينك</button>
+    </div>
+    <div class="muted" style="margin-top:8px">سيب الكود فاضي والبرنامج يدي الكود اللي بعده. لو فيه كود فاضي في النص (موظف اتمسح)، اكتبه هنا، مثلاً E-004 أو 4.</div>
+    <div class="msg" id="addMsg"></div>
+    <div class="result" id="result">
+      <div><b id="rName"></b> — كود <b id="rCode"></b></div>
+      <div class="lk" id="rLink"></div>
+      <div class="acts">
+        <a class="btn wa" id="rWa" target="_blank" rel="noopener">📲 ابعت على واتساب</a>
+        <button class="btn sec" onclick="copyMsg(current)">📋 نسخ الرسالة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- قائمة الموظفين -->
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <h2 style="margin:0">👥 الموظفين المسجلين (<span id="count">0</span>)</h2>
+      <div class="row">
+        <input class="search" id="q" placeholder="🔍 بحث بالاسم أو الكود" oninput="render()">
+      </div>
+    </div>
+    <div class="msg" id="listMsg"></div>
+    <div class="tw scrollbox" id="wbox"><table>
+      <thead><tr><th class="srt" onclick="sortBy('workers','code')">الكود<span class="ar" data-t="workers" data-k="code">⇅</span></th><th class="srt" onclick="sortBy('workers','name')">الاسم<span class="ar" data-t="workers" data-k="name">⇅</span></th><th class="srt" onclick="sortBy('workers','phone')">الموبايل<span class="ar" data-t="workers" data-k="phone">⇅</span></th><th class="srt" onclick="sortBy('workers','last')">آخر تسجيل<span class="ar" data-t="workers" data-k="last">⇅</span></th><th class="srt" onclick="sortBy('workers','st')">الحالة<span class="ar" data-t="workers" data-k="st">⇅</span></th><th class="srt" onclick="sortBy('workers','appr')">مسؤول تصاريح<span class="ar" data-t="workers" data-k="appr">⇅</span></th><th class="srt" onclick="sortBy('workers','dept')">القسم<span class="ar" data-t="workers" data-k="dept">⇅</span></th><th class="srt" onclick="sortBy('workers','noloc')" title="البصمة بتتقبل من غير لوكيشن أو بره المواقع، ومن غير أي تصريح (تأخير أو انصراف أو إجازة)">من غير موقع ولا تصريح<span class="ar" data-t="workers" data-k="noloc">⇅</span></th><th>إجراءات</th></tr></thead>
+      <tbody id="tbody"><tr><td colspan="9" class="muted">جاري التحميل…</td></tr></tbody>
+    </table></div>
+  </div>
+
+  </section>
+
+  <section class="tabp" data-tab="punches">
+  <!-- البصمات: مراجعة وتعديل يدوي (المرحلة 2) -->
+  <div class="card pcard">
+    <h2>✍️ البصمات — مراجعة وتعديل يدوي</h2>
+    <div class="row">
+      <label>الموظف<select id="pWorker" onchange="loadPunches()"><option value="">كل الموظفين</option></select></label>
+      <label>من يوم<input type="date" id="pFrom" onchange="loadPunches()"></label>
+      <label>لحد يوم<input type="date" id="pTo" onchange="loadPunches()"></label>
+      <button class="btn pri" onclick="openForm()">➕ بصمة يدوي</button>
+    </div>
+    <div class="muted" style="margin-top:8px">البصمة عمرها ما بتتمسح: «🚫 إلغاء» بيشطبها، و«✏️ تعديل» بيشطبها ويضيف واحدة صح. كل تعديل بيتسجل باسمك (من حسابك) والوقت والسبب.</div>
+    <div class="msg" id="punchMsg"></div>
+
+    <div id="pForm" class="pform hide">
+      <div class="ttl" id="pfTitle">➕ بصمة يدوي</div>
+      <div class="row">
+        <label>رقم الموظف<input id="fNum" class="num" inputmode="numeric" placeholder="مثلاً 5" oninput="findNum()" onkeydown="if(event.key==='Enter')findNum(true)"><span class="numhint" id="fNumHint"></span></label>
+        <label>الموظف<select id="fWorker" onchange="syncNum()"></select><span class="fwhint" id="fwHint"></span></label>
+        <label>النوع<div class="seg"><button type="button" id="fIN" onclick="setType('IN')">حضور</button><button type="button" id="fOUT" onclick="setType('OUT')">انصراف</button></div></label>
+        <label>التاريخ<input type="date" id="fDate" onchange="filterFW()"></label>
+        <label>الساعة<input type="time" id="fTime"></label>
+        <label>الموقع (للعلاوة)<select id="fSite"><option value="">من غير موقع — علاوة 0</option></select></label>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <label style="flex:1">السبب<input id="fReason" placeholder="اكتب السبب أو اختار من تحت" style="width:100%" onkeydown="if(event.key==='Enter')savePunch()"></label>
+      </div>
+      <div class="chips">
+        <button type="button" class="chip" onclick="chip(this)">نسي يبصم</button>
+        <button type="button" class="chip" onclick="chip(this)">الموبايل عطلان أو فاصل شحن</button>
+        <button type="button" class="chip" onclick="chip(this)">مفيش نت في الموقع</button>
+        <button type="button" class="chip" onclick="chip(this)">مأمورية</button>
+        <button type="button" class="chip" onclick="chip(this)">بصم بوقت غلط</button>
+        <button type="button" class="chip" onclick="chip(this)">بصم حضور بدل انصراف</button>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn pri" id="fSave" onclick="savePunch()">💾 حفظ</button>
+        <button class="btn sec" onclick="closeForm()">إلغاء</button>
+      </div>
+    </div>
+
+    <div class="tw scrollbox"><table class="mc">
+      <thead><tr><th class="srt" onclick="sortBy('punches','id')">رقم<span class="ar" data-t="punches" data-k="id">⇅</span></th><th class="srt" onclick="sortBy('punches','time')">الوقت<span class="ar" data-t="punches" data-k="time">⇅</span></th><th class="srt" onclick="sortBy('punches','who')">الموظف<span class="ar" data-t="punches" data-k="who">⇅</span></th><th class="srt" onclick="sortBy('punches','type')">النوع<span class="ar" data-t="punches" data-k="type">⇅</span></th><th class="srt" onclick="sortBy('punches','place')">المكان<span class="ar" data-t="punches" data-k="place">⇅</span></th><th class="srt" onclick="sortBy('punches','notes')">ملاحظات / مراجعة<span class="ar" data-t="punches" data-k="notes">⇅</span></th><th></th></tr></thead>
+      <tbody id="punches"><tr><td colspan="7" class="muted">جاري التحميل…</td></tr></tbody>
+    </table></div>
+  </div>
+
+  </section>
+
+  <section class="tabp" data-tab="places">
+  <!-- أماكن جديدة -->
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:6px">
+      <h2 style="margin:0">📍 أماكن جديدة (بصمات مش جنب أي موقع متسجل)</h2>
+    </div>
+    <div class="muted" style="margin-bottom:10px">اختار بصمة اتعملت من موقع شغل حقيقي (يُفضّل من المشرف) ودوس «اعتبره موقع». أي حد يبصم جنبه بعد كده هيتعرف لوحده. «📌 ضمه لموقع» بيسجل البصمة دي على موقع متسجل (بعلاوته) — البصمة الأصلية بتتشطب وبيتضاف سطر بنفس الوقت. البصمات اللي الموظف كتب مكانها من غير لوكيشن بتظهر هنا كمان.</div>
+    <div class="msg" id="siteMsg"></div>
+    <div class="tw scrollbox"><table class="mc">
+      <thead><tr><th class="srt" onclick="sortBy('unk','time')">الوقت<span class="ar" data-t="unk" data-k="time">⇅</span></th><th class="srt" onclick="sortBy('unk','who')">الموظف<span class="ar" data-t="unk" data-k="who">⇅</span></th><th class="srt" onclick="sortBy('unk','place')">المكان<span class="ar" data-t="unk" data-k="place">⇅</span></th><th class="srt" onclick="sortBy('unk','acc')">الدقة<span class="ar" data-t="unk" data-k="acc">⇅</span></th><th></th></tr></thead>
+      <tbody id="unk"><tr><td colspan="5" class="muted">جاري التحميل…</td></tr></tbody>
+    </table></div>
+  </div>
+
+  <!-- المواقع -->
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:6px">
+      <h2 style="margin:0">🏗️ المواقع المتسجلة (<span id="siteCount">0</span>)</h2>
+      <button class="btn sec noprint" id="addSiteBtn" onclick="newSite()" title="إضافة موقع من لينك جوجل مابس أو إحداثيات">➕ موقع جديد</button>
+    </div>
+    <div class="muted" style="margin-bottom:10px">العلاوة بتتسجل مع كل بصمة وقت ما تتعمل. لو غيّرت النسبة، البصمات القديمة بتفضل بنسبتها القديمة.</div>
+    <div class="msg" id="sitesMsg"></div>
+    <div class="tw scrollbox"><table>
+      <thead><tr><th class="srt" onclick="sortBy('sites','name')">الموقع<span class="ar" data-t="sites" data-k="name">⇅</span></th><th class="srt" onclick="sortBy('sites','radius')">نصف القطر<span class="ar" data-t="sites" data-k="radius">⇅</span></th><th class="srt" onclick="sortBy('sites','allow')">علاوة على الأجر %<span class="ar" data-t="sites" data-k="allow">⇅</span></th><th class="srt" onclick="sortBy('sites','st')">الحالة<span class="ar" data-t="sites" data-k="st">⇅</span></th><th class="srt" onclick="sortBy('sites','appr')">مصرح الموقع<span class="ar" data-t="sites" data-k="appr">⇅</span></th><th>على الخريطة</th><th></th></tr></thead>
+      <tbody id="sites"><tr><td colspan="7" class="muted">جاري التحميل…</td></tr></tbody>
+    </table></div>
+  </div>
+
+  </section>
+
+  <section class="tabp" data-tab="settings">
+  <!-- 3ب: إعدادات الشركة -->
+  <div class="card" id="setCard">
+    <div class="row" style="justify-content:space-between;margin-bottom:6px">
+      <h2 style="margin:0">⚙️ إعدادات الشركة</h2>
+    </div>
+    <div class="muted">الورديات والإجازة الأسبوعية والأقسام والحدود. أي تعديل بيتبعت لإيميل الشركة، ومش بيتحفظ غير لما صاحبه يوافق — وقبل الحفظ بتتاخد نسخة احتياطية. <b>التعديل بيسري على كل البيانات، بما فيها الأيام اللي فاتت</b> (التأخير والساعات والإضافي بيتعاد حسابهم).</div>
+    <div id="setPend"></div>
+    <div class="muted" id="setMeta" style="margin-top:6px"></div>
+    <div id="setBody"><p class="muted">جاري التحميل…</p></div>
+    <div class="row" style="margin-top:16px">
+      <button class="btn pri" id="setBtn" onclick="setSend()">📧 ابعت التعديل لإيميل الشركة</button>
+      <button class="btn sec" onclick="setUndo()">↩️ رجّع اللي اتغير</button>
+    </div>
+    <div class="msg" id="setMsg"></div>
+  </div>
+
+  <!-- المرحلة 8: شيت السجل + الأرشيف + مصرح الإدارة -->
+  <div class="card">
+    <h2>📊 شيت السجل</h2>
+    <div class="muted">بيفتح شيت السجل في تاب جديد: تاب لكل شهر، و«ملخص السنة»، وفلاتر على كل عمود. للعرض والتنزيل بس — مش للتعديل. بيتفتح بإيميل جوجل اللي في حسابك.</div>
+    <div class="msg" id="logMsg"></div>
+    <div style="margin-top:12px"><button class="btn pri" id="logBtn" onclick="openLog()">📊 افتح شيت السجل</button></div>
+  </div>
+
+  <div class="card">
+    <h2>🗄️ الأرشيف</h2>
+    <div class="muted">اختار تاريخ: كل البصمات اللي قبله (والطلبات اللي اتحسمت) بتتقص من الشيت لملف أرشيف منفصل في Drive (فولدر «أرشيف — <span class="coApp">الحضور</span>»). قبلها بتتعمل نسخة احتياطية كاملة. الترقيم مبيتغيرش، و«ملخص السنة» بيفضل يحسب الأيام اللي اتأرشفت. البصمات اللي اتأرشفت متتعدلش من الشاشة دي.</div>
+    <div class="row" style="margin-top:10px;align-items:flex-end">
+      <label>أرشف كل اللي قبل يوم<input type="date" id="arcDate"></label>
+      <button class="btn pri" id="arcBtn" onclick="archive()">🗄️ أرشفة</button>
+    </div>
+    <div class="msg" id="arcMsg"></div>
+    <div id="arcList" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card">
+    <h2>🏢 مصرح قسم الإدارة</h2>
+    <div class="muted">طلبات التصاريح لموظفين قسم «الإدارة» بتروح للمصرح ده بس أو للمتحكم — في أي موقع. لو اخترت «المتحكم بس»، محدش غيرك يوافق عليها.</div>
+    <div class="row" style="margin-top:10px">
+      <select id="admAppr" onchange="setAdmAppr(this)"></select>
+    </div>
+    <div class="msg" id="admMsg"></div>
+  </div>
+
+  <!-- المرحلة 7: تصفير واستعادة وحسابات -->
+  <div class="card">
+    <h2>🧹 تصفير البرنامج</h2>
+    <div class="muted">مفيش حاجة بتتمسح من هنا على طول: الطلب بيروح لإيميل الشركة وأول ما صاحبه يوافق، البرنامج بياخد نسخة كاملة في Google Drive وبعدين يمسح. حسابات المتحكمين وكلمات السر وموبايل المتحكم مبيتمسحوش.</div>
+    <div class="row" style="margin-top:12px">
+      <label>هتمسح إيه؟<select id="rsScope" onchange="rsScope()">
+        <option value="">— اختار —</option>
+        <option value="log">السجل والأرشيف والتصاريح</option>
+        <option value="sites">المواقع</option>
+        <option value="workers">الموظفين بأكوادهم</option>
+        <option value="all">كل حاجة (البرنامج كالجديد)</option>
+      </select></label>
+    </div>
+    <div id="rsNum" class="hide" style="margin-top:10px">
+      <div class="muted">ترقيم السجل بعد المسح:</div>
+      <label class="opt"><input type="radio" name="rsn" value="continue" checked> يكمل بعد آخر رقم (أأمن لما نربط ERPNext)</label>
+      <label class="opt"><input type="radio" name="rsn" value="restart"> يبدأ من 1 تاني</label>
+    </div>
+    <div id="rsNote" class="muted hide" style="margin-top:8px"></div>
+    <div style="margin-top:12px"><button class="btn danger" id="rsBtn" onclick="resetReq()">📧 ابعت طلب التصفير لإيميل الشركة</button></div>
+    <div class="msg" id="rsMsg"></div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:6px">
+      <h2 style="margin:0">♻️ استعادة نسخة احتياطية</h2>
+      <button class="btn sec" onclick="refresh(this, loadBackups)">📂 عرض النسخ</button>
+    </div>
+    <div class="muted">النسخ دي بتتاخد لوحدها قبل أي تصفير أو استعادة (فولدر «نسخ احتياطية — <span class="coApp">الحضور</span>» في Google Drive). كل نسخة فيها الموظفين والمواقع والسجل والتصاريح وأرشيف السجل وأرشيف التصاريح. الاستعادة بتحط بيانات النسخة مكان البيانات الحالية (والأرشيف معاها)، وبتاخد نسخة من الوضع الحالي قبلها. الاستعادة ومسح أي نسخة محتاجين موافقة إيميل الشركة.</div>
+    <div class="tw scrollbox" style="margin-top:10px"><table>
+      <thead><tr><th>الوقت</th><th>النسخة</th><th>طلبها</th><th></th></tr></thead>
+      <tbody id="bks"><tr><td colspan="4" class="muted">دوس «عرض النسخ»</td></tr></tbody>
+    </table></div>
+    <div class="msg" id="bkMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>👥 حسابات المتحكمين</h2>
+    <div class="muted">كل متحكم بيدخل باسم مستخدم وكلمة سر خاصين بيه (من «طلب انضمام» في صفحة الدخول). صاحب إيميل الشركة بيوافق على الطلبات، ويقدر يوقف أي متحكم من صفحة إدارة المتحكمين — لينكها في كل إيميل، أو ابعته دلوقتي:</div>
+    <div class="row" id="myEmRow" style="margin-top:12px">
+      <label>📧 إيميل جوجل بتاعك (بيتفتحلك بيه السجل على Drive)<input id="myEmail" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" dir="ltr" placeholder="name@gmail.com" onkeydown="if(event.key==='Enter')saveMyEmail()"></label>
+      <button class="btn sec" onclick="saveMyEmail()">💾 حفظ</button>
+    </div>
+    <div class="msg" id="emMsg"></div>
+    <div style="margin-top:12px"><button class="btn sec" onclick="ownerLink(this)">📧 ابعت لينك إدارة المتحكمين لإيميل الشركة</button></div>
+    <div class="msg" id="ownMsg"></div>
+  </div>
+  </section>
+
+  <!-- المرحلة 2: النهارده -->
+  <section class="tabp" data-tab="dash">
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <h2 style="margin:0" id="dsTitle">📊 النهارده</h2>
+    </div>
+    <div class="kpis" id="kpis"><div class="muted">جاري التحميل…</div></div>
+    <h2 style="margin:20px 0 4px">حضور آخر 7 أيام</h2>
+    <div class="wk" id="wk"></div>
+  </div>
+  <div class="card" id="lateCard">
+    <details class="dl" id="dlLate"><summary><span class="ar2">◂</span> ⏰ المتأخرين النهارده <span id="lateH"></span> <span class="n2" id="dlLateN">–</span></summary><div id="lateList"></div></details>
+    <details class="dl" id="dlAbs"><summary><span class="ar2">◂</span> ❌ الغايبين النهارده <span class="n2" id="dlAbsN">–</span></summary><div id="absList"></div></details>
+    <details class="dl" id="dlRest"><summary><span class="ar2">◂</span> 🌴 في راحة النهارده <span class="n2" id="dlRestN">–</span></summary><div id="restList"></div></details>
+  </div>
+  </section>
+
+  <!-- المرحلة 2: تقرير الشهر للمرتبات -->
+  <section class="tabp" data-tab="report">
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:6px">
+      <h2 style="margin:0">💰 تقرير الشهر <span class="muted" id="rpM"></span></h2>
+      <div class="row noprint">
+        <label>الشهر<input type="month" id="rpMonth" onchange="loadReport()" style="min-width:0"></label>
+        <button class="btn pri" onclick="csvReport()">⬇️ تنزيل Excel</button>
+        <button class="btn sec" onclick="printReport()">🖨️ طباعة / PDF</button>
+      </div>
+    </div>
+    <div class="hint" id="rpInfo" style="margin:8px 0"></div>
+    <div class="msg" id="rpMsg"></div>
+    <div class="tw scrollbox"><table>
+      <thead><tr><th class="srt" onclick="sortBy('report','code')">الكود<span class="ar" data-t="report" data-k="code">⇅</span></th><th class="srt" onclick="sortBy('report','name')">الاسم<span class="ar" data-t="report" data-k="name">⇅</span></th><th class="srt" onclick="sortBy('report','dept')">القسم<span class="ar" data-t="report" data-k="dept">⇅</span></th><th class="srt shcol hide" onclick="sortBy('report','shift')">الوردية<span class="ar" data-t="report" data-k="shift">⇅</span></th><th class="srt" onclick="sortBy('report','days')">أيام الحضور<span class="ar" data-t="report" data-k="days">⇅</span></th><th class="srt" onclick="sortBy('report','absent')">غياب<span class="ar" data-t="report" data-k="absent">⇅</span></th><th class="srt" onclick="sortBy('report','rest')">راحة بتصريح<span class="ar" data-t="report" data-k="rest">⇅</span></th><th class="srt" onclick="sortBy('report','late_n')">مرات التأخير<span class="ar" data-t="report" data-k="late_n">⇅</span></th><th class="srt" onclick="sortBy('report','late_min')">دقايق التأخير<span class="ar" data-t="report" data-k="late_min">⇅</span></th><th class="srt" onclick="sortBy('report','late_perm')">منها بتصريح<span class="ar" data-t="report" data-k="late_perm">⇅</span></th><th class="srt" onclick="sortBy('report','hrs')">الساعات<span class="ar" data-t="report" data-k="hrs">⇅</span></th><th class="srt" onclick="sortBy('report','ot')">الإضافي<span class="ar" data-t="report" data-k="ot">⇅</span></th><th class="srt" onclick="sortBy('report','offwork')">شغل جمعة أو إجازة أو راحة<span class="ar" data-t="report" data-k="offwork">⇅</span></th><th class="srt" onclick="sortBy('report','brk')">ساعة الراحة اتشغلت<span class="ar" data-t="report" data-k="brk">⇅</span></th><th class="srt" onclick="sortBy('report','alw')">علاوة المواقع (مجموع % الأيام)<span class="ar" data-t="report" data-k="alw">⇅</span></th></tr></thead>
+      <tbody id="rep"><tr><td colspan="14" class="muted">جاري التحميل…</td></tr></tbody>
+    </table></div>
+  </div>
+  </section>
+
+  <!-- المرحلة 9: الحضور اليومي -->
+  <section class="tabp" data-tab="daily">
+  <div class="card">
+    <div class="row noprint" style="justify-content:space-between;margin-bottom:6px">
+      <h2 style="margin:0">🗓️ الحضور اليومي</h2>
+      <div class="row">
+        <label>اليوم<span class="dwrap"><input type="date" id="dDate" onchange="FROM_CAL=false;loadDaily()" style="min-width:0"><button type="button" class="dx" id="dX" onclick="dailyClear()" title="رجوع للتقويم (أو للنهارده لو انت على يوم تاني)">✕</button></span></label>
+        <label class="opt"><input type="checkbox" id="dAbs" onchange="loadDaily()"> اعرض اللي مبصموش</label>
+        <button class="btn pri" onclick="printDaily()">🖨️ طباعة</button>
+      </div>
+    </div>
+    <h2 id="dTitle" style="margin:4px 0 6px"></h2>
+    <div class="legend"><span><i style="background:#fdecec"></i>مكان مش متسجل</span><span><i style="background:#fff3b0"></i>تصريح مستني أو مرفوض</span><span><i style="background:#000"></i>إجازة رسمية</span><span><i style="background:#dbeafe"></i>يوم راحة أو جمعة</span></div>
+    <div class="msg" id="dMsg"></div>
+    <div class="tw scrollbox"><table>
+      <thead><tr><th class="srt" onclick="sortBy('daily','n')">م<span class="ar" data-t="daily" data-k="n">⇅</span></th><th class="srt" onclick="sortBy('daily','code')">الكود<span class="ar" data-t="daily" data-k="code">⇅</span></th><th class="srt" onclick="sortBy('daily','name')">الاسم<span class="ar" data-t="daily" data-k="name">⇅</span></th><th class="srt" onclick="sortBy('daily','site')">الموقع<span class="ar" data-t="daily" data-k="site">⇅</span></th><th class="srt" onclick="sortBy('daily','dept')">القسم<span class="ar" data-t="daily" data-k="dept">⇅</span></th><th class="srt shcol hide" onclick="sortBy('daily','shift')">الوردية<span class="ar" data-t="daily" data-k="shift">⇅</span></th><th class="srt" onclick="sortBy('daily','in')">الحضور<span class="ar" data-t="daily" data-k="in">⇅</span></th><th class="srt" onclick="sortBy('daily','out')">الانصراف<span class="ar" data-t="daily" data-k="out">⇅</span></th></tr></thead>
+      <tbody id="daily"><tr><td colspan="7" class="muted">اختار اليوم</td></tr></tbody>
+    </table></div>
+  </div>
+  </section>
+
+  <!-- 3ب: تقويم السنة -->
+  <section class="tabp" data-tab="cal">
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <h2 style="margin:0">📆 تقويم السنة</h2>
+      <div class="cyear"><button class="btn sec" onclick="calGo(-1)" title="السنة اللي فاتت">▶</button><b id="calY">—</b><button class="btn sec" onclick="calGo(1)" title="السنة الجاية">◀</button><button class="btn sec sm" onclick="calGo(0)">السنة دي</button></div>
+    </div>
+    <div class="cleg"><span><i class="c-off"></i>إجازة أسبوعية</span><span><i class="c-hol"></i>إجازة رسمية</span><span><i class="c-today"></i>النهارده</span><span class="muted">دوس على أي يوم يفتحلك «الحضور اليومي» بتاعه</span></div>
+    <div class="cgrid" id="calGrid"><p class="muted">جاري التحميل…</p></div>
+    <div class="hint" id="calSum" style="margin-top:12px"></div>
+  </div>
+  </section>
+
+  <!-- المرحلة 9: الإجازات والأعياد الرسمية -->
+  <section class="tabp" data-tab="hols">
+  <div class="card">
+    <h2>🎉 الإجازات والأعياد الرسمية</h2>
+    <div class="muted">أي بصمة في يوم إجازة رسمية بيتكتب جنبها «إجازة رسمية» وبتتلون أسود والوقت أبيض. الحضور فيها محتاج تصريح (والطلب المستني مبيوقفش الموظف)، والانصراف حر لحد 8 م. الجدول محفوظ طول السنة.</div>
+    <button class="btn sec foldbtn" onclick="$('holForm').classList.toggle('open')">➕ إضافة إجازة أو عيد</button>
+    <div class="row foldr" id="holForm" style="margin-top:12px">
+      <label>اسم الإجازة أو العيد<input id="hName" placeholder="مثلاً: عيد الفطر" onkeydown="if(event.key==='Enter')saveHol()"></label>
+      <label>من يوم<input type="date" id="hFrom" style="min-width:0"></label>
+      <label>لحد يوم (لو أكتر من يوم)<input type="date" id="hTo" style="min-width:0"></label>
+      <button class="btn pri" id="hSave" onclick="saveHol()">➕ إضافة</button>
+      <button class="btn sec hide" id="hCancel" onclick="resetHol()">إلغاء التعديل</button>
+    </div>
+    <div class="msg" id="hMsg"></div>
+    <div class="tw scrollbox" style="margin-top:12px"><table>
+      <thead><tr><th>الإجازة أو العيد</th><th>من يوم</th><th>لحد يوم</th><th>أيام</th><th></th></tr></thead>
+      <tbody id="hols"><tr><td colspan="5" class="muted">جاري التحميل…</td></tr></tbody>
+    </table></div>
+  </div>
+  </section>
+
+  <!-- المرحلة 9: السجل جوه الصفحة (عرض وتنزيل بس) -->
+  <section class="tabp" data-tab="logv">
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:6px">
+      <h2 style="margin:0">📒 السجل (<span id="lvCount">0</span>)</h2>
+      <div class="row">
+        <label>الشهر<input type="month" id="lvMonth" onchange="loadLogv()" style="min-width:0"></label>
+        <label>الموظف<select id="lvWorker" onchange="loadLogv()"><option value="">كل الموظفين</option></select></label>
+        <input class="search" id="lvQ" placeholder="🔍 بحث" oninput="renderLogv()">
+        <button class="btn pri" onclick="csvLogv()">⬇️ تنزيل (Excel)</button>
+      </div>
+    </div>
+    <div class="muted">للعرض والتنزيل بس — التعديل والإلغاء من تاب «✍️ البصمات». الوقت هنا وقت البصمة نفسها زي تابات الشهور في الشيت.</div>
+    <div class="legend"><span><i style="background:#fdecec"></i>مكان مش متسجل</span><span><i style="background:#000"></i>إجازة رسمية</span><span><i style="background:#dbeafe"></i>يوم راحة أو جمعة</span><span><i style="background:#eef1f5"></i>ملغية / سطر إلغاء</span></div>
+    <div class="msg" id="lvMsg"></div>
+    <div class="tw scrollbox"><table class="mc">
+      <thead><tr><th class="srt" onclick="sortBy('logv','id')">رقم<span class="ar" data-t="logv" data-k="id">⇅</span></th><th class="srt" onclick="sortBy('logv','time')">الوقت<span class="ar" data-t="logv" data-k="time">⇅</span></th><th class="srt" onclick="sortBy('logv','who')">الموظف<span class="ar" data-t="logv" data-k="who">⇅</span></th><th class="srt" onclick="sortBy('logv','type')">النوع<span class="ar" data-t="logv" data-k="type">⇅</span></th><th class="srt" onclick="sortBy('logv','site')">الموقع<span class="ar" data-t="logv" data-k="site">⇅</span></th><th class="srt" onclick="sortBy('logv','dept')">القسم<span class="ar" data-t="logv" data-k="dept">⇅</span></th><th class="srt" onclick="sortBy('logv','hrs')">ساعات<span class="ar" data-t="logv" data-k="hrs">⇅</span></th><th class="srt" onclick="sortBy('logv','ot')">إضافي<span class="ar" data-t="logv" data-k="ot">⇅</span></th><th class="srt" onclick="sortBy('logv','notes')">ملاحظات<span class="ar" data-t="logv" data-k="notes">⇅</span></th></tr></thead>
+      <tbody id="logv"><tr><td colspan="9" class="muted">جاري التحميل…</td></tr></tbody>
+    </table></div>
+  </div>
+  </section>
+</div>
+
+<div class="ishby" style="text-align:center;font-size:11px;color:#9aa3af;padding:8px 0 12px">بواسطة إشراقة</div>
+<script>
+var PRINT_TABS = null;   // 3ب: بيتملي تحت (طباعة التابات)
+
+var API = ISH.exec;   // إشراقة: لينك سيرفر العميل من config.js
+var S = null, ME = null, workers = [], current = null;
+
+/* الهوية: اسم الشركة من السيرفر (الافتراضي من config.js) — بيتحفظ علشان الصفحة تفتح بالاسم على طول */
+var CO = (function(){ try { var c = JSON.parse(localStorage.getItem(KP + 'co') || 'null'); if (c && c.name) return c; } catch (e) {} return { name: ISH.name || 'شركتك', title: ISH.title || ISH.name || 'شركتك' }; })();
+function coApp(){ return 'حضور ' + CO.name; }
+function coApply(){
+  document.title = 'المتحكم — ' + coApp();
+  var m = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (m) m.setAttribute('content', 'متحكم ' + CO.name);
+  [].forEach.call(document.querySelectorAll('.coApp'), function(e){ e.textContent = coApp(); });
+  [].forEach.call(document.querySelectorAll('.coTitle'), function(e){ e.textContent = CO.title || CO.name; });
+  document.body.dataset.co = coApp();
+}
+function coLoad(){
+  post({ action: 'co_info' }).then(function(r){
+    if (!r || !r.ok || !r.name) return;
+    CO = { name: r.name, title: r.title || r.name }; try { localStorage.setItem(KP + 'co', JSON.stringify(CO)); } catch (e) {}
+    coApply();
+  }).catch(function(){});
+}
+
+function $(i){ return document.getElementById(i); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
+function msg(id, text, ok){ var m = $(id); m.textContent = text || ''; m.className = 'msg' + (text ? (ok ? ' ok' : ' err') : ''); }
+function getS(){ try { return sessionStorage.getItem(KP + 's') || localStorage.getItem(KP + 's'); } catch (e) { return null; } }
+function saveS(s, remember){ try { sessionStorage.setItem(KP + 's', s); if (remember) localStorage.setItem(KP + 's', s); else localStorage.removeItem(KP + 's'); } catch (e) {} }
+function clearS(){ try { sessionStorage.removeItem(KP + 's'); localStorage.removeItem(KP + 's'); localStorage.removeItem(KP + 'k'); sessionStorage.removeItem(KP + 'k'); sessionStorage.removeItem(KP + 'me'); localStorage.removeItem(KP + 'me'); } catch (e) {} }
+function saveMe(){ try { var v = JSON.stringify(ME); sessionStorage.setItem(KP + 'me', v); if (localStorage.getItem(KP + 's')) localStorage.setItem(KP + 'me', v); } catch (e) {} }
+function getMe(){ try { return JSON.parse(sessionStorage.getItem(KP + 'me') || localStorage.getItem(KP + 'me') || 'null'); } catch (e) { return null; } }
+
+function post(body){
+  return fetch(API, { method: 'POST', credentials: 'omit', redirect: 'follow',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+    .then(function(r){ return r.json(); })
+    .then(function(r){ if (r && r.lic) licShow(r.lic); return r; });
+}
+/* إشراقة: شريط حالة الاشتراك (تجربة / انتهى / متوقف) */
+function licDmy(d){ return d ? d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4) : ''; }
+function licShow(l){
+  var b = $('licBar'); if (!b || !l) return;
+  var t = '', cls = 'licbar';
+  var ct = l.contact ? ' للتواصل مع إشراقة: ' + l.contact : '';
+  if (l.mode === 'locked') { t = '🔒 الاشتراك في نظام الحضور متوقف. البيانات محفوظة.' + ct; cls += ' bad'; }
+  else if (l.mode === 'expired') { t = '⏳ الاشتراك انتهى يوم ' + licDmy(l.end) + '. البصمات لسه بتتسجل عادي، بس السجلات بعد التاريخ ده مستخبية لحد التجديد.' + ct; cls += ' bad'; }
+  else if (l.mode === 'ok' && l.trial) { t = '🎁 نسخة تجريبية لحد ' + licDmy(l.end) + (l.limit ? ' — الموظفين ' + (l.used >= 0 ? l.used : '') + ' من ' + l.limit : '') + '.' + ct; }
+  b.textContent = t; b.className = cls + (t ? '' : ' hide');
+}
+function api(body){
+  body.s = S;
+  return post(body).then(function(r){
+    if (r && r.auth === false) { if (r.revoked) showRevoked(); else { logout(); msg('loginMsg', r.error); } }
+    return r;
+  });
+}
+
+/* ---- المرحلة 7: الحسابات ---- */
+function showAuth(id){
+  ['fLogin', 'fJoin', 'fForgot'].forEach(function(f){ $(f).classList.toggle('hide', f !== id); });
+  ['loginMsg', 'jMsg', 'fMsg'].forEach(function(m){ msg(m, ''); });
+}
+function login(){
+  var u = $('lu').value.trim(), pw = $('pw').value;
+  if (!pw) { msg('loginMsg', 'اكتب كلمة السر'); return; }
+  $('loginBtn').disabled = true; msg('loginMsg', '');
+  post({ action: 'admin_login', u: u, p: pw }).then(function(r){
+    $('loginBtn').disabled = false;
+    if (!r.ok) { if (r.revoked) { showRevoked(); return; } msg('loginMsg', r.error || 'كلمة السر غلط'); return; }
+    S = r.s; saveS(r.s, $('remember').checked);
+    storeCred(r.u || u, pw, r.name); $('pw').value = '';
+    ME = { name: r.name, u: r.u || '', legacy: !!r.legacy, email: '' };
+    saveMe(); enter(); meRefresh();
+  }).catch(function(){ $('loginBtn').disabled = false; msg('loginMsg', 'مفيش نت'); });
+}
+/* حفظ اسم المستخدم وكلمة السر في مدير كلمات السر بتاع الموبايل (بيملاها بالبصمة بعد كده) */
+function storeCred(u, p, name){
+  try { if (u && p && window.PasswordCredential && navigator.credentials) navigator.credentials.store(new PasswordCredential({ id: u, password: p, name: name || u })).catch(function(){}); } catch (e) {}
+}
+function autoCred(){
+  try {
+    if (!window.PasswordCredential || !navigator.credentials) return;
+    navigator.credentials.get({ password: true, mediation: 'optional' }).then(function(c){
+      if (!c || !c.password || S) return;
+      $('lu').value = c.id; $('pw').value = c.password; login();
+    }).catch(function(){});
+  } catch (e) {}
+}
+function meRefresh(){
+  api({ action: 'admin_me' }).then(function(r){
+    if (!r || !r.ok) return;
+    ME = { name: r.name, u: r.u || '', legacy: !!r.legacy, email: r.email || '' }; saveMe(); showMe();
+  }).catch(function(){});
+}
+function showMe(){
+  $('who').textContent = '👤 ' + (ME ? ME.name : '');
+  $('chpwBtn').classList.toggle('hide', !ME || ME.legacy);
+  $('logBtn2').classList.toggle('hide', !ME);
+  $('myEmRow').classList.toggle('hide', !ME || ME.legacy);
+  if (ME && document.activeElement !== $('myEmail')) $('myEmail').value = ME.email || '';
+  var emX = false; try { emX = !!localStorage.getItem(KP + 'emhint'); } catch (e) {}
+  $('emHint').classList.toggle('hide', !ME || ME.legacy || !!ME.email || emX);
+}
+function join(){
+  var b = { action: 'admin_join', u: $('jU').value.trim(), p: $('jP').value, phone: $('jPhone').value.trim(), name: $('jName').value.trim(), email: $('jEmail').value.trim() };
+  if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(b.email)) { msg('jMsg', 'اكتب إيميل جوجل بتاعك صح (مثلاً name@gmail.com)'); $('jEmail').focus(); return; }
+  if (b.p !== $('jP2').value) { msg('jMsg', 'كلمتين السر مش زي بعض'); return; }
+  $('jBtn').disabled = true; msg('jMsg', 'جاري الإرسال…', true);
+  post(b).then(function(r){
+    $('jBtn').disabled = false;
+    if (!r.ok) { if (r.need_name) { $('jNameL').classList.remove('hide'); $('jName').focus(); } msg('jMsg', r.error); return; }
+    msg('jMsg', 'اتبعت الطلب ✔ باسم «' + r.name + '». أول ما صاحب إيميل الشركة يوافق، ادخل باسم المستخدم ' + b.u.toLowerCase() + ' وكلمة السر دي.', true);
+    $('lu').value = b.u.toLowerCase(); $('jP').value = ''; $('jP2').value = '';
+  }).catch(function(){ $('jBtn').disabled = false; msg('jMsg', 'مفيش نت'); });
+}
+function forgot(){
+  var b = { action: 'admin_forgot', u: $('fu').value.trim(), p: $('fP').value };
+  if (b.p !== $('fP2').value) { msg('fMsg', 'كلمتين السر مش زي بعض'); return; }
+  $('fBtn').disabled = true; msg('fMsg', 'جاري الإرسال…', true);
+  post(b).then(function(r){
+    $('fBtn').disabled = false;
+    if (!r.ok) { msg('fMsg', r.error); return; }
+    msg('fMsg', 'اتبعت الطلب ✔ — أول ما صاحب إيميل الشركة يوافق، ادخل بكلمة السر الجديدة.', true);
+    $('lu').value = b.u.toLowerCase(); $('fP').value = ''; $('fP2').value = '';
+  }).catch(function(){ $('fBtn').disabled = false; msg('fMsg', 'مفيش نت'); });
+}
+function showRevoked(){
+  clearS(); S = null; ME = null; document.body.classList.remove('in');
+  ['app', 'login', 'logout', 'who', 'chpwBtn', 'chpw', 'logBtn2'].forEach(function(i){ $(i).classList.add('hide'); });
+  $('revoked').classList.remove('hide');
+}
+function backToLogin(){ $('revoked').classList.add('hide'); $('login').classList.remove('hide'); showAuth('fLogin'); }
+function openChpw(){ $('cU').value = ME && ME.u || ''; $('chpw').classList.remove('hide'); $('cOld').focus(); msg('cMsg', ''); }
+function closeChpw(){ $('chpw').classList.add('hide'); ['cOld', 'cNew', 'cNew2'].forEach(function(i){ $(i).value = ''; }); }
+function chpw(){
+  if ($('cNew').value !== $('cNew2').value) { msg('cMsg', 'كلمتين السر الجداد مش زي بعض'); return; }
+  api({ action: 'admin_chpw', old: $('cOld').value, p: $('cNew').value }).then(function(r){
+    if (!r.ok) { msg('cMsg', r.error); return; }
+    S = r.s; saveS(r.s, !!localStorage.getItem(KP + 's'));
+    msg('cMsg', 'اتغيرت ✔ — الأجهزة التانية اللي كانت داخلة هتطلب الدخول تاني', true);
+    setTimeout(closeChpw, 2500);
+  }).catch(function(){ msg('cMsg', 'مفيش نت'); });
+}
+function enter(){
+  $('login').classList.add('hide'); $('revoked').classList.add('hide'); $('mail').classList.add('hide'); $('app').classList.remove('hide'); $('logout').classList.remove('hide');
+  $('who').classList.remove('hide'); document.body.classList.add('in'); showMe(); instShow();
+  initPunches(); load(); loadSites(); loadPunches(); loadReqs();
+  initTabs();   // المرحلة 9
+  if (CUR_TAB !== 'report') setTimeout(function(){ loadReport(true); }, 4000);   // المرحلة 2: التاب اليومي في الشيت بيتحدّث مع فتح الصفحة
+}
+function logout(){
+  clearS(); S = null; ME = null; document.body.classList.remove('in'); $('hmenu').classList.remove('open');
+  try { if (navigator.credentials && navigator.credentials.preventSilentAccess) navigator.credentials.preventSilentAccess(); } catch (e) {}
+  ['app', 'logout', 'who', 'chpwBtn', 'chpw', 'logBtn2'].forEach(function(i){ $(i).classList.add('hide'); });
+  $('login').classList.remove('hide'); showAuth('fLogin');
+}
+function rsScope(){
+  var v = $('rsScope').value;
+  $('rsNum').classList.toggle('hide', v !== 'log' && v !== 'all');
+  var n = { workers: 'أكواد الموظفين الجداد هتبدأ من E-001. لو السجل فاضل، فيه بصمات قديمة بنفس الأكواد لموظفين قدام.',
+            all: 'أكواد الموظفين الجداد هتبدأ من E-001.', sites: 'البصمات القديمة بتفضل باسم الموقع زي ما هي.' }[v] || '';
+  $('rsNote').textContent = n; $('rsNote').classList.toggle('hide', !n);
+}
+function resetReq(ok){
+  var scope = $('rsScope').value;
+  if (!scope) { msg('rsMsg', 'اختار هتمسح إيه'); return; }
+  var rn = document.querySelector('input[name="rsn"]:checked').value;
+  var txt = $('rsScope').options[$('rsScope').selectedIndex].text;
+  if (ok !== true) { uiConfirm('هيتبعت طلب لإيميل الشركة لمسح: ' + txt + '. مفيش حاجة هتتمسح غير بعد موافقته. تبعت؟').then(function(y){ if (y) resetReq(true); }); return; }
+  $('rsBtn').disabled = true; msg('rsMsg', 'جاري الإرسال…', true);
+  api({ action: 'admin_reset_req', scope: scope, renumber: rn }).then(function(r){
+    $('rsBtn').disabled = false;
+    if (!r.ok) { msg('rsMsg', r.error); return; }
+    msg('rsMsg', 'اتبعت طلب التصفير لإيميل الشركة ✔ — هيتنفّذ أول ما يوافق (اللينك صالح 3 أيام). بعد الموافقة اعمل 🔄 تحديث.', true);
+  }).catch(function(){ $('rsBtn').disabled = false; msg('rsMsg', 'مفيش نت'); });
+}
+var backups = [];
+function loadBackups(){
+  return api({ action: 'admin_backups' }).then(function(r){
+    if (!r.ok) { msg('bkMsg', r.error); return; }
+    backups = r.rows || [];
+    $('bks').innerHTML = backups.length ? backups.map(function(b, i){
+      return '<tr><td class="nw">' + esc(b.when) + '</td><td>' + esc(b.kind || b.name) + '</td><td class="nw">' + esc(b.by) + '</td>' +
+        '<td class="nw"><div class="acts"><button class="btn sec sm" onclick="restoreReq(' + i + ')">♻️ استعادة</button><button class="btn sec sm" onclick="delbkReq(' + i + ')">🗑️ مسح</button></div></td></tr>';
+    }).join('') : '<tr><td colspan="4" class="muted">لسه مفيش نسخ احتياطية</td></tr>';
+  }).catch(function(){ msg('bkMsg', 'مفيش نت'); });
+}
+function restoreReq(i, ok){
+  var b = backups[i]; if (!b) return;
+  if (ok !== true) { uiConfirm('هيتبعت طلب لإيميل الشركة لاستعادة نسخة ' + b.when + '. البيانات الحالية هتتشال وتتحط بيانات النسخة (وبتتاخد نسخة من الحالي قبلها). تبعت؟').then(function(y){ if (y) restoreReq(i, true); }); return; }
+  msg('bkMsg', 'جاري الإرسال…', true);
+  api({ action: 'admin_restore_req', id: b.id }).then(function(r){
+    if (!r.ok) { msg('bkMsg', r.error); return; }
+    msg('bkMsg', 'اتبعت طلب الاستعادة لإيميل الشركة ✔ — هيتنفّذ أول ما يوافق. بعدها اعمل 🔄 تحديث.', true);
+  }).catch(function(){ msg('bkMsg', 'مفيش نت'); });
+}
+function delbkReq(i, ok){
+  var b = backups[i]; if (!b) return;
+  if (ok !== true) { uiConfirm('هيتبعت طلب لإيميل الشركة لمسح نسخة ' + b.when + ' (' + (b.kind || b.name) + '). النسخة مش هتتمسح غير بعد موافقته. تبعت؟').then(function(y){ if (y) delbkReq(i, true); }); return; }
+  msg('bkMsg', 'جاري الإرسال…', true);
+  api({ action: 'admin_delbk_req', id: b.id }).then(function(r){
+    if (!r.ok) { msg('bkMsg', r.error); return; }
+    msg('bkMsg', 'اتبعت طلب مسح النسخة لإيميل الشركة ✔ — هتتمسح أول ما يوافق. بعدها دوس «عرض النسخ».', true);
+  }).catch(function(){ msg('bkMsg', 'مفيش نت'); });
+}
+function ownerLink(btn){
+  btn.disabled = true;
+  api({ action: 'admin_owner_link' }).then(function(r){
+    btn.disabled = false;
+    msg('ownMsg', r.ok ? 'اتبعت اللينك لإيميل الشركة ✔' : r.error, r.ok);
+  }).catch(function(){ btn.disabled = false; msg('ownMsg', 'مفيش نت'); });
+}
+
+function saveMyEmail(){
+  var e = $('myEmail').value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(e)) { msg('emMsg', 'اكتب إيميل جوجل صح (مثلاً name@gmail.com)'); return; }
+  api({ action: 'admin_set_email', email: e }).then(function(r){
+    if (!r.ok) { msg('emMsg', r.error); return; }
+    ME.email = r.email; saveMe(); $('emHint').classList.add('hide');
+    msg('emMsg', 'اتحفظ ✔ ' + r.email, true);
+  }).catch(function(){ msg('emMsg', 'مفيش نت'); });
+}
+
+function waText(w){
+  return 'السلام عليكم يا ' + w.name.split(' ')[0] + ' 👋\n' +
+         'ده تطبيق الحضور والانصراف بتاع شركة ' + CO.name + '.\n' +
+         '١- دوس على اللينك ده: ' + w.link + '\n' +
+         '٢- دوس «ثبّت تطبيق الحضور» وبعدين «تثبيت»\n' +
+         '٣- كل يوم افتح الأيقونة ودوس «حضور» لما توصل و«انصراف» لما تمشي ✅';
+}
+function waUrl(w){ return 'https://wa.me/' + (w.phone || '') + '?text=' + encodeURIComponent(waText(w)); }
+function copyMsg(w){
+  if (!w) return;
+  var t = waText(w);
+  (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){ alertOk('اتنسخت الرسالة ✔'); })
+    .catch(function(){ uiPrompt('📋 انسخ الرسالة', t, { area: true, ok: 'تمام' }); });
+}
+function alertOk(t){ msg('listMsg', t, true); setTimeout(function(){ msg('listMsg', ''); }, 2500); }
+
+function addWorker(){
+  var name = $('name').value.trim().replace(/\s+/g, ' ');
+  if (name.split(' ').length < 2) { msg('addMsg', 'اكتب اسم الموظف كامل (اتنين أو تلاتة أسماء)'); return; }
+  $('addBtn').disabled = true; msg('addMsg', ''); $('result').style.display = 'none';
+  api({ action: 'admin_add', name: name, phone: $('phone').value, code: $('code').value.trim() }).then(function(r){
+    $('addBtn').disabled = false;
+    if (!r.ok) { msg('addMsg', r.error); return; }
+    current = r.worker;
+    $('rName').textContent = r.worker.name; $('rCode').textContent = r.worker.code;
+    $('rLink').textContent = r.worker.link; $('rWa').href = waUrl(r.worker);
+    $('rWa').textContent = r.worker.phone ? '📲 ابعت على واتساب' : '📲 ابعت على واتساب (اختار الشخص)';
+    $('result').style.display = 'block';
+    $('name').value = ''; $('phone').value = ''; $('code').value = '';
+    load();
+  }).catch(function(){ $('addBtn').disabled = false; msg('addMsg', 'مفيش نت — جرّب تاني'); });
+}
+
+function load(){
+  loadArchives();
+  return api({ action: 'admin_list' }).then(function(r){
+    if (!r.ok) { msg('listMsg', r.error); return false; }
+    if (r.depts) DEPTS = r.depts;
+    if (r.shifts) SHIFTS = r.shifts;
+    if (r.rules) { $('rulesA').textContent = r.rules.a; $('rulesB').textContent = r.rules.b; }
+    ADM_APPR = r.admin_approver || ''; ADM_SET = r.admin_approver_set || '';
+    workers = r.workers; render(); fillWorkers(); if (sites.length) renderSites(); fillAdmAppr();
+    if (r.ctl_phone !== undefined && document.activeElement !== $('ctlPhone')) $('ctlPhone').value = r.ctl_phone ? '0' + String(r.ctl_phone).replace(/^20/, '') : '';
+  }).catch(function(){ msg('listMsg', 'مفيش نت — دوس تحديث'); return false; });
+}
+
+/* زرار التحديث: الأيقونة بتلف لحد ما البيانات توصل من جوجل */
+function refresh(btn, fn){
+  if (btn.disabled) return;
+  var label = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinning">🔄</span> جاري التحديث…';
+  Promise.resolve(fn()).then(function(v){
+    btn.disabled = false;
+    btn.innerHTML = v === false ? '⚠️ ماتحدّثش' : '✔ اتحدّث';
+    btn.classList.toggle('done', v !== false);
+    setTimeout(function(){ btn.innerHTML = label; btn.classList.remove('done'); }, 1500);
+  });
+}
+
+function render(){
+  applySort('workers');
+  var q = $('q').value.trim();
+  var list = workers.filter(function(w){ return !q || w.name.indexOf(q) >= 0 || w.code.toLowerCase().indexOf(q.toLowerCase()) >= 0; });
+  $('count').textContent = workers.filter(function(w){ return w.active; }).length;
+  if (!list.length) { $('tbody').innerHTML = '<tr><td colspan="9" class="muted">مفيش موظفين</td></tr>'; fit12(); return; }
+  $('tbody').innerHTML = list.map(function(w, i){
+    var idx = workers.indexOf(w);
+    var last = w.last ? '<span class="pill ' + (w.last.type === 'IN' ? 'in">حضور' : 'out">انصراف') + '</span> ' + esc(w.last.time) : '<span class="muted">لسه</span>';
+    return '<tr class="' + (w.active ? '' : 'stopped') + '">' +
+      '<td class="nw">' + esc(w.code) + '</td>' +
+      '<td class="nw">' + esc(w.name) + ' <button class="btn sec sm" onclick="rename(' + idx + ')" title="تعديل الاسم">✏️</button></td>' +
+      '<td class="nw" style="direction:ltr;text-align:right">' + (w.phone ? esc(w.phone) : '<span class="muted">—</span>') +
+        ' <button class="btn sec sm" onclick="editPhone(' + idx + ')">✏️</button></td>' +
+      '<td class="nw">' + last + '</td>' +
+      '<td class="nw">' + (w.active ? '<span class="pill in">شغال</span>' : '<span class="pill off">متوقف</span>') + '</td>' +
+      '<td class="nw" style="text-align:center"><input type="checkbox" class="chk" title="يقدر يوافق على التصاريح من تطبيقه"' + (w.approver ? ' checked' : '') + ' onchange="setAppr(' + idx + ', this)"></td>' +
+      '<td class="nw"><select class="dsel" onchange="setDept(' + idx + ', this)"><option value="">—</option>' +
+        (w.dept && DEPTS.indexOf(w.dept) < 0 ? '<option value="' + esc(w.dept) + '" selected>⚠️ ' + esc(w.dept) + ' (قديم — اختار الجديد)</option>' : '') +
+        DEPTS.map(function(d){ return '<option' + (w.dept === d ? ' selected' : '') + '>' + esc(d) + '</option>'; }).join('') + '</select>' + shiftSel(w, idx) + '</td>' +
+      '<td class="nw" style="text-align:center"><input type="checkbox" class="chk" title="البصمة بتتقبل من غير لوكيشن أو بره المواقع (المواعيد زي ما هي)"' + (w.noloc ? ' checked' : '') + ' onchange="setNoloc(' + idx + ', this)"></td>' +
+      '<td class="nw"><div class="acts">' +
+        (w.active ? '<a class="btn wa sm" target="_blank" rel="noopener" href="' + esc(waUrl(w)) + '">📲 ابعت</a>' +
+                    '<button class="btn sec sm" onclick="copyMsg(workers[' + idx + '])">📋 نسخ</button>' : '') +
+        (w.device ? '<button class="btn sec sm" onclick="resetDev(' + idx + ')" title="فك ربط الموبايل — لو الموظف غيّر موبايله">📵 فك الربط</button>' : '') +
+        '<button class="btn sec sm" onclick="toggle(' + idx + ')">' + (w.active ? '⛔ إيقاف' : '✅ تشغيل') + '</button>' +
+        (w.last ? '' : '<button class="btn sec sm" onclick="delWorker(' + idx + ')" title="مسح نهائي (للي ملهوش بصمات بس)">🗑️ مسح</button>') +
+      '</div></td></tr>';
+  }).join('');
+  fit12();
+}
+/* 13/12: كل جدول بيملا الشاشة لحد تحت، والزيادة بسكرول جوه الجدول (كان: الموظفين 12 صف والباقي 380 بكسل) */
+function fit12(){ fitBoxes(); }
+function fitBoxes(){
+  var vh = window.innerHeight || document.documentElement.clientHeight, bar = $('tabbar');
+  var barH = bar && bar.offsetHeight ? bar.offsetHeight : 0;
+  document.querySelectorAll('#app .scrollbox').forEach(function(b){
+    if (!b.offsetParent) return;                                   // في تاب مقفول
+    var top = b.getBoundingClientRect().top + (window.pageYOffset || 0);
+    var h = vh - top - 16;                                         // من مكانه لحد آخر الشاشة
+    if (h < vh * 0.6) h = vh - barH - 24;                          // تحت كلام كتير: يملا الشاشة لما تنزل له
+    b.style.maxHeight = Math.max(300, Math.round(h)) + 'px';
+  });
+}
+var FIT_T = null;
+function fitSoon(){ clearTimeout(FIT_T); FIT_T = setTimeout(fitBoxes, 60); }
+try { new MutationObserver(fitSoon).observe(document.getElementById('app'), { childList: true, subtree: true }); } catch (e) {}
+window.addEventListener('resize', function(){ fitSoon(); });
+
+function resetDev(i, ok){
+  var w = workers[i];
+  if (ok !== true) { uiConfirm('فك ربط موبايل ' + w.name + '؟\nأول موبايل يسجل بعد كده هيتربط بيه.').then(function(y){ if (y) resetDev(i, true); }); return; }
+  api({ action: 'admin_reset_device', code: w.code }).then(function(r){ if (r.ok) { alertOk('اتفك الربط ✔'); load(); } else msg('listMsg', r.error); });
+}
+function toggle(i, ok){
+  var w = workers[i];
+  if (ok !== true) { uiConfirm((w.active ? 'إيقاف ' : 'تشغيل ') + w.name + '؟' + (w.active ? '\nاللينك بتاعه هيبطل يشتغل، وسجله القديم هيفضل موجود.' : '')).then(function(y){ if (y) toggle(i, true); }); return; }
+  api({ action: 'admin_toggle', code: w.code, active: !w.active }).then(function(r){ if (r.ok) load(); else msg('listMsg', r.error); });
+}
+function rename(i, v){
+  var w = workers[i];
+  if (v === undefined) { uiPrompt('✏️ الاسم الصحيح لـ ' + w.code, w.name).then(function(t){ if (t !== null) rename(i, t); }); return; }
+  var n = v;
+  if (n === null) return;
+  n = n.trim().replace(/\s+/g, ' ');
+  if (!n || n === w.name) return;
+  api({ action: 'admin_rename', code: w.code, name: n }).then(function(r){ if (r.ok) { alertOk('اتعدل الاسم ✔'); load(); } else msg('listMsg', r.error); });
+}
+function delWorker(i, ok){
+  var w = workers[i];
+  if (ok !== true) { uiConfirm('مسح ' + w.name + ' (' + w.code + ') نهائي؟\nاللينك بتاعه هيبطل يشتغل ومش هيرجع.').then(function(y){ if (y) delWorker(i, true); }); return; }
+  api({ action: 'admin_delete', code: w.code }).then(function(r){ if (r.ok) { alertOk('اتمسح ✔'); load(); } else msg('listMsg', r.error); });
+}
+function editPhone(i, v){
+  var w = workers[i];
+  if (v === undefined) { uiPrompt('📱 رقم موبايل ' + w.name + ' (واتساب)', w.phone ? '0' + String(w.phone).replace(/^20/, '') : '', { type: 'tel' }).then(function(t){ if (t !== null) editPhone(i, t); }); return; }
+  var p = v;
+  if (p === null) return;
+  api({ action: 'admin_phone', code: w.code, phone: p }).then(function(r){ if (r.ok) load(); else msg('listMsg', r.error); });
+}
+
+/* ---- المواقع ---- */
+var unknown = [], sites = [];
+function mapUrl(lat, lng){ return 'https://www.google.com/maps?q=' + lat + ',' + lng; }
+function loadSites(){
+  return Promise.all([
+    api({ action: 'admin_unknown' }).then(function(r){ if (r.ok) { unknown = r.rows; renderUnknown(); } else { msg('siteMsg', r.error); return false; } }),
+    api({ action: 'admin_sites' }).then(function(r){ if (r.ok) { sites = r.sites; renderSites(); fillSites(); } else return false; })
+  ]).then(function(a){ return a.indexOf(false) >= 0 ? false : true; })
+    .catch(function(){ msg('siteMsg', 'مفيش نت — دوس تحديث'); return false; });
+}
+function renderUnknown(){
+  applySort('unk');
+  if (!unknown.length) { $('unk').innerHTML = '<tr><td colspan="5" class="muted">مفيش أماكن جديدة 👍</td></tr>'; return; }
+  $('unk').innerHTML = unknown.map(function(u, i){
+    var weak = Number(u.acc) > 50;
+    return '<tr><td class="nw" data-l="الوقت">' + esc(u.time) + '</td><td class="nw" data-l="الموظف">' + esc(u.name) + ' <span class="muted">(' + esc(u.code) + ')</span>' +
+        ' <span class="pill ' + (u.type === 'IN' ? 'in">حضور' : 'out">انصراف') + '</span></td>' +
+      '<td data-l="المكان"><div>' + (u.nogps ? '<span class="muted">📵 من غير لوكيشن</span>'
+                        : '<a href="' + mapUrl(u.lat, u.lng) + '" target="_blank" rel="noopener">🗺️ افتح على الخريطة</a>' +
+                          (u.site ? ' <span class="muted">— بعيد ' + esc(u.dist) + ' م عن ' + esc(u.site) + '</span>' : '')) +
+        (u.place ? '<br><span class="wplace">الموظف كتب: ' + esc(u.place) + '</span>' : '') + '</div></td>' +
+      '<td class="nw" data-l="الدقة">' + (u.acc ? esc(u.acc) + ' م' : '—') + (weak ? ' <span class="pill out">ضعيفة</span>' : '') + '</td>' +
+      '<td class="nw" id="unkA' + i + '"><div class="acts">' +
+        (u.nogps ? '' : '<button class="btn pri sm" onclick="makeSite(' + i + ')">اعتبره موقع</button>') +
+        '<button class="btn sec sm" onclick="assignOpen(' + i + ')" title="تسجيل البصمة دي على موقع متسجل">📌 ضمه لموقع</button>' +
+        '<button class="btn sec sm" onclick="unkHide(' + i + ')" title="يشيله من القايمة بس — البصمة بتفضل في السجل">✖ تجاهل</button></div></td></tr>';
+  }).join('');
+}
+function assignOpen(i){
+  var act = sites.filter(function(s){ return s.active; }).concat(sites.filter(function(s){ return !s.active; }));
+  if (!act.length) { msg('siteMsg', 'لسه مفيش مواقع متسجلة'); return; }
+  var u = unknown[i];
+  var sel = '<select id="unkS' + i + '" style="min-width:150px;padding:6px 8px;font-size:15px"><option value="">— اختار الموقع —</option>' +
+    act.map(function(s){ return '<option value="' + esc(s.name) + '"' + (u.site === s.name ? ' selected' : '') + '>' + esc(s.name) +
+      (s.allowance ? ' — علاوة ' + esc(s.allowance) + '%' : '') + (s.active ? '' : ' (منتهي)') + '</option>'; }).join('') + '</select>';
+  $('unkA' + i).innerHTML = '<div class="acts">' + sel + '<button class="btn pri sm" onclick="assignSave(' + i + ')">✔ سجّل</button>' +
+    '<button class="btn sec sm" onclick="renderUnknown()">✖</button></div>';
+}
+function assignSave(i){
+  var u = unknown[i], site = $('unkS' + i).value;
+  if (!site) { msg('siteMsg', 'اختار الموقع من القايمة'); return; }
+  var by = needBy('siteMsg'); if (!by) return;
+  msg('siteMsg', 'جاري الحفظ…', true);
+  api({ action: 'admin_unk_assign', by: by, id: u.id, site: site }).then(function(r){
+    if (!r.ok) { msg('siteMsg', r.error); return; }
+    msg('siteMsg', 'بصمة ' + u.name + ' اتسجلت على «' + site + '» ✔ — السطر الجديد رقم ' + r.id, true);
+    unknown.splice(i, 1); renderUnknown(); loadPunches();
+  }).catch(function(){ msg('siteMsg', 'مفيش نت — جرّب تاني'); });
+}
+function renderSites(){
+  applySort('sites');
+  $('siteCount').textContent = sites.filter(function(s){ return s.active; }).length;
+  if (!sites.length) { $('sites').innerHTML = '<tr><td colspan="7" class="muted">لسه مفيش مواقع</td></tr>'; return; }
+  var appr = workers.filter(function(w){ return w.approver && w.active; });
+  $('sites').innerHTML = sites.map(function(s, i){
+    return '<tr class="' + (s.active ? '' : 'stopped') + '"><td class="nw"><b>' + esc(s.name) + '</b> <button class="btn sec sm noprint" onclick="renameSite(' + i + ')" title="تعديل اسم الموقع">✏️</button></td><td class="nw"><input class="pct" id="rad' + i + '" type="number" min="10" max="5000" step="5" value="' + esc(s.radius) + '"' +
+        ' oninput="$(\'svr' + i + '\').classList.remove(\'hide\')" onkeydown="if(event.key===\'Enter\')saveRadius(' + i + ')"> م ' +
+        '<button class="btn pri sm hide" id="svr' + i + '" onclick="saveRadius(' + i + ')">💾 حفظ</button></td>' +
+      '<td class="nw"><input class="pct" id="pct' + i + '" type="number" min="0" max="200" step="0.5" value="' + esc(s.allowance || 0) + '"' +
+        ' oninput="$(\'sv' + i + '\').classList.remove(\'hide\')" onkeydown="if(event.key===\'Enter\')saveAllow(' + i + ')"> % ' +
+        '<button class="btn pri sm hide" id="sv' + i + '" onclick="saveAllow(' + i + ')">💾 حفظ</button></td>' +
+      '<td class="nw">' + (s.active ? '<span class="pill in">شغال</span>' : '<span class="pill off">منتهي</span>') + '</td>' +
+      '<td class="nw"><select onchange="setSiteAppr(' + i + ', this)" style="min-width:150px;padding:6px 8px;font-size:15px">' +
+        '<option value="">— المتحكم بس —</option>' + appr.map(function(w){ return '<option value="' + esc(w.code) + '"' + (s.approver === w.code ? ' selected' : '') + '>' + esc(w.name) + '</option>'; }).join('') +
+        (s.approver && !appr.some(function(w){ return w.code === s.approver; }) ? '<option value="' + esc(s.approver) + '" selected>⚠️ ' + esc(s.approver) + ' (مبقاش مسؤول — الطلبات للمتحكم)</option>' : '') +
+      '</select></td>' +
+      '<td class="nw"><a href="' + mapUrl(s.lat, s.lng) + '" target="_blank" rel="noopener">🗺️ افتح</a></td>' +
+      '<td class="nw"><div class="acts">' +
+        '<button class="btn sec sm" onclick="toggleSite(' + i + ')">' + (s.active ? '🏁 إنهاء الموقع' : '✅ تشغيل') + '</button>' +
+        '<button class="btn sec sm" onclick="delSite(' + i + ')" title="للمواقع اللي اتسجلت بالغلط بس">🗑️ حذف</button>' +
+      '</div></td></tr>';
+  }).join('');
+}
+function saveRadius(i){
+  var s = sites[i], n = Number($('rad' + i).value);
+  if (!isFinite(n) || n < 10 || n > 5000) { msg('sitesMsg', 'نصف القطر لازم يكون من 10 لـ 5000 متر'); return; }
+  $('svr' + i).disabled = true; msg('sitesMsg', 'جاري الحفظ وإعادة حساب البصمات…', true);
+  api({ action: 'admin_site_radius', name: s.name, radius: n }).then(function(r){
+    $('svr' + i).disabled = false;
+    if (!r.ok) { msg('sitesMsg', r.error); return; }
+    s.radius = r.radius; $('svr' + i).classList.add('hide');
+    msg('sitesMsg', 'نصف قطر «' + s.name + '» بقى ' + r.radius + ' م ✔ — واتعاد حساب ' + r.updated + ' بصمة', true);
+    setTimeout(function(){ msg('sitesMsg', ''); }, 4000);
+    loadSites(); loadPunches();
+  }).catch(function(){ $('svr' + i).disabled = false; msg('sitesMsg', 'مفيش نت — جرّب تاني'); });
+}
+function saveAllow(i){
+  var s = sites[i], v = $('pct' + i).value.trim();
+  if (v === '') v = '0';
+  var n = Number(v);
+  if (!isFinite(n) || n < 0 || n > 200) { msg('sitesMsg', 'نسبة العلاوة لازم تكون رقم من 0 لـ 200'); return; }
+  $('sv' + i).disabled = true;
+  api({ action: 'admin_site_allowance', name: s.name, allowance: n }).then(function(r){
+    $('sv' + i).disabled = false;
+    if (!r.ok) { msg('sitesMsg', r.error); return; }
+    s.allowance = r.allowance; $('sv' + i).classList.add('hide');
+    msg('sitesMsg', 'علاوة «' + s.name + '» بقت ' + r.allowance + '% ✔ (للبصمات الجديدة)', true);
+    setTimeout(function(){ msg('sitesMsg', ''); }, 3000);
+  }).catch(function(){ $('sv' + i).disabled = false; msg('sitesMsg', 'مفيش نت — جرّب تاني'); });
+}
+function toggleSite(i, ok){
+  var s = sites[i];
+  var q = s.active ? 'إنهاء موقع «' + s.name + '»؟\nالبصمات القديمة هتفضل باسمه، والبصمات الجديدة مش هتتقارن بيه.'
+                   : 'تشغيل موقع «' + s.name + '» تاني؟';
+  if (ok !== true) { uiConfirm(q).then(function(y){ if (y) toggleSite(i, true); }); return; }
+  api({ action: 'admin_site_toggle', name: s.name, active: !s.active }).then(function(r){ if (r.ok) loadSites(); else msg('siteMsg', r.error); });
+}
+function makeSite(i, vals){
+  var u = unknown[i];
+  if (!vals) {
+    ask({ title: '📍 اعتبره موقع', msg: Number(u.acc) > 50 ? '⚠️ دقة البصمة دي ' + u.acc + ' متر (ضعيفة) — المكان ممكن يبقى مش مظبوط.' : '',
+          fields: [{ k: 'name', label: 'اسم الموقع', value: u.place || '', ph: 'مثلاً: مستشفى المعادي', min: 2 },
+                   { k: 'rad', label: 'نصف القطر (متر) — المسافة المسموح بيها حوالين الموقع', value: '300', type: 'number' },
+                   { k: 'allow', label: 'علاوة على الأجر % (0 لو مفيش)', value: '0', type: 'number' }],
+          ok: '✔ إضافة الموقع' }).then(function(v){ if (v) makeSite(i, v); });
+    return;
+  }
+  var name = vals.name, rad = vals.rad, allow = vals.allow;
+  if (!name || !name.trim()) return;
+  msg('siteMsg', 'جاري الحفظ…', true);
+  api({ action: 'admin_add_site', name: name.trim(), radius: Number(rad) || 300, allowance: allow, lat: u.lat, lng: u.lng }).then(function(r){
+    if (!r.ok) { msg('siteMsg', r.error); return; }
+    msg('siteMsg', 'اتضاف الموقع «' + name.trim() + '» ✔ — واتحدّث ' + r.updated + ' بصمة في السجل', true);
+    loadSites(); load();
+  });
+}
+/* ---- موقع جديد من لينك جوجل مابس (أو إحداثيات) — لو حصل خطأ المربع بيفتح تاني باللي اتكتب ---- */
+function newSite(v, err){
+  v = v || {};
+  ask({ title: '➕ موقع جديد', msg: 'من جوجل مابس: افتح المكان ← «مشاركة» ← «نسخ الرابط»، والزقه هنا. أو اكتب الإحداثيات (مثلاً 30.05, 31.23).', err: err || '',
+        fields: [{ k: 'link', label: 'لينك جوجل مابس أو الإحداثيات', value: v.link || '', ph: 'https://maps.app.goo.gl/…', min: 5 },
+                 { k: 'name', label: 'اسم الموقع', value: v.name || '', ph: 'مثلاً: مستشفى المعادي', min: 2 },
+                 { k: 'rad', label: 'نصف القطر (متر) — المسافة المسموح بيها حوالين الموقع', value: v.rad || '300', type: 'number' },
+                 { k: 'allow', label: 'علاوة على الأجر % (0 لو مفيش)', value: v.allow || '0', type: 'number' }],
+        ok: 'التالي ←' }).then(function(x){ if (x) newSiteGo(x); });
+}
+function newSiteGo(v){
+  var rad = Number(String(v.rad).replace(/[٠-٩]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }));
+  if (!isFinite(rad) || rad < 10 || rad > 5000) { newSite(v, 'نصف القطر لازم يكون من 10 لـ 5000 متر'); return; }
+  msg('sitesMsg', 'جاري قراية اللينك…', true);
+  api({ action: 'admin_map_link', link: v.link }).then(function(r){
+    msg('sitesMsg', '');
+    if (!r || !r.ok) { newSite(v, (r && r.error) || 'مقدرتش أقرا اللينك'); return; }
+    var ll = r.lat + ',' + r.lng;
+    ask({ title: '📍 تأكيد الموقع «' + v.name + '»', msg: 'الإحداثيات: ' + ll + '\nنصف القطر: ' + Math.round(rad) + ' متر — العلاوة: ' + (Number(v.allow) || 0) + '%\nافتح الخريطة واتأكد إن الدبوس على المكان الصح قبل الإضافة. («رجوع» بيرجّعك تعدّل)',
+          link: { href: 'https://www.google.com/maps?q=' + ll, text: '🗺️ افتح على الخريطة' }, ok: '✔ إضافة الموقع' }).then(function(y){
+      if (!y) { newSite(v); return; }
+      msg('sitesMsg', 'جاري الحفظ…', true);
+      api({ action: 'admin_add_site', name: v.name.trim(), radius: Math.round(rad), allowance: v.allow, lat: r.lat, lng: r.lng }).then(function(q){
+        if (!q.ok) { msg('sitesMsg', ''); newSite(v, q.error); return; }
+        msg('sitesMsg', 'اتضاف الموقع «' + v.name.trim() + '» ✔' + (q.updated ? ' — واتحدّث ' + q.updated + ' بصمة في السجل' : ''), true);
+        loadSites();
+      }).catch(function(){ msg('sitesMsg', ''); newSite(v, 'مفيش نت — جرّب تاني'); });
+    });
+  }).catch(function(){ msg('sitesMsg', ''); newSite(v, 'مفيش نت — جرّب تاني'); });
+}
+/* ---- تعديل اسم موقع (البصمات والطلبات القديمة بتاخد الاسم الجديد) ---- */
+function renameSite(i, v, err){
+  var s = sites[i]; if (!s) return;
+  if (v === undefined) {
+    ask({ title: '✏️ اسم موقع «' + s.name + '»', msg: 'البصمات وطلبات التصاريح القديمة اللي على الموقع ده هتاخد الاسم الجديد.', err: err || '',
+          fields: [{ k: 'v', label: 'الاسم الجديد', value: s.name, min: 2 }], ok: 'حفظ' })
+      .then(function(x){ if (x) renameSite(i, x.v); });
+    return;
+  }
+  v = String(v).trim().replace(/\s+/g, ' ');
+  if (v === s.name) return;
+  msg('sitesMsg', 'جاري الحفظ…', true);
+  api({ action: 'admin_site_rename', name: s.name, new_name: v }).then(function(r){
+    if (!r.ok) { msg('sitesMsg', ''); renameSite(i, undefined, r.error); return; }
+    msg('sitesMsg', 'الموقع «' + s.name + '» بقى اسمه «' + r.name + '» ✔ — واتحدّث ' + r.log + ' بصمة و' + r.reqs + ' طلب', true);
+    loadSites();
+  }).catch(function(){ msg('sitesMsg', 'مفيش نت — جرّب تاني'); });
+}
+function delSite(i, ok){
+  var s = sites[i];
+  if (ok !== true) { uiConfirm('⚠️ حذف موقع «' + s.name + '» من قايمة المواقع؟\nالبصمات القديمة والأرشيف هيفضلوا باسم الموقع زي ما هم، والبصمات الجديدة مش هتتقارن بيه.\nلو الشغل في الموقع خلص، الأحسن تدوس «🏁 إنهاء الموقع».').then(function(y){ if (y) delSite(i, true); }); return; }
+  api({ action: 'admin_del_site', name: s.name }).then(function(r){ if (r.ok) loadSites(); else msg('sitesMsg', r.error); });
+}
+
+/* ---- المرحلة 2: البصمات (مراجعة وتعديل يدوي) ---- */
+var punches = [], editId = null, fType = null;
+function cairo(d, part){   // تاريخ/ساعة القاهرة: 'yyyy-mm-dd' أو 'HH:mm'
+  var o = part === 'time' ? { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }
+                          : { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' };
+  return new Intl.DateTimeFormat('en-CA', o).format(d);
+}
+function initPunches(){
+  var now = new Date();
+  $('pTo').value = cairo(now);
+  $('pFrom').value = cairo(new Date(now.getTime() - 6 * 86400000));   // آخر 7 أيام
+}
+function needBy(){ return (ME && String(ME.name || '').trim().split(/\s+/)[0]) || 'المتحكم'; }   // المرحلة 7: الاسم من الحساب (السيرفر بياخده من الجلسة)
+function fillWorkers(){
+  var keep1 = $('pWorker').value, keep2 = $('fWorker').value;
+  var opts = workers.slice().sort(function(a, b){ return (b.active - a.active); }).map(function(w){
+    return '<option value="' + esc(w.code) + '">' + esc(w.code + ' — ' + w.name) + (w.active ? '' : ' (متوقف)') + '</option>';
+  }).join('');
+  $('pWorker').innerHTML = '<option value="">كل الموظفين</option>' + opts;
+  $('fWorker').innerHTML = '<option value="">— اختار الموظف —</option>' + opts;
+  $('pWorker').value = keep1; $('fWorker').value = keep2;
+  if (!$('pForm').classList.contains('hide')) filterFW();   // المرحلة 9
+}
+function fillSites(){
+  var keep = $('fSite').value;
+  $('fSite').innerHTML = '<option value="">من غير موقع — علاوة 0</option>' + sites.map(function(s){
+    return '<option value="' + esc(s.name) + '">' + esc(s.name) + (s.allowance ? ' — علاوة ' + esc(s.allowance) + '%' : '') + (s.active ? '' : ' (منتهي)') + '</option>';
+  }).join('');
+  $('fSite').value = keep;
+}
+function loadPunches(){
+  return api({ action: 'admin_punches', code: $('pWorker').value, from: $('pFrom').value, to: $('pTo').value }).then(function(r){
+    if (!r.ok) { msg('punchMsg', r.error); return false; }
+    punches = r.rows; renderPunches(); DCACHE = {};
+  }).catch(function(){ msg('punchMsg', 'مفيش نت — دوس تحديث'); return false; });
+}
+function renderPunches(){
+  applySort('punches');
+  if (!punches.length) { $('punches').innerHTML = '<tr><td colspan="7" class="muted">مفيش بصمات في الأيام دي</td></tr>'; return; }
+  $('punches').innerHTML = punches.map(function(p, i){
+    var cx = p.status === 'ملغي', cr = p.status === 'إلغاء';
+    var manual = String(p.notes).split('، ').indexOf('يدوي') >= 0;
+    var rest = p.type === 'REST';
+    var type = cr ? '🚫 إلغاء رقم ' + esc(p.ref)
+             : rest ? '<span class="pill rest">🌴 راحة</span>'
+             : '<span class="pill ' + (p.type === 'IN' ? 'in">حضور' : 'out">انصراف') + '</span>' + (manual ? ' <span class="pill man">يدوي</span>' : '');
+    var where = '';
+    if (!cr) {
+      if (p.place) where = '<span class="wplace">' + esc(p.place) + '</span>';
+      else if (p.site) where = esc(p.site);
+      if (p.lat !== '' && p.lat != null) where += (where ? ' ' : '') + '<a href="' + mapUrl(p.lat, p.lng) + '" target="_blank" rel="noopener">🗺️</a>';
+      if (!where) where = '<span class="muted">—</span>';
+    }
+    var notes = cr ? '' : esc(String(p.notes).split('، ').filter(function(x){ return x && x !== 'يدوي'; }).join('، '));
+    var acts = (cx || cr) ? (cx ? '<span class="muted">ملغية</span>' : '')
+             : '<div class="acts">' + (rest ? '' : '<button class="btn sec sm" onclick="openForm(' + i + ')">✏️ تعديل</button>') +
+               '<button class="btn sec sm" onclick="cancelP(' + i + ')">🚫 إلغاء</button></div>';
+    return '<tr class="' + (cx ? 'cx' : cr ? 'cxrow' : p.rest ? 'restday' : '') + '"' + (p.rest && !cx && !cr ? ' title="شغل يوم راحة"' : '') + '><td class="nw" data-l="رقم">' + esc(p.id) + '</td>' +
+      '<td class="nw" data-l="الوقت">' + (p.wd ? '<span class="wd">' + esc(p.wd) + '</span> ' : '') + esc(p.time) + '</td><td class="nw" data-l="الموظف">' + esc(p.name) + ' <span class="muted">(' + esc(p.code) + ')</span></td>' +
+      '<td class="nw" data-l="النوع">' + type + '</td><td data-l="المكان">' + where + '</td>' +
+      ((notes || p.review) ? '<td data-l="ملاحظات"><div>' + notes + (p.review ? '<div class="rv">' + esc(p.review) + '</div>' : '') + '</div></td>' : '<td></td>') +
+      '<td class="nw acts2">' + acts + '</td></tr>';
+  }).join('');
+}
+function setType(t){
+  fType = t;
+  $('fIN').className = t === 'IN' ? 'on i' : ''; $('fOUT').className = t === 'OUT' ? 'on o' : '';
+  if (!$('pForm').classList.contains('hide')) filterFW();   // المرحلة 9
+}
+function chip(el){ $('fReason').value = el.textContent; $('fReason').focus(); }
+function openForm(i){
+  var p = (i === undefined) ? null : punches[i];
+  editId = p ? p.id : null;
+  $('pfTitle').textContent = p ? ('✏️ تعديل البصمة رقم ' + p.id + ' — ' + p.name) : '➕ بصمة يدوي';
+  $('fWorker').value = p ? p.code : ($('pWorker').value || '');
+  $('fWorker').disabled = !!p; $('fNum').disabled = !!p; syncNum();
+  setType(p ? p.type : null);
+  var now = new Date();
+  $('fDate').value = p ? p.date : cairo(now);
+  $('fTime').value = p ? p.hm : '';
+  $('fSite').value = (p && p.site && sites.some(function(s){ return s.name === p.site; }) && !p.place) ? p.site : '';
+  $('fReason').value = '';
+  $('fSave').textContent = p ? '💾 حفظ التعديل' : '💾 حفظ البصمة';
+  $('pForm').classList.remove('hide'); msg('punchMsg', '');
+  filterFW();   // المرحلة 9
+  $('pForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  setTimeout(function(){ (p ? $('fTime') : ($('fWorker').value ? $('fTime') : $('fWorker'))).focus(); }, 300);
+}
+function closeForm(){ $('pForm').classList.add('hide'); editId = null; $('fWorker').disabled = false; $('fNum').disabled = false; }
+function savePunch(){
+  var by = needBy(); if (!by) return;
+  var b = { by: by, code: $('fWorker').value, type: fType, date: $('fDate').value, time: $('fTime').value,
+            site: $('fSite').value, reason: $('fReason').value.trim() };
+  if (!b.code) { msg('punchMsg', 'اختار الموظف'); return; }
+  if (!b.type) { msg('punchMsg', 'اختار حضور ولا انصراف'); return; }
+  if (!b.date || !b.time) { msg('punchMsg', 'اكتب التاريخ والساعة'); return; }
+  if (b.reason.length < 3) { msg('punchMsg', 'اكتب السبب'); $('fReason').focus(); return; }
+  if (editId) { b.action = 'admin_edit'; b.id = editId; } else b.action = 'admin_manual_add';
+  $('fSave').disabled = true;
+  api(b).then(function(r){
+    $('fSave').disabled = false;
+    if (!r.ok) { msg('punchMsg', r.error); return; }
+    msg('punchMsg', (editId ? 'اتعدلت البصمة ✔ — الجديدة رقم ' : 'اتضافت البصمة ✔ رقم ') + r.id, true);
+    if (b.date < $('pFrom').value) $('pFrom').value = b.date;
+    if (b.date > $('pTo').value) $('pTo').value = b.date;
+    closeForm(); loadPunches(); load();
+  }).catch(function(){ $('fSave').disabled = false; msg('punchMsg', 'مفيش نت — جرّب تاني'); });
+}
+function cancelP(i, v){
+  var p = punches[i];
+  var by = needBy(); if (!by) return;
+  if (v === undefined) { uiPrompt('🚫 إلغاء بصمة ' + (p.type === 'IN' ? 'حضور' : 'انصراف') + ' ' + p.name, '', { msg: p.time + ' — اكتب سبب الإلغاء', min: 3, danger: true, ok: 'إلغاء البصمة',
+    chips: ['بصم بالغلط', 'بصمة مكررة', 'مش موجود في الموقع'] }).then(function(t){ if (t !== null) cancelP(i, t); }); return; }
+  var reason = v;
+  if (reason === null) return;
+  reason = reason.trim();
+  if (reason.length < 3) { msg('punchMsg', 'لازم تكتب سبب الإلغاء'); return; }
+  api({ action: 'admin_cancel', by: by, id: p.id, reason: reason }).then(function(r){
+    if (!r.ok) { msg('punchMsg', r.error); return; }
+    msg('punchMsg', 'اتلغت البصمة رقم ' + p.id + ' ✔', true);
+    loadPunches(); load();
+  }).catch(function(){ msg('punchMsg', 'مفيش نت — جرّب تاني'); });
+}
+
+/* ---- المرحلة 3: التصاريح ---- */
+var reqs = [];
+function loadReqs(){
+  return api({ action: 'admin_reqs', days: 30 }).then(function(r){
+    if (!r.ok) { msg('reqMsg', r.error); return false; }
+    reqs = r.rows; renderReqs();
+  }).catch(function(){ msg('reqMsg', 'مفيش نت — دوس تحديث'); return false; });
+}
+function renderReqs(){
+  applySort('reqs');
+  var np = reqs.filter(function(q){ return q.status === 'مستني'; }).length;
+  $('reqN').textContent = np; $('reqN').classList.toggle('hide', !np);
+  if ($('tbReqs')) { $('tbReqs').textContent = np; $('tbReqs').classList.toggle('hide', !np); }   // المرحلة 9
+  if (!reqs.length) { $('reqs').innerHTML = '<tr><td colspan="8" class="muted">مفيش طلبات 👍</td></tr>'; return; }
+  $('reqs').innerHTML = reqs.map(function(q, i){
+    var where = q.place ? '<span class="wplace">' + esc(q.place) + '</span>' : (q.site ? esc(q.site) : '<span class="muted">—</span>');
+    if (q.lat !== '' && q.lat != null) where += ' <a href="' + mapUrl(q.lat, q.lng) + '" target="_blank" rel="noopener">🗺️</a>';
+    var dec = q.status === 'مستني'
+      ? '<div class="acts"><button class="btn sm yes" onclick="decideA(' + i + ',\'approve\')">✔ موافقة</button><button class="btn sm no" onclick="decideA(' + i + ',\'reject\')">✖ رفض</button></div>'
+      : '<span class="pill ' + (q.status === 'موافق' ? 'in' : 'out') + '">' + esc(q.status) + '</span> <span class="muted">' + esc(q.by) + ' — ' + esc(q.decided) +
+        (q.note ? ' — ' + esc(q.note) : '') + (q.log_id !== '' ? ' — سطر ' + esc(q.log_id) : ' — متسجلش') + '</span>';
+    var hid = q.status === 'مستني' ? '' : '<button class="btn sec sm" onclick="reqHide(' + i + ')" title="يشيله من الشاشة بس — بيفضل في الشيت">✖ إخفاء</button>';
+    return '<tr' + (q.status === 'مستني' ? '' : ' class="stopped"') + '><td class="nw">' + esc(q.id) + '</td><td class="nw">' + esc(q.time) + '</td>' +
+      '<td class="nw">' + esc(q.name) + ' <span class="muted">(' + esc(q.code) + ')</span></td>' +
+      '<td class="nw">' + (q.type === 'REST'
+          ? '<span class="pill rest">🌴 راحة</span> <span class="kind">' + esc(restRange(q)) + '</span>'
+          : '<span class="pill ' + (q.type === 'IN' ? 'in">حضور' : 'out">انصراف') + '</span> <span class="kind">' + esc(q.kind) + '</span>') +
+        (q.proxy ? '<div class="muted" style="margin-top:4px">بصمة بواسطة ' + esc(nameOf(q.proxy)) + '</div>' : '') +
+        (q.status === 'مستني' ? '<div class="muted" style="margin-top:4px">رايح لـ: ' + (q.to ? esc(q.to.name) : 'المتحكم بس') + '</div>' : '') + '</td>' +
+      '<td><span class="why">' + esc(q.reason) + '</span></td><td>' + where + '</td><td>' + dec + '</td><td class="hidec">' + hid + '</td></tr>';
+  }).join('');
+}
+function restRange(q){
+  var dm = function(y){ return y ? y.slice(8, 10) + '/' + y.slice(5, 7) : ''; };
+  var n = q.from && q.to_day ? Math.round((new Date(q.to_day) - new Date(q.from)) / 86400000) + 1 : 1;
+  return (q.from === q.to_day ? dm(q.from) : 'من ' + dm(q.from) + ' لـ ' + dm(q.to_day)) + ' (' + n + ' يوم)';
+}
+function nameOf(code){ var w = workers.find(function(x){ return x.code === code; }); return w ? w.name : code; }
+function decideA(i, d, v){
+  var q = reqs[i];
+  var by = needBy('reqMsg'); if (!by) return;
+  var note = '';
+  if (d === 'reject') {
+    var hint = q.rej || (q.kind === 'حضور بدري' ? 'هيتسجل حضوره 8:00' : q.kind === 'تأخير' ? 'هيتسجل بوقته ومعاه «تأخير مرفوض»' : q.kind === 'انصراف متأخر' ? 'هيتسجل انصرافه 8:00 م' : 'مش هيتسجل');
+    if (q.type === 'REST') hint = 'أيام الراحة مش هتتسجل';
+    if (v === undefined) { uiPrompt('✖ رفض طلب ' + q.name, '', { msg: (q.kind || '') + ' — ' + hint + ' — السبب اختياري', danger: true, ok: 'رفض',
+      chips: ['مفيش سبب مقنع', 'كلّمني الأول', 'متكررة كتير'] }).then(function(t){ if (t !== null) decideA(i, d, t); }); return; }
+    note = v;
+    if (note === null) return;
+  }
+  api({ action: 'admin_req_decide', by: by, id: q.id, decision: d, note: note }).then(function(r){
+    if (!r.ok) { msg('reqMsg', r.error); loadReqs(); return; }
+    msg('reqMsg', 'طلب ' + q.name + ': ' + r.status + (r.recorded ? ' ✔ — اتسجل ' + (q.type === 'REST' ? '' : 'الساعة ') + r.recorded : ' — متسجلش'), true);
+    loadReqs(); loadPunches(); load();
+  }).catch(function(){ msg('reqMsg', 'مفيش نت — جرّب تاني'); });
+}
+function setSiteAppr(i, el){
+  var s = sites[i], code = el.value;
+  api({ action: 'admin_site_approver', name: s.name, code: code }).then(function(r){
+    if (!r.ok) { msg('sitesMsg', r.error); renderSites(); return; }
+    s.approver = code;
+    var w = workers.find(function(x){ return x.code === code; });
+    msg('sitesMsg', 'تصاريح «' + s.name + '» بقت ' + (w ? 'لـ ' + w.name : 'للمتحكم بس') + ' ✔', true);
+    setTimeout(function(){ msg('sitesMsg', ''); }, 3000);
+    loadReqs();
+  }).catch(function(){ msg('sitesMsg', 'مفيش نت — جرّب تاني'); renderSites(); });
+}
+function setAppr(i, el){
+  var w = workers[i];
+  api({ action: 'admin_approver', code: w.code, on: el.checked }).then(function(r){
+    if (!r.ok) { el.checked = !el.checked; msg('listMsg', r.error); return; }
+    w.approver = el.checked; renderSites(); loadReqs();
+    alertOk(w.name + (el.checked ? ' بقى مسؤول تصاريح ✔ (يفتح التطبيق تاني علشان يظهرله الزرار)' : ' مبقاش مسؤول تصاريح'));
+  }).catch(function(){ el.checked = !el.checked; msg('listMsg', 'مفيش نت — جرّب تاني'); });
+}
+
+/* ============ 3ب: تقويم السنة ============ */
+var CALY = null, CALD = null;   // السنة المعروضة، والبيانات (الإجازات الرسمية + أيام الإجازة الأسبوعية)
+var CAL_M = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+var CAL_D = ['سبت', 'حد', 'اتنين', 'تلات', 'أربع', 'خميس', 'جمعة'];   // الأسبوع بيبدأ السبت
+function loadCal(){
+  if (!CALY) CALY = Number(cairo(new Date()).slice(0, 4));
+  return api({ action: 'admin_hols' }).then(function(r){
+    if (!r.ok) { $('calGrid').innerHTML = '<div class="msg err" style="display:block">' + esc(r.error) + '</div>'; return false; }
+    CALD = { hols: r.rows || [], off: r.off_days || [5] }; renderCal();
+  }).catch(function(){ $('calGrid').innerHTML = '<p class="muted">مفيش نت — دوس تحديث</p>'; return false; });
+}
+function calGo(d){ CALY = d ? CALY + d : Number(cairo(new Date()).slice(0, 4)); if (CALD) renderCal(); else loadCal(); }
+function calYmd(y, m, d){ return y + '-' + (m < 10 ? '0' : '') + m + '-' + (d < 10 ? '0' : '') + d; }
+function renderCal(){
+  var y = CALY, today = cairo(new Date()), hol = {};
+  $('calY').textContent = y;
+  CALD.hols.forEach(function(h){
+    var a = new Date(h.from + 'T12:00:00Z'), b = new Date((h.to || h.from) + 'T12:00:00Z');
+    for (var t = a; t <= b; t = new Date(t.getTime() + 86400000)) hol[t.toISOString().slice(0, 10)] = h.name;
+  });
+  var work = 0, offN = 0, holN = 0, html = '';
+  for (var m = 1; m <= 12; m++) {
+    var first = new Date(Date.UTC(y, m - 1, 1)), days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    var col = (first.getUTCDay() + 1) % 7, cells = [];
+    for (var i = 0; i < col; i++) cells.push('<td></td>');
+    for (var d = 1; d <= days; d++) {
+      var ymd = calYmd(y, m, d), dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay(), u = dow === 0 ? 7 : dow;
+      var isOff = CALD.off.indexOf(u) >= 0, hn = hol[ymd];
+      if (hn) holN++; else if (isOff) offN++; else work++;
+      var cls = (hn ? 'hol' : isOff ? 'off' : '') + (ymd === today ? ' today' : '');
+      cells.push('<td><button type="button" class="' + cls + '" title="' + esc(ymd.split('-').reverse().join('/') + (hn ? ' — ' + hn : isOff ? ' — إجازة أسبوعية' : '')) + '" onclick="calOpen(\'' + ymd + '\')">' + d + '</button></td>');
+    }
+    while (cells.length % 7) cells.push('<td></td>');
+    var rows = ''; for (var k = 0; k < cells.length; k += 7) rows += '<tr>' + cells.slice(k, k + 7).join('') + '</tr>';
+    html += '<div class="cm"><h3>' + CAL_M[m - 1] + ' ' + y + '</h3><table><thead><tr>' + CAL_D.map(function(x){ return '<th>' + x + '</th>'; }).join('') + '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }
+  $('calGrid').innerHTML = html;
+  var hl = CALD.hols.filter(function(h){ return String(h.from).slice(0, 4) == y || String(h.to || h.from).slice(0, 4) == y; });
+  $('calSum').innerHTML = 'سنة <b>' + y + '</b>: <b>' + work + '</b> يوم شغل، <b>' + offN + '</b> يوم إجازة أسبوعية، <b>' + holN + '</b> يوم إجازة رسمية' +
+    (hl.length ? '<br>الإجازات الرسمية: ' + hl.map(function(h){ return esc(h.name) + ' (' + esc(h.from.slice(8, 10) + '/' + h.from.slice(5, 7)) + (h.to && h.to !== h.from ? ' – ' + esc(h.to.slice(8, 10) + '/' + h.to.slice(5, 7)) : '') + ')'; }).join('، ')
+      : '<br><span class="muted">مفيش إجازات رسمية متسجلة للسنة دي — ضيفها من تاب «🎉 الإجازات الرسمية».</span>');
+}
+var FROM_CAL = false;
+function calOpen(ymd){ $('dDate').value = ymd; FROM_CAL = true; TAB_LOADED.daily = false; goTab('daily'); }
+/* 3ب: ✕ جنب التاريخ — يرجّع النهارده، ولو جاي من التقويم يرجّعلك التقويم */
+function dailyClear(){
+  var today = cairo(new Date()), back = FROM_CAL || $('dDate').value === today;
+  $('dDate').value = today; FROM_CAL = false;
+  if (back) { TAB_LOADED.daily = false; goTab('cal'); } else loadDaily();   // من التقويم أو على النهارده ← التقويم، غير كده ← النهارده
+}
+
+/* 3ب: زرار تحديث واحد فوق — بيحدّث كل اللي في التاب المفتوح */
+var TAB_LOADERS = {
+  dash: function(){ return [loadDash()]; }, reqs: function(){ return [loadReqs(), load()]; }, punches: function(){ return [loadPunches()]; },
+  places: function(){ return [loadSites()]; }, workers: function(){ return [load()]; }, daily: function(){ return [loadDaily()]; },
+  hols: function(){ return [loadHols()]; }, logv: function(){ return [loadLogv()]; }, report: function(){ return [loadReport()]; },
+  settings: function(){ return [loadSet(), loadArchives()]; }, cal: function(){ return [loadCal()]; }
+};
+function refreshTab(btn){
+  var f = TAB_LOADERS[CUR_TAB] || TAB_LOADERS.workers;
+  refresh(btn, function(){ return Promise.all(f()).then(function(rs){ return rs.some(function(v){ return v === false; }) ? false : true; }); });
+}
+/* 3ب: إخفاء كل الطلبات اللي اتحسمت مرة واحدة */
+function reqHideAll(btn){
+  var n = reqs.filter(function(q){ return q.status !== 'مستني'; }).length;
+  if (!n) { msg('reqMsg', 'مفيش طلبات متحسمة تتخفي — الطلبات المستنية مابتتخفيش'); return; }
+  uiConfirm('إخفاء ' + n + ' طلب اتحسم (موافق أو مرفوض) من الشاشة؟\nالطلبات المستنية مش هتتخفي، وكل الطلبات بتفضل في شيت «التصاريح».', '🙈 إخفاء الكل').then(function(y){
+    if (!y) return;
+    btn.disabled = true;
+    api({ action: 'admin_req_hide_all' }).then(function(r){
+      btn.disabled = false;
+      if (!r.ok) { msg('reqMsg', r.error); return; }
+      reqs = reqs.filter(function(q){ return q.status === 'مستني'; }); renderReqs();
+      msg('reqMsg', 'اتخفى ' + r.n + ' طلب ✔', true); setTimeout(function(){ msg('reqMsg', ''); }, 2500);
+    }).catch(function(){ btn.disabled = false; msg('reqMsg', 'مفيش نت — جرّب تاني'); });
+  });
+}
+
+/* ---- إخفاء من الشاشة بس (البيانات بتفضل في الشيت) ---- */
+function reqHide(i){
+  var q = reqs[i];
+  api({ action: 'admin_req_hide', id: q.id }).then(function(r){
+    if (!r.ok) { msg('reqMsg', r.error); return; }
+    reqs.splice(i, 1); renderReqs();
+  }).catch(function(){ msg('reqMsg', 'مفيش نت — جرّب تاني'); });
+}
+function unkHide(i){
+  var u = unknown[i];
+  api({ action: 'admin_unk_hide', id: u.id }).then(function(r){
+    if (!r.ok) { msg('siteMsg', r.error); return; }
+    unknown.splice(i, 1); renderUnknown();
+  }).catch(function(){ msg('siteMsg', 'مفيش نت — جرّب تاني'); });
+}
+
+/* ---- المرحلة 8: الأرشيف لملف منفصل ---- */
+function archive(){
+  var b = $('arcBtn'), d = $('arcDate').value;
+  if (!d) { msg('arcMsg', 'اختار التاريخ الأول'); return; }
+  b.disabled = true; msg('arcMsg', 'جاري العد…', true);
+  api({ action: 'admin_archive', date: d }).then(function(r){
+    b.disabled = false;
+    if (!r.ok) { msg('arcMsg', r.error); return; }
+    if (!r.log && !r.reqs) { msg('arcMsg', 'مفيش حاجة قبل ' + r.cut_txt + ' — مفيش أرشفة 👍', true); return; }
+    return uiConfirm('هيتقص لملف أرشيف منفصل في Drive:\n• ' + r.log + ' بصمة\n• ' + r.reqs + ' طلب تصريح (محسوم)\nكلهم قبل ' + r.cut_txt + '.\nهتتعمل نسخة احتياطية الأول.\n\nتكمل؟', '🗄️ أرشفة').then(function(y){ if (!y) { msg('arcMsg', ''); return; }
+    b.disabled = true; msg('arcMsg', 'جاري الأرشفة… (ممكن تاخد دقيقة)', true);
+    return api({ action: 'admin_archive', date: d, run: true }).then(function(x){
+      b.disabled = false;
+      if (!x.ok) { msg('arcMsg', x.error); return; }
+      msg('arcMsg', 'اتأرشف ✔ ' + x.log + ' بصمة و' + x.reqs + ' طلب — في ملف «' + x.file.name + '»', true);
+      load(); loadPunches(); loadReqs(); loadSites(); loadArchives();
+    });
+    });
+  }).catch(function(){ b.disabled = false; msg('arcMsg', 'مفيش نت — جرّب تاني'); });
+}
+function loadArchives(){
+  return api({ action: 'admin_archives' }).then(function(r){
+    if (!r.ok) return false;
+    $('arcList').innerHTML = !r.rows.length ? '<span class="muted">لسه مفيش ملفات أرشيف</span>' :
+      '<div class="tw"><table><thead><tr><th>الملف</th><th>بصمات</th><th>طلبات</th><th>اتعمل</th><th></th></tr></thead><tbody>' +
+      r.rows.map(function(f){
+        return '<tr><td>' + esc(f.name) + '</td><td class="nw">' + f.rows + '</td><td class="nw">' + f.reqs + '</td><td class="nw">' + esc(f.when) + '</td>' +
+          '<td class="nw"><a class="btn sec sm" target="_blank" rel="noopener" href="' + esc(f.url) + '">📂 افتح</a></td></tr>';
+      }).join('') + '</tbody></table></div>';
+  }).catch(function(){ return false; });
+}
+function openLog(hdr){
+  if (hdr) $('hmenu').classList.remove('open');
+  var b = $('logBtn'), win = window.open('', '_blank');
+  b.disabled = true; msg('logMsg', 'جاري الفتح…', true);
+  api({ action: 'admin_log_open' }).then(function(r){
+    b.disabled = false;
+    if (!r.ok) { if (win) win.close(); msg('logMsg', r.error); if (hdr) toast(r.error, 'err'); return; }
+    msg('logMsg', 'اتفتح بإيميل ' + r.email + ' — لو جوجل طلب دخول، ادخل بالإيميل ده', true);
+    if (win) win.location.href = r.url; else location.href = r.url;
+  }).catch(function(){ b.disabled = false; if (win) win.close(); msg('logMsg', 'مفيش نت — جرّب تاني'); if (hdr) toast('مفيش نت — جرّب تاني', 'err'); });
+}
+/* ---- المرحلة 8: القسم + من غير موقع + مصرح الإدارة ---- */
+var DEPTS = ['الإدارة', 'السائقين', 'الصاج', 'الجريلات', 'المقاولات'], ADM_APPR = '', ADM_SET = '', SHIFTS = [];
+/* 3ب: وردية الموظف (بتظهر لو فيه أكتر من وردية) — «وردية القسم» = ياخد وردية قسمه */
+function shiftSel(w, idx){
+  if (SHIFTS.length < 2) return '';
+  var has = SHIFTS.some(function(t){ return t.id === w.shift; });
+  return '<br><select class="dsel dsel2" title="وردية الموظف" onchange="setShift(' + idx + ', this)"><option value="">⏰ وردية القسم</option>' +
+    SHIFTS.map(function(t){ return '<option value="' + esc(t.id) + '"' + (has && w.shift === t.id ? ' selected' : '') + '>⏰ ' + esc(t.name) + '</option>'; }).join('') + '</select>';
+}
+function setShift(i, el){
+  var w = workers[i], old = w.shift || '';
+  api({ action: 'admin_shift', code: w.code, shift: el.value }).then(function(r){
+    if (!r.ok) { el.value = old; msg('listMsg', r.error); return; }
+    w.shift = r.shift; alertOk(w.name + ': ' + (r.shift ? 'وردية ' : 'وردية القسم — ') + r.name + ' ✔');
+  }).catch(function(){ el.value = old; msg('listMsg', 'مفيش نت — جرّب تاني'); });
+}
+function setDept(i, el){
+  var w = workers[i], old = w.dept || '';
+  api({ action: 'admin_dept', code: w.code, dept: el.value }).then(function(r){
+    if (!r.ok) { el.value = old; msg('listMsg', r.error); return; }
+    w.dept = r.dept; alertOk(w.name + ': ' + (r.dept ? 'قسم ' + r.dept : 'من غير قسم') + ' ✔');
+  }).catch(function(){ el.value = old; msg('listMsg', 'مفيش نت — جرّب تاني'); });
+}
+function setNoloc(i, el){
+  var w = workers[i];
+  if (el.checked && !el._ok) { el.checked = false; uiConfirm('بصمة ' + w.name + ' هتتقبل من غير لوكيشن أو من بره المواقع (المواعيد زي ما هي).', 'تفعيل').then(function(y){ if (y) { el.checked = true; el._ok = true; setNoloc(i, el); } }); return; }
+  el._ok = false;
+  api({ action: 'admin_noloc', code: w.code, on: el.checked }).then(function(r){
+    if (!r.ok) { el.checked = !el.checked; msg('listMsg', r.error); return; }
+    w.noloc = el.checked; alertOk(w.name + (el.checked ? ': بصمته بتتقبل من غير موقع ولا تصريح ✔' : ': بصمته محتاجة موقع وتصاريح تاني'));
+  }).catch(function(){ el.checked = !el.checked; msg('listMsg', 'مفيش نت — جرّب تاني'); });
+}
+function fillAdmAppr(){
+  var el = $('admAppr'); if (!el || document.activeElement === el) return;
+  var opts = workers.filter(function(w){ return w.active && w.approver; });
+  var cur = ADM_SET === '-' ? '-' : ADM_APPR;
+  el.innerHTML = '<option value="-"' + (cur === '-' || !cur ? ' selected' : '') + '>المتحكم بس</option>' +
+    opts.map(function(w){ return '<option value="' + esc(w.code) + '"' + (cur === w.code ? ' selected' : '') + '>' + esc(w.name) + ' (' + esc(w.code) + ')</option>'; }).join('');
+}
+function setAdmAppr(el){
+  api({ action: 'admin_dept_approver', code: el.value }).then(function(r){
+    if (!r.ok) { msg('admMsg', r.error); fillAdmAppr(); return; }
+    ADM_SET = el.value; ADM_APPR = r.code || '';
+    msg('admMsg', r.code ? 'طلبات قسم الإدارة لـ ' + el.options[el.selectedIndex].text + ' أو للمتحكم ✔' : 'طلبات قسم الإدارة للمتحكم بس ✔', true);
+    loadReqs();
+  }).catch(function(){ msg('admMsg', 'مفيش نت — جرّب تاني'); fillAdmAppr(); });
+}
+
+/* ---- المرحلة 6: بحث برقم الموظف في البصمة اليدوي ---- */
+function codeNum(c){ var m = String(c || '').match(/(\d+)\s*$/); return m ? Number(m[1]) : 0; }
+function findNum(enter){
+  var t = $('fNum').value.replace(/[٠-٩]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).replace(/[^\d]/g, '');
+  var h = $('fNumHint');
+  if (!t) { h.textContent = ''; h.className = 'numhint'; return; }
+  var w = workers.find(function(x){ return codeNum(x.code) === Number(t); });
+  if (w && ![].some.call($('fWorker').options, function(o){ return o.value === w.code; })) {   // المرحلة 9: مش في القايمة المتفلترة
+    h.textContent = w.name + ': ' + (fType === 'OUT' ? 'مش حاضر أو انصرف بالفعل' : 'حضر بالفعل'); h.className = 'numhint bad'; return; }
+  if (w) { $('fWorker').value = w.code; h.textContent = '✔ ' + w.name + (w.active ? '' : ' (متوقف)'); h.className = 'numhint';
+           if (enter) $('fTime').focus(); }
+  else { h.textContent = 'مفيش موظف بالرقم ده'; h.className = 'numhint bad'; }
+}
+function syncNum(){
+  var w = workers.find(function(x){ return x.code === $('fWorker').value; });
+  $('fNum').value = w ? codeNum(w.code) : ''; $('fNumHint').textContent = w ? '✔ ' + w.name : ''; $('fNumHint').className = 'numhint';
+}
+
+/* ---- المرحلة 6: موبايل المتحكم ---- */
+function saveCtlPhone(){
+  var v = $('ctlPhone').value.trim();
+  api({ action: 'admin_ctl_phone', phone: v }).then(function(r){
+    if (!r.ok) { msg('reqMsg', r.error); return; }
+    msg('reqMsg', r.phone ? 'اتحفظ موبايل المتحكم ✔ — الموظفين هيبعتوله تنبيه بطلباتهم (يفتحوا التطبيق تاني)' : 'اتشال موبايل المتحكم', true);
+    setTimeout(function(){ msg('reqMsg', ''); }, 4000);
+  }).catch(function(){ msg('reqMsg', 'مفيش نت — جرّب تاني'); });
+}
+
+/* ---- المرحلة 6: الترتيب بأسهم رؤوس الأعمدة ---- */
+var sortState = {};
+var SORT = {
+  reqs: { data: function(){ return reqs; }, k: {
+    id: function(q){ return q.id; }, time: function(q){ return q.iso; }, who: function(q){ return q.name; },
+    kind: function(q){ return q.type === 'REST' ? 'راحة' : q.kind; }, why: function(q){ return q.reason; },
+    place: function(q){ return q.place || q.site || ''; }, st: function(q){ return q.status; } } },
+  workers: { data: function(){ return workers; }, k: {
+    code: function(w){ return codeNum(w.code); }, name: function(w){ return w.name; }, phone: function(w){ return w.phone || ''; },
+    last: function(w){ return w.last && w.last.iso ? w.last.iso : ''; }, st: function(w){ return w.active ? 1 : 0; },
+    appr: function(w){ return w.approver ? 1 : 0; }, dept: function(w){ return w.dept || 'ي'; }, noloc: function(w){ return w.noloc ? 1 : 0; } } },
+  punches: { data: function(){ return punches; }, k: {
+    id: function(p){ return p.id; }, time: function(p){ return p.iso; }, who: function(p){ return p.name; },
+    type: function(p){ return p.status ? 'ي' + p.status : p.type; }, place: function(p){ return p.place || p.site || ''; },
+    notes: function(p){ return String(p.notes || '') + ' ' + String(p.review || ''); } } },
+  unk: { data: function(){ return unknown; }, k: {
+    time: function(u){ return u.iso || ''; }, who: function(u){ return u.name; },
+    place: function(u){ return u.place || u.site || ''; }, acc: function(u){ return Number(u.acc) || 0; } } },
+  sites: { data: function(){ return sites; }, k: {
+    name: function(s){ return s.name; }, radius: function(s){ return Number(s.radius) || 0; },
+    allow: function(s){ return Number(s.allowance) || 0; }, st: function(s){ return s.active ? 1 : 0; },
+    appr: function(s){ return s.approver ? nameOf(s.approver) : ''; } } },
+  daily: { data: function(){ return daily; }, k: {   // المرحلة 9
+    n: function(x){ return x.n; }, code: function(x){ return codeNum(x.code); }, name: function(x){ return x.name; },
+    site: function(x){ return x.site || 'ي'; }, dept: function(x){ return x.dept || 'ي'; }, shift: function(x){ return x.shift || ''; },
+    in: function(x){ return tmin(x.in_time); }, out: function(x){ return tmin(x.out_time); } } },
+  logv: { data: function(){ return logv; }, k: {
+    id: function(p){ return p.id; }, time: function(p){ return p.iso; }, who: function(p){ return p.name; }, type: function(p){ return p.type; },
+    site: function(p){ return p.place || p.site || ''; }, dept: function(p){ return p.dept || 'ي'; },
+    hrs: function(p){ return Number(p.hrs) || 0; }, ot: function(p){ return Number(p.ot) || 0; }, notes: function(p){ return String(p.notes || ''); } } },
+  report: { data: function(){ return report; }, k: {   // المرحلة 2
+    code: function(x){ return codeNum(x.code); }, name: function(x){ return x.name; }, dept: function(x){ return x.dept || 'ي'; }, shift: function(x){ return x.shift || ''; },
+    days: function(x){ return x.days; }, absent: function(x){ return x.absent; }, rest: function(x){ return x.rest; }, late_n: function(x){ return x.late_n; },
+    late_min: function(x){ return x.late_min; }, late_perm: function(x){ return x.late_perm; }, hrs: function(x){ return x.hrs; }, ot: function(x){ return x.ot; },
+    offwork: function(x){ return x.offwork; }, brk: function(x){ return x.brk; }, alw: function(x){ return x.alw; } } }
+};
+function applySort(t){
+  var st = sortState[t];
+  document.querySelectorAll('th.srt .ar[data-t="' + t + '"]').forEach(function(a){
+    var on = st && a.getAttribute('data-k') === st.k;
+    a.textContent = on ? (st.d > 0 ? '▲' : '▼') : '⇅'; a.classList.toggle('on', !!on);
+  });
+  if (!st) return;
+  var g = SORT[t].k[st.k], arr = SORT[t].data();
+  arr.sort(function(a, b){
+    var x = g(a), y = g(b);
+    if (typeof x === 'number' && typeof y === 'number') return (x - y) * st.d;
+    return String(x).localeCompare(String(y), 'ar', { numeric: true }) * st.d;
+  });
+}
+function sortBy(t, k){
+  var st = sortState[t];
+  sortState[t] = (st && st.k === k) ? { k: k, d: -st.d } : { k: k, d: 1 };
+  ({ reqs: renderReqs, workers: render, punches: renderPunches, unk: renderUnknown, sites: renderSites, daily: renderDaily, logv: renderLogv, report: renderReport })[t]();
+}
+
+/* ---- المرحلة 6: الزرار بيتهز لما يتداس ---- */
+document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('button, a.btn, .chip, th.srt');
+  if (!b) return;
+  b.classList.remove('shk'); void b.offsetWidth; b.classList.add('shk');
+}, true);
+document.addEventListener('animationend', function(e){ if (e.animationName === 'shk' && e.target.classList) e.target.classList.remove('shk'); });
+
+/* ---- المرحلة 7: ريفريش البيانات كل 30 دقيقة (من غير ما يضيّع حاجة بتتكتب) ---- */
+var REFRESH_MS = 30 * 60 * 1000, lastRefresh = Date.now();
+function busy(){
+  if ($('app').classList.contains('hide')) return true;
+  if (!$('pForm').classList.contains('hide') || !$('chpw').classList.contains('hide')) return true;
+  if (document.querySelector('[id^="unkS"]')) return true;   // قايمة «ضم لموقع» مفتوحة
+  var a = document.activeElement;
+  return !!(a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) && a.type !== 'checkbox' && a.type !== 'radio');
+}
+function autoRefresh(){
+  if (Date.now() - lastRefresh < REFRESH_MS || !S) return;
+  if (busy()) return;                       // نحاول تاني بعد دقيقة
+  lastRefresh = Date.now();
+  load(); loadSites(); loadPunches(); loadReqs();
+  if (TAB_LOADED.dash) loadDash();
+  loadReport(true);   // المرحلة 2: التقرير والتاب اليومي في الشيت بيتحدّثوا مع الريفريش
+}
+setInterval(autoRefresh, 60 * 1000);
+document.addEventListener('visibilitychange', function(){ if (!document.hidden) autoRefresh(); });
+
+/* ---- أيقونة المتحكم على الموبايل ---- */
+var installEvt = null;
+function standalone(){ return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
+function instShow(){ $('installBtn').classList.add('hide'); $('instBtn2').classList.add('hide'); }   // 1ب: مفيش أيقونة مستقلة — الدخول من تطبيق الموبايل
+window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); installEvt = e; instShow(); });
+window.addEventListener('appinstalled', function(){ installEvt = null; $('howto').classList.add('hide'); });
+function installApp(){
+  $('hmenu').classList.remove('open');
+  if (installEvt) { installEvt.prompt(); installEvt.userChoice.then(function(){ installEvt = null; }); return; }
+  var ua = navigator.userAgent, ios = /iphone|ipad|ipod/i.test(ua), sam = /SamsungBrowser/i.test(ua);
+  var t = ios ? '<b>على الآيفون:</b> افتح الصفحة دي من Safari ← دوس زرار المشاركة ⬆️ تحت ← «إضافة إلى الشاشة الرئيسية» ← «إضافة».'
+        : sam ? '<b>متصفح سامسونج:</b> دوس ⋮ في الشريط اللي تحت ← «إضافة صفحة إلى» ← «الشاشة الرئيسية» ← «إضافة».'
+              : '<b>على أندرويد (Chrome):</b> دوس ⋮ فوق ← «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق» ← «تثبيت».';
+  if (!ios) t += '<br>لو الاختيار مش ظاهر: امسح أيقونة «' + esc(coApp()) + '» القديمة من الموبايل الأول (ضغطة طويلة ← إلغاء التثبيت)، وبعدين اقفل الصفحة وافتحها تاني.';
+  t += '<br>هتلاقي أيقونة «' + esc('متحكم ' + CO.name) + '» (اللوجو بالقفل). أول دخول اكتب اسم المستخدم وكلمة السر، ولما الموبايل يسألك «حفظ كلمة السر؟» دوس حفظ — بعد كده بيدخلك بالبصمة.';
+  var box = $('app').classList.contains('hide') ? $('howto') : null;
+  if (box) { box.innerHTML = t; box.classList.remove('hide'); } else toast(t.replace(/<[^>]+>/g, ''));
+}
+function toggleMenu(e){ e.stopPropagation(); $('hmenu').classList.toggle('open'); }
+document.addEventListener('click', function(e){ var m = $('hmenu'); if (m.classList.contains('open') && !m.contains(e.target)) m.classList.remove('open'); });
+instShow();
+if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
+
+/* ---- لينكات إيميل الشركة (موافقة / رفض / إدارة المتحكمين) — بتفتح هنا بدل صفحة جوجل، علشان تشتغل حتى لو كروم داخل بأكتر من حساب ---- */
+var QP = new URLSearchParams(location.search), OPT = QP.get('op'), OWT = QP.get('own'), OPK = '', OWU = [];
+function mailView(title, body){
+  $('login').classList.add('hide'); $('app').classList.add('hide'); $('mail').classList.remove('hide');
+  $('mlT').textContent = title; if (body != null) $('mlB').innerHTML = body; msg('mlMsg', '');
+}
+function opView(){
+  mailView('جاري التحميل…', '');
+  post({ action: 'op_get', tok: OPT }).then(function(r){
+    if (!r || !r.ok) { mailView('اللينك ده مش شغال', '<p>الطلب اتنفّذ أو اترفض قبل كده، أو اللينك خلص.</p>'); return; }
+    OPK = r.kind;
+    mailView(r.title, (r.lines || []).map(function(l){ return '<div>• ' + esc(l) + '</div>'; }).join('') +
+      '<div style="margin-top:18px" id="mlBt"><button class="btn wa" onclick="opGo(\'ok\')">✅ موافق</button> ' +
+      '<button class="btn" style="background:var(--bad);color:#fff" onclick="opGo(\'no\')">❌ رفض</button></div>' +
+      (OPK === 'reset' || OPK === 'restore' || OPK === 'settings' ? '<p class="muted">التنفيذ ممكن ياخد دقيقة — سيب الصفحة مفتوحة لحد ما تظهر النتيجة.</p>' : ''));
+  }).catch(function(){ mailView('مفيش نت', '<p>جرّب تفتح اللينك تاني.</p>'); });
+}
+function opGo(d, ok){
+  if (d === 'ok' && ok !== true && (OPK === 'reset' || OPK === 'delbk')) {
+    uiConfirm(OPK === 'reset' ? 'متأكد؟ البيانات دي هتتمسح (وفيه نسخة احتياطية بتتاخد قبلها).' : 'متأكد إنك عايز تمسح النسخة الاحتياطية دي؟', 'موافق', true)
+      .then(function(y){ if (y) opGo(d, true); });
+    return;
+  }
+  $('mlBt').classList.add('hide'); msg('mlMsg', 'جاري التنفيذ…', true);
+  post({ action: 'op_decide', tok: OPT, d: d }).then(function(r){
+    msg('mlMsg', (r && (r.msg || r.error)) || 'حصلت مشكلة', !!(r && r.ok));
+  }).catch(function(){ msg('mlMsg', 'النت فصل — افتح اللينك تاني علشان تشوف الطلب اتنفّذ ولا لأ', false); });
+}
+function ownView(){
+  mailView('إدارة حسابات المتحكمين — ' + coApp(), '<p class="muted">جاري التحميل…</p>');
+  post({ action: 'own_get', tok: OWT }).then(function(r){
+    if (!r || !r.ok) { mailView('اللينك ده مش شغال', '<p>افتح آخر إيميل من «' + esc(coApp()) + '».</p>'); return; }
+    OWU = r.users || [];
+    var h = '<p class="muted">الإيقاف بيقفل دخوله فورًا (حتى لو كان داخل)، والرجوع بيرجّعه بنفس كلمة السر. المسح بيشيل الحساب خالص.</p>';
+    h += OWU.length ? '<table style="width:100%;border-collapse:collapse"><tr><th style="text-align:right">المتحكم</th><th style="text-align:right">الحالة</th><th style="text-align:right">آخر دخول</th><th></th></tr>' +
+      OWU.map(function(x, i){
+        return '<tr style="border-bottom:1px solid #eef1f5"><td><b>' + esc(x.name) + '</b><div class="muted">' + esc(x.u) + (x.phone ? ' · ' + esc(x.phone) : '') + (x.code ? ' · ' + esc(x.code) : '') + (x.email ? ' · ' + esc(x.email) : '') + '</div></td>' +
+          '<td>' + (x.active ? '✅ شغال' : '⛔ موقوف') + '</td><td class="muted">' + esc(x.last || '—') + '</td><td>' +
+          (x.active ? '<button class="btn sec sm" onclick="ownAct(\'off\',' + i + ')">⛔ إيقاف</button>' : '<button class="btn sec sm" onclick="ownAct(\'on\',' + i + ')">رجّعه</button>') +
+          ' <button class="btn sec sm" onclick="ownAct(\'del\',' + i + ')">🗑️ مسح</button></td></tr>';
+      }).join('') + '</table>' : '<p>لسه مفيش حسابات متحكمين.</p>';
+    h += '<hr style="border:0;border-top:1px solid #eef1f5;margin:16px 0"><p class="muted">لو حد غريب ممكن يكون شاف إيميل فيه لينك الصفحة دي، جدّد اللينك: القديم (واللي في كل الإيميلات القديمة) هيبطل، والجديد هيتبعت على إيميل الشركة.</p>' +
+      '<button class="btn sec sm" onclick="ownRegen()">🔄 تجديد لينك الصفحة دي</button>';
+    if ((r.pending || []).length) h += '<h3>طلبات مستنية موافقتك</h3><ul>' + r.pending.map(function(p){
+      return '<li>' + esc(p.title) + ' — <a href="admin.html?op=' + encodeURIComponent(p.tok) + '">افتح</a></li>'; }).join('') + '</ul>';
+    $('mlB').innerHTML = h;
+  }).catch(function(){ mailView('مفيش نت', '<p>جرّب تفتح اللينك تاني.</p>'); });
+}
+function ownRegen(ok){
+  if (ok !== true) { uiConfirm('تجديد اللينك؟\nاللينك ده هيبطل، والجديد هيوصل على إيميل الشركة.', '🔄 تجديد').then(function(y){ if (y) ownRegen(true); }); return; }
+  msg('mlMsg', 'جاري التجديد…', true);
+  post({ action: 'own_regen', tok: OWT }).then(function(r){
+    if (r && r.ok) { mailView('اتجدد اللينك ✔', '<p>' + esc(r.msg) + '</p>'); return; }
+    msg('mlMsg', (r && (r.msg || r.error)) || 'حصلت مشكلة', false);
+  }).catch(function(){ msg('mlMsg', 'مفيش نت — جرّب تاني', false); });
+}
+function ownAct(a, i, ok){
+  var x = OWU[i]; if (!x) return;
+  if (a === 'del' && ok !== true) { uiConfirm('مسح حساب ' + x.u + '؟', '🗑️ مسح', true).then(function(y){ if (y) ownAct(a, i, true); }); return; }
+  post({ action: 'own_act', tok: OWT, a: a, u: x.u }).then(function(r){
+    msg('mlMsg', (r && (r.msg || r.error)) || 'حصلت مشكلة', !!(r && r.ok));
+    if (r && r.ok) setTimeout(ownView, 900);
+  }).catch(function(){ msg('mlMsg', 'مفيش نت — جرّب تاني', false); });
+}
+
+/* ============ المرحلة 2 (14/12): النهارده + تقرير الشهر ============ */
+function fmtHM(h){ h = Number(h) || 0; var hh = Math.floor(h), mm = Math.round((h - hh) * 60); if (mm === 60) { hh++; mm = 0; } return hh + ':' + (mm < 10 ? '0' : '') + mm; }
+function goTab(id, fn){ showTab(id); if (fn) setTimeout(fn, 50); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {} }
+function loadDash(){
+  return api({ action: 'admin_dash' }).then(function(r){
+    if (!r.ok) { $('kpis').innerHTML = '<div class="msg err" style="display:block">' + esc(r.error) + '</div>'; return false; }
+    $('dsTitle').textContent = '📊 النهارده — ' + r.day + ' ' + r.dmy + (r.hol ? ' — إجازة رسمية: ' + r.hol : r.off ? ' — إجازة أسبوعية' : '') + ' (لحد ' + r.at + ')';
+    $('lateH').textContent = '(بعد ' + (r.late_from || '08:30') + ')';
+    $('dlLateN').textContent = r.late; $('dlAbsN').textContent = r.absent; $('dlRestN').textContent = r.rest;
+    var k = function(cls, n, label, on){ return '<button type="button" class="kpi ' + cls + '" onclick="' + on + '"><b>' + n + '</b><span>' + label + '</span></button>'; };
+    $('kpis').innerHTML =
+      k('g', r.present, 'حاضر من ' + r.active, "goTab('daily')") +
+      k('r', r.absent, 'غايب', "$('dAbs').checked=true;TAB_LOADED.daily=false;goTab('daily')") +
+      k('o', r.late, 'متأخر (بعد ' + esc(r.late_from || '08:30') + ')', "document.getElementById('dlLate').open=true;document.getElementById('lateCard').scrollIntoView({behavior:'smooth'})") +
+      k('', r.out, 'انصرفوا', "goTab('daily')") +
+      k('', r.rest, 'في راحة', "goTab('daily')") +
+      k('o', r.pend, 'طلبات مستنية', "goTab('reqs')") +
+      k('v', r.unk, 'أماكن جديدة', "goTab('places')");
+    var mx = Math.max.apply(null, r.week.map(function(w){ return w.n; }).concat([1]));
+    $('wk').innerHTML = r.week.map(function(w){
+      return '<div class="c' + (w.off ? ' off' : '') + '" title="' + esc(w.day + ' ' + w.dm) + '"><b>' + w.n + '</b><div class="bar" style="height:' + Math.round(w.n / mx * 120) + 'px"></div><span>' + esc(w.day) + '</span><span>' + esc(w.dm) + '</span></div>';
+    }).join('');
+    $('lateList').innerHTML = r.late_list.length ? r.late_list.map(function(x){
+      return '<div class="ll"><span>' + esc(x.name) + ' <span class="muted">(' + esc(x.code) + ')</span> — ' + esc(x.in_time) + (x.perm ? ' <span class="pill in">بتصريح</span>' : '') + '</span><span class="m">' + x.min + ' د</span></div>';
+    }).join('') : '<span class="muted">مفيش متأخرين النهارده 👍</span>';
+    var who = function(x){ return '<div class="ll"><span>' + esc(x.name) + ' <span class="muted">(' + esc(x.code) + ')</span></span><span class="muted">' + esc(x.dept || '') + '</span></div>'; };
+    $('absList').innerHTML = (r.absent_list || []).length ? r.absent_list.map(who).join('')
+      : '<span class="muted">' + (r.off || r.hol ? 'النهارده إجازة — مفيش غياب' : 'مفيش غايبين النهارده 👍') + '</span>';
+    $('restList').innerHTML = (r.rest_list || []).length ? r.rest_list.map(who).join('') : '<span class="muted">محدش في راحة النهارده</span>';
+  }).catch(function(){ return false; });
+}
+var report = [], reportInfo = null;
+function loadReport(silent){
+  if (!$('rpMonth').value) $('rpMonth').value = cairo(new Date()).slice(0, 7);
+  if (!silent) $('rep').innerHTML = '<tr><td colspan="14" class="muted">جاري الحساب وتحديث الشيت…</td></tr>';
+  return api({ action: 'admin_report', month: $('rpMonth').value, write: true }).then(function(r){
+    if (!r.ok) { msg('rpMsg', r.error); return false; }
+    msg('rpMsg', ''); reportInfo = r; report = r.rows || []; renderReport();
+  }).catch(function(){ if (!silent) msg('rpMsg', 'مفيش نت — دوس تحديث'); return false; });
+}
+function renderReport(){
+  var r = reportInfo; if (!r) return;
+  $('rpM').textContent = r.month.slice(5, 7) + '/' + r.month.slice(0, 4);
+  var t = report.reduce(function(a, x){ a.d += x.days; a.l += x.late_min; a.o += x.ot; a.ab += x.absent; return a; }, { d: 0, l: 0, o: 0, ab: 0 });
+  $('rpInfo').innerHTML = 'أيام الشغل اللي فاتت في الشهر: <b>' + r.workdays + '</b> (من غير الإجازة الأسبوعية' + (r.off_name ? ' — ' + esc(r.off_name) : '') + ' — والإجازات الرسمية) · التأخير بيتحسب من <b>' + esc(r.late_from) + '</b> · ' +
+    'الإجمالي: ' + t.d + ' يوم حضور، ' + t.ab + ' يوم غياب، ' + t.l + ' دقيقة تأخير، ' + fmtHM(t.o) + ' ساعة إضافي' +
+    (r.tab ? '<br>📊 اتحدّث تاب «' + esc(r.tab) + '» في الشيت الساعة ' + esc(r.at) + ' (سطر لكل موظف في كل يوم).' : '') +
+    '<br><span class="muted">الغياب بيتحسب من أول بصمة للموظف في البرنامج. البصمات اللي اتأرشفت مش داخلة — خد التقرير قبل الأرشفة.</span>';
+  var ms = !!r.multi_shift; shCols('rep', ms);   // 3ب: عمود الوردية لو فيه أكتر من وردية
+  applySort('report');
+  if (!report.length) { $('rep').innerHTML = '<tr><td colspan="' + (ms ? 15 : 14) + '" class="muted">مفيش بيانات للشهر ده</td></tr>'; return; }
+  $('rep').innerHTML = report.map(function(x){
+    var n = function(v, warn){ return '<td class="num"' + (warn && v ? ' style="color:#b42318;font-weight:bold"' : '') + '>' + (v || 0) + '</td>'; };
+    return '<tr class="' + (x.active ? '' : 'stopped') + '"><td class="nw">' + esc(x.code) + '</td><td class="nw">' + esc(x.name) + (x.active ? '' : ' <span class="muted">(متوقف)</span>') + '</td><td class="nw">' + esc(x.dept || '—') + '</td>' + (ms ? '<td class="nw">' + esc(x.shift || '') + '</td>' : '') +
+      n(x.days) + n(x.absent, true) + n(x.rest) + n(x.late_n, true) + n(x.late_min, true) + n(x.late_perm) +
+      '<td class="num">' + fmtHM(x.hrs) + '</td><td class="num">' + fmtHM(x.ot) + '</td>' + n(x.offwork) + n(x.brk) + n(x.alw) + '</tr>';
+  }).join('');
+}
+function csvReport(){
+  if (!report.length) { msg('rpMsg', 'مفيش حاجة تتنزل'); return; }
+  var ms = !!(reportInfo && reportInfo.multi_shift);
+  var head = ['الكود', 'الاسم', 'القسم'].concat(ms ? ['الوردية'] : []).concat(['أيام الحضور', 'غياب', 'راحة بتصريح', 'مرات التأخير', 'دقايق التأخير', 'منها بتصريح', 'الساعات', 'الإضافي (ساعات)', 'شغل جمعة أو إجازة أو راحة', 'ساعة الراحة اتشغلت', 'علاوة المواقع (مجموع % الأيام)']);
+  var q = function(v){ v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  var rows = report.map(function(x){ return [x.code, x.name, x.dept].concat(ms ? [x.shift] : []).concat([x.days, x.absent, x.rest, x.late_n, x.late_min, x.late_perm, x.hrs, x.ot, x.offwork, x.brk, x.alw]).map(q).join(','); });
+  var blob = new Blob(['\ufeff' + [head.join(',')].concat(rows).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'تقرير ' + coApp() + ' ' + $('rpMonth').value + '.csv';
+  document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+function printReport(){ if (!reportInfo) { msg('rpMsg', 'استنى التقرير يتحسب الأول'); return; } printAs('landscape'); }
+/* 3ب: طباعة تابات الجداول — زرار واحد تحت «تحديث» */
+PRINT_TABS = { workers: ['portrait', '👥 الموظفين'], hols: ['portrait', '🎉 الإجازات الرسمية'], places: ['portrait', '📍 الأماكن والمواقع'],
+  reqs: ['landscape', '📋 طلبات التصاريح'], punches: ['landscape', '✍️ البصمات'] };
+function printTab(){
+  var t = PRINT_TABS[CUR_TAB]; if (!t) return;
+  var extra = '';
+  if (CUR_TAB === 'punches') {
+    var w = $('pWorker'), f = $('pFrom').value, to = $('pTo').value;
+    extra = ' — ' + (w && w.value ? w.options[w.selectedIndex].text : 'كل الموظفين') + (f ? ' — من ' + f.split('-').reverse().join('/') : '') + (to ? ' لحد ' + to.split('-').reverse().join('/') : '');
+  }
+  var now = new Date();
+  document.body.dataset.ptitle = coApp() + ' — ' + t[1] + extra + ' — ' + cairo(now).split('-').reverse().join('/') + ' ' + cairo(now, 'time');
+  document.body.classList.add('pgen');
+  printAs(t[0]);
+}
+/* قبل الطباعة: نشيل أعمدة الإجراءات، ونكتب قيمة أي اختيار أو خانة بدلها */
+function prepPrint(){
+  var sec = document.querySelector('.tabp.on'); if (!sec) return;
+  sec.querySelectorAll('table').forEach(function(tb){
+    var ths = [].slice.call(tb.querySelectorAll('thead th'));
+    var drop = ths.map(function(th, k){ var x = th.textContent.replace(/[⇅▲▼]/g, '').trim(); return !x || x === 'إجراءات' || x === 'على الخريطة'; });
+    ths.forEach(function(th, k){ if (drop[k]) th.classList.add('phide'); });
+    [].forEach.call(tb.tBodies[0] ? tb.tBodies[0].rows : [], function(tr){
+      [].forEach.call(tr.cells, function(td, k){ if (drop[k] && td.colSpan === 1) td.classList.add('phide'); });
+    });
+    tb.querySelectorAll('td select, td input').forEach(function(el){
+      var v = el.tagName === 'SELECT' ? (el.selectedIndex >= 0 ? el.options[el.selectedIndex].text : '') :
+              (el.type === 'checkbox' ? (el.checked ? '✔' : '—') : el.value);
+      var sp = document.createElement('span'); sp.className = 'pv'; sp.textContent = v;
+      el.classList.add('pctl'); el.parentNode.insertBefore(sp, el);
+    });
+  });
+}
+function unprepPrint(){
+  document.querySelectorAll('.pv').forEach(function(x){ x.remove(); });
+  document.querySelectorAll('.phide, .pctl').forEach(function(x){ x.classList.remove('phide'); x.classList.remove('pctl'); });
+  document.body.classList.remove('pgen');
+}
+
+/* 3ب: الطباعة جدول (مش كروت الموبايل) — بنشيل «mc» من الجداول وقت الطباعة، واتجاه الورقة حسب التقرير */
+function printAs(dir){
+  var st = $('pageDir'); if (!st) { st = document.createElement('style'); st.id = 'pageDir'; document.head.appendChild(st); }
+  st.textContent = '@page { size: A4 ' + (dir || 'portrait') + '; margin: 10mm; }';
+  window.print();
+}
+window.addEventListener('beforeprint', function(){
+  document.querySelectorAll('table.mc').forEach(function(t){ t.classList.remove('mc'); t.classList.add('mc-p'); });
+  if (document.body.classList.contains('pgen')) prepPrint();
+});
+window.addEventListener('afterprint', function(){
+  unprepPrint();
+  document.querySelectorAll('table.mc-p').forEach(function(t){ t.classList.remove('mc-p'); t.classList.add('mc'); });
+  var st = $('pageDir'); if (st) st.textContent = '';
+});
+
+/* ============ 1ب (13/12): نوافذ جوه الصفحة + الشرح ورا «؟» + كروت الموبايل + الدخول من التطبيق ============ */
+function ask(o){
+  return new Promise(function(done){
+    var w = document.createElement('div'); w.className = 'mdl';
+    var f = o.fields || [];
+    w.innerHTML = '<div class="mbox" role="dialog"><h3></h3><div class="mm"></div><div class="ff"></div><div class="chips"></div><div class="merr hide"></div>' +
+      '<div class="mb"><button class="btn pri ok"></button><button class="btn sec cn">رجوع</button></div></div>';
+    var q = function(c){ return w.querySelector(c); };
+    q('h3').textContent = o.title || ''; q('.mm').textContent = o.msg || ''; if (!o.msg) q('.mm').classList.add('hide');
+    if (o.link) { var a = document.createElement('a'); a.href = o.link.href; a.target = '_blank'; a.rel = 'noopener'; a.textContent = o.link.text;
+      a.style.cssText = 'display:block;margin-top:8px;font-weight:bold'; q('.mm').appendChild(a); q('.mm').classList.remove('hide'); }
+    f.forEach(function(x){
+      var l = document.createElement('label'); l.textContent = x.label || '';
+      var inp = document.createElement(x.area ? 'textarea' : 'input');
+      if (!x.area) inp.type = x.type || 'text'; else inp.rows = 4;
+      inp.value = x.value == null ? '' : x.value; inp.placeholder = x.ph || ''; inp.setAttribute('data-k', x.k);
+      if (x.type === 'tel' || x.type === 'number') inp.dir = 'ltr';
+      l.appendChild(inp); q('.ff').appendChild(l);
+    });
+    (o.chips || []).forEach(function(c){
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = c;
+      b.onclick = function(){ var i = q('[data-k]'); if (i) { i.value = c; i.focus(); } };
+      q('.chips').appendChild(b);
+    });
+    q('.ok').textContent = o.ok || 'تمام'; if (o.danger) q('.ok').classList.add('danger');
+    if (o.err) { q('.merr').textContent = o.err; q('.merr').classList.remove('hide'); }
+    var close = function(v){ w.remove(); document.removeEventListener('keydown', key); done(v); };
+    var go = function(){
+      var v = {}, bad = '';
+      [].forEach.call(w.querySelectorAll('[data-k]'), function(i){
+        var x = f.find(function(y){ return y.k === i.getAttribute('data-k'); }) || {};
+        v[x.k] = i.value.trim();
+        if ((x.min || 0) > v[x.k].length && !bad) bad = (x.label ? '«' + x.label.split(' (')[0].split(' —')[0] + '»: ' : '') + 'اكتب ' + x.min + ' حروف على الأقل';
+      });
+      if (bad) { q('.merr').textContent = bad; q('.merr').classList.remove('hide'); return; }
+      close(f.length ? v : true);
+    };
+    var key = function(e){ if (e.key === 'Escape') close(null); if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA') { e.preventDefault(); go(); } };
+    q('.ok').onclick = go; q('.cn').onclick = function(){ close(null); };
+    w.onclick = function(e){ if (e.target === w) close(null); };
+    document.addEventListener('keydown', key);
+    document.body.appendChild(w);
+    var first = q('[data-k]'); setTimeout(function(){ (first || q('.ok')).focus(); if (first && first.select && !o.noSelect) first.select(); }, 60);
+  });
+}
+function uiConfirm(msgText, okText, danger){
+  var t = String(msgText).split('\n'), title = t.shift();
+  return ask({ title: title, msg: t.join('\n'), ok: okText || 'موافق', danger: danger !== false && /حذف|مسح|إيقاف|إنهاء|فك/.test(title) || !!danger }).then(function(v){ return !!v; });
+}
+function uiPrompt(title, value, o){
+  o = o || {};
+  return ask({ title: title, msg: o.msg || '', ok: o.ok || 'حفظ', danger: o.danger, chips: o.chips,
+               fields: [{ k: 'v', value: value, type: o.type, area: o.area, min: o.min || 0 }] }).then(function(v){ return v ? v.v : null; });
+}
+var TOAST_T = null;
+function toast(t, kind){
+  var el = $('toastEl');
+  if (!el) { el = document.createElement('div'); el.id = 'toastEl'; document.body.appendChild(el); }
+  el.className = 'toast' + (kind ? ' ' + kind : ''); el.textContent = t; el.style.display = '';
+  clearTimeout(TOAST_T); TOAST_T = setTimeout(function(){ el.style.display = 'none'; }, 3000);
+}
+/* الشرح الطويل في الكروت ← «؟ إزاي بيشتغل» */
+function helpify(){
+  document.querySelectorAll('#app .card > .muted').forEach(function(m){
+    if (m._h || m.id || m.textContent.length < 90) return; m._h = true;   // 3ب: اللي ليه id ده بيانات (زي قايمة المتأخرين) مش شرح
+    var d = document.createElement('details'); d.className = 'help';
+    var sm = document.createElement('summary'); sm.textContent = 'إزاي بيشتغل؟';
+    m.parentNode.insertBefore(d, m); d.appendChild(sm); d.appendChild(m);
+  });
+}
+/* كروت الموبايل: عنوان كل خانة من رأس العمود + قايمة «ترتيب حسب» */
+var CARD_TITLE = { tbody: 1, reqs: 2, punches: 2, unk: 1, sites: 0, daily: 2, hols: 0, logv: 2, bks: 0, rep: 1 };
+function cardify(){
+  Object.keys(CARD_TITLE).forEach(function(id){
+    var tb = $(id); if (!tb) return;
+    var tbl = tb.closest('table'); tbl.classList.add('mc');
+    var ths = [].slice.call(tbl.querySelectorAll('thead th:not(.hide)')).map(function(th){
+      var c = th.cloneNode(true); [].forEach.call(c.querySelectorAll('.ar'), function(a){ a.remove(); }); return c.textContent.trim();
+    });
+    [].forEach.call(tb.rows, function(tr){
+      if (tr._c) return; tr._c = true;
+      [].forEach.call(tr.cells, function(td, k){
+        if (td.colSpan > 1) return;
+        if (k === CARD_TITLE[id]) td.classList.add('ct');
+        else if (!ths[k] || ths[k] === 'إجراءات' || ths[k] === 'القرار' || td.querySelector('.acts')) td.classList.add('ca');
+        else if (!td.hasAttribute('data-l')) td.setAttribute('data-l', ths[k]);
+      });
+      if (id === 'tbody') {
+        var a = tr.querySelector('.acts');
+        if (a && a.children.length > 2 && !a.querySelector('.mo')) {
+          var b = document.createElement('button'); b.className = 'btn sec sm mo'; b.textContent = '⋯'; b.title = 'باقي الاختيارات';
+          b.onclick = function(){ a.classList.toggle('more'); }; a.appendChild(b);
+        }
+      }
+    });
+    if (!tbl._ms) {
+      var opts = [].slice.call(tbl.querySelectorAll('thead th.srt:not(.shcol)')).map(function(th){
+        var ar = th.querySelector('.ar'); return ar ? { t: ar.getAttribute('data-t'), k: ar.getAttribute('data-k'), l: th.textContent.replace(/[⇅▲▼]/g, '').trim() } : null;
+      }).filter(function(x){ return x; });
+      if (opts.length) {
+        tbl._ms = true;
+        var box = document.createElement('div'); box.className = 'msort';
+        box.innerHTML = '<span>ترتيب حسب</span><select>' + opts.map(function(o){ return '<option value="' + o.k + '">' + esc(o.l) + '</option>'; }).join('') + '</select><button type="button" aria-label="عكس الترتيب">↕</button>';
+        var t = opts[0].t, sel = box.querySelector('select');
+        var st = sortState[t]; if (st) sel.value = st.k;
+        sel.onchange = function(){ sortState[t] = { k: sel.value, d: -1 }; sortBy(t, sel.value); };
+        box.querySelector('button').onclick = function(){ sortBy(t, sel.value); };
+        var tw = tbl.closest('.tw') || tbl; tw.parentNode.insertBefore(box, tw);
+      }
+    }
+  });
+}
+var CARD_T = null;
+function cardSoon(){ clearTimeout(CARD_T); CARD_T = setTimeout(function(){ cardify(); helpify(); }, 30); }
+try { new MutationObserver(cardSoon).observe(document.getElementById('app'), { childList: true, subtree: true }); } catch (e) {}
+function hideEmHint(){ $('emHint').classList.add('hide'); try { localStorage.setItem(KP + 'emhint', '1'); } catch (e) {} }
+(function(){
+  try { if (localStorage.getItem(KP + 'tabhint')) document.querySelectorAll('.tabhint').forEach(function(x){ x.classList.add('hide'); }); localStorage.setItem(KP + 'tabhint', '1'); } catch (e) {}
+  try { if (new URLSearchParams(location.search).get('from') === 'app') sessionStorage.setItem(KP + 'app', '1');
+        if (sessionStorage.getItem(KP + 'app')) $('backApp').classList.remove('hide'); } catch (e) {}
+})();
+
+/* ============ المرحلة 9 (13/12): التابات + الحضور اليومي + الإجازات الرسمية + السجل جوه الصفحة ============ */
+var TABS = [
+  { id: 'dash',     t: '📊 النهارده',          c: 'var(--brand)', wide: true },
+  { id: 'reqs',     t: '📋 طلبات التصاريح',    c: '#c0392b', wide: true },
+  { id: 'punches',  t: '✍️ البصمات: مراجعة وتعديل', c: 'var(--ok)', wide: true },
+  { id: 'places',   t: '📍 الأماكن والمواقع',   c: '#8e44ad' },
+  { id: 'workers',  t: '👥 الموظفين',           c: '#2b6cb0' },
+  { id: 'hols',     t: '🎉 الإجازات الرسمية',   c: '#111827' },
+  { id: 'settings', t: '⚙️ الشيت والإعدادات',   c: '#5b6575' },
+  { id: 'logv',     t: '📒 السجل',              c: '#0e7490' },
+  { id: 'daily',    t: '🗓️ الحضور اليومي',      c: '#d97706' },
+  { id: 'report',   t: '💰 تقرير الشهر',         c: '#0f766e' },
+  { id: 'cal',      t: '📆 تقويم السنة',         c: '#7c3aed', wide: true }   // 3ب
+];
+var TAB_ORDER = TABS.map(function(t){ return t.id; }), CUR_TAB = null, TAB_LOADED = {};
+function tabKey(){ return KP + 'tabs_' + ((ME && ME.u) || 'x'); }
+function cleanOrder(o){
+  var ids = TABS.map(function(t){ return t.id; });
+  o = (o || []).filter(function(x, i, a){ return ids.indexOf(x) >= 0 && a.indexOf(x) === i; });
+  var hadDash = o.indexOf('dash') >= 0;
+  ids.forEach(function(x){ if (o.indexOf(x) < 0) o.push(x); });
+  if (!hadDash) { o.splice(o.indexOf('dash'), 1); o.unshift('dash'); }   // المرحلة 2: «النهارده» أول تاب
+  return o;
+}
+function renderTabs(){
+  var bar = $('tabbar');
+  bar.innerHTML = TAB_ORDER.map(function(id){
+    var t = TABS.find(function(x){ return x.id === id; });
+    return '<button type="button" class="tab' + (t.wide ? ' wide' : '') + (id === CUR_TAB ? ' on' : '') + '" data-id="' + id + '" style="background:' + t.c + '">' +
+      esc(t.t) + (id === 'reqs' ? '<span class="tb hide" id="tbReqs"></span>' : '') + '</button>';
+  }).join('');
+  [].forEach.call(bar.children, function(el){
+    el.addEventListener('pointerdown', tabDown);
+    el.addEventListener('click', function(){ if (el._noclick) return; showTab(el.getAttribute('data-id')); });
+  });
+  var np = reqs.filter(function(q){ return q.status === 'مستني'; }).length;
+  if ($('tbReqs')) { $('tbReqs').textContent = np; $('tbReqs').classList.toggle('hide', !np); }
+}
+function initTabs(){
+  var local = null; try { local = JSON.parse(localStorage.getItem(tabKey()) || 'null'); } catch (e) {}
+  TAB_ORDER = cleanOrder(local || TAB_ORDER);
+  var last = null; try { last = localStorage.getItem(KP + 'tab'); } catch (e) {}
+  CUR_TAB = TAB_ORDER.indexOf(last) >= 0 ? last : TAB_ORDER[0];
+  renderTabs(); showTab(CUR_TAB);
+  api({ action: 'admin_tabs' }).then(function(r){                   // الترتيب المحفوظ لحسابك على السيرفر
+    if (!r || !r.ok || !r.tabs || !r.tabs.length) return;
+    var o = cleanOrder(r.tabs);
+    if (o.join() === TAB_ORDER.join()) return;
+    TAB_ORDER = o; try { localStorage.setItem(tabKey(), JSON.stringify(o)); } catch (e) {}
+    renderTabs();
+  }).catch(function(){});
+}
+function showTab(id){
+  if ($('hideAll')) $('hideAll').classList.toggle('hide', id !== 'reqs');   // 3ب: إخفاء الكل في تاب التصاريح بس
+  if ($('prtBtn')) $('prtBtn').classList.toggle('hide', !(PRINT_TABS && PRINT_TABS[id]));   // 3ب: طباعة التاب
+  CUR_TAB = id; try { localStorage.setItem(KP + 'tab', id); } catch (e) {}
+  document.querySelectorAll('.tabp').forEach(function(s){ s.classList.toggle('on', s.getAttribute('data-tab') === id); });
+  [].forEach.call($('tabbar').children, function(el){ el.classList.toggle('on', el.getAttribute('data-id') === id); });
+  var t = TABS.find(function(x){ return x.id === id; });
+  $('tabbar').style.setProperty('--tc', t ? t.c : 'var(--brand)');
+  var on = $('tabbar').querySelector('.tab.on'); if (on && on.scrollIntoView) try { on.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {}
+  setTimeout(fitBoxes, 0);
+  if (!TAB_LOADED[id]) {
+    TAB_LOADED[id] = true;
+    if (id === 'daily') loadDaily();
+    if (id === 'hols') loadHols();
+    if (id === 'logv') loadLogv();
+    if (id === 'dash') loadDash();
+    if (id === 'report') loadReport();
+    if (id === 'settings') loadSet();
+    if (id === 'cal') loadCal();
+  }
+}
+function saveTabOrder(){
+  TAB_ORDER = [].map.call($('tabbar').children, function(el){ return el.getAttribute('data-id'); });
+  try { localStorage.setItem(tabKey(), JSON.stringify(TAB_ORDER)); } catch (e) {}
+  api({ action: 'admin_tabs', tabs: TAB_ORDER }).catch(function(){});
+}
+/* السحب يمين وشمال: بالماوس على طول، وباللمس ضغطة طويلة الأول (علشان الشريط يفضل يتسحب سكرول) */
+var TAB_DRAG = false;
+function tabDown(e){
+  var el = e.currentTarget, sx = e.clientX, sy = e.clientY, touch = e.pointerType !== 'mouse', moved = false, timer = null;
+  TAB_DRAG = false;
+  if (e.button && e.button !== 0) return;
+  if (touch) timer = setTimeout(function(){ TAB_DRAG = true; el.classList.add('drag'); try { navigator.vibrate && navigator.vibrate(25); } catch (x) {} }, 380);
+  function mv(ev){
+    var dx = ev.clientX - sx, dy = ev.clientY - sy;
+    if (!TAB_DRAG) {
+      if (Math.abs(dx) < 7 && Math.abs(dy) < 7) return;
+      if (touch) { clearTimeout(timer); end(); return; }       // لمس من غير ضغطة طويلة ← سكرول عادي
+      TAB_DRAG = true; el.classList.add('drag');
+    }
+    if (ev.cancelable) ev.preventDefault();
+    moved = true;
+    var bar = $('tabbar'), kids = [].slice.call(bar.children);
+    for (var i = 0; i < kids.length; i++) {
+      var t = kids[i]; if (t === el) continue;
+      var r = t.getBoundingClientRect();
+      if (ev.clientX > r.left && ev.clientX < r.right) {
+        var a = kids.indexOf(el), b = kids.indexOf(t);
+        bar.insertBefore(el, a < b ? t.nextSibling : t);
+        break;
+      }
+    }
+    var br = bar.getBoundingClientRect();                         // سكرول لوحده لو وصلت للطرف
+    if (ev.clientX < br.left + 30) bar.scrollLeft -= 12; else if (ev.clientX > br.right - 30) bar.scrollLeft += 12;
+  }
+  function tm(ev){ if (TAB_DRAG && ev.cancelable) ev.preventDefault(); }
+  function up(){
+    clearTimeout(timer); end();
+    if (TAB_DRAG) {
+      el.classList.remove('drag'); TAB_DRAG = false;
+      el._noclick = true; setTimeout(function(){ el._noclick = false; }, 60);
+      if (moved) saveTabOrder();
+    }
+  }
+  function end(){
+    document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up);
+    document.removeEventListener('pointercancel', up); document.removeEventListener('touchmove', tm);
+  }
+  document.addEventListener('pointermove', mv, { passive: false });
+  document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
+  document.addEventListener('touchmove', tm, { passive: false });
+}
+document.addEventListener('contextmenu', function(e){ if (e.target.closest && e.target.closest('.tab')) e.preventDefault(); });
+
+/* ---- الحضور اليومي ---- */
+var daily = [], dailyInfo = null;
+function tmin(s){   // '08:05 ص' ← دقايق (علشان الترتيب)
+  var m = String(s || '').match(/(\d{1,2}):(\d{2})\s*([صم])?/); if (!m) return 99999;
+  var h = Number(m[1]) % 12 + (m[3] === 'م' ? 12 : 0); return h * 60 + Number(m[2]);
+}
+function loadDaily(){
+  if (!$('dDate').value) $('dDate').value = cairo(new Date());
+  $('dX').classList.remove('hide');   // 3ب: ✕ ظاهر دايمًا
+  $('daily').innerHTML = '<tr><td colspan="7" class="muted">جاري التحميل…</td></tr>';
+  return api({ action: 'admin_daily', date: $('dDate').value, absent: $('dAbs').checked }).then(function(r){
+    if (!r.ok) { msg('dMsg', r.error); return false; }
+    msg('dMsg', ''); dailyInfo = r;
+    daily = r.rows.map(function(x, i){ x.n = i + 1; return x; });
+    renderDaily();
+  }).catch(function(){ msg('dMsg', 'مفيش نت — دوس تحديث'); return false; });
+}
+function renderDaily(){
+  var r = dailyInfo; if (!r) return;
+  $('dTitle').textContent = 'الحضور اليومي — ' + r.day + ' ' + r.dmy + (r.hol ? ' — إجازة رسمية: ' + r.hol : r.off ? ' — إجازة أسبوعية' : '') +
+    ' — حضر ' + r.count + (r.at ? ' (لحد ' + r.at + ')' : '');
+  var ms = !!r.multi_shift; shCols('daily', ms);   // 3ب
+  applySort('daily');
+  if (!daily.length) { $('daily').innerHTML = '<tr><td colspan="' + (ms ? 8 : 7) + '" class="muted">محدش بصم في اليوم ده</td></tr>'; return; }
+  $('daily').innerHTML = daily.map(function(x, i){
+    var tag = function(t){ return t ? '<span class="tg">⏳ ' + esc(t) + '</span>' : ''; };
+    return '<tr class="' + (x.color ? 'c-' + x.color : '') + '"' + (x.why && x.why.length ? ' title="' + esc(x.why.join(' — ')) + '"' : '') + '>' +
+      '<td class="nw">' + (i + 1) + '</td><td class="nw">' + esc(x.code) + '</td>' +
+      '<td class="nw">' + esc(x.name) + (x.absent ? ' <span class="tg">' + esc(x.absent) + '</span>' : '') + '</td>' +
+      '<td>' + esc(x.site || '') + (x.site_out ? '<span class="tg">انصرف من: ' + esc(x.site_out) + '</span>' : '') + '</td>' +
+      '<td class="nw">' + esc(x.dept || '') + '</td>' + (ms ? '<td class="nw">' + esc(x.shift || '') + '</td>' : '') +
+      '<td class="nw">' + esc(x.in_time || '') + tag(x.in_tag) + '</td>' +
+      '<td class="nw">' + esc(x.out_time || '') + tag(x.out_tag) + '</td></tr>';
+  }).join('');
+}
+/* 3ب: إظهار أو إخفاء عناوين عمود «الوردية» في الجدول اللي جسمه tbodyId */
+function shCols(tbodyId, on){
+  var t = $(tbodyId) && $(tbodyId).closest('table'); if (!t) return;
+  [].forEach.call(t.querySelectorAll('th.shcol'), function(th){ th.classList.toggle('hide', !on); });
+}
+function printDaily(){
+  if (!dailyInfo) { msg('dMsg', 'استنى البيانات تحمّل الأول'); return; }
+  printAs('portrait');
+}
+
+/* ---- الإجازات والأعياد الرسمية ---- */
+var hols = [], holEdit = null;
+function loadHols(){
+  return api({ action: 'admin_hols' }).then(function(r){
+    if (!r.ok) { msg('hMsg', r.error); return false; }
+    hols = r.rows || []; renderHols();
+  }).catch(function(){ msg('hMsg', 'مفيش نت — جرّب تاني'); return false; });
+}
+function dmy3(y){ return y ? y.slice(8, 10) + '/' + y.slice(5, 7) + '/' + y.slice(0, 4) : ''; }
+function renderHols(){
+  if (!hols.length) { $('hols').innerHTML = '<tr><td colspan="5" class="muted">لسه مفيش إجازات رسمية متسجلة</td></tr>'; return; }
+  $('hols').innerHTML = hols.slice().sort(function(a, b){ return a.from < b.from ? -1 : 1; }).map(function(h){
+    var n = Math.round((new Date(h.to) - new Date(h.from)) / 86400000) + 1;
+    return '<tr><td><b>' + esc(h.name) + '</b></td><td class="nw">' + dmy3(h.from) + '</td><td class="nw">' + (h.to !== h.from ? dmy3(h.to) : '—') + '</td>' +
+      '<td class="nw">' + n + '</td><td class="nw"><div class="acts"><button class="btn sec sm" onclick="editHol(' + h.id + ')">✏️ تعديل</button>' +
+      '<button class="btn sec sm" onclick="delHol(' + h.id + ')">🗑️ حذف</button></div></td></tr>';
+  }).join('');
+}
+function resetHol(){
+  holEdit = null; $('hName').value = ''; $('hFrom').value = ''; $('hTo').value = '';
+  $('hSave').textContent = '➕ إضافة'; $('hCancel').classList.add('hide');
+}
+function editHol(id){
+  var h = hols.find(function(x){ return x.id === id; }); if (!h) return;
+  holEdit = id; $('hName').value = h.name; $('hFrom').value = h.from; $('hTo').value = h.to !== h.from ? h.to : '';
+  $('holForm').classList.add('open');
+  $('hSave').textContent = '💾 حفظ التعديل'; $('hCancel').classList.remove('hide'); $('hName').focus();
+}
+function saveHol(){
+  var b = { action: 'admin_hol_save', id: holEdit || '', name: $('hName').value.trim(), from: $('hFrom').value, to: $('hTo').value || $('hFrom').value };
+  if (b.name.length < 2) { msg('hMsg', 'اكتب اسم الإجازة أو العيد'); $('hName').focus(); return; }
+  if (!b.from) { msg('hMsg', 'اختار «من يوم»'); return; }
+  if (b.to < b.from) { msg('hMsg', '«لحد يوم» لازم يبقى بعد «من يوم» أو نفسه'); return; }
+  $('hSave').disabled = true; msg('hMsg', 'جاري الحفظ وتعليم البصمات…', true);
+  api(b).then(function(r){
+    $('hSave').disabled = false;
+    if (!r.ok) { msg('hMsg', r.error); return; }
+    hols = r.rows || []; renderHols();
+    msg('hMsg', (holEdit ? 'اتعدلت ✔ ' : 'اتضافت ✔ ') + b.name, true);
+    resetHol(); DCACHE = {}; TAB_LOADED.daily = TAB_LOADED.logv = false;
+  }).catch(function(){ $('hSave').disabled = false; msg('hMsg', 'مفيش نت — جرّب تاني'); });
+}
+function delHol(id, ok){
+  var h = hols.find(function(x){ return x.id === id; }); if (!h) return;
+  if (ok !== true) { uiConfirm('حذف «' + h.name + '» من الإجازات الرسمية؟\nالبصمات اللي في الأيام دي هتتشال منها علامة «إجازة رسمية».').then(function(y){ if (y) delHol(id, true); }); return; }
+  msg('hMsg', 'جاري الحذف…', true);
+  api({ action: 'admin_hol_del', id: id }).then(function(r){
+    if (!r.ok) { msg('hMsg', r.error); return; }
+    hols = r.rows || []; renderHols(); msg('hMsg', 'اتحذفت ✔', true);
+    if (holEdit === id) resetHol();
+    DCACHE = {}; TAB_LOADED.daily = TAB_LOADED.logv = false;
+  }).catch(function(){ msg('hMsg', 'مفيش نت — جرّب تاني'); });
+}
+
+/* ---- السجل جوه الصفحة (عرض وتنزيل بس) ---- */
+var logv = [], logvMore = false;
+function loadLogv(){
+  if (!$('lvMonth').value) $('lvMonth').value = cairo(new Date()).slice(0, 7);
+  var keep = $('lvWorker').value;
+  $('lvWorker').innerHTML = '<option value="">كل الموظفين</option>' + workers.slice().sort(function(a, b){ return codeNum(a.code) - codeNum(b.code); }).map(function(w){
+    return '<option value="' + esc(w.code) + '">' + esc(w.code + ' — ' + w.name) + '</option>'; }).join('');
+  $('lvWorker').value = keep;
+  $('logv').innerHTML = '<tr><td colspan="9" class="muted">جاري التحميل…</td></tr>';
+  return api({ action: 'admin_logview', month: $('lvMonth').value, code: $('lvWorker').value }).then(function(r){
+    if (!r.ok) { msg('lvMsg', r.error); return false; }
+    msg('lvMsg', r.more ? 'الشهر ده فيه أكتر من 3000 سطر — ظاهر آخر 3000 بس. اختار موظف علشان تشوف كله.' : '', false);
+    logv = r.rows || []; logvMore = !!r.more; renderLogv();
+  }).catch(function(){ msg('lvMsg', 'مفيش نت — دوس تحديث'); return false; });
+}
+function lvList(){
+  var q = $('lvQ').value.trim();
+  return !q ? logv : logv.filter(function(p){ return (p.name + ' ' + p.code + ' ' + p.site + ' ' + p.place + ' ' + p.notes + ' ' + p.id).indexOf(q) >= 0; });
+}
+function lvType(p){ return p.type === 'IN' ? 'حضور' : p.type === 'OUT' ? 'انصراف' : p.type === 'REST' ? 'راحة' : p.type; }
+function renderLogv(){
+  applySort('logv');
+  var list = lvList();
+  $('lvCount').textContent = list.length;
+  if (!list.length) { $('logv').innerHTML = '<tr><td colspan="9" class="muted">مفيش بصمات في الشهر ده</td></tr>'; return; }
+  $('logv').innerHTML = list.map(function(p){
+    var cx = p.status === 'ملغي', cr = p.status === 'إلغاء';
+    var red = !cx && !cr && (p.type === 'IN' || p.type === 'OUT') && (p.out_site || (!p.site && !!p.place));
+    var cls = cx ? 'cx' : cr ? 'cxrow' : red ? 'c-red' : p.hol ? 'c-black' : p.rest || p.type === 'REST' ? 'c-blue' : '';
+    var where = p.place ? '<span class="' + (red ? '' : 'wplace') + '">' + esc(p.place) + '</span>' + (p.site ? '<span class="tg">أقرب موقع: ' + esc(p.site) + '</span>' : '') : esc(p.site || '');
+    var notes = String(p.notes || '').split('، ').filter(function(x){ return x; }).join('، ');
+    return '<tr class="' + cls + '"><td class="nw" data-l="رقم">' + esc(p.id) + '</td>' +
+      '<td class="nw" data-l="الوقت">' + (p.day ? '<span class="wd">' + esc(p.day) + '</span> ' : '') + esc(p.time) + '</td>' +
+      '<td class="nw" data-l="الموظف">' + esc(p.name) + ' <span class="muted">(' + esc(p.code) + ')</span></td>' +
+      '<td class="nw" data-l="النوع">' + (cr ? '🚫 إلغاء' : esc(lvType(p))) + (p.brk ? ' <span class="tg">اشتغل ساعة الراحة</span>' : '') + '</td>' +
+      '<td data-l="الموقع">' + (where || '<span class="muted">—</span>') + '</td>' +
+      '<td class="nw" data-l="القسم">' + esc(p.dept || '') + '</td>' +
+      '<td class="nw" data-l="ساعات">' + esc(p.hrs === '' || p.hrs == null ? '' : p.hrs) + '</td>' +
+      '<td class="nw" data-l="إضافي">' + esc(p.ot === '' || p.ot == null ? '' : p.ot) + '</td>' +
+      '<td data-l="ملاحظات"><div>' + esc(notes) + (p.review ? '<div class="rv">' + esc(p.review) + '</div>' : '') + '</div></td></tr>';
+  }).join('');
+}
+function csvLogv(){
+  var list = lvList();
+  if (!list.length) { msg('lvMsg', 'مفيش حاجة تتنزل'); return; }
+  var head = ['رقم', 'الوقت', 'اليوم', 'الكود', 'الاسم', 'النوع', 'الموقع', 'المكان حسب الموظف', 'القسم', 'الحالة', 'ساعات', 'إضافي', 'علاوة اليوم', 'ملاحظات', 'مراجعة'];
+  var q = function(v){ v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  var rows = list.map(function(p){
+    return [p.id, p.time, p.day, p.code, p.name, lvType(p), p.site, p.place, p.dept, p.status, p.hrs, p.ot, p.alw, p.notes, p.review].map(q).join(',');
+  });
+  var blob = new Blob(['﻿' + [head.join(',')].concat(rows).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'سجل ' + coApp() + ' ' + $('lvMonth').value + ($('lvWorker').value ? ' ' + $('lvWorker').value : '') + '.csv';
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+
+/* ---- التعديل اليدوي: الحضور ← اللي لسه ماحضرش بس، والانصراف ← الحاضرين اللي لسه ماانصرفوش بس ---- */
+var DCACHE = {};
+function filterFW(){
+  var el = $('fWorker'), hint = $('fwHint');
+  var all = workers.slice().sort(function(a, b){ return (b.active - a.active) || (codeNum(a.code) - codeNum(b.code)); });
+  var keep = el.value, d = $('fDate').value;
+  var fill = function(list, txt){
+    el.innerHTML = '<option value="">— اختار الموظف —</option>' + list.map(function(w){
+      return '<option value="' + esc(w.code) + '">' + esc(w.code + ' — ' + w.name) + (w.active ? '' : ' (متوقف)') + '</option>'; }).join('');
+    el.value = list.some(function(w){ return w.code === keep; }) ? keep : '';
+    hint.textContent = txt || ''; syncNum();
+  };
+  if (editId || !fType || !d) { fill(all, editId ? '' : 'اختار «حضور» أو «انصراف» والتاريخ علشان القايمة تتفلتر'); return; }
+  var go = function(r){
+    if ($('fDate').value !== d || $('pForm').classList.contains('hide')) return;
+    var by = {}; (r.rows || []).forEach(function(x){ by[x.code] = x; });
+    var list = fType === 'IN'
+      ? all.filter(function(w){ return w.active && !(by[w.code] && by[w.code].in_ok); })
+      : all.filter(function(w){ return by[w.code] && by[w.code].in_ok && !by[w.code].out_ok; });
+    fill(list, (fType === 'IN' ? 'اللي لسه ماحضرش يوم ' : 'الحاضرين اللي لسه ماانصرفوش يوم ') + d.slice(8, 10) + '/' + d.slice(5, 7) + ': ' + list.length);
+  };
+  if (DCACHE[d]) { go(DCACHE[d]); return; }
+  hint.textContent = 'جاري تحميل حضور اليوم ده…';
+  api({ action: 'admin_daily', date: d }).then(function(r){ if (r && r.ok) { DCACHE[d] = r; go(r); } else fill(all, ''); })
+    .catch(function(){ fill(all, 'مفيش نت — القايمة كاملة'); });
+}
+
+/* ============ 3ب (14/12): إعدادات الشركة — التعديل بيتبعت لإيميل الشركة ============ */
+var SETR = null, SETW = null;   // SETR: اللي جاي من السيرفر، SETW: اللي بتعدّل فيه
+var SET_DAYS = [[6, 'السبت'], [7, 'الأحد'], [1, 'الاتنين'], [2, 'التلات'], [3, 'الأربع'], [4, 'الخميس'], [5, 'الجمعة']];
+var SET_TIMES = [['in_from', 'الحضور من'], ['in_to', 'آخر حضور من غير تصريح'], ['late_from', 'التأخير بيتحسب من'], ['out_from', 'الانصراف من'], ['out_to', 'آخر انصراف من غير تصريح']];
+function setClone(o){ return JSON.parse(JSON.stringify(o)); }
+function loadSet(){
+  return api({ action: 'admin_settings' }).then(function(r){
+    if (!r || !r.ok) { msg('setMsg', (r && r.error) || 'حصلت مشكلة'); return false; }
+    SETR = r; SETW = setClone(r.set);
+    SETW.depts = SETW.depts.map(function(d){ return { name: d, orig: d, shift: SETW.dept_shift[d] || '' }; });
+    setRender();
+  }).catch(function(){ msg('setMsg', 'مفيش نت — دوس تحديث'); return false; });
+}
+function setUndo(){ if (!SETR) return; msg('setMsg', ''); SETW = null; loadSet(); }
+function setRender(){
+  var r = SETR, w = SETW; if (!r || !w) return;
+  $('setPend').innerHTML = r.pending ? '<div class="pendbox">⏳ <b>فيه تعديل مستني موافقة إيميل الشركة</b> (طلبه ' + esc(r.pending.by) + ' — ' + esc(r.pending.at) + '):<br>' +
+    r.pending.lines.map(function(l){ return '• ' + esc(l); }).join('<br>') + '<br><span class="muted">لو بعت تعديل جديد، الطلب ده بيتلغي.</span></div>' : '';
+  $('setMeta').textContent = r.meta ? 'آخر تعديل اتحفظ: ' + r.meta.at + ' — ' + r.meta.by : 'لسه متعدلش حاجة — دي القيم الافتراضية.';
+  var shOpt = function(sel, first){ return (first ? '<option value="">' + esc(first) + '</option>' : '') + w.shifts.map(function(t){ return '<option value="' + esc(t.id) + '"' + (sel === t.id ? ' selected' : '') + '>' + esc(t.name) + '</option>'; }).join(''); };
+  var h = '';
+  // الشركة
+  h += '<div class="setsec"><h3>🏢 الشركة</h3><div class="row">' +
+    '<label>اسم الشركة<input class="nm" id="stName" value="' + esc(w.company_name) + '" maxlength="60"></label>' +
+    '<label>الاسم الكامل (فوق في تطبيق الموظف وصفحة الدخول)<input class="nm" id="stTitle" value="' + esc(w.company_title || '') + '" maxlength="80"></label>' +
+    '<label>بداية يوم الشغل (الانصراف قبلها بيتحسب على اليوم اللي قبله)<input class="tm" type="time" id="stDay" value="' + esc(w.day_start) + '"></label>' +
+    '</div><div class="muted" style="margin-top:6px">الاسم بيظهر في الصفحتين والإيميلات وأسماء ملفات النسخ والأرشيف.</div></div>';
+  // الأمان: ربط الموبايل
+  h += '<div class="setsec"><h3>🔒 الأمان</h3><label class="opt"><input type="checkbox" id="stDev"' + (w.strict_device ? ' checked' : '') + '> ارفض البصمة من موبايل غير الموبايل المربوط بالموظف</label>' +
+    '<div class="muted" style="margin-top:6px">كل موظف بيتربط بأول موبايل يبصم منه. لو الاختيار ده شغال: أي بصمة أو طلب راحة من موبايل تاني بيترفض، والموظف لازم يكلّمك تفك ربط موبايله من «👥 الموظفين» (📵 فك الربط) وبعدين يبصم من الموبايل الجديد. لو مقفول (زي دلوقتي): البصمة من موبايل تاني بتتسجل وبيتكتب عليها «جهاز مختلف».</div></div>';
+  // الورديات
+  h += '<div class="setsec"><h3>⏰ الورديات</h3><div class="muted" style="margin-bottom:8px">أول وردية هي الأساسية: أي موظف ملهوش وردية ولا قسمه ليه وردية بياخدها. وردية موظف معيّن بتتختار من جدول «👥 الموظفين» (بتظهر هناك لما يبقى فيه أكتر من وردية).</div>';
+  w.shifts.forEach(function(t, i){
+    var cnt = (r.shift_count || {})[t.id] || 0;
+    h += '<div class="sbox"><div class="hd"><span>' + (i === 0 ? '⭐ ' : '') + 'وردية ' + (i + 1) + (i === 0 ? ' (الأساسية)' : '') + (cnt ? ' <span class="muted">— ' + cnt + ' موظف متعيّن عليها</span>' : '') + '</span><span>' +
+      (i > 0 ? '<button class="btn sec sm" onclick="setShMain(' + i + ')" title="تبقى الأساسية">⭐ تبقى الأساسية</button> ' : '') +
+      (w.shifts.length > 1 ? '<button class="btn sec sm" onclick="setShDel(' + i + ')">🗑️ مسح</button>' : '') + '</span></div>' +
+      '<div class="row"><label>اسم الوردية<input class="nm" data-sh="' + i + '" data-k="name" value="' + esc(t.name) + '" maxlength="40"></label></div><div class="row" style="margin-top:8px">' +
+      SET_TIMES.map(function(z){ return '<label>' + z[1] + '<input class="tm" type="time" data-sh="' + i + '" data-k="' + z[0] + '" value="' + esc(t[z[0]]) + '"></label>'; }).join('') +
+      '</div><div class="row" style="margin-top:8px">' +
+      '<label>ساعات اليوم العادي (بعدها إضافي)<input class="n2" inputmode="decimal" data-sh="' + i + '" data-k="reg_hours" value="' + esc(t.reg_hours) + '"></label>' +
+      '<label>ساعة الراحة بتتخصم بعد كام ساعة شغل<input class="n2" inputmode="decimal" data-sh="' + i + '" data-k="break_after_hours" value="' + esc(t.break_after_hours) + '"></label>' +
+      '</div></div>';
+  });
+  h += '<button class="btn sec" onclick="setShAdd()">➕ وردية جديدة</button></div>';
+  // الإجازة الأسبوعية
+  h += '<div class="setsec"><h3>📅 الإجازة الأسبوعية</h3><div class="days7">' + SET_DAYS.map(function(d){
+    var on = w.off_days.indexOf(d[0]) >= 0;
+    return '<label class="' + (on ? 'on' : '') + '"><input type="checkbox" data-off="' + d[0] + '"' + (on ? ' checked' : '') + ' onchange="this.parentNode.classList.toggle(\'on\', this.checked)">' + d[1] + '</label>';
+  }).join('') + '</div><div class="muted" style="margin-top:6px">الحضور في يوم الإجازة محتاج تصريح، وشغله بيتلوّن أزرق، ومش بيتحسب فيه تأخير ولا غياب.</div></div>';
+  // الأقسام
+  h += '<div class="setsec"><h3>🏷️ الأقسام</h3><div class="muted" style="margin-bottom:8px">تغيير اسم القسم بيغيّره عند موظفينه في شيت «الموظفين» (السجل بيفضل بالاسم القديم). القسم اللي يتمسح وعليه موظفين بيفضل ظاهر عندهم بعلامة «قديم» لحد ما تختارلهم قسم جديد.</div>' +
+    w.depts.map(function(d, i){
+      var cnt = d.orig ? ((r.dept_count || {})[d.orig] || 0) : 0;
+      return '<div class="sbox"><div class="row" style="align-items:center">' +
+        '<label>القسم' + (cnt ? ' <span class="muted">— ' + cnt + ' موظف</span>' : '') + '<input class="nm" data-dp="' + i + '" value="' + esc(d.name) + '" maxlength="30">' +
+          (d.orig && d.orig !== d.name.trim() ? '<span class="rv">كان «' + esc(d.orig) + '»</span>' : '') + '</label>' +
+        '<label>وردية القسم<select data-dps="' + i + '">' + shOpt(d.shift, 'الأساسية (' + w.shifts[0].name + ')') + '</select></label>' +
+        '<span style="align-self:flex-end"><button class="btn sec sm" onclick="setDpMove(' + i + ',-1)" title="لفوق">⬆️</button> <button class="btn sec sm" onclick="setDpDel(' + i + ')" title="مسح القسم">🗑️</button></span>' +
+        '</div></div>';
+    }).join('') +
+    '<div class="row" style="margin-top:10px"><button class="btn sec" onclick="setDpAdd()">➕ قسم جديد</button>' +
+    '<label>قسم الإدارة (طلباته بتروح لمصرح الإدارة بس)<select id="stAdm"><option value="">— مفيش —</option>' +
+      w.depts.map(function(d){ var n = d.name.trim(); return n ? '<option' + (n === w.dept_admin ? ' selected' : '') + '>' + esc(n) + '</option>' : ''; }).join('') + '</select></label></div></div>';
+  // الحدود
+  h += '<div class="setsec"><h3>📏 الحدود</h3><div class="row">' + Object.keys(r.limits).map(function(k){
+    var L = r.limits[k];
+    return '<label>' + esc(L[2]) + ' <span class="muted">(من ' + L[0] + ' لـ ' + L[1] + ')</span><input class="n2" inputmode="numeric" data-lim="' + k + '" value="' + esc(w[k]) + '"></label>';
+  }).join('') + '</div></div>';
+  $('setBody').innerHTML = h;
+}
+/* بيقرا الصفحة كلها في SETW (قبل أي إضافة أو مسح أو إرسال) */
+function setCollect(){
+  var w = SETW, q = function(sel){ return document.querySelectorAll('#setBody ' + sel); };
+  if (!w || !$('stName')) return w;
+  w.company_name = $('stName').value; w.day_start = $('stDay').value;
+  if ($('stTitle')) w.company_title = $('stTitle').value;
+  if ($('stDev')) w.strict_device = $('stDev').checked;
+  [].forEach.call(q('[data-sh]'), function(el){ w.shifts[Number(el.getAttribute('data-sh'))][el.getAttribute('data-k')] = el.value; });
+  w.off_days = [].filter.call(q('[data-off]'), function(el){ return el.checked; }).map(function(el){ return Number(el.getAttribute('data-off')); });
+  [].forEach.call(q('[data-dp]'), function(el){ w.depts[Number(el.getAttribute('data-dp'))].name = el.value; });
+  [].forEach.call(q('[data-dps]'), function(el){ w.depts[Number(el.getAttribute('data-dps'))].shift = el.value; });
+  if ($('stAdm')) w.dept_admin = $('stAdm').value;
+  [].forEach.call(q('[data-lim]'), function(el){ w[el.getAttribute('data-lim')] = el.value; });
+  return w;
+}
+function setShAdd(){
+  var w = setCollect(), b = w.shifts[0];
+  w.shifts.push({ id: 's' + Date.now().toString(36), name: 'وردية ' + (w.shifts.length + 1), in_from: b.in_from, in_to: b.in_to, late_from: b.late_from,
+    out_from: b.out_from, out_to: b.out_to, reg_hours: b.reg_hours, break_after_hours: b.break_after_hours });
+  setRender();
+}
+function setShDel(i, ok){
+  var w = setCollect(), t = w.shifts[i], cnt = (SETR.shift_count || {})[t.id] || 0;
+  var used = w.depts.filter(function(d){ return d.shift === t.id; }).map(function(d){ return d.name; });
+  if (ok !== true && (cnt || used.length)) {
+    uiConfirm('مسح وردية «' + t.name + '»؟\n' + (cnt ? cnt + ' موظف متعيّن عليها' : '') + (used.length ? (cnt ? '، و' : '') + 'أقسام: ' + used.join('، ') : '') + '\nهيرجعوا للوردية الأساسية.', 'مسح', true)
+      .then(function(y){ if (y) setShDel(i, true); });
+    return;
+  }
+  w.depts.forEach(function(d){ if (d.shift === t.id) d.shift = ''; });
+  w.shifts.splice(i, 1); setRender();
+}
+function setShMain(i){ var w = setCollect(), t = w.shifts.splice(i, 1)[0]; w.shifts.unshift(t); setRender(); }
+function setDpAdd(){ var w = setCollect(); w.depts.push({ name: '', orig: '', shift: '' }); setRender();
+  var el = document.querySelector('#setBody [data-dp="' + (w.depts.length - 1) + '"]'); if (el) el.focus(); }
+function setDpDel(i){ var w = setCollect(); w.depts.splice(i, 1); setRender(); }
+function setDpMove(i, d){ var w = setCollect(), j = i + d; if (j < 0 || j >= w.depts.length) return; var t = w.depts[i]; w.depts[i] = w.depts[j]; w.depts[j] = t; setRender(); }
+function setSend(){
+  var w = setCollect(); if (!w) return;
+  var depts = [], ds = {}, ren = {};
+  w.depts.forEach(function(d){
+    var n = d.name.trim().replace(/\s+/g, ' '); if (!n) return;
+    depts.push(n); if (d.shift) ds[n] = d.shift;
+    if (d.orig && d.orig !== n) ren[d.orig] = n;
+  });
+  var adm = w.dept_admin; Object.keys(ren).forEach(function(k){ if (adm === k) adm = ren[k]; });
+  var set = { company_name: w.company_name, company_title: w.company_title || '', strict_device: !!w.strict_device, day_start: w.day_start, shifts: w.shifts, off_days: w.off_days, depts: depts, dept_admin: adm, dept_shift: ds };
+  Object.keys(SETR.limits).forEach(function(k){ set[k] = w[k]; });
+  $('setBtn').disabled = true; msg('setMsg', 'جاري الإرسال…', true);
+  api({ action: 'admin_settings_req', set: set, renames: ren }).then(function(r){
+    $('setBtn').disabled = false;
+    if (!r || !r.ok) { msg('setMsg', (r && r.error) || 'حصلت مشكلة'); return; }
+    msg('setMsg', '📧 اتبعت لإيميل الشركة ✔ — هيتحفظ أول ما صاحبه يوافق. التغييرات: ' + r.lines.join(' • '), true);
+    SETR.pending = { by: (ME && ME.name) || '', at: 'دلوقتي', lines: r.lines }; setRender();
+  }).catch(function(){ $('setBtn').disabled = false; msg('setMsg', 'مفيش نت — جرّب تاني'); });
+}
+
+/* معاينة الشكل بس (?demo=1): بيانات وهمية جوه المتصفح، مبيكلمش السيرفر خالص */
+if (QP.get('demo') === '1') {
+  post = function(b){
+    var W = []; for (var i = 1; i <= 15; i++) W.push({ code: 'E-' + ('00' + i).slice(-3), name: 'موظف تجربة رقم ' + i, phone: '2010000000' + (i % 10), active: true, approver: i === 2, last: i % 3 ? { type: i % 2 ? 'IN' : 'OUT', time: '13/12 08:0' + (i % 10) } : null, link: 'https://example.com' });
+    var R = { admin_me: { ok: true, name: 'تجربة عرض الشكل', u: 'demo', email: '' }, admin_list: { ok: true, workers: W, ctl_phone: '' },
+              admin_backups: { ok: true, rows: [{ id: 'x', when: '13/12/2026 09:00 ص', kind: 'قبل التصفير', by: 'تجربة' }] },
+              admin_tabs: { ok: true, tabs: null },
+              admin_settings: { ok: true, meta: null, pending: null, dept_count: { 'الإدارة': 3, 'الصاج': 4, 'المقاولات': 5 }, shift_count: {},
+                limits: { default_radius_m: [10, 5000, 'نصف قطر الموقع لو مالوش (متر)'], block_hours: [1, 23, 'المنع بين بصمتين من نفس النوع (ساعة)'], rest_max_days: [1, 90, 'أطول راحة في طلب واحد (يوم)'], rest_back_days: [0, 60, 'أقدم يوم راحة ينفع يتطلب (يوم لورا)'], manual_max_days: [1, 365, 'أقدم بصمة يدوية مسموحة (يوم)'], hol_max_days: [1, 60, 'أطول إجازة رسمية في سطر واحد (يوم)'], session_days: [1, 365, 'مدة دخول المتحكم (يوم)'], op_hours: [1, 168, 'صلاحية لينك الموافقة بالإيميل (ساعة)'] },
+                set: { company_name: 'شركة تجريبية', company_title: 'شركة تجريبية', strict_device: false, day_start: '08:00', shifts: [{ id: 'main', name: 'الوردية الأساسية', in_from: '08:00', in_to: '09:03', late_from: '08:00', out_from: '16:45', out_to: '20:00', reg_hours: 8, break_after_hours: 5 }],
+                  off_days: [5], depts: ['الإدارة', 'السائقين', 'الصاج', 'الجريلات', 'المقاولات'], dept_admin: 'الإدارة', dept_shift: {}, default_radius_m: 300, block_hours: 14, rest_max_days: 31, rest_back_days: 7, manual_max_days: 62, hol_max_days: 31, session_days: 30, op_hours: 72 } },
+              admin_settings_req: { ok: true, sent: true, lines: ['(معاينة) مفيش حاجة اتبعتت'] },
+              admin_dash: { ok: true, date: '2026-12-14', day: 'الاتنين', dmy: '14/12/2026', off: false, hol: '', active: 15, present: 11, out: 3, absent: 3, rest: 1, late: 4, pend: 2, unk: 1, at: '10:30 ص',
+                late_list: [{ code: 'E-007', name: 'موظف تجربة رقم 7', in_time: '09:20 ص', min: 80, perm: true }, { code: 'E-003', name: 'موظف تجربة رقم 3', in_time: '08:25 ص', min: 25, perm: false }],
+                week: [{ dm: '08/12', day: 'الاتنين', n: 12 }, { dm: '09/12', day: 'التلات', n: 13 }, { dm: '10/12', day: 'الأربع', n: 11 }, { dm: '11/12', day: 'الخميس', n: 14 }, { dm: '12/12', day: 'الجمعة', n: 2, off: true }, { dm: '13/12', day: 'السبت', n: 12 }, { dm: '14/12', day: 'الأحد', n: 11 }] },
+              admin_report: { ok: true, month: '2026-12', workdays: 11, late_from: '08:00', tab: 'يومي 2026-12', at: '10:30 ص', rows: [
+                { code: 'E-001', name: 'موظف تجربة رقم 1', dept: 'المقاولات', active: true, days: 10, absent: 1, rest: 0, late_n: 2, late_min: 35, late_perm: 0, hrs: 82.5, ot: 4.25, offwork: 1, brk: 2, alw: 50 },
+                { code: 'E-002', name: 'موظف تجربة رقم 2', dept: 'الصاج', active: true, days: 11, absent: 0, rest: 0, late_n: 0, late_min: 0, late_perm: 0, hrs: 90, ot: 2, offwork: 0, brk: 0, alw: 0 },
+                { code: 'E-003', name: 'موظف تجربة رقم 3', dept: 'الجريلات', active: true, days: 8, absent: 2, rest: 1, late_n: 5, late_min: 140, late_perm: 80, hrs: 64, ot: 0, offwork: 0, brk: 0, alw: 20 }] },
+              admin_hols: { ok: true, rows: [{ id: 1, name: 'عيد الميلاد المجيد', from: '2027-01-07', to: '2027-01-07' }, { id: 2, name: 'عيد الفطر', from: '2027-03-09', to: '2027-03-11' }] },
+              admin_daily: { ok: true, date: '2026-12-13', day: 'الأحد', dmy: '13/12/2026', off: false, hol: '', count: 5, at: '07:45 م', rows: [
+                { code: 'E-001', name: 'موظف تجربة رقم 1', dept: 'المقاولات', site: 'مستشفى المعادي', site_out: '', in_time: '08:02 ص', in_tag: '', out_time: '04:50 م', out_tag: '', in_ok: true, out_ok: true, color: '', why: [] },
+                { code: 'E-002', name: 'موظف تجربة رقم 2', dept: 'السائقين', site: '📍 مخزن العبور', site_out: '', in_time: '08:10 ص', in_tag: '', out_time: '', out_tag: '', in_ok: true, out_ok: false, color: 'red', why: ['مكان مش متسجل'] },
+                { code: 'E-003', name: 'موظف تجربة رقم 3', dept: 'الإدارة', site: 'المكتب', site_out: '', in_time: '09:40 ص', in_tag: 'مستني تصريح', out_time: '', out_tag: '', in_ok: false, out_ok: false, color: 'yellow', why: ['تصريح مستني'] },
+                { code: 'E-004', name: 'موظف تجربة رقم 4', dept: 'الصاج', site: 'الورشة', site_out: '', in_time: '08:00 ص', in_tag: '', out_time: '05:00 م', out_tag: '', in_ok: true, out_ok: true, color: 'black', why: ['إجازة رسمية'] },
+                { code: 'E-005', name: 'موظف تجربة رقم 5', dept: 'المقاولات', site: 'مستشفى المعادي', site_out: 'الورشة', in_time: '08:05 ص', in_tag: '', out_time: '06:00 م', out_tag: '', in_ok: true, out_ok: true, color: 'blue', why: ['يوم راحة'] }] },
+              admin_logview: { ok: true, month: '2026-12', rows: [
+                { id: 101, iso: '2026-12-13T06:02:00Z', time: '13/12 08:02 ص', day: 'الأحد', code: 'E-001', name: 'موظف تجربة رقم 1', type: 'IN', site: 'مستشفى المعادي', place: '', out_site: false, dept: 'المقاولات', status: '', notes: '', review: '', rest: false, hol: false, brk: false, hrs: '', ot: '' },
+                { id: 102, iso: '2026-12-13T06:10:00Z', time: '13/12 08:10 ص', day: 'الأحد', code: 'E-002', name: 'موظف تجربة رقم 2', type: 'IN', site: '', place: 'مخزن العبور', out_site: false, dept: 'السائقين', status: '', notes: 'بتصريح', review: '', rest: false, hol: false, brk: false, hrs: '', ot: '' },
+                { id: 103, iso: '2026-12-13T14:50:00Z', time: '13/12 04:50 م', day: 'الأحد', code: 'E-001', name: 'موظف تجربة رقم 1', type: 'OUT', site: 'مستشفى المعادي', place: '', out_site: false, dept: 'المقاولات', status: '', notes: 'إجازة رسمية', review: '', rest: true, hol: true, brk: true, hrs: 8, ot: 0.83 },
+                { id: 104, iso: '2026-12-13T15:00:00Z', time: '13/12 05:00 م', day: 'الأحد', code: 'E-004', name: 'موظف تجربة رقم 4', type: 'OUT', site: 'الورشة', place: '', out_site: false, dept: 'الجريلات', status: 'ملغي', notes: 'يدوي', review: 'إلغاء — تجربة', rest: false, hol: false, brk: false, hrs: '', ot: '' }] } };
+    return Promise.resolve(R[b.action] || { ok: true, rows: [], sites: [] });
+  };
+  try { sessionStorage.setItem(KP + 's', 'demo'); sessionStorage.removeItem(KP + 'me'); } catch (e) {}
+}
+(function(){
+  coApply(); coLoad();   // الهوية
+  if (OPT) { opView(); return; }
+  if (OWT) { ownView(); return; }
+  S = getS();
+  try { localStorage.removeItem(KP + 'k'); sessionStorage.removeItem(KP + 'k'); } catch (e) {}   // كلمة السر القديمة مبقتش بتتحفظ
+  if (!S) { autoCred(); return; }
+  var cached = getMe();
+  if (cached) { ME = cached; enter(); meRefresh(); return; }       // الريفريش ميخرجش: بنفتح على طول والسيرفر بيتأكد في الخلفية
+  $('login').classList.add('hide'); mailView('جاري الدخول…', '');
+  (function tryMe(n){
+    api({ action: 'admin_me' }).then(function(r){
+      if (!r || !r.ok) { $('mail').classList.add('hide'); if (S) { $('login').classList.remove('hide'); } return; }
+      ME = { name: r.name, u: r.u || '', legacy: !!r.legacy, email: r.email || '' }; saveMe(); enter();
+    }).catch(function(){
+      if (n < 3) { setTimeout(function(){ tryMe(n + 1); }, 2000); return; }
+      $('mail').classList.add('hide'); $('login').classList.remove('hide'); msg('loginMsg', 'مفيش نت — اعمل ريفريش تاني');
+    });
+  })(0);
+})();
+</script>
+</body>
+</html>
