@@ -133,6 +133,74 @@ function ghPush(id) {
   say('برفع الصفحات على GitHub…');
   call({ action: 'ghpush', id: id }, function (r) { say('الصفحات اترفعت على GitHub ✅ (نسخة ' + r.v + '). بتشتغل خلال دقيقة أو اتنين.' + (r.exec ? '' : ' لينك السيرفر لسه ماتسجلش، فهترفع تاني لوحدها أول ما يتسجل.')); });
 }
+/* ---------- لوجو العميل: كل المقاسات بتتعمل هنا في المتصفح، والرفع بتوكن اللوحة بس ---------- */
+var LOGO = {};
+var LOGO_SPEC = { 'logo.png': [192, { fit: 1 }], 'app-192.png': [192, { bg: 1, round: 1, fit: .78 }], 'app-512.png': [512, { bg: 1, round: 1, fit: .78 }],
+  'app-mask-512.png': [512, { bg: 1, fit: .6 }], 'apple-touch-icon.png': [180, { bg: 1, fit: .78 }],
+  'ctl-512.png': [512, { bg: 1, round: 1, fit: .78, ctl: .8 }], 'ctl-mask-512.png': [512, { bg: 1, fit: .6, ctl: .7 }], 'ctl-apple-touch-icon.png': [180, { bg: 1, fit: .78, ctl: .8 }] };
+function showLogo(id) {
+  var v = row(id);
+  box(id, '<b>🖼️ لوجو ' + esc(v.company) + '</b> ' + (v.logo ? '<span class="badge">دلوقتي: لوجو خاص</span>' : '<span class="muted">(دلوقتي: لوجو إشراقة)</span>') +
+    '<br><label>صورة اللوجو (PNG أو JPG، والمربعة أحسن): <input type="file" accept="image/png,image/jpeg,image/webp" id="lf_' + id + '" onchange="logoPick(\'' + id + '\')"></label>' +
+    '<label>لون خلفية الأيقونة: <input type="color" id="lc_' + id + '" value="#ffffff" onchange="logoPick(\'' + id + '\')"></label>' +
+    '<div id="lp_' + id + '" class="row"></div>' +
+    '<button class="a p" id="lb_' + id + '" disabled onclick="logoSend(\'' + id + '\')">رفع اللوجو</button> ' +
+    (v.logo ? '<button class="a" onclick="logoReset(\'' + id + '\')">↩️ رجّع لوجو إشراقة</button> ' : '') +
+    '<button class="a" onclick="box(\'' + id + '\')">إلغاء</button>' +
+    '<div class="muted">بيظهر على أيقونة الموبايل وفي صفحة الموظف وصفحة المتحكم (أيقونة المتحكم عليها علامة ✓ صغيرة). العميل مابيرفعش حاجة بنفسه.</div>');
+}
+function logoIcon(im, size, o, bg) {
+  var c = document.createElement('canvas'); c.width = c.height = size;
+  var x = c.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+  if (o.bg) {
+    x.fillStyle = bg;
+    if (o.round) { var r = size * .22; x.beginPath(); x.moveTo(r, 0); x.arcTo(size, 0, size, size, r); x.arcTo(size, size, 0, size, r); x.arcTo(0, size, 0, 0, r); x.arcTo(0, 0, size, 0, r); x.closePath(); x.fill(); }
+    else x.fillRect(0, 0, size, size);
+  }
+  var b = size * o.fit, k = Math.min(b / im.width, b / im.height), w = im.width * k, h = im.height * k;
+  x.drawImage(im, (size - w) / 2, (size - h) / 2, w, h);
+  if (o.ctl) {
+    var br = size * .12, bx = size * o.ctl, by = size * o.ctl;
+    x.fillStyle = '#0e5c63'; x.beginPath(); x.arc(bx, by, br, 0, Math.PI * 2); x.fill();
+    x.strokeStyle = '#fff'; x.lineWidth = size * .028; x.lineCap = 'round'; x.lineJoin = 'round';
+    x.beginPath(); x.moveTo(bx - br * .45, by + br * .02); x.lineTo(bx - br * .1, by + br * .38); x.lineTo(bx + br * .5, by - br * .35); x.stroke();
+  }
+  return c.toDataURL('image/png');
+}
+function logoPick(id) {
+  var f = $('lf_' + id).files[0]; if (!f) return;
+  if (f.size > 8 * 1024 * 1024) return say('الصورة كبيرة أوي (أكتر من 8 ميجا)', true);
+  var rd = new FileReader();
+  rd.onload = function () {
+    var im = new Image();
+    im.onload = function () {
+      var bg = $('lc_' + id).value || '#ffffff', out = {};
+      Object.keys(LOGO_SPEC).forEach(function (n) { out[n] = logoIcon(im, LOGO_SPEC[n][0], LOGO_SPEC[n][1], bg); });
+      LOGO[id] = out;
+      $('lp_' + id).innerHTML = ['logo.png', 'app-512.png', 'app-mask-512.png', 'ctl-512.png'].map(function (n) {
+        return '<img alt="" src="' + out[n] + '" style="width:72px;height:72px;margin:4px;border:1px solid #ddd;border-radius:10px;background:#f3f5f8">'; }).join('');
+      $('lb_' + id).disabled = false;
+    };
+    im.onerror = function () { say('مش قادر أقرا الصورة دي، جرّب PNG أو JPG', true); };
+    im.src = rd.result;
+  };
+  rd.readAsDataURL(f);
+}
+function logoDone(r, t) {
+  box(r.row.id); upd(r);
+  var p = r.push;
+  say(t + (p ? (p.ok ? ' وصفحات العميل اتحدثت على GitHub (نسخة ' + p.v + ')، وبتشتغل خلال دقيقة أو اتنين.' : ' ⚠️ بس الصفحات ماتحدثتش: ' + p.error) : ' وهيظهر أول ما صفحات العميل تترفع.'), p && !p.ok);
+}
+function logoSend(id) {
+  if (!LOGO[id]) return say('اختار صورة اللوجو الأول', true);
+  $('lb_' + id).disabled = true; say('برفع اللوجو…');
+  call({ action: 'ghlogo', id: id, files: LOGO[id] }, function (r) { delete LOGO[id]; logoDone(r, 'اللوجو اترفع ✅'); });
+}
+function logoReset(id) {
+  if (!confirm('ترجّع لوجو إشراقة لـ «' + row(id).company + '»؟')) return;
+  say('جاري التنفيذ…');
+  call({ action: 'ghlogo', id: id, reset: true }, function (r) { logoDone(r, 'رجع لوجو إشراقة ✅'); });
+}
 function savePw() {
   if ($('pwN').value.length < 8) return say('كلمة السر لازم تكون 8 حروف أو أكتر', true);
   if ($('pwN').value !== $('pwN2').value) return say('كلمة السر الجديدة مش زي بعض', true);
@@ -163,7 +231,7 @@ function card(v) {
   var L = v.links, id = esc(v.id);
   var st = v.over ? 'المدة خلصت (' + esc(v.end) + ')' : v.status;
   var h = '<div class="card" id="c_' + id + '"><h3>' + esc(v.company) + ' <span class="badge ' + cls(v) + '">' + esc(st) + '</span>' +
-    (v.soon ? '<span class="badge b-new">قربت تخلص</span>' : '') + '<span class="muted">' + id + '</span></h3>' +
+    (v.soon ? '<span class="badge b-new">قربت تخلص</span>' : '') + (v.logo ? '<span class="badge">🖼️ لوجو خاص</span>' : '') + '<span class="muted">' + id + '</span></h3>' +
     '<div class="grid"><div><span>الاسم: </span>' + esc(v.name) + '</div><div><span>الموبايل: </span>' + esc(v.phone) + '</div>' +
     '<div><span>الإيميل: </span>' + esc(v.email) + '</div><div><span>الطلب: </span>' + esc(v.asked) + '</div>' +
     '<div><span>من: </span>' + esc(v.start || '—') + '</div><div><span>لحد: </span>' + esc(v.end || '—') + '</div>' +
@@ -176,7 +244,8 @@ function card(v) {
     (L.admin ? '<a class="l" target="_blank" rel="noopener" href="' + esc(L.admin) + '">🔑 صفحة المتحكم</a>' : '') + '</div><div class="row">';
   if (v.status === 'طلب جديد' || v.status === 'ملغي') h += '<button class="a g" onclick="act(\'trial\',\'' + id + '\')">▶️ تفعيل تجربة أسبوع</button>';
   h += '<button class="a p" onclick="showRenew(\'' + id + '\')">📅 تمديد / تجديد</button>' +
-    '<button class="a" onclick="showEdit(\'' + id + '\')">✏️ تعديل البيانات</button>';
+    '<button class="a" onclick="showEdit(\'' + id + '\')">✏️ تعديل البيانات</button>' +
+    '<button class="a" onclick="showLogo(\'' + id + '\')">🖼️ لوجو العميل</button>';
   if (L.folder) h += '<button class="a" onclick="ghPush(\'' + id + '\')">🌐 رفع الصفحات على GitHub</button><button class="a" onclick="pages(\'' + id + '\')">📄 ملفات GitHub يدوي</button><button class="a" onclick="welcome(\'' + id + '\')">✉️ رسالة التسليم</button>' +
     '<button class="a" onclick="boot(\'' + id + '\')">🎫 تذكرة تشغيل جديدة</button>';
   if (v.status !== 'ملغي' && v.status !== 'طلب جديد') h += '<button class="a r" onclick="cancelC(\'' + id + '\')">⛔ إلغاء الحساب</button>';
