@@ -66,7 +66,7 @@ var ROWS = [], CFG = {}, TAB = 'all';
 var TABS = [['all', 'الكل'], ['طلب جديد', 'طلبات جديدة'], ['تجربة', 'تجربة'], ['مفعّل', 'مفعّل'], ['over', 'خلصت مدتهم'], ['ملغي', 'ملغي']];
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function say(t, bad) { var m = document.getElementById('msg'); m.className = 'msg ' + (bad ? 'err' : 'ok'); m.textContent = t; if (!bad) setTimeout(function () { m.className = 'msg'; }, 6000); }
-var PANEL = 'https://script.google.com/macros/s/PANEL_DEPLOYMENT_ID/exec';   // لينك نشر اللوحة (آخره /exec)
+var PANEL = 'https://script.google.com/macros/s/AKfycby9zjVdciHbzKEpDuQGtSZGJdIfQZzgK4PGBZ8eXN7vjmVf7TkU2nS1X42c1gq-l4qu/exec';   // لينك نشر اللوحة (آخره /exec)
 var SK = 'ish_panel_s', FIRST = false;
 function $(i) { return document.getElementById(i); }
 function post(o) {
