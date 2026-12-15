@@ -405,7 +405,27 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
   td.ctr { text-align: center; color: var(--ok); font-weight: 700; }
   td.num { text-align: center; }
   tr.tot td { background: #f1f5f9 !important; border-top: 2px solid var(--line); }
-  .scrollbox { overscroll-behavior: contain; }
+  .scrollbox { overscroll-behavior: auto; }   /* 12/15: العجلة تكمّل للصفحة لما الجدول يخلص */
+  /* 12/15: شريط تمرير عريض بلون البرنامج + الشريط العلوي ثابت + مسافة تحت + زرار ⬆ */
+  html { overflow-y: scroll; }
+  header { position: -webkit-sticky; position: sticky; top: 0; }
+  ::-webkit-scrollbar { width: 14px; height: 14px; }
+  ::-webkit-scrollbar-track { background: #e6eaf0; }
+  ::-webkit-scrollbar-thumb { background: var(--brand); border-radius: 8px; border: 3px solid #e6eaf0; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--head); }
+  ::-webkit-scrollbar-corner { background: #e6eaf0; }
+  #side::-webkit-scrollbar { width: 8px; }
+  @supports not selector(::-webkit-scrollbar) { html, .scrollbox { scrollbar-color: var(--brand) #e6eaf0; } }
+  #main.wrap { padding-bottom: 90px; }
+  #app th { background: var(--head); color: #fff; font-weight: 700; border-bottom: 1px solid #2f7fb5; text-shadow: 0 1px 1px rgba(0,0,0,.18); }
+  #app th.srt .ar { color: #ffffffd9; }
+  .bk { display: inline-block; padding: 1px 9px; border-radius: 20px; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+  .bk-w { background: #e7f6ee; color: #146c3c; } .bk-d { background: #fdecec; color: #b42318; } .bk-n { background: #eef1f5; color: #4b5563; }
+  @media print { #app th { background: #eee !important; color: #000 !important; text-shadow: none; } .bk { padding: 0; background: none !important; } }
+  #toTop { position: fixed; left: 18px; bottom: 18px; z-index: 45; width: 46px; height: 46px; border-radius: 50%; border: 0; background: var(--brand); color: #fff;
+    font-size: 22px; line-height: 46px; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.25); opacity: .92; }
+  #toTop:hover { opacity: 1; background: var(--head); }
+  @media print { #toTop { display: none !important; } }
   .kpi { border-radius: 10px; background: #fff; border: 1px solid var(--line); }
   .kpi b { font-size: 26px; }
   .sksum .kpi { cursor: default; }
@@ -852,7 +872,7 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
     <div class="kpis sksum" id="skSum"></div>
     <div class="hint" id="skNotes" style="margin-top:10px"></div>
     <h2 style="margin:18px 0 6px">تصاريح الشهر</h2>
-    <div class="tw"><table>
+    <div class="tw scrollbox"><table>
       <thead><tr><th>وقت الطلب</th><th>النوع</th><th>السبب</th><th>الحالة</th><th>المعتمد</th><th>وقت الاعتماد</th></tr></thead>
       <tbody id="skP"><tr><td colspan="6" class="muted">—</td></tr></tbody>
     </table></div>
@@ -1236,15 +1256,17 @@ function render(){
 /* 13/12: كل جدول بيملا الشاشة لحد تحت، والزيادة بسكرول جوه الجدول (كان: الموظفين 12 صف والباقي 380 بكسل) */
 function fit12(){ fitBoxes(); }
 function fitBoxes(){
+  var hd = document.querySelector('header'), hh = hd && hd.offsetHeight ? hd.offsetHeight : 58;
+  try { document.documentElement.style.setProperty('--hh', hh + 'px'); } catch (e) {}   // 12/15: الشريط العلوي ثابت، والجداول تتحسب تحته
   if (window.innerWidth <= 900) { document.querySelectorAll('#app .scrollbox').forEach(function(b){ b.style.maxHeight = ''; }); return; }   // 12/15: الموبايل بينزل سكرول عادي
-  var vh = window.innerHeight || document.documentElement.clientHeight, bar = null;
-  var barH = bar && bar.offsetHeight ? bar.offsetHeight : 0;
+  var vh = window.innerHeight || document.documentElement.clientHeight;
+  var avail = vh - hh - 24;                                        // 12/15: الجدول كله (وشريطه العرضي) يبان تحت الشريط العلوي
   document.querySelectorAll('#app .scrollbox').forEach(function(b){
     if (!b.offsetParent) return;                                   // في تاب مقفول
     var top = b.getBoundingClientRect().top + (window.pageYOffset || 0);
     var h = vh - top - 16;                                         // من مكانه لحد آخر الشاشة
-    if (h < vh * 0.6) h = vh - barH - 24;                          // تحت كلام كتير: يملا الشاشة لما تنزل له
-    b.style.maxHeight = Math.max(300, Math.round(h)) + 'px';
+    if (h < avail * 0.6) h = avail;                                // تحت كلام كتير: يملا الشاشة لما تنزل له
+    b.style.maxHeight = Math.max(260, Math.round(Math.min(h, avail))) + 'px';
   });
 }
 var FIT_T = null;
@@ -2738,7 +2760,7 @@ function renderDaily(){
       '<td class="nw">' + esc(x.dept || '') + '</td>' + (ms ? '<td class="nw">' + esc(x.shift || '') + '</td>' : '') +
       '<td class="nw">' + esc(x.in_time || '') + dTag(x.in_tag) + '</td>' +
       '<td class="nw">' + esc(x.out_time || '') + dTag(x.out_tag) + '</td>' +
-      '<td class="nw ctr">' + (x.brk ? '✔' : '') + '</td></tr>';
+      '<td class="nw ctr">' + brkCell(x) + '</td></tr>';
   }).join('');
 }
 function printDaily(){ if (!dailyInfo) { msg('dMsg', 'استنى البيانات تحمّل الأول'); return; } printTab(); }
@@ -2770,6 +2792,14 @@ function loadSarki(silent){
     msg('skMsg', ''); sarki = r; renderSarki();
   }).catch(function(){ if (!silent) msg('skMsg', 'مفيش نت — دوس تحديث'); return false; });
 }
+/* 12/15: خانة ساعة الراحة: اشتغلها / اتخصمت / مش بتتخصم (أقل من ساعات الوردية) — من غير ما تتغير القاعدة */
+function brkCell(d){
+  var st = d.brk ? 'work' : (d.brk_st || '');
+  if (st === 'work') return '<span class="bk bk-w">✔ اشتغلها</span>';
+  if (st === 'ded') return '<span class="bk bk-d">اتخصمت</span>';
+  if (st === 'no') return '<span class="bk bk-n" title="الحضور أقل من الساعات اللي بعدها الراحة بتتخصم">مش بتتخصم</span>';
+  return '';
+}
 function renderSarki(){
   var r = sarki; if (!r) return;
   var m = $('skM').value;
@@ -2785,7 +2815,7 @@ function renderSarki(){
     return '<tr class="' + cls + '"' + (d.why && d.why.length ? ' title="' + esc(d.why.join(' — ')) + '"' : '') + '>' +
       '<td class="nw">' + esc(d.dm || d.date) + '</td><td class="nw">' + esc(d.day || '') + '</td>' +
       '<td class="nw">' + inC + '</td><td class="nw">' + esc(d.out_time || '') + dTag(d.out_tag) + '</td>' +
-      '<td class="nw ctr">' + (d.brk ? '✔' : '') + '</td>' +
+      '<td class="nw ctr">' + brkCell(d) + '</td>' +
       '<td>' + esc(d.site || '') + (d.site_out && d.site_out !== d.site ? '<span class="tg">انصرف من: ' + esc(d.site_out) + '</span>' : '') + '</td>' +
       '<td class="num">' + (worked && Number(d.alw) ? esc(d.alw) : '') + '</td>' +
       '<td class="num">' + (worked && d.hrs !== '' && d.hrs != null ? fmtHM(d.hrs) : '') + '</td>' +
@@ -2921,6 +2951,27 @@ document.addEventListener('visibilitychange', function(){ if (document.visibilit
   }
   clean(document);
   try { new MutationObserver(function(){ clearTimeout(clean._t); clean._t = setTimeout(function(){ clean(document); }, 30); }).observe(document.getElementById('app'), { childList: true, subtree: true }); } catch (e) {}
+})();
+
+/* 12/15: زرار ⬆ + احتياطي لعجلة الماوس: لو العجلة ماحركتش أي حاجة، نحرّك الصفحة بنفسنا */
+(function(){
+  var b = document.createElement('button'); b.id = 'toTop'; b.type = 'button'; b.title = 'لفوق'; b.textContent = '⬆'; b.className = 'hide noprint';
+  b.onclick = function(){ window.scrollTo({ top: 0, behavior: 'smooth' }); document.querySelectorAll('#app .scrollbox').forEach(function(x){ x.scrollTop = 0; }); };
+  document.body.appendChild(b);
+  var upd = function(){ b.classList.toggle('hide', (window.pageYOffset || 0) < 300); };
+  window.addEventListener('scroll', upd, { passive: true }); upd();
+  var snap = function(t){ var a = []; for (var e = t; e && e.nodeType === 1; e = e.parentElement) a.push([e, e.scrollTop, e.scrollLeft]); return a; };
+  document.addEventListener('wheel', function(ev){
+    if (ev.ctrlKey || ev.defaultPrevented) return;
+    var y0 = window.pageYOffset || 0, s0 = snap(ev.target), dy = ev.deltaY, dx = ev.deltaX;
+    if (ev.deltaMode === 1) { dy *= 40; dx *= 40; } else if (ev.deltaMode === 2) { dy *= window.innerHeight; dx *= window.innerWidth; }
+    setTimeout(function(){
+      if ((window.pageYOffset || 0) !== y0) return;
+      for (var i = 0; i < s0.length; i++) if (s0[i][0].scrollTop !== s0[i][1] || s0[i][0].scrollLeft !== s0[i][2]) return;   // حاجة اتحركت = العجلة شغالة
+      if (document.querySelector('.mdl:not(.hide)')) return;
+      if (dy) window.scrollBy({ top: dy, left: 0, behavior: 'instant' });
+    }, 120);
+  }, { passive: true });
 })();
 </script>
 </body>
