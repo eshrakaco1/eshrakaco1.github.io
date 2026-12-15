@@ -1,7 +1,7 @@
 // خدمة بسيطة: بتخلي الصفحة قابلة للتثبيت وتفتح بسرعة. التسجيل نفسه لازم نت.
 // إشراقة: الملف ده واحد لكل العملاء — اسم الكاش بياخد اسم فولدر العميل من config.js.
-// كل تحديث للصفحات: كبّر رقم V هنا (وارفع الملف لكل العملاء).
-const V = 'v2';
+// اللوحة بتكبّر رقم V لكل عميل مع كل رفع، والصفحة المفتوحة بتلاحظ وتعمل ريفرش لوحدها.
+const V = 'v3';
 try { importScripts('config.js'); } catch (e) {}
 const SLUG = (self.ISH && self.ISH.slug) || 'x';
 const P = 'ish-' + SLUG + '-';
@@ -17,7 +17,8 @@ self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (u.origin !== location.origin) return;               // طلبات جوجل تعدي على طول
   if (u.pathname.indexOf(self.registration.scope.replace(location.origin, '')) !== 0) return;   // صفحات عميل تاني
-  e.respondWith(fetch(e.request).then(r => {               // النت الأول، ولو مفيش نت من الكاش
-    const cp = r.clone(); caches.open(C).then(c => c.put(e.request, cp)); return r;
+  const net = e.request.method === 'GET' ? new Request(u.href, { cache: 'no-cache' }) : e.request;   // دايماً آخر نسخة من GitHub
+  e.respondWith(fetch(net).then(r => {                     // النت الأول، ولو مفيش نت من الكاش
+    if (r.ok) { const cp = r.clone(); caches.open(C).then(c => c.put(e.request, cp)); } return r;
   }).catch(() => caches.match(e.request).then(r => r || caches.match('index.html'))));
 });
