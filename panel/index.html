@@ -46,7 +46,7 @@
 <body>
 <header><b>لوحة إشراقة</b><span class="muted" style="color:#cfe0f2">نظام إشراقة لتتبع الحضور والانصراف</span>
   <span style="flex:1"></span><span id="tools" class="hide"><input id="search" placeholder="بحث بالاسم أو الموبايل" oninput="draw()">
-  <button class="a" onclick="load()">🔄 تحديث</button> <button class="a" onclick="showSettings()">⚙️ الإعدادات</button>
+  <button class="a" onclick="load()">↻ تحديث القايمة</button> <button class="a p" onclick="updAll()">🔄 حدّث كل العملاء</button> <button class="a" onclick="showSettings()">⚙️ الإعدادات</button>
   <button class="a" onclick="logout()">🚪 خروج</button></span></header>
 <form id="login" class="hide" onsubmit="event.preventDefault();doLogin()">
   <h3 style="margin-top:0;color:#12365a" id="lgT">دخول اللوحة</h3>
@@ -66,7 +66,7 @@ var ROWS = [], CFG = {}, TAB = 'all';
 var TABS = [['all', 'الكل'], ['طلب جديد', 'طلبات جديدة'], ['تجربة', 'تجربة'], ['مفعّل', 'مفعّل'], ['over', 'خلصت مدتهم'], ['ملغي', 'ملغي']];
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function say(t, bad) { var m = document.getElementById('msg'); m.className = 'msg ' + (bad ? 'err' : 'ok'); m.textContent = t; if (!bad) setTimeout(function () { m.className = 'msg'; }, 6000); }
-var PANEL = 'https://script.google.com/macros/s/AKfycby9zjVdciHbzKEpDuQGtSZGJdIfQZzgK4PGBZ8eXN7vjmVf7TkU2nS1X42c1gq-l4qu/exec';   // لينك نشر اللوحة (آخره /exec)
+var PANEL = 'https://script.google.com/macros/s/PANEL_DEPLOYMENT_ID/exec';   // لينك نشر اللوحة (آخره /exec)
 var SK = 'ish_panel_s', FIRST = false;
 function $(i) { return document.getElementById(i); }
 function post(o) {
@@ -127,6 +127,17 @@ function saveSettings() {
 function ghTest() {
   say('بجرّب…');
   call({ action: 'ghtest' }, function (r) { say(r.tpl ? 'GitHub شغال ✅ المستودع ' + r.repo + ' والقالب app/ موجود.' : 'التوكن شغال على ' + r.repo + '، بس القالب app/ ناقص: ' + r.miss.join('، '), !r.tpl); });
+}
+function updAll(id) {
+  if (!confirm(id ? 'أحدّث سيرفر وصفحات ' + id + ' بآخر نسخة؟' : 'أحدّث كل العملاء (السيرفرات والصفحات) بآخر نسخة من النسخة الأم والقالب؟')) return;
+  say('بحدّث' + (id ? ' ' + id : ' كل العملاء') + '… ممكن ياخد دقيقة، سيب الصفحة مفتوحة');
+  call({ action: 'updall', id: id || '' }, function (r) {
+    var bad = r.rows.filter(function (x) { return !x.ok; }), good = r.rows.length - bad.length;
+    var t = 'تحديث ' + r.tag + ': ' + good + ' من ' + r.rows.length + ' سيرفر اتحدث' + (good ? ' ✅' : '') +
+      (r.pages ? (r.pages.ok ? '، والصفحات اترفعت ✅' : '، ⚠️ الصفحات: ' + r.pages.error) : '');
+    if (bad.length) t += ' — ⚠️ ' + bad.map(function (x) { return x.id + ': ' + x.msg; }).join(' | ');
+    say(t, bad.length > 0 || (r.pages && !r.pages.ok)); load();
+  });
 }
 function ghTxt(g) { if (!g) return ''; return g.ok ? ' والصفحات اترفعت على GitHub ✅' : ' ⚠️ الصفحات ماترفعتش على GitHub: ' + g.error; }
 function ghPush(id) {
@@ -236,7 +247,7 @@ function card(v) {
     '<div><span>الإيميل: </span>' + esc(v.email) + '</div><div><span>الطلب: </span>' + esc(v.asked) + '</div>' +
     '<div><span>من: </span>' + esc(v.start || '—') + '</div><div><span>لحد: </span>' + esc(v.end || '—') + '</div>' +
     '<div><span>الموظفين: </span>' + esc((v.used || '—') + ' من ' + (v.limit || '—')) + '</div><div><span>السعر: </span>' + esc(v.price || '—') + '</div>' +
-    '<div><span>آخر اتصال: </span>' + esc(v.seen || 'لسه') + '</div><div><span>فولدر الصفحات: </span>' + esc(v.slug || '—') + '</div>' +
+    '<div><span>آخر اتصال: </span>' + esc(v.seen || 'لسه') + '</div><div><span>نسخة الكود: </span>' + esc(v.ver || '—') + '</div><div><span>فولدر الصفحات: </span>' + esc(v.slug || '—') + '</div>' +
     '<div style="grid-column:span 2"><span>لينك السيرفر: </span>' + (v.exec ? '✅ متسجل' : '<b style="color:#d64545">لسه</b>') + '</div></div>';
   if (v.note) h += '<div class="muted">ملاحظات: ' + esc(v.note) + '</div>';
   h += '<div class="row">' + (L.folder ? '<a class="l" target="_blank" rel="noopener" href="' + esc(L.folder) + '">📁 الفولدر</a>' : '') +
@@ -246,7 +257,7 @@ function card(v) {
   h += '<button class="a p" onclick="showRenew(\'' + id + '\')">📅 تمديد / تجديد</button>' +
     '<button class="a" onclick="showEdit(\'' + id + '\')">✏️ تعديل البيانات</button>' +
     '<button class="a" onclick="showLogo(\'' + id + '\')">🖼️ لوجو العميل</button>';
-  if (L.folder) h += '<button class="a" onclick="ghPush(\'' + id + '\')">🌐 رفع الصفحات على GitHub</button><button class="a" onclick="pages(\'' + id + '\')">📄 ملفات GitHub يدوي</button><button class="a" onclick="welcome(\'' + id + '\')">✉️ رسالة التسليم</button>' +
+  if (L.folder) h += '<button class="a" onclick="updAll(\'' + id + '\')">🔄 حدّث العميل ده</button><button class="a" onclick="ghPush(\'' + id + '\')">🌐 رفع الصفحات على GitHub</button><button class="a" onclick="pages(\'' + id + '\')">📄 ملفات GitHub يدوي</button><button class="a" onclick="welcome(\'' + id + '\')">✉️ رسالة التسليم</button>' +
     '<button class="a" onclick="boot(\'' + id + '\')">🎫 تذكرة تشغيل جديدة</button>';
   if (v.status !== 'ملغي' && v.status !== 'طلب جديد') h += '<button class="a r" onclick="cancelC(\'' + id + '\')">⛔ إلغاء الحساب</button>';
   if (v.status === 'ملغي') h += '<button class="a r" onclick="wipe(\'' + id + '\')">🗑️ مسح نهائي</button>';
