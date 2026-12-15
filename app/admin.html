@@ -20,6 +20,8 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="المتحكم">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
 <style>
   /* الألوان الافتراضية — ألوان كل عميل بتيجي من config.js */
   :root { --brand: #12365a; --ok: #1f9d55; --bad: #d64545; --bg: #f3f5f8; --ink: #1d2430; --head: #3b97d3; }
@@ -358,14 +360,89 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
     body.pgen td .btn, body.pgen td button, body.pgen td a[href*="maps"] { display: none !important; }
     body.pgen tr.stopped { opacity: 1; }
   }
+  /* ============ 12/15: شكل احترافي + قايمة جانبية يمنى ============ */
+  :root { --bg: #f4f6f9; --ink: #1f2937; --line: #e5e7eb; --mut: #6b7280; --side: 250px; --hh: 58px; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Cairo', Tahoma, 'Segoe UI', Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  header { padding: 10px 18px; min-height: var(--hh); position: sticky; top: 0; z-index: 40; box-shadow: 0 1px 0 rgba(0,0,0,.08); }
+  header h1 { font-size: 17px; font-weight: 700; }
+  header button { border-color: #ffffff44; }
+  #sideBtn { display: none; padding: 6px 8px; line-height: 0; }
+  #app.shell { display: grid; grid-template-columns: var(--side) minmax(0, 1fr); align-items: start; min-height: calc(100vh - var(--hh)); }
+  #app.shell.hide { display: none !important; }
+  #side { background: #fff; border-inline-end: 1px solid var(--line); position: sticky; top: var(--hh); height: calc(100vh - var(--hh)); overflow-y: auto; padding: 14px 10px; overscroll-behavior: contain; }
+  #sideBg { display: none; }
+  #nav .ni, #nav .nh { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: transparent; font-family: inherit; font-size: 14.5px; color: #374151;
+    padding: 9px 12px; border-radius: 8px; cursor: pointer; text-align: right; transition: background .12s, color .12s; }
+  #nav .ni:hover, #nav .nh:hover { background: #f3f4f6; }
+  #nav .ni.on { background: #eef3f9; color: var(--brand); font-weight: 700; box-shadow: inset -3px 0 0 var(--brand); }
+  #nav .ic { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  #nav .nh { font-weight: 700; color: #111827; margin-top: 8px; }
+  #nav .nh .cv { margin-inline-start: auto; width: 15px; height: 15px; transition: transform .15s; transform: rotate(-90deg); color: #9ca3af; }
+  #nav .ng.shut .nh .cv { transform: none; }
+  #nav .ng.shut .nsub { display: none; }
+  #nav .nsub .ni { padding-inline-start: 40px; font-size: 14px; }
+  #nav .tb { margin-inline-start: auto; background: var(--bad); color: #fff; border-radius: 20px; padding: 0 8px; font-size: 12px; line-height: 20px; }
+  #main.wrap { margin: 0; max-width: none; padding: 18px 22px 48px; gap: 16px; }
+  .pghead { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .pghead h1 { margin: 0; font-size: 21px; font-weight: 700; color: var(--ink); }
+  .pghead .tabtools { flex-direction: row; margin: 0; align-items: center; }
+  .pghead .tabtools .btn { min-width: 0; }
+  .card { border-radius: 10px; border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(16,24,40,.04); padding: 18px 20px; }
+  h2 { font-size: 16px; font-weight: 700; color: var(--ink); }
+  .btn { font-weight: 600; border-radius: 8px; padding: 9px 16px; font-size: 14px; transition: background .12s, filter .12s; }
+  .sec { background: #fff; border: 1px solid #d1d5db; color: #374151; }
+  .sec:hover { background: #f9fafb; }
+  .pri:hover { filter: brightness(1.1); }
+  input, select { border-radius: 8px; border-color: #d1d5db; }
+  label { color: var(--mut); }
+  .tw { border: 1px solid var(--line); border-radius: 8px; }
+  th { background: #f8fafc; color: #374151; font-weight: 700; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 2; white-space: nowrap; }
+  th.srt .ar { color: #9ca3af; }
+  td { border-bottom: 1px solid #f1f3f5; }
+  :where(tbody tr:nth-child(even)) > td { background: #fafbfc; }
+  :where(tbody tr:hover) > td { background: #f3f6fa; }
+  td.ctr { text-align: center; color: var(--ok); font-weight: 700; }
+  td.num { text-align: center; }
+  tr.tot td { background: #f1f5f9 !important; border-top: 2px solid var(--line); }
+  .scrollbox { overscroll-behavior: contain; }
+  .kpi { border-radius: 10px; background: #fff; border: 1px solid var(--line); }
+  .kpi b { font-size: 26px; }
+  .sksum .kpi { cursor: default; }
+  tr.c-off td { background: #eef1f5; color: #4b5563; }
+  td.ed { background: #ede9fe !important; color: #4c1d95; font-size: 13px; }
+  .bad { color: #b42318; font-weight: 700; }
+  .skhead { font-size: 16px; margin: 4px 0 8px; }
+  .dcats .dl summary { font-size: 15px; }
+  .mixw { padding-top: 4px; }
+  .mix { display: flex; height: 22px; border-radius: 6px; overflow: hidden; background: #eef1f5; }
+  .mix i { display: block; height: 100%; }
+  @media (max-width: 900px) {
+    #sideBtn { display: inline-flex; }
+    #app.shell { grid-template-columns: minmax(0, 1fr); }
+    #side { position: fixed; top: 0; bottom: 0; right: 0; height: auto; width: min(84vw, 300px); z-index: 60; transform: translateX(105%); transition: transform .2s ease; box-shadow: -8px 0 24px rgba(0,0,0,.15); }
+    body.sideon #side { transform: none; }
+    body.sideon #sideBg { display: block; position: fixed; inset: 0; background: rgba(15,23,42,.35); z-index: 55; }
+    #main.wrap { padding: 12px 10px 32px; }
+    #app .scrollbox { max-height: none !important; }
+    th { position: static; }
+  }
+  @media print {
+    #side, #sideBg, #sideBtn, .pghead { display: none !important; }
+    #app.shell { display: block; }
+    #main.wrap { padding: 0; }
+    th { position: static; background: #eee !important; color: #000 !important; }
+    .dcats details > summary .ar2 { display: none; }
+  }
 </style>
 </head>
 <body>
 <header>
+  <button id="sideBtn" class="hide" onclick="sideOpen()" aria-label="القايمة"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   <img src="logo.png" alt="">
   <h1>شاشة المتحكم — <span class="coApp">الحضور</span></h1>
   <button id="backApp" class="hide" onclick="location.href='index.html'">↩ التطبيق</button>
-  <button id="menuBtn" onclick="toggleMenu(event)" aria-label="القايمة">☰</button>
+  <button id="menuBtn" onclick="toggleMenu(event)" aria-label="الحساب">⋮</button>
   <div id="hmenu" class="hmenu">
     <span id="who" class="hide"></span>
     <button id="instBtn2" class="hide" onclick="installApp()">📲 أيقونة المتحكم</button>
@@ -450,10 +527,11 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
   </form>
 </div>
 
-<div id="app" class="wrap hide">
-  <div class="tabbar" id="tabbar"></div>
-  <div class="tabtools noprint"><button class="btn sec" id="refAll" onclick="refreshTab(this)" title="تحديث التاب المفتوح">🔄 تحديث</button><button class="btn sec hide" id="hideAll" onclick="reqHideAll(this)" title="بيخفي كل الطلبات اللي اتحسمت من الشاشة (بتفضل في الشيت)">🙈 إخفاء الكل</button><button class="btn sec hide" id="prtBtn" onclick="printTab()" title="طباعة جدول التاب ده">🖨️ طباعة</button></div>
-  <div class="tabhint">اسحب أي تاب يمين أو شمال علشان تغيّر الترتيب (على الموبايل: ضغطة طويلة وبعدين اسحب) — الترتيب بيتحفظ لحسابك.</div>
+<div id="app" class="shell hide">
+  <aside id="side"><nav id="nav"></nav></aside>
+  <div id="sideBg" onclick="sideOpen(false)"></div>
+  <main class="wrap" id="main">
+  <div class="pghead noprint"><h1 id="pgT"></h1><div class="tabtools noprint"><button class="btn sec" id="refAll" onclick="refreshTab(this)" title="تحديث التاب المفتوح">🔄 تحديث</button><button class="btn sec hide" id="hideAll" onclick="reqHideAll(this)" title="بيخفي كل الطلبات اللي اتحسمت من الشاشة (بتفضل في الشيت)">🙈 إخفاء الكل</button><button class="btn sec hide" id="prtBtn" onclick="printTab()" title="طباعة جدول التاب ده">🖨️ طباعة</button></div></div>
   <div id="emHint" class="hint hide"><button class="x" onclick="hideEmHint()" aria-label="إخفاء">✕</button>📧 ضيف إيميل جوجل بتاعك من كارت «👥 حسابات المتحكمين» تحت — هو اللي هيتفتحلك بيه السجل على Drive.</div>
   <section class="tabp" data-tab="reqs">
   <!-- طلبات التصاريح (المرحلة 3) -->
@@ -592,7 +670,7 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
 
   </section>
 
-  <section class="tabp" data-tab="settings">
+  <section class="tabp" data-tab="company">
   <!-- 3ب: إعدادات الشركة -->
   <div class="card" id="setCard">
     <div class="row" style="justify-content:space-between;margin-bottom:6px">
@@ -609,6 +687,30 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
     <div class="msg" id="setMsg"></div>
   </div>
 
+  <div class="card">
+    <h2>🏢 مصرح قسم الإدارة</h2>
+    <div class="muted">طلبات التصاريح لموظفين قسم «الإدارة» بتروح للمصرح ده بس أو للمتحكم — في أي موقع. لو اخترت «المتحكم بس»، محدش غيرك يوافق عليها.</div>
+    <div class="row" style="margin-top:10px">
+      <select id="admAppr" onchange="setAdmAppr(this)"></select>
+    </div>
+    <div class="msg" id="admMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>👥 حسابات المتحكمين</h2>
+    <div class="muted">كل متحكم بيدخل باسم مستخدم وكلمة سر خاصين بيه (من «طلب انضمام» في صفحة الدخول). صاحب إيميل الشركة بيوافق على الطلبات، ويقدر يوقف أي متحكم من صفحة إدارة المتحكمين — لينكها في كل إيميل، أو ابعته دلوقتي:</div>
+    <div class="row" id="myEmRow" style="margin-top:12px">
+      <label>📧 إيميل جوجل بتاعك (بيتفتحلك بيه السجل على Drive)<input id="myEmail" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" dir="ltr" placeholder="name@gmail.com" onkeydown="if(event.key==='Enter')saveMyEmail()"></label>
+      <button class="btn sec" onclick="saveMyEmail()">💾 حفظ</button>
+    </div>
+    <div class="msg" id="emMsg"></div>
+    <div style="margin-top:12px"><button class="btn sec" onclick="ownerLink(this)">📧 ابعت لينك إدارة المتحكمين لإيميل الشركة</button></div>
+    <div class="msg" id="ownMsg"></div>
+  </div>
+  </section>
+
+  <!-- 12/15: الأرشفة والتحكم -->
+  <section class="tabp" data-tab="archctl">
   <!-- المرحلة 8: شيت السجل + الأرشيف + مصرح الإدارة -->
   <div class="card">
     <h2>📊 شيت السجل</h2>
@@ -626,15 +728,6 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
     </div>
     <div class="msg" id="arcMsg"></div>
     <div id="arcList" style="margin-top:10px"></div>
-  </div>
-
-  <div class="card">
-    <h2>🏢 مصرح قسم الإدارة</h2>
-    <div class="muted">طلبات التصاريح لموظفين قسم «الإدارة» بتروح للمصرح ده بس أو للمتحكم — في أي موقع. لو اخترت «المتحكم بس»، محدش غيرك يوافق عليها.</div>
-    <div class="row" style="margin-top:10px">
-      <select id="admAppr" onchange="setAdmAppr(this)"></select>
-    </div>
-    <div class="msg" id="admMsg"></div>
   </div>
 
   <!-- المرحلة 7: تصفير واستعادة وحسابات -->
@@ -673,17 +766,6 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
     <div class="msg" id="bkMsg"></div>
   </div>
 
-  <div class="card">
-    <h2>👥 حسابات المتحكمين</h2>
-    <div class="muted">كل متحكم بيدخل باسم مستخدم وكلمة سر خاصين بيه (من «طلب انضمام» في صفحة الدخول). صاحب إيميل الشركة بيوافق على الطلبات، ويقدر يوقف أي متحكم من صفحة إدارة المتحكمين — لينكها في كل إيميل، أو ابعته دلوقتي:</div>
-    <div class="row" id="myEmRow" style="margin-top:12px">
-      <label>📧 إيميل جوجل بتاعك (بيتفتحلك بيه السجل على Drive)<input id="myEmail" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" dir="ltr" placeholder="name@gmail.com" onkeydown="if(event.key==='Enter')saveMyEmail()"></label>
-      <button class="btn sec" onclick="saveMyEmail()">💾 حفظ</button>
-    </div>
-    <div class="msg" id="emMsg"></div>
-    <div style="margin-top:12px"><button class="btn sec" onclick="ownerLink(this)">📧 ابعت لينك إدارة المتحكمين لإيميل الشركة</button></div>
-    <div class="msg" id="ownMsg"></div>
-  </div>
   </section>
 
   <!-- المرحلة 2: النهارده -->
@@ -696,10 +778,9 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
     <h2 style="margin:20px 0 4px">حضور آخر 7 أيام</h2>
     <div class="wk" id="wk"></div>
   </div>
-  <div class="card" id="lateCard">
-    <details class="dl" id="dlLate"><summary><span class="ar2">◂</span> ⏰ المتأخرين النهارده <span id="lateH"></span> <span class="n2" id="dlLateN">–</span></summary><div id="lateList"></div></details>
-    <details class="dl" id="dlAbs"><summary><span class="ar2">◂</span> ❌ الغايبين النهارده <span class="n2" id="dlAbsN">–</span></summary><div id="absList"></div></details>
-    <details class="dl" id="dlRest"><summary><span class="ar2">◂</span> 🌴 في راحة النهارده <span class="n2" id="dlRestN">–</span></summary><div id="restList"></div></details>
+  <div class="card">
+    <h2>توزيع الموظفين النهارده</h2>
+    <div id="mix" class="mixw"><span class="muted">جاري التحميل…</span></div>
   </div>
   </section>
 
@@ -707,18 +788,19 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
   <section class="tabp" data-tab="report">
   <div class="card">
     <div class="row" style="justify-content:space-between;margin-bottom:6px">
-      <h2 style="margin:0">💰 تقرير الشهر <span class="muted" id="rpM"></span></h2>
+      <h2 style="margin:0">التقرير الشهري <span class="muted" id="rpM"></span></h2>
       <div class="row noprint">
         <label>الشهر<input type="month" id="rpMonth" onchange="loadReport()" style="min-width:0"></label>
-        <button class="btn pri" onclick="csvReport()">⬇️ تنزيل Excel</button>
-        <button class="btn sec" onclick="printReport()">🖨️ طباعة / PDF</button>
+        <label class="opt"><input type="checkbox" id="rpFull" onchange="renderReport()"> تفاصيل أكتر</label>
+        <button class="btn sec" onclick="csvReport()">Excel</button>
+        <button class="btn sec" onclick="printReport()">طباعة / PDF</button>
       </div>
     </div>
     <div class="hint" id="rpInfo" style="margin:8px 0"></div>
     <div class="msg" id="rpMsg"></div>
     <div class="tw scrollbox"><table>
-      <thead><tr><th class="srt" onclick="sortBy('report','code')">الكود<span class="ar" data-t="report" data-k="code">⇅</span></th><th class="srt" onclick="sortBy('report','name')">الاسم<span class="ar" data-t="report" data-k="name">⇅</span></th><th class="srt" onclick="sortBy('report','dept')">القسم<span class="ar" data-t="report" data-k="dept">⇅</span></th><th class="srt shcol hide" onclick="sortBy('report','shift')">الوردية<span class="ar" data-t="report" data-k="shift">⇅</span></th><th class="srt" onclick="sortBy('report','days')">أيام الحضور<span class="ar" data-t="report" data-k="days">⇅</span></th><th class="srt" onclick="sortBy('report','absent')">غياب<span class="ar" data-t="report" data-k="absent">⇅</span></th><th class="srt" onclick="sortBy('report','rest')">راحة بتصريح<span class="ar" data-t="report" data-k="rest">⇅</span></th><th class="srt" onclick="sortBy('report','late_n')">مرات التأخير<span class="ar" data-t="report" data-k="late_n">⇅</span></th><th class="srt" onclick="sortBy('report','late_min')">دقايق التأخير<span class="ar" data-t="report" data-k="late_min">⇅</span></th><th class="srt" onclick="sortBy('report','late_perm')">منها بتصريح<span class="ar" data-t="report" data-k="late_perm">⇅</span></th><th class="srt" onclick="sortBy('report','hrs')">الساعات<span class="ar" data-t="report" data-k="hrs">⇅</span></th><th class="srt" onclick="sortBy('report','ot')">الإضافي<span class="ar" data-t="report" data-k="ot">⇅</span></th><th class="srt" onclick="sortBy('report','offwork')">شغل جمعة أو إجازة أو راحة<span class="ar" data-t="report" data-k="offwork">⇅</span></th><th class="srt" onclick="sortBy('report','brk')">ساعة الراحة اتشغلت<span class="ar" data-t="report" data-k="brk">⇅</span></th><th class="srt" onclick="sortBy('report','alw')">علاوة المواقع (مجموع % الأيام)<span class="ar" data-t="report" data-k="alw">⇅</span></th></tr></thead>
-      <tbody id="rep"><tr><td colspan="14" class="muted">جاري التحميل…</td></tr></tbody>
+      <thead id="rpHead"></thead>
+      <tbody id="rep"><tr><td class="muted">جاري التحميل…</td></tr></tbody>
     </table></div>
   </div>
   </section>
@@ -727,19 +809,52 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
   <section class="tabp" data-tab="daily">
   <div class="card">
     <div class="row noprint" style="justify-content:space-between;margin-bottom:6px">
-      <h2 style="margin:0">🗓️ الحضور اليومي</h2>
+      <h2 style="margin:0">الحضور والغياب اليومي</h2>
       <div class="row">
         <label>اليوم<span class="dwrap"><input type="date" id="dDate" onchange="FROM_CAL=false;loadDaily()" style="min-width:0"><button type="button" class="dx" id="dX" onclick="dailyClear()" title="رجوع للتقويم (أو للنهارده لو انت على يوم تاني)">✕</button></span></label>
-        <label class="opt"><input type="checkbox" id="dAbs" onchange="loadDaily()"> اعرض اللي مبصموش</label>
-        <button class="btn pri" onclick="printDaily()">🖨️ طباعة</button>
+        <button class="btn sec" onclick="tableCsv('daily','الحضور اليومي ' + $('dDate').value)">Excel</button>
+        <button class="btn sec" onclick="printDaily()">طباعة / PDF</button>
       </div>
     </div>
     <h2 id="dTitle" style="margin:4px 0 6px"></h2>
+    <div class="dcats" id="dCats"></div>
     <div class="legend"><span><i style="background:#fdecec"></i>مكان مش متسجل</span><span><i style="background:#fff3b0"></i>تصريح مستني أو مرفوض</span><span><i style="background:#000"></i>إجازة رسمية</span><span><i style="background:#dbeafe"></i>يوم راحة أو جمعة</span></div>
     <div class="msg" id="dMsg"></div>
+    <h2 style="margin:14px 0 6px">كل الموظفين</h2>
     <div class="tw scrollbox"><table>
-      <thead><tr><th class="srt" onclick="sortBy('daily','n')">م<span class="ar" data-t="daily" data-k="n">⇅</span></th><th class="srt" onclick="sortBy('daily','code')">الكود<span class="ar" data-t="daily" data-k="code">⇅</span></th><th class="srt" onclick="sortBy('daily','name')">الاسم<span class="ar" data-t="daily" data-k="name">⇅</span></th><th class="srt" onclick="sortBy('daily','site')">الموقع<span class="ar" data-t="daily" data-k="site">⇅</span></th><th class="srt" onclick="sortBy('daily','dept')">القسم<span class="ar" data-t="daily" data-k="dept">⇅</span></th><th class="srt shcol hide" onclick="sortBy('daily','shift')">الوردية<span class="ar" data-t="daily" data-k="shift">⇅</span></th><th class="srt" onclick="sortBy('daily','in')">الحضور<span class="ar" data-t="daily" data-k="in">⇅</span></th><th class="srt" onclick="sortBy('daily','out')">الانصراف<span class="ar" data-t="daily" data-k="out">⇅</span></th></tr></thead>
-      <tbody id="daily"><tr><td colspan="7" class="muted">اختار اليوم</td></tr></tbody>
+      <thead><tr><th class="srt" onclick="sortBy('daily','n')">م<span class="ar" data-t="daily" data-k="n">⇅</span></th><th class="srt" onclick="sortBy('daily','code')">الكود<span class="ar" data-t="daily" data-k="code">⇅</span></th><th class="srt" onclick="sortBy('daily','name')">الاسم<span class="ar" data-t="daily" data-k="name">⇅</span></th><th class="srt" onclick="sortBy('daily','site')">الموقع<span class="ar" data-t="daily" data-k="site">⇅</span></th><th class="srt" onclick="sortBy('daily','dept')">القسم<span class="ar" data-t="daily" data-k="dept">⇅</span></th><th class="srt shcol hide" onclick="sortBy('daily','shift')">الوردية<span class="ar" data-t="daily" data-k="shift">⇅</span></th><th class="srt" onclick="sortBy('daily','in')">الحضور<span class="ar" data-t="daily" data-k="in">⇅</span></th><th class="srt" onclick="sortBy('daily','out')">الانصراف<span class="ar" data-t="daily" data-k="out">⇅</span></th><th class="srt" onclick="sortBy('daily','brk')">ساعة الراحة<span class="ar" data-t="daily" data-k="brk">⇅</span></th></tr></thead>
+      <tbody id="daily"><tr><td colspan="9" class="muted">اختار اليوم</td></tr></tbody>
+    </table></div>
+  </div>
+  </section>
+
+  <!-- 12/15: سركي العامل -->
+  <section class="tabp" data-tab="sarki">
+  <div class="card">
+    <div class="row noprint" style="justify-content:space-between;margin-bottom:6px">
+      <h2 style="margin:0">سركي العامل</h2>
+      <div class="row">
+        <label>الموظف<select id="skW" onchange="loadSarki()"></select></label>
+        <label>رقم العامل<input id="skQ" style="min-width:0;width:120px" dir="ltr" placeholder="E-001" onkeydown="if(event.key==='Enter')skFind()" onchange="skFind()"></label>
+        <label>الشهر<input type="month" id="skM" onchange="loadSarki()" style="min-width:0"></label>
+        <button class="btn sec" onclick="tableCsv('sk','سركي ' + ($('skW').value||'') + ' ' + $('skM').value)">Excel</button>
+        <button class="btn sec" onclick="printSarki()">طباعة / PDF</button>
+      </div>
+    </div>
+    <div id="skHead" class="skhead"></div>
+    <div class="legend"><span><i style="background:#eef1f5"></i>الإجازة الأسبوعية</span><span><i style="background:#dbeafe"></i>يوم راحة</span><span><i style="background:#fdecec"></i>موقع مش متسجل</span><span><i style="background:#000"></i>إجازة رسمية</span><span><i style="background:#fff3b0"></i>تصريح مستني أو مرفوض</span><span><i style="background:#ede9fe"></i>تعديل يدوي (ونوعه)</span></div>
+    <div class="msg" id="skMsg"></div>
+    <div class="tw scrollbox"><table>
+      <thead><tr><th>التاريخ</th><th>اليوم</th><th>الحضور</th><th>الانصراف</th><th>ساعة الراحة</th><th>الموقع</th><th>علاوة الموقع</th><th>الساعات</th><th>الإضافي</th><th>التعديل اليدوي</th></tr></thead>
+      <tbody id="sk"><tr><td colspan="10" class="muted">اختار الموظف</td></tr></tbody>
+    </table></div>
+    <h2 style="margin:18px 0 6px">ملخص الشهر</h2>
+    <div class="kpis sksum" id="skSum"></div>
+    <div class="hint" id="skNotes" style="margin-top:10px"></div>
+    <h2 style="margin:18px 0 6px">تصاريح الشهر</h2>
+    <div class="tw"><table>
+      <thead><tr><th>وقت الطلب</th><th>النوع</th><th>السبب</th><th>الحالة</th><th>المعتمد</th><th>وقت الاعتماد</th></tr></thead>
+      <tbody id="skP"><tr><td colspan="6" class="muted">—</td></tr></tbody>
     </table></div>
   </div>
   </section>
@@ -787,7 +902,7 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
         <label>الشهر<input type="month" id="lvMonth" onchange="loadLogv()" style="min-width:0"></label>
         <label>الموظف<select id="lvWorker" onchange="loadLogv()"><option value="">كل الموظفين</option></select></label>
         <input class="search" id="lvQ" placeholder="🔍 بحث" oninput="renderLogv()">
-        <button class="btn pri" onclick="csvLogv()">⬇️ تنزيل (Excel)</button>
+        <button class="btn sec" onclick="csvLogv()">Excel</button><button class="btn sec" onclick="printTab()">طباعة / PDF</button>
       </div>
     </div>
     <div class="muted">للعرض والتنزيل بس — التعديل والإلغاء من تاب «✍️ البصمات». الوقت هنا وقت البصمة نفسها زي تابات الشهور في الشيت.</div>
@@ -799,6 +914,7 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
     </table></div>
   </div>
   </section>
+</main>
 </div>
 
 <div class="ishby" style="text-align:center;font-size:11px;color:#9aa3af;padding:8px 0 12px">بواسطة إشراقة</div>
@@ -1120,7 +1236,8 @@ function render(){
 /* 13/12: كل جدول بيملا الشاشة لحد تحت، والزيادة بسكرول جوه الجدول (كان: الموظفين 12 صف والباقي 380 بكسل) */
 function fit12(){ fitBoxes(); }
 function fitBoxes(){
-  var vh = window.innerHeight || document.documentElement.clientHeight, bar = $('tabbar');
+  if (window.innerWidth <= 900) { document.querySelectorAll('#app .scrollbox').forEach(function(b){ b.style.maxHeight = ''; }); return; }   // 12/15: الموبايل بينزل سكرول عادي
+  var vh = window.innerHeight || document.documentElement.clientHeight, bar = null;
   var barH = bar && bar.offsetHeight ? bar.offsetHeight : 0;
   document.querySelectorAll('#app .scrollbox').forEach(function(b){
     if (!b.offsetParent) return;                                   // في تاب مقفول
@@ -1603,7 +1720,7 @@ var TAB_LOADERS = {
   dash: function(){ return [loadDash()]; }, reqs: function(){ return [loadReqs(), load()]; }, punches: function(){ return [loadPunches()]; },
   places: function(){ return [loadSites()]; }, workers: function(){ return [load()]; }, daily: function(){ return [loadDaily()]; },
   hols: function(){ return [loadHols()]; }, logv: function(){ return [loadLogv()]; }, report: function(){ return [loadReport()]; },
-  settings: function(){ return [loadSet(), loadArchives()]; }, cal: function(){ return [loadCal()]; }
+  company: function(){ return [loadSet()]; }, archctl: function(){ return [loadArchives()]; }, sarki: function(){ return [loadSarki()]; }, cal: function(){ return [loadCal()]; }
 };
 function refreshTab(btn){
   var f = TAB_LOADERS[CUR_TAB] || TAB_LOADERS.workers;
@@ -1784,7 +1901,7 @@ var SORT = {
   daily: { data: function(){ return daily; }, k: {   // المرحلة 9
     n: function(x){ return x.n; }, code: function(x){ return codeNum(x.code); }, name: function(x){ return x.name; },
     site: function(x){ return x.site || 'ي'; }, dept: function(x){ return x.dept || 'ي'; }, shift: function(x){ return x.shift || ''; },
-    in: function(x){ return tmin(x.in_time); }, out: function(x){ return tmin(x.out_time); } } },
+    in: function(x){ return tmin(x.in_time); }, out: function(x){ return tmin(x.out_time); }, brk: function(x){ return x.brk ? 1 : 0; } } },
   logv: { data: function(){ return logv; }, k: {
     id: function(p){ return p.id; }, time: function(p){ return p.iso; }, who: function(p){ return p.name; }, type: function(p){ return p.type; },
     site: function(p){ return p.place || p.site || ''; }, dept: function(p){ return p.dept || 'ي'; },
@@ -1934,34 +2051,6 @@ function ownAct(a, i, ok){
 /* ============ المرحلة 2 (14/12): النهارده + تقرير الشهر ============ */
 function fmtHM(h){ h = Number(h) || 0; var hh = Math.floor(h), mm = Math.round((h - hh) * 60); if (mm === 60) { hh++; mm = 0; } return hh + ':' + (mm < 10 ? '0' : '') + mm; }
 function goTab(id, fn){ showTab(id); if (fn) setTimeout(fn, 50); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {} }
-function loadDash(){
-  return api({ action: 'admin_dash' }).then(function(r){
-    if (!r.ok) { $('kpis').innerHTML = '<div class="msg err" style="display:block">' + esc(r.error) + '</div>'; return false; }
-    $('dsTitle').textContent = '📊 النهارده — ' + r.day + ' ' + r.dmy + (r.hol ? ' — إجازة رسمية: ' + r.hol : r.off ? ' — إجازة أسبوعية' : '') + ' (لحد ' + r.at + ')';
-    $('lateH').textContent = '(بعد ' + (r.late_from || '08:30') + ')';
-    $('dlLateN').textContent = r.late; $('dlAbsN').textContent = r.absent; $('dlRestN').textContent = r.rest;
-    var k = function(cls, n, label, on){ return '<button type="button" class="kpi ' + cls + '" onclick="' + on + '"><b>' + n + '</b><span>' + label + '</span></button>'; };
-    $('kpis').innerHTML =
-      k('g', r.present, 'حاضر من ' + r.active, "goTab('daily')") +
-      k('r', r.absent, 'غايب', "$('dAbs').checked=true;TAB_LOADED.daily=false;goTab('daily')") +
-      k('o', r.late, 'متأخر (بعد ' + esc(r.late_from || '08:30') + ')', "document.getElementById('dlLate').open=true;document.getElementById('lateCard').scrollIntoView({behavior:'smooth'})") +
-      k('', r.out, 'انصرفوا', "goTab('daily')") +
-      k('', r.rest, 'في راحة', "goTab('daily')") +
-      k('o', r.pend, 'طلبات مستنية', "goTab('reqs')") +
-      k('v', r.unk, 'أماكن جديدة', "goTab('places')");
-    var mx = Math.max.apply(null, r.week.map(function(w){ return w.n; }).concat([1]));
-    $('wk').innerHTML = r.week.map(function(w){
-      return '<div class="c' + (w.off ? ' off' : '') + '" title="' + esc(w.day + ' ' + w.dm) + '"><b>' + w.n + '</b><div class="bar" style="height:' + Math.round(w.n / mx * 120) + 'px"></div><span>' + esc(w.day) + '</span><span>' + esc(w.dm) + '</span></div>';
-    }).join('');
-    $('lateList').innerHTML = r.late_list.length ? r.late_list.map(function(x){
-      return '<div class="ll"><span>' + esc(x.name) + ' <span class="muted">(' + esc(x.code) + ')</span> — ' + esc(x.in_time) + (x.perm ? ' <span class="pill in">بتصريح</span>' : '') + '</span><span class="m">' + x.min + ' د</span></div>';
-    }).join('') : '<span class="muted">مفيش متأخرين النهارده 👍</span>';
-    var who = function(x){ return '<div class="ll"><span>' + esc(x.name) + ' <span class="muted">(' + esc(x.code) + ')</span></span><span class="muted">' + esc(x.dept || '') + '</span></div>'; };
-    $('absList').innerHTML = (r.absent_list || []).length ? r.absent_list.map(who).join('')
-      : '<span class="muted">' + (r.off || r.hol ? 'النهارده إجازة — مفيش غياب' : 'مفيش غايبين النهارده 👍') + '</span>';
-    $('restList').innerHTML = (r.rest_list || []).length ? r.rest_list.map(who).join('') : '<span class="muted">محدش في راحة النهارده</span>';
-  }).catch(function(){ return false; });
-}
 var report = [], reportInfo = null;
 function loadReport(silent){
   if (!$('rpMonth').value) $('rpMonth').value = cairo(new Date()).slice(0, 7);
@@ -1971,51 +2060,9 @@ function loadReport(silent){
     msg('rpMsg', ''); reportInfo = r; report = r.rows || []; renderReport();
   }).catch(function(){ if (!silent) msg('rpMsg', 'مفيش نت — دوس تحديث'); return false; });
 }
-function renderReport(){
-  var r = reportInfo; if (!r) return;
-  $('rpM').textContent = r.month.slice(5, 7) + '/' + r.month.slice(0, 4);
-  var t = report.reduce(function(a, x){ a.d += x.days; a.l += x.late_min; a.o += x.ot; a.ab += x.absent; return a; }, { d: 0, l: 0, o: 0, ab: 0 });
-  $('rpInfo').innerHTML = 'أيام الشغل اللي فاتت في الشهر: <b>' + r.workdays + '</b> (من غير الإجازة الأسبوعية' + (r.off_name ? ' — ' + esc(r.off_name) : '') + ' — والإجازات الرسمية) · التأخير بيتحسب من <b>' + esc(r.late_from) + '</b> · ' +
-    'الإجمالي: ' + t.d + ' يوم حضور، ' + t.ab + ' يوم غياب، ' + t.l + ' دقيقة تأخير، ' + fmtHM(t.o) + ' ساعة إضافي' +
-    (r.tab ? '<br>📊 اتحدّث تاب «' + esc(r.tab) + '» في الشيت الساعة ' + esc(r.at) + ' (سطر لكل موظف في كل يوم).' : '') +
-    '<br><span class="muted">الغياب بيتحسب من أول بصمة للموظف في البرنامج. البصمات اللي اتأرشفت مش داخلة — خد التقرير قبل الأرشفة.</span>';
-  var ms = !!r.multi_shift; shCols('rep', ms);   // 3ب: عمود الوردية لو فيه أكتر من وردية
-  applySort('report');
-  if (!report.length) { $('rep').innerHTML = '<tr><td colspan="' + (ms ? 15 : 14) + '" class="muted">مفيش بيانات للشهر ده</td></tr>'; return; }
-  $('rep').innerHTML = report.map(function(x){
-    var n = function(v, warn){ return '<td class="num"' + (warn && v ? ' style="color:#b42318;font-weight:bold"' : '') + '>' + (v || 0) + '</td>'; };
-    return '<tr class="' + (x.active ? '' : 'stopped') + '"><td class="nw">' + esc(x.code) + '</td><td class="nw">' + esc(x.name) + (x.active ? '' : ' <span class="muted">(متوقف)</span>') + '</td><td class="nw">' + esc(x.dept || '—') + '</td>' + (ms ? '<td class="nw">' + esc(x.shift || '') + '</td>' : '') +
-      n(x.days) + n(x.absent, true) + n(x.rest) + n(x.late_n, true) + n(x.late_min, true) + n(x.late_perm) +
-      '<td class="num">' + fmtHM(x.hrs) + '</td><td class="num">' + fmtHM(x.ot) + '</td>' + n(x.offwork) + n(x.brk) + n(x.alw) + '</tr>';
-  }).join('');
-}
-function csvReport(){
-  if (!report.length) { msg('rpMsg', 'مفيش حاجة تتنزل'); return; }
-  var ms = !!(reportInfo && reportInfo.multi_shift);
-  var head = ['الكود', 'الاسم', 'القسم'].concat(ms ? ['الوردية'] : []).concat(['أيام الحضور', 'غياب', 'راحة بتصريح', 'مرات التأخير', 'دقايق التأخير', 'منها بتصريح', 'الساعات', 'الإضافي (ساعات)', 'شغل جمعة أو إجازة أو راحة', 'ساعة الراحة اتشغلت', 'علاوة المواقع (مجموع % الأيام)']);
-  var q = function(v){ v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
-  var rows = report.map(function(x){ return [x.code, x.name, x.dept].concat(ms ? [x.shift] : []).concat([x.days, x.absent, x.rest, x.late_n, x.late_min, x.late_perm, x.hrs, x.ot, x.offwork, x.brk, x.alw]).map(q).join(','); });
-  var blob = new Blob(['\ufeff' + [head.join(',')].concat(rows).join('\r\n')], { type: 'text/csv;charset=utf-8' });
-  var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-  a.download = 'تقرير ' + coApp() + ' ' + $('rpMonth').value + '.csv';
-  document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-}
-function printReport(){ if (!reportInfo) { msg('rpMsg', 'استنى التقرير يتحسب الأول'); return; } printAs('landscape'); }
 /* 3ب: طباعة تابات الجداول — زرار واحد تحت «تحديث» */
 PRINT_TABS = { workers: ['portrait', '👥 الموظفين'], hols: ['portrait', '🎉 الإجازات الرسمية'], places: ['portrait', '📍 الأماكن والمواقع'],
   reqs: ['landscape', '📋 طلبات التصاريح'], punches: ['landscape', '✍️ البصمات'] };
-function printTab(){
-  var t = PRINT_TABS[CUR_TAB]; if (!t) return;
-  var extra = '';
-  if (CUR_TAB === 'punches') {
-    var w = $('pWorker'), f = $('pFrom').value, to = $('pTo').value;
-    extra = ' — ' + (w && w.value ? w.options[w.selectedIndex].text : 'كل الموظفين') + (f ? ' — من ' + f.split('-').reverse().join('/') : '') + (to ? ' لحد ' + to.split('-').reverse().join('/') : '');
-  }
-  var now = new Date();
-  document.body.dataset.ptitle = coApp() + ' — ' + t[1] + extra + ' — ' + cairo(now).split('-').reverse().join('/') + ' ' + cairo(now, 'time');
-  document.body.classList.add('pgen');
-  printAs(t[0]);
-}
 /* قبل الطباعة: نشيل أعمدة الإجراءات، ونكتب قيمة أي اختيار أو خانة بدلها */
 function prepPrint(){
   var sec = document.querySelector('.tabp.on'); if (!sec) return;
@@ -2127,7 +2174,7 @@ function helpify(){
   });
 }
 /* كروت الموبايل: عنوان كل خانة من رأس العمود + قايمة «ترتيب حسب» */
-var CARD_TITLE = { tbody: 1, reqs: 2, punches: 2, unk: 1, sites: 0, daily: 2, hols: 0, logv: 2, bks: 0, rep: 1 };
+var CARD_TITLE = { tbody: 1, reqs: 2, punches: 2, unk: 1, sites: 0, daily: 2, hols: 0, logv: 2, bks: 0, rep: 1, sk: 0, skP: 0 };
 function cardify(){
   Object.keys(CARD_TITLE).forEach(function(id){
     var tb = $(id); if (!tb) return;
@@ -2179,174 +2226,85 @@ function hideEmHint(){ $('emHint').classList.add('hide'); try { localStorage.set
 })();
 
 /* ============ المرحلة 9 (13/12): التابات + الحضور اليومي + الإجازات الرسمية + السجل جوه الصفحة ============ */
-var TABS = [
-  { id: 'dash',     t: '📊 النهارده',          c: 'var(--brand)', wide: true },
-  { id: 'reqs',     t: '📋 طلبات التصاريح',    c: '#c0392b', wide: true },
-  { id: 'punches',  t: '✍️ البصمات: مراجعة وتعديل', c: 'var(--ok)', wide: true },
-  { id: 'places',   t: '📍 الأماكن والمواقع',   c: '#8e44ad' },
-  { id: 'workers',  t: '👥 الموظفين',           c: '#2b6cb0' },
-  { id: 'hols',     t: '🎉 الإجازات الرسمية',   c: '#111827' },
-  { id: 'settings', t: '⚙️ الشيت والإعدادات',   c: '#5b6575' },
-  { id: 'logv',     t: '📒 السجل',              c: '#0e7490' },
-  { id: 'daily',    t: '🗓️ الحضور اليومي',      c: '#d97706' },
-  { id: 'report',   t: '💰 تقرير الشهر',         c: '#0f766e' },
-  { id: 'cal',      t: '📆 تقويم السنة',         c: '#7c3aed', wide: true }   // 3ب
+/* 12/15: قايمة جانبية يمنى بدل التابات (زي ERPNext) */
+var ICON = {
+  home: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
+  inbox: '<path d="M4 4h16v16H4z"/><path d="M4 14h5l1 3h4l1-3h5"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  pin: '<path d="M12 21s-7-6.5-7-12a7 7 0 0114 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"/><path d="M16 4.5a3.5 3.5 0 010 7M22 20c0-3-2-5.2-5-5.8"/>',
+  chart: '<path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/>',
+  gear: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
+  chev: '<path d="M15 6l-6 6 6 6"/>'
+};
+function svg(n){ return '<svg class="ic" viewBox="0 0 24 24">' + (ICON[n] || '') + '</svg>'; }
+var NAV = [
+  { id: 'dash', t: 'اليوم', i: 'home' },
+  { id: 'reqs', t: 'طلبات التصاريح', i: 'inbox' },
+  { id: 'punches', t: 'سجل البصمات', i: 'clock' },
+  { id: 'places', t: 'الأماكن والمواقع', i: 'pin' },
+  { id: 'workers', t: 'بيان الموظفين', i: 'users' },
+  { g: 'rep', t: 'التقارير', i: 'chart', items: [
+    { id: 'daily', t: 'الحضور والغياب اليومي' }, { id: 'sarki', t: 'سركي العامل' },
+    { id: 'report', t: 'التقرير الشهري' }, { id: 'logv', t: 'السجل' } ] },
+  { g: 'set', t: 'الإعدادات', i: 'gear', items: [
+    { id: 'hols', t: 'الأجازات الرسمية' }, { id: 'company', t: 'إعدادات الشركة' },
+    { id: 'archctl', t: 'الأرشفة والتحكم' }, { id: 'cal', t: 'تقويم السنة' } ] }
 ];
-var TAB_ORDER = TABS.map(function(t){ return t.id; }), CUR_TAB = null, TAB_LOADED = {};
-function tabKey(){ return KP + 'tabs_' + ((ME && ME.u) || 'x'); }
-function cleanOrder(o){
-  var ids = TABS.map(function(t){ return t.id; });
-  o = (o || []).filter(function(x, i, a){ return ids.indexOf(x) >= 0 && a.indexOf(x) === i; });
-  var hadDash = o.indexOf('dash') >= 0;
-  ids.forEach(function(x){ if (o.indexOf(x) < 0) o.push(x); });
-  if (!hadDash) { o.splice(o.indexOf('dash'), 1); o.unshift('dash'); }   // المرحلة 2: «النهارده» أول تاب
-  return o;
+var TABS = []; NAV.forEach(function(n){ (n.items || [n]).forEach(function(x){ TABS.push(x); }); });
+var CUR_TAB = null, TAB_LOADED = {};
+function navShut(g){ try { return localStorage.getItem(KP + 'nav_' + g) === '0'; } catch (e) { return false; } }
+function navToggle(g){
+  var el = document.querySelector('.ng[data-g="' + g + '"]'); if (!el) return;
+  el.classList.toggle('shut'); try { localStorage.setItem(KP + 'nav_' + g, el.classList.contains('shut') ? '0' : '1'); } catch (e) {}
 }
 function renderTabs(){
-  var bar = $('tabbar');
-  bar.innerHTML = TAB_ORDER.map(function(id){
-    var t = TABS.find(function(x){ return x.id === id; });
-    return '<button type="button" class="tab' + (t.wide ? ' wide' : '') + (id === CUR_TAB ? ' on' : '') + '" data-id="' + id + '" style="background:' + t.c + '">' +
-      esc(t.t) + (id === 'reqs' ? '<span class="tb hide" id="tbReqs"></span>' : '') + '</button>';
+  var it = function(x, ic){ return '<button type="button" class="ni" data-id="' + x.id + '" onclick="showTab(\'' + x.id + '\')">' + (ic ? svg(ic) : '') +
+    '<span>' + esc(x.t) + '</span>' + (x.id === 'reqs' ? '<span class="tb hide" id="tbReqs"></span>' : '') + '</button>'; };
+  $('nav').innerHTML = NAV.map(function(n){
+    if (!n.items) return it(n, n.i);
+    return '<div class="ng' + (navShut(n.g) ? ' shut' : '') + '" data-g="' + n.g + '"><button type="button" class="nh" onclick="navToggle(\'' + n.g + '\')">' + svg(n.i) +
+      '<span>' + esc(n.t) + '</span><svg class="ic cv" viewBox="0 0 24 24">' + ICON.chev + '</svg></button><div class="nsub">' + n.items.map(function(x){ return it(x); }).join('') + '</div></div>';
   }).join('');
-  [].forEach.call(bar.children, function(el){
-    el.addEventListener('pointerdown', tabDown);
-    el.addEventListener('click', function(){ if (el._noclick) return; showTab(el.getAttribute('data-id')); });
-  });
   var np = reqs.filter(function(q){ return q.status === 'مستني'; }).length;
   if ($('tbReqs')) { $('tbReqs').textContent = np; $('tbReqs').classList.toggle('hide', !np); }
 }
 function initTabs(){
-  var local = null; try { local = JSON.parse(localStorage.getItem(tabKey()) || 'null'); } catch (e) {}
-  TAB_ORDER = cleanOrder(local || TAB_ORDER);
   var last = null; try { last = localStorage.getItem(KP + 'tab'); } catch (e) {}
-  CUR_TAB = TAB_ORDER.indexOf(last) >= 0 ? last : TAB_ORDER[0];
+  if (last === 'settings') last = 'company';
+  CUR_TAB = TABS.some(function(t){ return t.id === last; }) ? last : 'dash';
+  $('sideBtn').classList.remove('hide');
   renderTabs(); showTab(CUR_TAB);
-  api({ action: 'admin_tabs' }).then(function(r){                   // الترتيب المحفوظ لحسابك على السيرفر
-    if (!r || !r.ok || !r.tabs || !r.tabs.length) return;
-    var o = cleanOrder(r.tabs);
-    if (o.join() === TAB_ORDER.join()) return;
-    TAB_ORDER = o; try { localStorage.setItem(tabKey(), JSON.stringify(o)); } catch (e) {}
-    renderTabs();
-  }).catch(function(){});
 }
+function sideOpen(v){ document.body.classList.toggle('sideon', v === undefined ? !document.body.classList.contains('sideon') : !!v); }
 function showTab(id){
-  if ($('hideAll')) $('hideAll').classList.toggle('hide', id !== 'reqs');   // 3ب: إخفاء الكل في تاب التصاريح بس
-  if ($('prtBtn')) $('prtBtn').classList.toggle('hide', !(PRINT_TABS && PRINT_TABS[id]));   // 3ب: طباعة التاب
+  if (id === 'settings') id = 'company';
+  if (!TABS.some(function(t){ return t.id === id; })) id = 'dash';
+  if ($('hideAll')) $('hideAll').classList.toggle('hide', id !== 'reqs');
+  if ($('prtBtn')) $('prtBtn').classList.toggle('hide', !(PRINT_TABS && PRINT_TABS[id]));
   CUR_TAB = id; try { localStorage.setItem(KP + 'tab', id); } catch (e) {}
   document.querySelectorAll('.tabp').forEach(function(s){ s.classList.toggle('on', s.getAttribute('data-tab') === id); });
-  [].forEach.call($('tabbar').children, function(el){ el.classList.toggle('on', el.getAttribute('data-id') === id); });
-  var t = TABS.find(function(x){ return x.id === id; });
-  $('tabbar').style.setProperty('--tc', t ? t.c : 'var(--brand)');
-  var on = $('tabbar').querySelector('.tab.on'); if (on && on.scrollIntoView) try { on.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {}
+  document.querySelectorAll('#nav .ni').forEach(function(el){ el.classList.toggle('on', el.getAttribute('data-id') === id); });
+  var g = document.querySelector('#nav .ni.on'); g = g && g.closest('.ng'); if (g) g.classList.remove('shut');
+  var t = TABS.find(function(x){ return x.id === id; }); $('pgT').textContent = t ? t.t : '';
+  sideOpen(false);
   setTimeout(fitBoxes, 0);
   if (!TAB_LOADED[id]) {
     TAB_LOADED[id] = true;
-    if (id === 'daily') loadDaily();
-    if (id === 'hols') loadHols();
-    if (id === 'logv') loadLogv();
-    if (id === 'dash') loadDash();
-    if (id === 'report') loadReport();
-    if (id === 'settings') loadSet();
-    if (id === 'cal') loadCal();
+    var L = { daily: loadDaily, hols: loadHols, logv: loadLogv, dash: loadDash, report: loadReport, company: loadSet, cal: loadCal, sarki: loadSarki }[id];
+    if (L) L();
   }
 }
-function saveTabOrder(){
-  TAB_ORDER = [].map.call($('tabbar').children, function(el){ return el.getAttribute('data-id'); });
-  try { localStorage.setItem(tabKey(), JSON.stringify(TAB_ORDER)); } catch (e) {}
-  api({ action: 'admin_tabs', tabs: TAB_ORDER }).catch(function(){});
-}
-/* السحب يمين وشمال: بالماوس على طول، وباللمس ضغطة طويلة الأول (علشان الشريط يفضل يتسحب سكرول) */
-var TAB_DRAG = false;
-function tabDown(e){
-  var el = e.currentTarget, sx = e.clientX, sy = e.clientY, touch = e.pointerType !== 'mouse', moved = false, timer = null;
-  TAB_DRAG = false;
-  if (e.button && e.button !== 0) return;
-  if (touch) timer = setTimeout(function(){ TAB_DRAG = true; el.classList.add('drag'); try { navigator.vibrate && navigator.vibrate(25); } catch (x) {} }, 380);
-  function mv(ev){
-    var dx = ev.clientX - sx, dy = ev.clientY - sy;
-    if (!TAB_DRAG) {
-      if (Math.abs(dx) < 7 && Math.abs(dy) < 7) return;
-      if (touch) { clearTimeout(timer); end(); return; }       // لمس من غير ضغطة طويلة ← سكرول عادي
-      TAB_DRAG = true; el.classList.add('drag');
-    }
-    if (ev.cancelable) ev.preventDefault();
-    moved = true;
-    var bar = $('tabbar'), kids = [].slice.call(bar.children);
-    for (var i = 0; i < kids.length; i++) {
-      var t = kids[i]; if (t === el) continue;
-      var r = t.getBoundingClientRect();
-      if (ev.clientX > r.left && ev.clientX < r.right) {
-        var a = kids.indexOf(el), b = kids.indexOf(t);
-        bar.insertBefore(el, a < b ? t.nextSibling : t);
-        break;
-      }
-    }
-    var br = bar.getBoundingClientRect();                         // سكرول لوحده لو وصلت للطرف
-    if (ev.clientX < br.left + 30) bar.scrollLeft -= 12; else if (ev.clientX > br.right - 30) bar.scrollLeft += 12;
-  }
-  function tm(ev){ if (TAB_DRAG && ev.cancelable) ev.preventDefault(); }
-  function up(){
-    clearTimeout(timer); end();
-    if (TAB_DRAG) {
-      el.classList.remove('drag'); TAB_DRAG = false;
-      el._noclick = true; setTimeout(function(){ el._noclick = false; }, 60);
-      if (moved) saveTabOrder();
-    }
-  }
-  function end(){
-    document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up);
-    document.removeEventListener('pointercancel', up); document.removeEventListener('touchmove', tm);
-  }
-  document.addEventListener('pointermove', mv, { passive: false });
-  document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
-  document.addEventListener('touchmove', tm, { passive: false });
-}
-document.addEventListener('contextmenu', function(e){ if (e.target.closest && e.target.closest('.tab')) e.preventDefault(); });
 
 /* ---- الحضور اليومي ---- */
-var daily = [], dailyInfo = null;
 function tmin(s){   // '08:05 ص' ← دقايق (علشان الترتيب)
   var m = String(s || '').match(/(\d{1,2}):(\d{2})\s*([صم])?/); if (!m) return 99999;
   var h = Number(m[1]) % 12 + (m[3] === 'م' ? 12 : 0); return h * 60 + Number(m[2]);
-}
-function loadDaily(){
-  if (!$('dDate').value) $('dDate').value = cairo(new Date());
-  $('dX').classList.remove('hide');   // 3ب: ✕ ظاهر دايمًا
-  $('daily').innerHTML = '<tr><td colspan="7" class="muted">جاري التحميل…</td></tr>';
-  return api({ action: 'admin_daily', date: $('dDate').value, absent: $('dAbs').checked }).then(function(r){
-    if (!r.ok) { msg('dMsg', r.error); return false; }
-    msg('dMsg', ''); dailyInfo = r;
-    daily = r.rows.map(function(x, i){ x.n = i + 1; return x; });
-    renderDaily();
-  }).catch(function(){ msg('dMsg', 'مفيش نت — دوس تحديث'); return false; });
-}
-function renderDaily(){
-  var r = dailyInfo; if (!r) return;
-  $('dTitle').textContent = 'الحضور اليومي — ' + r.day + ' ' + r.dmy + (r.hol ? ' — إجازة رسمية: ' + r.hol : r.off ? ' — إجازة أسبوعية' : '') +
-    ' — حضر ' + r.count + (r.at ? ' (لحد ' + r.at + ')' : '');
-  var ms = !!r.multi_shift; shCols('daily', ms);   // 3ب
-  applySort('daily');
-  if (!daily.length) { $('daily').innerHTML = '<tr><td colspan="' + (ms ? 8 : 7) + '" class="muted">محدش بصم في اليوم ده</td></tr>'; return; }
-  $('daily').innerHTML = daily.map(function(x, i){
-    var tag = function(t){ return t ? '<span class="tg">⏳ ' + esc(t) + '</span>' : ''; };
-    return '<tr class="' + (x.color ? 'c-' + x.color : '') + '"' + (x.why && x.why.length ? ' title="' + esc(x.why.join(' — ')) + '"' : '') + '>' +
-      '<td class="nw">' + (i + 1) + '</td><td class="nw">' + esc(x.code) + '</td>' +
-      '<td class="nw">' + esc(x.name) + (x.absent ? ' <span class="tg">' + esc(x.absent) + '</span>' : '') + '</td>' +
-      '<td>' + esc(x.site || '') + (x.site_out ? '<span class="tg">انصرف من: ' + esc(x.site_out) + '</span>' : '') + '</td>' +
-      '<td class="nw">' + esc(x.dept || '') + '</td>' + (ms ? '<td class="nw">' + esc(x.shift || '') + '</td>' : '') +
-      '<td class="nw">' + esc(x.in_time || '') + tag(x.in_tag) + '</td>' +
-      '<td class="nw">' + esc(x.out_time || '') + tag(x.out_tag) + '</td></tr>';
-  }).join('');
 }
 /* 3ب: إظهار أو إخفاء عناوين عمود «الوردية» في الجدول اللي جسمه tbodyId */
 function shCols(tbodyId, on){
   var t = $(tbodyId) && $(tbodyId).closest('table'); if (!t) return;
   [].forEach.call(t.querySelectorAll('th.shcol'), function(th){ th.classList.toggle('hide', !on); });
-}
-function printDaily(){
-  if (!dailyInfo) { msg('dMsg', 'استنى البيانات تحمّل الأول'); return; }
-  printAs('portrait');
 }
 
 /* ---- الإجازات والأعياد الرسمية ---- */
@@ -2647,6 +2605,23 @@ if (QP.get('demo') === '1') {
                 { id: 102, iso: '2026-12-13T06:10:00Z', time: '13/12 08:10 ص', day: 'الأحد', code: 'E-002', name: 'موظف تجربة رقم 2', type: 'IN', site: '', place: 'مخزن العبور', out_site: false, dept: 'السائقين', status: '', notes: 'بتصريح', review: '', rest: false, hol: false, brk: false, hrs: '', ot: '' },
                 { id: 103, iso: '2026-12-13T14:50:00Z', time: '13/12 04:50 م', day: 'الأحد', code: 'E-001', name: 'موظف تجربة رقم 1', type: 'OUT', site: 'مستشفى المعادي', place: '', out_site: false, dept: 'المقاولات', status: '', notes: 'إجازة رسمية', review: '', rest: true, hol: true, brk: true, hrs: 8, ot: 0.83 },
                 { id: 104, iso: '2026-12-13T15:00:00Z', time: '13/12 05:00 م', day: 'الأحد', code: 'E-004', name: 'موظف تجربة رقم 4', type: 'OUT', site: 'الورشة', place: '', out_site: false, dept: 'الجريلات', status: 'ملغي', notes: 'يدوي', review: 'إلغاء — تجربة', rest: false, hol: false, brk: false, hrs: '', ot: '' }] } };
+    /* 12/15: معاينة التقارير الجديدة */
+    R.admin_report.levels = [0, 20, 50];
+    R.admin_report.rows.forEach(function(x, i){ x.lv = { '0': { d: x.days - 3 + i, ot: 1 }, '20': { d: 2 - i % 2, ot: 0.5 }, '50': { d: 1, ot: x.ot - 1.5 > 0 ? x.ot - 1.5 : 0 } }; });
+    R.admin_daily.late_from = '08:30';
+    R.admin_daily.rows.forEach(function(x, i){ x.brk = i % 2 === 0; });
+    R.admin_daily.rows[2].late = true; R.admin_daily.rows[2].late_min = 70;
+    R.admin_daily.rows.push({ code: 'E-006', name: 'موظف تجربة رقم 6', dept: 'الصاج', absent: 'مبصمش', color: '' }, { code: 'E-007', name: 'موظف تجربة رقم 7', dept: 'المقاولات', absent: 'راحة', color: 'blue' });
+    var SD = []; ['الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد', 'الاتنين'].forEach(function(d, i){
+      var n = i + 1, fri = d === 'الجمعة', ab = n === 5, hol = n === 3;
+      SD.push({ date: '2026-12-0' + n, dm: '0' + n + '/12', day: d, off: fri, hol: hol ? 'إجازة تجربة' : '', rest: false,
+        in_time: fri || ab ? '' : '08:' + (n === 6 ? '45' : '0' + n) + ' ص', in_tag: '', out_time: fri || ab ? '' : '05:00 م', out_tag: '', brk: n === 2, site: fri || ab ? '' : 'مستشفى المعادي',
+        alw: n % 2 ? 50 : 0, hrs: fri || ab ? '' : 8.5, ot: n === 4 ? 1.5 : 0, late_min: n === 6 ? 15 : 0, color: n === 7 ? 'red' : hol ? 'black' : '', why: [], absent: ab,
+        edits: n === 4 ? [{ kind: 'إضافة يدوي', type: 'انصراف', time: '05:00 م', by: 'تجربة', reason: 'نسي يبصم' }] : [] });
+    });
+    R.admin_sarki = { ok: true, name: 'موظف تجربة رقم 1', dept: 'المقاولات', shift: '', late_from: '08:30', at: '10:30 ص', days: SD,
+      sum: { work: 5, hrs: 42.5, ot: 1.5, rest: 0, offwork: 1, absent: 1, late: 1, late_min: 15, unreg: 1, manual: 1, alw_days: 3, brk: 1 },
+      perms: [{ id: 1, time: '03/12 09:40 ص', type: 'حضور', kind: 'متأخر', reason: 'مشوار', status: 'موافق', by: 'محمود', decided: '03/12 10:00 ص', note: '' }] };
     return Promise.resolve(R[b.action] || { ok: true, rows: [], sites: [] });
   };
   try { sessionStorage.setItem(KP + 's', 'demo'); sessionStorage.removeItem(KP + 'me'); } catch (e) {}
@@ -2670,6 +2645,268 @@ if (QP.get('demo') === '1') {
       $('mail').classList.add('hide'); $('login').classList.remove('hide'); msg('loginMsg', 'مفيش نت — اعمل ريفريش تاني');
     });
   })(0);
+})();
+
+/* ============ 12/15: النهارده + التقارير الأربعة + التصدير + التحديث اللحظي ============ */
+function loadDash(){
+  return api({ action: 'admin_dash' }).then(function(r){
+    if (!r.ok) { $('kpis').innerHTML = '<div class="msg err" style="display:block">' + esc(r.error) + '</div>'; return false; }
+    $('dsTitle').textContent = 'اليوم — ' + r.day + ' ' + r.dmy + (r.hol ? ' — إجازة رسمية: ' + r.hol : r.off ? ' — إجازة أسبوعية' : '') + ' (لحد ' + r.at + ')';
+    var lf = esc(r.late_from || '08:30');
+    var k = function(cls, n, label, on){ return '<button type="button" class="kpi ' + cls + '" onclick="' + on + '"><b>' + n + '</b><span>' + label + '</span></button>'; };
+    $('kpis').innerHTML =
+      k('g', r.present, 'حاضر من ' + r.active, "dailyCat('in')") +
+      k('r', r.absent, 'غايب', "dailyCat('abs')") +
+      k('o', r.late, 'متأخر (بعد ' + lf + ')', "dailyCat('late')") +
+      k('', r.out, 'انصرفوا', "dailyCat('')") +
+      k('', r.rest, 'في راحة', "dailyCat('')") +
+      k('o', r.pend, 'طلبات مستنية', "goTab('reqs')") +
+      k('v', r.unk, 'أماكن جديدة', "goTab('places')");
+    var mx = Math.max.apply(null, r.week.map(function(w){ return w.n; }).concat([1]));
+    $('wk').innerHTML = r.week.map(function(w){
+      return '<div class="c' + (w.off ? ' off' : '') + '" title="' + esc(w.day + ' ' + w.dm) + '"><b>' + w.n + '</b><div class="bar" style="height:' + Math.round(w.n / mx * 120) + 'px"></div><span>' + esc(w.day) + '</span><span>' + esc(w.dm) + '</span></div>';
+    }).join('');
+    var on = Math.max(0, (r.present || 0) - (r.late || 0)), parts = [[on, 'في الميعاد', '#22a06b'], [r.late || 0, 'متأخر', '#e2a03f'], [r.absent || 0, 'غايب', '#d64545'], [r.rest || 0, 'راحة', '#9fb3c8']];
+    var tot = parts.reduce(function(a, p){ return a + p[0]; }, 0);
+    $('mix').innerHTML = !tot ? '<span class="muted">مفيش بيانات النهارده لسه</span>' :
+      '<div class="mix">' + parts.filter(function(p){ return p[0]; }).map(function(p){ return '<i style="width:' + (p[0] / tot * 100) + '%;background:' + p[2] + '" title="' + p[1] + ': ' + p[0] + '"></i>'; }).join('') + '</div>' +
+      '<div class="legend" style="margin-top:10px">' + parts.map(function(p){ return '<span><i style="background:' + p[2] + '"></i>' + p[1] + ' <b>' + p[0] + '</b> (' + Math.round(p[0] / tot * 100) + '%)</span>'; }).join('') + '</div>';
+  }).catch(function(){ return false; });
+}
+
+/* ---- تقرير 1: الحضور والغياب اليومي ---- */
+var daily = [], dailyInfo = null, DOPEN = null;
+function dailyCat(c){
+  DOPEN = c || null; FROM_CAL = false; $('dDate').value = cairo(new Date());
+  TAB_LOADED.daily = true; showTab('daily'); loadDaily();
+  try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
+}
+function loadDaily(silent){
+  if (!$('dDate').value) $('dDate').value = cairo(new Date());
+  $('dX').classList.remove('hide');
+  if (!silent) $('daily').innerHTML = '<tr><td colspan="9" class="muted">جاري التحميل…</td></tr>';
+  return api({ action: 'admin_daily', date: $('dDate').value, absent: true }).then(function(r){
+    if (!r.ok) { msg('dMsg', r.error); return false; }
+    msg('dMsg', ''); dailyInfo = r;
+    daily = r.rows.map(function(x, i){ x.n = i + 1; return x; });
+    renderDaily();
+  }).catch(function(){ if (!silent) msg('dMsg', 'مفيش نت — دوس تحديث'); return false; });
+}
+function dTag(t){ return t ? '<span class="tg">' + esc(t) + '</span>' : ''; }
+function renderDaily(){
+  var r = dailyInfo; if (!r) return;
+  var pres = daily.filter(function(x){ return x.in_time; }), abs = daily.filter(function(x){ return !x.in_time && x.absent === 'مبصمش'; }),
+      late = daily.filter(function(x){ return x.late; }), lf = r.late_from || '08:30';
+  $('dTitle').textContent = r.day + ' ' + r.dmy + (r.hol ? ' — إجازة رسمية: ' + r.hol : r.off ? ' — إجازة أسبوعية' : '') + (r.at ? ' — لحد ' + r.at : '');
+  var open = {}; document.querySelectorAll('#dCats details').forEach(function(d){ open[d.id] = d.open; });
+  var mini = function(list, kind){
+    if (!list.length) return '<p class="muted">مفيش</p>';
+    return '<div class="tw"><table><thead><tr><th>الكود</th><th>الاسم</th><th>القسم</th>' + (kind === 'abs' ? '' : '<th>الموقع</th><th>الحضور</th>') +
+      (kind === 'late' ? '<th>التأخير</th>' : kind === 'in' ? '<th>الانصراف</th>' : '') + '</tr></thead><tbody>' + list.map(function(x){
+        return '<tr class="' + (x.color ? 'c-' + x.color : '') + '"><td class="nw">' + esc(x.code) + '</td><td class="nw">' + esc(x.name) + '</td><td class="nw">' + esc(x.dept || '') + '</td>' +
+          (kind === 'abs' ? '' : '<td>' + esc(x.site || '') + '</td><td class="nw">' + esc(x.in_time || '') + '</td>') +
+          (kind === 'late' ? '<td class="nw num">' + (x.late_min || 0) + ' د' + (x.perm ? ' <span class="pill in">بتصريح</span>' : '') + '</td>' : kind === 'in' ? '<td class="nw">' + esc(x.out_time || '') + '</td>' : '') + '</tr>';
+      }).join('') + '</tbody></table></div>';
+  };
+  var cat = function(id, label, list, kind){
+    return '<details class="dl" id="' + id + '"' + (open[id] || DOPEN === kind ? ' open' : '') + '><summary><span class="ar2">◂</span> ' + label + ' <span class="n2">' + list.length + '</span></summary><div>' + mini(list, kind) + '</div></details>';
+  };
+  $('dCats').innerHTML = cat('dcIn', 'الحاضرين', pres, 'in') + cat('dcAbs', 'الغايبين', abs, 'abs') + cat('dcLate', 'المتأخرين بعد ' + esc(lf), late, 'late');
+  if (DOPEN) { var d = $({ in: 'dcIn', abs: 'dcAbs', late: 'dcLate' }[DOPEN]); DOPEN = null; if (d) setTimeout(function(){ try { d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }, 60); }
+  var ms = !!r.multi_shift; shCols('daily', ms);
+  applySort('daily');
+  if (!daily.length) { $('daily').innerHTML = '<tr><td colspan="9" class="muted">مفيش موظفين</td></tr>'; return; }
+  $('daily').innerHTML = daily.map(function(x, i){
+    return '<tr class="' + (x.color ? 'c-' + x.color : '') + '"' + (x.why && x.why.length ? ' title="' + esc(x.why.join(' — ')) + '"' : '') + '>' +
+      '<td class="nw">' + (i + 1) + '</td><td class="nw">' + esc(x.code) + '</td>' +
+      '<td class="nw">' + esc(x.name) + (x.absent ? ' <span class="tg">' + esc(x.absent === 'مبصمش' ? 'غايب' : x.absent) + '</span>' : '') + (x.late ? ' <span class="tg">متأخر ' + (x.late_min || 0) + ' د</span>' : '') + '</td>' +
+      '<td>' + esc(x.site || '') + (x.site_out ? '<span class="tg">انصرف من: ' + esc(x.site_out) + '</span>' : '') + '</td>' +
+      '<td class="nw">' + esc(x.dept || '') + '</td>' + (ms ? '<td class="nw">' + esc(x.shift || '') + '</td>' : '') +
+      '<td class="nw">' + esc(x.in_time || '') + dTag(x.in_tag) + '</td>' +
+      '<td class="nw">' + esc(x.out_time || '') + dTag(x.out_tag) + '</td>' +
+      '<td class="nw ctr">' + (x.brk ? '✔' : '') + '</td></tr>';
+  }).join('');
+}
+function printDaily(){ if (!dailyInfo) { msg('dMsg', 'استنى البيانات تحمّل الأول'); return; } printTab(); }
+
+/* ---- تقرير 2: سركي العامل ---- */
+var sarki = null;
+function skFill(){
+  var sel = $('skW'), keep = sel.value;
+  sel.innerHTML = workers.slice().sort(function(a, b){ return codeNum(a.code) - codeNum(b.code); }).map(function(w){
+    return '<option value="' + esc(w.code) + '">' + esc(w.code + ' — ' + w.name) + (w.active ? '' : ' (متوقف)') + '</option>';
+  }).join('');
+  if (keep) sel.value = keep;
+  if (!sel.value && sel.options.length) sel.selectedIndex = 0;
+}
+function skFind(){
+  var q = String($('skQ').value || '').trim().toUpperCase(); if (!q) return;
+  var w = workers.find(function(x){ var c = String(x.code).toUpperCase(); return c === q || codeNum(c) === Number(q.replace(/\D/g, '')); });
+  if (!w) { msg('skMsg', 'مفيش موظف بالرقم ده'); return; }
+  $('skW').value = w.code; $('skQ').value = ''; loadSarki();
+}
+function loadSarki(silent){
+  skFill();
+  if (!$('skM').value) $('skM').value = cairo(new Date()).slice(0, 7);
+  var code = $('skW').value;
+  if (!code) { $('sk').innerHTML = '<tr><td colspan="10" class="muted">مفيش موظفين لسه</td></tr>'; return Promise.resolve(); }
+  if (!silent) $('sk').innerHTML = '<tr><td colspan="10" class="muted">جاري التحميل…</td></tr>';
+  return api({ action: 'admin_sarki', code: code, month: $('skM').value }).then(function(r){
+    if (!r.ok) { msg('skMsg', r.error); return false; }
+    msg('skMsg', ''); sarki = r; renderSarki();
+  }).catch(function(){ if (!silent) msg('skMsg', 'مفيش نت — دوس تحديث'); return false; });
+}
+function renderSarki(){
+  var r = sarki; if (!r) return;
+  var m = $('skM').value;
+  $('skHead').innerHTML = '<b>' + esc(r.name || '') + '</b> <span class="muted">(' + esc($('skW').value) + ')</span>' + (r.dept ? ' — ' + esc(r.dept) : '') +
+    (r.shift ? ' — وردية ' + esc(r.shift) : '') + ' — شهر ' + m.slice(5, 7) + '/' + m.slice(0, 4) + (r.at ? ' <span class="muted">(لحد ' + esc(r.at) + ')</span>' : '');
+  var days = r.days || [];
+  $('sk').innerHTML = !days.length ? '<tr><td colspan="10" class="muted">مفيش أيام في الشهر ده</td></tr>' : days.map(function(d){
+    var worked = !!d.in_time;
+    var cls = d.color ? 'c-' + d.color : d.hol ? 'c-black' : d.rest ? 'c-blue' : d.off && !worked ? 'c-off' : '';
+    var ed = (d.edits || []).map(function(e){ return esc(e.kind) + ' ' + esc(e.type) + (e.time ? ' ' + esc(e.time) : '') + (e.by ? ' — ' + esc(e.by) : '') + (e.reason ? ' <span class="muted">(' + esc(e.reason) + ')</span>' : ''); }).join('<br>');
+    var inC = worked ? esc(d.in_time) + dTag(d.in_tag) + (d.late_min > 0 ? '<span class="tg">متأخر ' + d.late_min + ' د</span>' : '') :
+      d.absent ? '<span class="bad">غياب</span>' : d.hol ? 'إجازة رسمية' + (typeof d.hol === 'string' ? ': ' + esc(d.hol) : '') : d.off ? 'إجازة أسبوعية' : d.rest ? 'راحة' : '';
+    return '<tr class="' + cls + '"' + (d.why && d.why.length ? ' title="' + esc(d.why.join(' — ')) + '"' : '') + '>' +
+      '<td class="nw">' + esc(d.dm || d.date) + '</td><td class="nw">' + esc(d.day || '') + '</td>' +
+      '<td class="nw">' + inC + '</td><td class="nw">' + esc(d.out_time || '') + dTag(d.out_tag) + '</td>' +
+      '<td class="nw ctr">' + (d.brk ? '✔' : '') + '</td>' +
+      '<td>' + esc(d.site || '') + (d.site_out && d.site_out !== d.site ? '<span class="tg">انصرف من: ' + esc(d.site_out) + '</span>' : '') + '</td>' +
+      '<td class="num">' + (worked && Number(d.alw) ? esc(d.alw) : '') + '</td>' +
+      '<td class="num">' + (worked && d.hrs !== '' && d.hrs != null ? fmtHM(d.hrs) : '') + '</td>' +
+      '<td class="num">' + (Number(d.ot) ? fmtHM(d.ot) : '') + '</td>' +
+      '<td' + (ed ? ' class="ed"' : '') + '>' + ed + '</td></tr>';
+  }).join('');
+  var s = r.sum || {};
+  var tile = function(n, label, cls){ return '<div class="kpi ' + (cls || '') + '"><b>' + n + '</b><span>' + label + '</span></div>'; };
+  $('skSum').innerHTML = tile(s.work || 0, 'أيام العمل', 'g') + tile(fmtHM(s.hrs), 'ساعات العمل') + tile(fmtHM(s.ot), 'ساعات إضافي') +
+    tile(s.absent || 0, 'أيام غياب', 'r') + tile(s.rest || 0, 'أيام راحة') + tile(s.offwork || 0, 'شغل في راحة أو إجازة', 'v') +
+    tile(s.late || 0, 'مرات تأخير', 'o') + tile(s.alw_days || 0, 'أيام بعلاوة موقع');
+  var n = [], att = (s.work || 0) + (s.absent || 0);
+  if (att) n.push('نسبة الحضور ' + Math.round((s.work || 0) / att * 100) + '% (' + (s.work || 0) + ' من ' + att + ' يوم).');
+  if (!s.absent && !s.late && s.work) n.push('التزام كامل: مفيش غياب ولا تأخير.');
+  if (s.absent) n.push('غاب ' + s.absent + ' يوم من غير بصمة.');
+  if (s.late) n.push('اتأخر ' + s.late + ' مرة، إجمالي ' + (s.late_min || 0) + ' دقيقة' + (s.late >= 3 ? ' — محتاج متابعة.' : '.'));
+  if (s.ot) n.push('اشتغل ' + fmtHM(s.ot) + ' ساعة إضافي.');
+  if (s.offwork) n.push('اشتغل ' + s.offwork + ' يوم في راحة أو إجازة.');
+  if (s.unreg) n.push('بصم ' + s.unreg + ' مرة من مكان مش متسجل — راجع «الأماكن والمواقع».');
+  if (s.manual) n.push('فيه ' + s.manual + ' تعديل يدوي من المتحكم في الشهر ده.');
+  $('skNotes').innerHTML = n.length ? '<b>ملاحظات:</b> ' + n.map(esc).join(' ') : '';
+  var ps = r.perms || [];
+  $('skP').innerHTML = !ps.length ? '<tr><td colspan="6" class="muted">مفيش تصاريح في الشهر ده</td></tr>' : ps.map(function(p){
+    var st = String(p.status || ''), c = /موافق|اتوافق|مقبول/.test(st) ? 'in' : /مرفوض|رفض/.test(st) ? 'out' : 'off';
+    return '<tr><td class="nw">' + esc(p.time || '') + '</td><td class="nw">' + esc([p.type, p.kind].filter(Boolean).join(' — ')) + (p.from ? '<span class="tg">' + esc(p.from + (p.to ? ' ← ' + p.to : '')) + '</span>' : '') + '</td>' +
+      '<td>' + esc(p.reason || '') + (p.note ? '<span class="tg">' + esc(p.note) + '</span>' : '') + '</td><td class="nw"><span class="pill ' + c + '">' + esc(st) + '</span></td>' +
+      '<td class="nw">' + esc(p.by || '') + '</td><td class="nw">' + esc(p.decided || '') + '</td></tr>';
+  }).join('');
+}
+function printSarki(){ if (!sarki) { msg('skMsg', 'استنى السركي يحمّل الأول'); return; } printTab(); }
+
+/* ---- تقرير 3: التقرير الشهري (أيام وإضافي حسب العلاوة) ---- */
+function rpLevels(){ return ((reportInfo && reportInfo.levels) || []).map(Number).filter(function(v){ return v > 0; }).sort(function(a, b){ return a - b; }); }
+function lvv(x, L, k){ var o = (x.lv || {})[String(L)]; return o ? Number(o[k]) || 0 : 0; }
+function rpCols(){
+  var ms = !!(reportInfo && reportInfo.multi_shift), full = $('rpFull') && $('rpFull').checked, cols = [];
+  var c = function(k, t, g, f){ cols.push({ k: k, t: t, g: g, f: f }); };
+  c('code', 'الكود', function(x){ return x.code; }); c('name', 'الاسم', function(x){ return x.name + (x.active ? '' : ' (متوقف)'); });
+  c('dept', 'القسم', function(x){ return x.dept || ''; }); if (ms) c('shift', 'الوردية', function(x){ return x.shift || ''; });
+  c('d0', 'أيام بدون علاوة', function(x){ return lvv(x, 0, 'd'); }); c('o0', 'إضافي بدون علاوة', function(x){ return lvv(x, 0, 'ot'); }, 'h');
+  c('absent', 'أيام الغياب', function(x){ return x.absent || 0; });
+  rpLevels().forEach(function(L, i){
+    var n = rpLevels().length > 1 ? ' ' + (i + 1) : '';
+    c('d' + L, 'أيام بعلاوة' + n + ' (' + L + ')', function(x){ return lvv(x, L, 'd'); });
+    c('o' + L, 'إضافي بعلاوة' + n + ' (' + L + ')', function(x){ return lvv(x, L, 'ot'); }, 'h');
+  });
+  c('days', 'إجمالي أيام الحضور', function(x){ return x.days || 0; }); c('ot', 'إجمالي الإضافي', function(x){ return x.ot || 0; }, 'h');
+  if (full) {
+    c('rest', 'راحة بتصريح', function(x){ return x.rest || 0; }); c('late_n', 'مرات التأخير', function(x){ return x.late_n || 0; });
+    c('late_min', 'دقايق التأخير', function(x){ return x.late_min || 0; }); c('late_perm', 'منها بتصريح', function(x){ return x.late_perm || 0; });
+    c('hrs', 'ساعات الشغل', function(x){ return x.hrs || 0; }, 'h'); c('offwork', 'شغل في راحة/إجازة', function(x){ return x.offwork || 0; });
+    c('brk', 'ساعة الراحة', function(x){ return x.brk || 0; }); c('alw', 'إجمالي العلاوة', function(x){ return x.alw || 0; });
+  }
+  cols.forEach(function(o){ SORT.report.k[o.k] = function(x){ var v = o.g(x); return o.k === 'code' ? codeNum(x.code) : v; }; });
+  return cols;
+}
+function renderReport(){
+  var r = reportInfo; if (!r) return;
+  $('rpM').textContent = r.month.slice(5, 7) + '/' + r.month.slice(0, 4);
+  var t = report.reduce(function(a, x){ a.d += x.days; a.o += x.ot; a.ab += x.absent; return a; }, { d: 0, o: 0, ab: 0 });
+  $('rpInfo').innerHTML = 'أيام الشغل اللي فاتت في الشهر: <b>' + r.workdays + '</b>' + (r.off_name ? ' (من غير ' + esc(r.off_name) + ' والإجازات الرسمية)' : '') + ' — ' +
+    'الإجمالي: ' + t.d + ' يوم حضور، ' + t.ab + ' يوم غياب، ' + fmtHM(t.o) + ' ساعة إضافي' +
+    (rpLevels().length ? '<br>العلاوة بتتحسب من موقع الانصراف (ولو مفيش انصراف من موقع الحضور).' : '') +
+    (r.tab ? '<br>اتحدّث تاب «' + esc(r.tab) + '» في الشيت الساعة ' + esc(r.at) + '.' : '') +
+    '<br><span class="muted">الغياب بيتحسب من أول بصمة للموظف. البصمات اللي اتأرشفت مش داخلة.</span>';
+  var cols = rpCols();
+  $('rpHead').innerHTML = '<tr>' + cols.map(function(o){ return '<th class="srt" onclick="sortBy(\'report\',\'' + o.k + '\')">' + esc(o.t) + '<span class="ar" data-t="report" data-k="' + o.k + '">⇅</span></th>'; }).join('') + '</tr>';
+  applySort('report');
+  if (!report.length) { $('rep').innerHTML = '<tr><td colspan="' + cols.length + '" class="muted">مفيش بيانات للشهر ده</td></tr>'; return; }
+  $('rep').innerHTML = report.map(function(x){
+    return '<tr class="' + (x.active ? '' : 'stopped') + '">' + cols.map(function(o, i){
+      var v = o.g(x); return i < 3 || o.k === 'shift' ? '<td class="nw">' + esc(v) + '</td>' :
+        '<td class="num"' + (o.k === 'absent' && v ? ' style="color:#b42318;font-weight:bold"' : '') + '>' + (o.f === 'h' ? (v ? fmtHM(v) : '0') : v) + '</td>';
+    }).join('') + '</tr>';
+  }).join('') + '<tr class="tot">' + cols.map(function(o, i){
+    if (i === 0) return '<td class="nw"><b>الإجمالي</b></td>'; if (i < 3 || o.k === 'shift') return '<td></td>';
+    var s = report.reduce(function(a, x){ return a + (Number(o.g(x)) || 0); }, 0); return '<td class="num"><b>' + (o.f === 'h' ? fmtHM(s) : Math.round(s * 100) / 100) + '</b></td>';
+  }).join('') + '</tr>';
+}
+function csvReport(){ if (!report.length) { msg('rpMsg', 'مفيش حاجة تتنزل'); return; } tableCsv('rep', 'التقرير الشهري ' + $('rpMonth').value); }
+function printReport(){ if (!reportInfo) { msg('rpMsg', 'استنى التقرير يتحسب الأول'); return; } printTab(); }
+
+/* ---- التصدير: Excel (CSV) من الجدول نفسه، والطباعة/PDF لأي صفحة ---- */
+function tableCsv(tbodyId, name){
+  var tb = $(tbodyId), tbl = tb && tb.closest('table'); if (!tbl) return;
+  var txt = function(el){ var c = el.cloneNode(true); [].forEach.call(c.querySelectorAll('.ar'), function(a){ a.remove(); }); [].forEach.call(c.querySelectorAll('br'), function(b){ b.replaceWith(' | '); }); return c.textContent.replace(/\s+/g, ' ').trim(); };
+  var q = function(v){ return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  var head = [].slice.call(tbl.querySelectorAll('thead th')).filter(function(th){ return !th.classList.contains('hide'); }).map(txt);
+  var rows = [].slice.call(tb.rows).filter(function(tr){ return tr.cells.length > 1; }).map(function(tr){ return [].map.call(tr.cells, function(td){ return q(txt(td)); }).join(','); });
+  if (!rows.length) return;
+  var blob = new Blob(['﻿' + [head.map(q).join(',')].concat(rows).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = coApp() + ' — ' + name + '.csv';
+  document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+PRINT_TABS.daily = ['portrait', 'الحضور والغياب اليومي']; PRINT_TABS.sarki = ['landscape', 'سركي العامل'];
+PRINT_TABS.report = ['landscape', 'التقرير الشهري']; PRINT_TABS.logv = ['landscape', 'السجل'];
+function printTab(){
+  var t = PRINT_TABS[CUR_TAB]; if (!t) return;
+  var extra = '', dmy = function(v){ return v ? v.split('-').reverse().join('/') : ''; };
+  if (CUR_TAB === 'punches') {
+    var w = $('pWorker'), f = $('pFrom').value, to = $('pTo').value;
+    extra = ' — ' + (w && w.value ? w.options[w.selectedIndex].text : 'كل الموظفين') + (f ? ' — من ' + dmy(f) : '') + (to ? ' لحد ' + dmy(to) : '');
+  }
+  if (CUR_TAB === 'daily') extra = ' — ' + dmy($('dDate').value);
+  if (CUR_TAB === 'sarki') extra = ' — ' + ($('skW').selectedIndex >= 0 ? $('skW').options[$('skW').selectedIndex].text : '') + ' — ' + dmy($('skM').value);
+  if (CUR_TAB === 'report') extra = ' — ' + dmy($('rpMonth').value);
+  if (CUR_TAB === 'logv') extra = ' — ' + dmy($('lvMonth').value) + ($('lvWorker').value ? ' — ' + $('lvWorker').options[$('lvWorker').selectedIndex].text : '');
+  var now = new Date();
+  document.body.dataset.ptitle = coApp() + ' — ' + t[1] + extra + ' — طُبع ' + cairo(now).split('-').reverse().join('/') + ' ' + cairo(now, 'time');
+  document.body.classList.add('pgen');
+  if (CUR_TAB === 'daily') document.querySelectorAll('#dCats details').forEach(function(d){ d.open = true; });
+  printAs(t[0]);
+}
+
+/* ---- تحديث لحظي: الصفحة المفتوحة بتتحدّث لوحدها كل دقيقة ونص من غير ريفرش ---- */
+var LIVE_MS = 90 * 1000, LIVE = { dash: function(){ return loadDash(); }, reqs: function(){ return loadReqs(); }, daily: function(){ return loadDaily(true); }, sarki: function(){ return loadSarki(true); } };
+setInterval(function(){
+  if (document.visibilityState !== 'visible' || typeof S === 'undefined' || !S || busy() || !LIVE[CUR_TAB]) return;
+  if (CUR_TAB === 'daily' && $('dDate').value !== cairo(new Date())) return;
+  var y = window.pageYOffset; Promise.resolve(LIVE[CUR_TAB]()).then(function(){ if (Math.abs(window.pageYOffset - y) > 2) window.scrollTo(0, y); }).catch(function(){});
+}, LIVE_MS);
+document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible' && typeof S !== 'undefined' && S && LIVE[CUR_TAB] && !busy()) LIVE[CUR_TAB](); });
+
+/* ---- شكل أهدى: بنشيل الإيموجي من أول العناوين والزراير (الأيقونات في القايمة الجانبية) ---- */
+(function(){
+  var re; try { re = new RegExp('^[\\p{Extended_Pictographic}\\uFE0F\\u200d\\s]+', 'u'); } catch (e) { return; }
+  function clean(root){
+    (root.querySelectorAll ? root : document).querySelectorAll('#app h2, #app .btn, #app .kpi span, #hmenu button').forEach(function(el){
+      var n = el.firstChild; while (n && n.nodeType !== 3) { if (n.nodeType === 1 && n.tagName !== 'SPAN') return; n = n.nodeType === 1 ? null : n.nextSibling; }
+      if (!n || n.nodeType !== 3) return;
+      var v = n.nodeValue.replace(re, ''); if (v.trim() && v !== n.nodeValue) n.nodeValue = v;
+    });
+  }
+  clean(document);
+  try { new MutationObserver(function(){ clearTimeout(clean._t); clean._t = setTimeout(function(){ clean(document); }, 30); }).observe(document.getElementById('app'), { childList: true, subtree: true }); } catch (e) {}
 })();
 </script>
 </body>
