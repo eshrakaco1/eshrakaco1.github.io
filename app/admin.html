@@ -1981,7 +1981,21 @@ function installApp(){
 function toggleMenu(e){ e.stopPropagation(); $('hmenu').classList.toggle('open'); }
 document.addEventListener('click', function(e){ var m = $('hmenu'); if (m.classList.contains('open') && !m.contains(e.target)) m.classList.remove('open'); });
 instShow();
-if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
+if ('serviceWorker' in navigator) { try {   // إشراقة: أي تحديث بيوصل لوحده — الصفحة بتعمل ريفرش لما نسخة جديدة تنزل
+  var SW_HAD = !!navigator.serviceWorker.controller, SW_GO = false;
+  navigator.serviceWorker.register('sw.js').then(function (reg) {
+    var chk = function () { try { reg.update(); } catch (e) {} };
+    document.addEventListener('visibilitychange', chk); setInterval(chk, 20 * 60000);
+  }).catch(function () {});
+  var swReload = function () {
+    var a = document.activeElement;
+    if (!document.hidden && a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'checkbox') {   // بيكتب ← استنى لما يخلص
+      a.addEventListener('blur', function () { setTimeout(swReload, 300); }, { once: true }); return;
+    }
+    location.reload();
+  };
+  navigator.serviceWorker.addEventListener('controllerchange', function () { if (SW_HAD && !SW_GO) { SW_GO = true; swReload(); } });
+} catch (e) {} }
 
 /* ---- لينكات إيميل الشركة (موافقة / رفض / إدارة المتحكمين) — بتفتح هنا بدل صفحة جوجل، علشان تشتغل حتى لو كروم داخل بأكتر من حساب ---- */
 var QP = new URLSearchParams(location.search), OPT = QP.get('op'), OWT = QP.get('own'), OPK = '', OWU = [];

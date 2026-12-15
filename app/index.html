@@ -1004,7 +1004,21 @@ function toast(t, kind){
 /* ---- البداية ---- */
 (function init(){
   tick(); setInterval(tick, 10000);
-  if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
+  if ('serviceWorker' in navigator) { try {   // إشراقة: أي تحديث بيوصل لوحده — الصفحة بتعمل ريفرش لما نسخة جديدة تنزل
+  var SW_HAD = !!navigator.serviceWorker.controller, SW_GO = false;
+  navigator.serviceWorker.register('sw.js').then(function (reg) {
+    var chk = function () { try { reg.update(); } catch (e) {} };
+    document.addEventListener('visibilitychange', chk); setInterval(chk, 20 * 60000);
+  }).catch(function () {});
+  var swReload = function () {
+    var a = document.activeElement;
+    if (!document.hidden && a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'checkbox') {   // بيكتب ← استنى لما يخلص
+      a.addEventListener('blur', function () { setTimeout(swReload, 300); }, { once: true }); return;
+    }
+    location.reload();
+  };
+  navigator.serviceWorker.addEventListener('controllerchange', function () { if (SW_HAD && !SW_GO) { SW_GO = true; swReload(); } });
+} catch (e) {} }
 
   try { coSet(JSON.parse(store(KP + 'co') || 'null'), false); } catch (e) {}   // الهوية: آخر اسم اتحفظ
   var q = new URLSearchParams(location.search).get('t');
