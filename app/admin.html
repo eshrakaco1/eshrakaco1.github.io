@@ -352,7 +352,7 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
     /* 3ب: طباعة تابات الجداول (الموظفين، الإجازات، الأماكن، التصاريح، البصمات): الجداول بس */
     body.pgen::before { content: attr(data-ptitle); font-size: 13px; font-weight: bold; color: var(--brand); margin-bottom: 6px; }
     body.pgen .tabp.on .card:not(:has(.tw)) { display: none !important; }
-    body.pgen .tabp.on .card > :not(.tw):not(h2):not(.row) { display: none !important; }
+    body.pgen .tabp.on .card > :not(.tw):not(h2):not(.row):not(.pkeep):not(.legend):not(#dCats):not(#rpInfo) { display: none !important; }   /* 12/15: الملخصات والمفتاح بيتطبعوا */
     body.pgen .tabp.on .card > .row:not(:has(> h2)) { display: none !important; }
     body.pgen .tabp.on .card > .row > :not(h2) { display: none !important; }
     body.pgen .tabp.on .card { margin-bottom: 10px; }
@@ -422,6 +422,21 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
   .bk { display: inline-block; padding: 1px 9px; border-radius: 20px; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
   .bk-w { background: #e7f6ee; color: #146c3c; } .bk-d { background: #fdecec; color: #b42318; } .bk-n { background: #eef1f5; color: #4b5563; }
   @media print { #app th { background: #eee !important; color: #000 !important; text-shadow: none; } .bk { padding: 0; background: none !important; } }
+  /* 12/15: خطوط فواصل في جداول التقارير (خفيفة على الشاشة، واضحة في الطباعة) + ملخص السركي بيتطبع */
+  #app .tw td { border: 1px solid #e3e8ef; }
+  #app .tw th { border: 1px solid #2f7fb5; }
+  @media print {
+    #app .tw table { border-collapse: collapse; }
+    #app .tw th, #app .tw td { border: 1px solid #777 !important; }
+    body.pgen .sksum { display: grid !important; grid-template-columns: repeat(4, 1fr); gap: 0; margin-top: 4px; border: 1px solid #777; }
+    body.pgen .sksum .kpi { border: 1px solid #777; border-radius: 0; background: #fff !important; padding: 4px 6px; }
+    body.pgen .sksum .kpi b { font-size: 14px; color: #000 !important; }
+    body.pgen .sksum .kpi span { font-size: 10px; color: #333; }
+    body.pgen #skNotes { display: block !important; border: 1px solid #777; border-radius: 0; background: #fff !important; color: #000; margin-top: 6px !important; }
+    body.pgen #skNotes .x { display: none; }
+    body.pgen #rpInfo { display: block !important; border: 1px solid #777; border-radius: 0; background: #fff !important; color: #000; }
+    body.pgen #dCats { display: block !important; }
+  }
   #toTop { position: fixed; left: 18px; bottom: 18px; z-index: 45; width: 46px; height: 46px; border-radius: 50%; border: 0; background: var(--brand); color: #fff;
     font-size: 22px; line-height: 46px; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.25); opacity: .92; }
   #toTop:hover { opacity: 1; background: var(--head); }
@@ -869,8 +884,8 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
       <tbody id="sk"><tr><td colspan="10" class="muted">اختار الموظف</td></tr></tbody>
     </table></div>
     <h2 style="margin:18px 0 6px">ملخص الشهر</h2>
-    <div class="kpis sksum" id="skSum"></div>
-    <div class="hint" id="skNotes" style="margin-top:10px"></div>
+    <div class="kpis sksum pkeep" id="skSum"></div>
+    <div class="hint pkeep" id="skNotes" style="margin-top:10px"></div>
     <h2 style="margin:18px 0 6px">تصاريح الشهر</h2>
     <div class="tw scrollbox"><table>
       <thead><tr><th>وقت الطلب</th><th>النوع</th><th>السبب</th><th>الحالة</th><th>المعتمد</th><th>وقت الاعتماد</th></tr></thead>
