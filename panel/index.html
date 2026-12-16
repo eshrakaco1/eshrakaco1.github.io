@@ -46,7 +46,7 @@
 <body>
 <header><b>لوحة إشراقة</b><span class="muted" style="color:#cfe0f2">نظام إشراقة لتتبع الحضور والانصراف</span>
   <span style="flex:1"></span><span id="tools" class="hide"><input id="search" placeholder="بحث بالاسم أو الموبايل" oninput="draw()">
-  <button class="a" onclick="load()">↻ تحديث القايمة</button> <button class="a p" onclick="updAll()">🔄 حدّث كل العملاء</button> <button class="a" onclick="showSettings()">⚙️ الإعدادات</button>
+  <button class="a" onclick="load()">↻ تحديث القايمة</button> <button class="a g" onclick="showAdd()">➕ عميل جديد</button> <button class="a p" onclick="updAll()">🔄 حدّث كل العملاء</button> <button class="a" onclick="showSettings()">⚙️ الإعدادات</button>
   <button class="a" onclick="logout()">🚪 خروج</button></span></header>
 <form id="login" class="hide" onsubmit="event.preventDefault();doLogin()">
   <h3 style="margin-top:0;color:#12365a" id="lgT">دخول اللوحة</h3>
@@ -59,7 +59,7 @@
   <button class="a p" type="submit" id="lgBtn">دخول</button>
 </form>
 <div id="app" class="hide"><div class="tabs" id="tabs"></div>
-<main><div class="msg" id="msg"></div><div id="cfg"></div><div id="set"></div><div id="list">جاري التحميل…</div></main></div>
+<main><div class="msg" id="msg"></div><div id="cfg"></div><div id="set"></div><div id="addBox"></div><div id="list">جاري التحميل…</div></main></div>
 
 <script>
 var ROWS = [], CFG = {}, TAB = 'all';
@@ -240,13 +240,13 @@ function draw() {
 }
 function card(v) {
   var L = v.links, id = esc(v.id);
-  var st = v.over ? 'المدة خلصت (' + esc(v.end) + ')' : v.status;
+  var st = v.open ? 'مفتوح ♾️' : v.over ? 'المدة خلصت (' + esc(v.end) + ')' : v.status;
   var h = '<div class="card" id="c_' + id + '"><h3>' + esc(v.company) + ' <span class="badge ' + cls(v) + '">' + esc(st) + '</span>' +
     (v.soon ? '<span class="badge b-new">قربت تخلص</span>' : '') + (v.logo ? '<span class="badge">🖼️ لوجو خاص</span>' : '') + '<span class="muted">' + id + '</span></h3>' +
     '<div class="grid"><div><span>الاسم: </span>' + esc(v.name) + '</div><div><span>الموبايل: </span>' + esc(v.phone) + '</div>' +
     '<div><span>الإيميل: </span>' + esc(v.email) + '</div><div><span>الطلب: </span>' + esc(v.asked) + '</div>' +
-    '<div><span>من: </span>' + esc(v.start || '—') + '</div><div><span>لحد: </span>' + esc(v.end || '—') + '</div>' +
-    '<div><span>الموظفين: </span>' + esc((v.used || '—') + ' من ' + (v.limit || '—')) + '</div><div><span>السعر: </span>' + esc(v.price || '—') + '</div>' +
+    '<div><span>من: </span>' + esc(v.start || '—') + '</div><div><span>لحد: </span>' + esc(v.open ? 'مفتوح' : (v.end || '—')) + '</div>' +
+    '<div><span>الموظفين: </span>' + esc((v.used || '—') + ' من ' + (v.open ? 'غير محدود' : (v.limit || '—'))) + '</div><div><span>السعر: </span>' + esc(v.price || '—') + '</div>' +
     '<div><span>آخر اتصال: </span>' + esc(v.seen || 'لسه') + '</div><div><span>نسخة الكود: </span>' + esc(v.ver || '—') + '</div><div><span>فولدر الصفحات: </span>' + esc(v.slug || '—') + '</div>' +
     '<div style="grid-column:span 2"><span>لينك السيرفر: </span>' + (v.exec ? '✅ متسجل' : '<b style="color:#d64545">لسه</b>') + '</div></div>';
   if (v.note) h += '<div class="muted">ملاحظات: ' + esc(v.note) + '</div>';
@@ -277,23 +277,34 @@ function showRenew(id) {
   box(id, '<label>لحد تاريخ: <input type="date" id="re_' + id + '" value="' + esc(d) + '"></label>' +
     '<label>عدد الموظفين: <input type="number" min="1" id="rl_' + id + '" value="' + esc(v.limit || 20) + '" style="width:90px"></label>' +
     '<label>السعر / ملاحظة: <input id="rp_' + id + '" value="' + esc(v.price) + '" style="width:260px" placeholder="مثلاً 50 جنيه للموظف في الشهر"></label>' +
+    '<label><input type="checkbox" id="ro_' + id + '"' + (v.open ? ' checked' : '') + '> مفتوح (من غير تاريخ نهاية ولا حد موظفين)</label>' +
     '<button class="a p" onclick="renew(\'' + id + '\')">حفظ التجديد</button> <button class="a" onclick="box(\'' + id + '\')">إلغاء</button>' +
     '<div class="muted">الحالة هتبقى «مفعّل». النسخة بتعرف بالتجديد خلال دقيقتين لما المتحكم يفتح صفحته، أو بالليل أوتوماتيك.</div>');
 }
 function renew(id) {
-  var e = document.getElementById('re_' + id).value, l = document.getElementById('rl_' + id).value, p = document.getElementById('rp_' + id).value;
-  call({ action: 'renew', id: id, end: e, limit: l, price: p }, function (r) { box(id); upd(r); say('اتجدد لحد ' + e + ' ✅' + provTxt(r.prov)); });
+  var e = document.getElementById('re_' + id).value, l = document.getElementById('rl_' + id).value, p = document.getElementById('rp_' + id).value, o = document.getElementById('ro_' + id).checked;
+  call({ action: 'renew', id: id, end: e, limit: l, price: p, open: o }, function (r) { box(id); upd(r); say((o ? 'اتفعّل مفتوح ✅' : 'اتجدد لحد ' + e + ' ✅') + provTxt(r.prov)); });
 }
 function showEdit(id) {
   var v = row(id), f = [['company', 'الشركة'], ['name', 'الاسم'], ['phone', 'الموبايل'], ['email', 'الإيميل (موافقات المتحكمين بتروح له)'],
     ['slug', 'فولدر الصفحات على GitHub'], ['exec', 'لينك السيرفر (آخره /exec)'], ['price', 'السعر / ملاحظة'], ['note', 'ملاحظات']];
   box(id, f.map(function (x) { return '<label>' + x[1] + ': <input id="e_' + x[0] + '_' + id + '" value="' + esc(v[x[0]]) + '" style="width:' + (x[0] === 'exec' ? 520 : 220) + 'px"></label>'; }).join('') +
     '<br><button class="a p" onclick="saveEdit(\'' + id + '\')">حفظ</button> <button class="a" onclick="box(\'' + id + '\')">إلغاء</button>' +
-    '<div class="warnline">تغيير الشركة أو الإيميل أو الفولدر بيوصل للنسخة مع أول تحديث للاشتراك. الإيميل نفسه بيتغير في النسخة من «⚙️ إعدادات الشركة» في صفحة المتحكم.</div>');
+    '<div class="muted">الاسم والموبايل والإيميل بيوصلوا لنسخة العميل على طول بعد الحفظ. الموبايل ده هو «المشتري» اللي بيتحكم في حسابات المتحكمين، والإيميل بتروح له الموافقات.</div>');
 }
 function saveEdit(id) {
   var f = {}; ['company', 'name', 'phone', 'email', 'slug', 'exec', 'price', 'note'].forEach(function (k) { f[k] = document.getElementById('e_' + k + '_' + id).value; });
-  call({ action: 'save', id: id, f: f }, function (r) { box(id); upd(r); say('اتحفظ ✅' + ghTxt(r.gh), r.gh && !r.gh.ok); });
+  call({ action: 'save', id: id, f: f }, function (r) { box(id); upd(r); say('اتحفظ ✅' + ghTxt(r.gh) + (r.ping === false ? ' (النسخة هتاخد التعديل لما المتحكم يفتح صفحته)' : ''), r.gh && !r.gh.ok); });
+}
+function showAdd() {
+  var f = [['company', 'اسم الشركة'], ['name', 'اسم المسؤول'], ['phone', 'الموبايل (المشتري)'], ['email', 'إيميل الشركة (الموافقات)'], ['price', 'السعر / ملاحظة']];
+  $('addBox').innerHTML = '<div class="box"><b>➕ عميل جديد</b><br>' + f.map(function (x) { return '<label>' + x[1] + ': <input id="ad_' + x[0] + '" style="width:220px"' + (x[0] === 'email' || x[0] === 'phone' ? ' dir="ltr"' : '') + '></label>'; }).join('') +
+    '<br><button class="a p" onclick="addC()">حفظ</button> <button class="a" onclick="$(\'addBox\').innerHTML=\'\'">إلغاء</button>' +
+    '<div class="muted">بيتسجل «طلب جديد». بعدها من كارت العميل: «تفعيل تجربة» أو «تمديد / تجديد» (وفيه اختيار «مفتوح»).</div></div>';
+}
+function addC() {
+  var f = {}; ['company', 'name', 'phone', 'email', 'price'].forEach(function (k) { f[k] = $('ad_' + k).value; });
+  call({ action: 'add', f: f }, function (r) { $('addBox').innerHTML = ''; ROWS.unshift(r.row); TAB = 'all'; draw(); say('اتضاف ' + r.row.id + ' ✅ الخطوة الجاية من الكارت بتاعه: تفعيل تجربة أو تمديد / تجديد.'); });
 }
 function cancelC(id) {
   if (!confirm('إلغاء حساب ' + row(id).company + '؟\nالنسخة هتتقفل (لا بصمة ولا عرض)، والبيانات هتفضل محفوظة. ترجّعه بزرار «تمديد / تجديد».')) return;
