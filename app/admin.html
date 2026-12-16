@@ -1145,6 +1145,7 @@ function join(){
   post(b).then(function(r){
     $('jBtn').disabled = false;
     if (!r.ok) { if (r.need_name) { $('jNameL').classList.remove('hide'); $('jName').focus(); } msg('jMsg', r.error); return; }
+    if (r.direct) { $('lu').value = b.u.toLowerCase(); $('jP').value = ''; $('jP2').value = ''; showAuth('fLogin'); msg('loginMsg', 'اتعمل حسابك ✔ باسم «' + r.name + '» — ادخل دلوقتي باسم المستخدم وكلمة السر اللي كتبتها.', true); $('pw').focus(); return; }
     msg('jMsg', 'اتبعت الطلب ✔ باسم «' + r.name + '». أول ما صاحب إيميل الشركة يوافق، ادخل باسم المستخدم ' + b.u.toLowerCase() + ' وكلمة السر دي.', true);
     $('lu').value = b.u.toLowerCase(); $('jP').value = ''; $('jP2').value = '';
   }).catch(function(){ $('jBtn').disabled = false; msg('jMsg', 'مفيش نت'); });
