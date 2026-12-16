@@ -394,5 +394,38 @@ if (PANEL.indexOf('PANEL_' + 'DEPLOYMENT_ID') >= 0) { document.body.innerHTML = 
 else if (sessionStorage.getItem(SK)) { $('app').classList.remove('hide'); $('tools').classList.remove('hide'); load(); }
 else showLogin(false);
 </script>
+<script>
+/* 12/16: عين 👁 لإظهار كلمة السر — بتتضاف لوحدها لكل خانة كلمة سر (حتى اللي بتظهر بعدين في الشاشات) */
+(function(){
+  var st = document.createElement('style');
+  st.textContent = '.pwx{position:relative;display:inline-block;max-width:100%;vertical-align:middle}' +
+    '#login .pwx,.auth .pwx{display:block;width:100%}' +
+    '.pwx>input{padding-right:40px !important}' +
+    '.pwx>.eye{position:absolute !important;right:4px !important;top:50% !important;transform:translateY(-50%) !important;width:auto !important;margin:0 !important;' +
+    'padding:4px 6px !important;background:none !important;border:0 !important;box-shadow:none !important;cursor:pointer;font-size:18px !important;line-height:1 !important;opacity:.75;color:inherit}' +
+    '.pwx>.eye:hover{opacity:1}';
+  document.head.appendChild(st);
+  function setEye(i, b, show){ i.type = show ? 'text' : 'password'; b.textContent = show ? '🙈' : '👁';
+    b.title = show ? 'إخفاء كلمة السر' : 'إظهار كلمة السر'; b.setAttribute('aria-label', b.title); }
+  function add(i){
+    if (i.dataset.eye) return; i.dataset.eye = '1';
+    var s = document.createElement('span'); s.className = 'pwx';
+    i.parentNode.insertBefore(s, i); s.appendChild(i);
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'eye'; b.tabIndex = -1;
+    setEye(i, b, false);
+    b.addEventListener('mousedown', function(e){ e.preventDefault(); });
+    b.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); setEye(i, b, i.type === 'password'); });
+    s.appendChild(b);
+  }
+  function scan(r){ if (r.querySelectorAll) r.querySelectorAll('input[type=password]').forEach(add); }
+  scan(document);
+  new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes.forEach(function(n){
+    if (n.nodeType !== 1) return;
+    if (n.matches && n.matches('input[type=password]')) add(n); else scan(n);
+  }); }); }).observe(document.body, { childList: true, subtree: true });
+  // بعد الإرسال الخانة ترجع مستخبية (والموبايل يعرض يحفظ كلمة السر عادي)
+  document.addEventListener('submit', function(){ document.querySelectorAll('.pwx>.eye').forEach(function(b){ setEye(b.previousSibling, b, false); }); }, true);
+})();
+</script>
 </body>
 </html>
