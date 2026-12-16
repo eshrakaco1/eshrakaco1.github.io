@@ -98,14 +98,14 @@ function doLogin() {
   }).catch(function () { $('lgBtn').disabled = false; lgSay('مفيش اتصال، جرّب تاني', true); });
 }
 function logout() { var s = sessionStorage.getItem(SK); sessionStorage.removeItem(SK); if (s) post({ action: 'plogout', s: s }).catch(function () {}); showLogin(false); }
-function call(req, done) {
+function call(req, done, fail) {
   var s = sessionStorage.getItem(SK);
-  if (!s) return showLogin(false);
+  if (!s) { fail && fail(); return showLogin(false); }
   post({ action: 'panel', s: s, req: req }).then(function (r) {
-    if (r.auth) { sessionStorage.removeItem(SK); return showLogin(false, r.error); }
-    if (!r.ok) return say(r.error || 'حصلت مشكلة', true);
+    if (r.auth) { fail && fail(); sessionStorage.removeItem(SK); return showLogin(false, r.error); }
+    if (!r.ok) { fail && fail(); return say(r.error || 'حصلت مشكلة', true); }
     done && done(r);
-  }).catch(function () { say('مفيش اتصال باللوحة، جرّب تاني', true); });
+  }).catch(function () { fail && fail(); say('مفيش اتصال باللوحة، جرّب تاني', true); });
 }
 function showSettings() {
   var f = [['PUBLIC_URL', 'لينك نشر اللوحة (آخره /exec)', CFG.public], ['MASTER_SCRIPT_ID', 'رقم مشروع النسخة الأم (Script ID)', CFG.master],
@@ -250,6 +250,9 @@ function card(v) {
     '<div><span>آخر اتصال: </span>' + esc(v.seen || 'لسه') + '</div><div><span>نسخة الكود: </span>' + esc(v.ver || '—') + '</div><div><span>فولدر الصفحات: </span>' + esc(v.slug || '—') + '</div>' +
     '<div style="grid-column:span 2"><span>لينك السيرفر: </span>' + (v.exec ? '✅ متسجل' : '<b style="color:#d64545">لسه</b>') + '</div></div>';
   if (v.note) h += '<div class="muted">ملاحظات: ' + esc(v.note) + '</div>';
+  if (L.admin && v.exec && (v.status === 'تجربة' || v.status === 'مفعّل')) h += '<div class="row" style="align-items:center"><span>🔑 لينك صفحة المتحكم: </span>' +
+    '<input id="al_' + id + '" readonly dir="ltr" style="flex:1;min-width:220px" value="' + esc(L.admin) + '" onclick="this.select()">' + copyBtn('al_' + id) +
+    '<button class="a g" onclick="waSend(\'' + id + '\')">📲 ابعت على واتساب</button></div>';
   h += '<div class="row">' + (L.folder ? '<a class="l" target="_blank" rel="noopener" href="' + esc(L.folder) + '">📁 الفولدر</a>' : '') +
     (L.sheet ? '<a class="l" target="_blank" rel="noopener" href="' + esc(L.sheet) + '">📊 السجل</a>' : '') + (L.script ? '<a class="l" target="_blank" rel="noopener" href="' + esc(L.script) + '">⚙️ السيرفر</a>' : '') +
     (L.admin ? '<a class="l" target="_blank" rel="noopener" href="' + esc(L.admin) + '">🔑 صفحة المتحكم</a>' : '') + '</div><div class="row">';
@@ -332,6 +335,24 @@ function welcome(id) {
     box(id, '<b>رسالة التسليم</b> (انسخها وابعتها للعميل واتساب أو إيميل) ' + copyBtn('wm_' + id) +
       '<textarea id="wm_' + id + '" rows="12" style="direction:rtl;font-family:Tahoma">' + esc(r.text) + '</textarea><button class="a" onclick="box(\'' + id + '\')">قفل</button>');
   });
+}
+/* رقم مصري للواتس: 01xxxxxxxxx → 201xxxxxxxxx */
+function waPhone(p) {
+  var d = String(p || '').replace(/[٠-٩]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(c); }).replace(/\D/g, '');
+  if (d.indexOf('00') === 0) d = d.slice(2);
+  if (d.length === 11 && d.charAt(0) === '0') d = '2' + d;
+  else if (d.length === 10 && d.charAt(0) === '1') d = '20' + d;
+  return d.length >= 11 ? d : '';
+}
+/* بيفتح الواتس برسالة التسليم جاهزة — الإرسال بإيدك من الواتس */
+function waSend(id) {
+  var v = row(id), ph = waPhone(v && v.phone);
+  if (!ph) { say('رقم موبايل العميل ناقص أو غلط — صلّحه من «✏️ تعديل البيانات»', true); return; }
+  var w = window.open('', '_blank');
+  call({ action: 'welcome', id: id }, function (r) {
+    var u = 'https://wa.me/' + ph + '?text=' + encodeURIComponent(r.text);
+    if (w) w.location.href = u; else location.href = u;
+  }, function () { if (w) w.close(); });
 }
 function boot(id) {
   if (!confirm('تذكرة تشغيل جديدة؟ استخدمها لو setup ماتشغلش خلال 7 أيام، أو لو عملت نسخة السيرفر باليد.')) return;
