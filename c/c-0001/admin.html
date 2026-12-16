@@ -898,15 +898,15 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
   </div>
   </section>
 
-  <!-- 12/15: سركي العامل -->
+  <!-- 12/15: سركي الموظف -->
   <section class="tabp" data-tab="sarki">
   <div class="card">
     <div class="row noprint" style="justify-content:space-between;margin-bottom:6px">
-      <h2 style="margin:0">سركي العامل</h2>
+      <h2 style="margin:0">سركي الموظف</h2>
       <div class="row">
         <label>الموظف<select id="skW" onchange="loadSarki()"></select></label>
         <span class="navarr"><button class="btn sec" title="اللي قبله (PageUp)" onclick="empStep('skW',-1)">▲</button><button class="btn sec" title="اللي بعده (PageDown)" onclick="empStep('skW',1)">▼</button></span>
-        <label>رقم العامل<input id="skQ" style="min-width:0;width:120px" dir="ltr" placeholder="E-001" onkeydown="if(event.key==='Enter')skFind()" onchange="skFind()"></label>
+        <label>رقم الموظف<input id="skQ" style="min-width:0;width:120px" dir="ltr" placeholder="E-001" onkeydown="if(event.key==='Enter')skFind()" onchange="skFind()"></label>
         <label>الشهر<input type="month" id="skM" onchange="loadSarki()" style="min-width:0"></label>
         <button class="btn sec" onclick="tableCsv('sk','سركي ' + ($('skW').value||'') + ' ' + $('skM').value)">Excel</button>
         <button class="btn sec" onclick="printSarki()">طباعة / PDF</button>
@@ -2412,7 +2412,7 @@ var NAV = [
   { id: 'places', t: 'الأماكن والمواقع', i: 'pin' },
   { id: 'workers', t: 'بيان الموظفين', i: 'users' },
   { g: 'rep', t: 'التقارير', i: 'chart', items: [
-    { id: 'daily', t: 'الحضور والغياب اليومي' }, { id: 'sarki', t: 'سركي العامل' },
+    { id: 'daily', t: 'الحضور والغياب اليومي' }, { id: 'sarki', t: 'سركي الموظف' },
     { id: 'report', t: 'التقرير الشهري' }, { id: 'logv', t: 'السجل' },
     { id: 'lvsum', t: 'موقف الإجازات الإجمالي' }, { id: 'lvdet', t: 'تفصيلي الإجازات' } ] },
   { g: 'set', t: 'الإعدادات', i: 'gear', items: [
@@ -2910,7 +2910,7 @@ function renderDaily(){
 }
 function printDaily(){ if (!dailyInfo) { msg('dMsg', 'استنى البيانات تحمّل الأول'); return; } printTab(); }
 
-/* ---- تقرير 2: سركي العامل ---- */
+/* ---- تقرير 2: سركي الموظف ---- */
 var sarki = null;
 function skFill(){
   var sel = $('skW'), keep = sel.value;
@@ -3056,7 +3056,7 @@ function tableCsv(tbodyId, name){
   var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = coApp() + ' — ' + name + '.csv';
   document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 }
-PRINT_TABS.daily = ['portrait', 'الحضور والغياب اليومي']; PRINT_TABS.sarki = ['landscape', 'سركي العامل'];
+PRINT_TABS.daily = ['portrait', 'الحضور والغياب اليومي']; PRINT_TABS.sarki = ['landscape', 'سركي الموظف'];
 PRINT_TABS.report = ['landscape', 'التقرير الشهري']; PRINT_TABS.logv = ['landscape', 'السجل'];
 PRINT_TABS.lvsum = ['landscape', 'موقف الإجازات الإجمالي']; PRINT_TABS.lvdet = ['portrait', 'تقرير تفصيلي إجازات'];
 function printTab(){
@@ -3103,7 +3103,7 @@ document.addEventListener('visibilitychange', function(){ if (document.visibilit
 })();
 
 /* ================= 12/16 ================= */
-/* ---- التنقل بين الموظفين: ▲▼ و PageUp / PageDown (سركي العامل والإجازات التفصيلي) ---- */
+/* ---- التنقل بين الموظفين: ▲▼ و PageUp / PageDown (سركي الموظف والإجازات التفصيلي) ---- */
 function empStep(selId, d){
   var sel = $(selId); if (!sel || !sel.options.length) return;
   var i = Math.max(0, Math.min(sel.options.length - 1, sel.selectedIndex + d));
