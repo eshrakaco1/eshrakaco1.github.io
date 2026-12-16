@@ -46,7 +46,7 @@
 <body>
 <header><b>لوحة إشراقة</b><span class="muted" style="color:#cfe0f2">نظام إشراقة لتتبع الحضور والانصراف</span>
   <span style="flex:1"></span><span id="tools" class="hide"><input id="search" placeholder="بحث بالاسم أو الموبايل" oninput="draw()">
-  <button class="a" onclick="load()">↻ تحديث القايمة</button> <button class="a g" onclick="showAdd()">➕ عميل جديد</button> <button class="a p" onclick="updAll()">🔄 حدّث كل العملاء</button> <button class="a" onclick="showSettings()">⚙️ الإعدادات</button>
+  <button class="a" onclick="load()">↻ تحديث القايمة</button> <button class="a g" onclick="showAdd()">➕ عميل جديد</button> <button class="a g" onclick="showInvite()">📣 دعوة على واتساب</button> <button class="a p" onclick="updAll()">🔄 حدّث كل العملاء</button> <button class="a" onclick="showSettings()">⚙️ الإعدادات</button>
   <button class="a" onclick="logout()">🚪 خروج</button></span></header>
 <form id="login" class="hide" onsubmit="event.preventDefault();doLogin()">
   <h3 style="margin-top:0;color:#12365a" id="lgT">دخول اللوحة</h3>
@@ -305,6 +305,27 @@ function showAdd() {
   $('addBox').innerHTML = '<div class="box"><b>➕ عميل جديد</b><br>' + f.map(function (x) { return '<label>' + x[1] + ': <input id="ad_' + x[0] + '" style="width:220px"' + (x[0] === 'email' || x[0] === 'phone' ? ' dir="ltr"' : '') + '></label>'; }).join('') +
     '<br><button class="a p" onclick="addC()">حفظ</button> <button class="a" onclick="$(\'addBox\').innerHTML=\'\'">إلغاء</button>' +
     '<div class="muted">بيتسجل «طلب جديد». بعدها من كارت العميل: «تفعيل تجربة» أو «تمديد / تجديد» (وفيه اختيار «مفتوح»).</div></div>';
+}
+/* دعوة عميل محتمل للتجربة على الواتس — الرقم مش بيتحفظ، والإرسال بإيدك من الواتس */
+function inviteTxt() {
+  var d = Number(CFG.trialDays) || 7, n = Number(CFG.trialLimit) || 20;
+  return 'أهلاً، ده نظام إشراقة لتتبع الحضور والانصراف للشركات والمواقع. الموظف بيسجل حضوره من الموبايل بالموقع، وانت بتتابع التقارير وتطبعها. ' +
+    'تقدر تجربه ' + (d === 7 ? 'أسبوع' : d + ' أيام') + ' مجاناً لحد ' + n + ' موظف من هنا: ' + (CFG.pages || 'https://eshrakaco1.github.io/') +
+    (CFG.contact ? '\nلأي سؤال: ' + CFG.contact : '');
+}
+function showInvite() {
+  $('addBox').innerHTML = '<div class="box"><b>📣 دعوة على واتساب</b><br>' +
+    '<label>رقم الموبايل (اختياري): <input id="iv_ph" dir="ltr" inputmode="tel" style="width:200px" placeholder="01xxxxxxxxx"></label>' +
+    '<div class="muted">لو سبته فاضي، الواتس هيفتح وتختار الشخص من الأسماء. الرقم مش بيتحفظ.</div>' +
+    '<textarea id="iv_tx" rows="6" style="direction:rtl;font-family:Tahoma;margin-top:6px"></textarea>' +
+    '<button class="a g" onclick="sendInvite()">📲 افتح الواتس</button> <button class="a" onclick="$(\'addBox\').innerHTML=\'\'">إلغاء</button></div>';
+  $('iv_tx').value = inviteTxt();
+}
+function sendInvite() {
+  var raw = $('iv_ph').value.trim(), ph = raw ? waPhone(raw) : '';
+  if (raw && !ph) { say('الرقم مش مظبوط — اكتبه زي 01xxxxxxxxx أو سيبه فاضي', true); return; }
+  var t = $('iv_tx').value.trim(); if (!t) { say('الرسالة فاضية', true); return; }
+  window.open('https://wa.me/' + ph + '?text=' + encodeURIComponent(t), '_blank');
 }
 function addC() {
   var f = {}; ['company', 'name', 'phone', 'email', 'price'].forEach(function (k) { f[k] = $('ad_' + k).value; });
