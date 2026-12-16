@@ -251,7 +251,8 @@ function card(v) {
     '<div style="grid-column:span 2"><span>لينك السيرفر: </span>' + (v.exec ? '✅ متسجل' : '<b style="color:#d64545">لسه</b>') + '</div></div>';
   if (v.note) h += '<div class="muted">ملاحظات: ' + esc(v.note) + '</div>';
   if (L.admin && v.exec && (v.status === 'تجربة' || v.status === 'مفعّل')) h += '<div class="row" style="align-items:center"><span>🔑 لينك صفحة المتحكم: </span>' +
-    '<input id="al_' + id + '" readonly dir="ltr" style="flex:1;min-width:220px" value="' + esc(L.admin) + '" onclick="this.select()">' + copyBtn('al_' + id) +
+    '<a dir="ltr" target="_blank" rel="noopener" style="flex:1;min-width:220px;word-break:break-all" href="' + esc(L.admin) + '">' + esc(L.admin) + '</a>' +
+    '<button class="a" onclick="copyTxt(\'' + esc(L.admin) + '\')">📋 نسخ</button>' +
     '<button class="a g" onclick="waSend(\'' + id + '\')">📲 ابعت على واتساب</button></div>';
   h += '<div class="row">' + (L.folder ? '<a class="l" target="_blank" rel="noopener" href="' + esc(L.folder) + '">📁 الفولدر</a>' : '') +
     (L.sheet ? '<a class="l" target="_blank" rel="noopener" href="' + esc(L.sheet) + '">📊 السجل</a>' : '') + (L.script ? '<a class="l" target="_blank" rel="noopener" href="' + esc(L.script) + '">⚙️ السيرفر</a>' : '') +
@@ -319,6 +320,12 @@ function wipe(id) {
   if (t == null) return;
   call({ action: 'wipe', id: id, confirm: t }, function (r) { ROWS = ROWS.filter(function (x) { return x.id !== id; }); draw(); say('اتمسح ✅ ' + (r.gone || []).join('، ') + ' (فولدر Drive في السلة 30 يوم لو احتجته).'); });
 }
+function copyTxt(t) {
+  var ok = function () { say('اتنسخ ✅'); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, function () { copyOld(t); ok(); });
+  else { copyOld(t); ok(); }
+}
+function copyOld(t) { var a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); }
 function copyBtn(tid) { return '<button class="a" onclick="var t=document.getElementById(\'' + tid + '\');t.select();document.execCommand(\'copy\');say(\'اتنسخ ✅\')">📋 نسخ</button>'; }
 function pages(id) {
   call({ action: 'pages', id: id }, function (r) {
