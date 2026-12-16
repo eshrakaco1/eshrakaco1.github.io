@@ -292,7 +292,7 @@ function renew(id) {
 function showEdit(id) {
   var v = row(id), f = [['company', 'الشركة'], ['name', 'الاسم'], ['phone', 'الموبايل'], ['email', 'الإيميل (موافقات المتحكمين بتروح له)'],
     ['slug', 'فولدر الصفحات على GitHub'], ['exec', 'لينك السيرفر (آخره /exec)'], ['price', 'السعر / ملاحظة'], ['note', 'ملاحظات']];
-  box(id, f.map(function (x) { return '<label>' + x[1] + ': <input id="e_' + x[0] + '_' + id + '" value="' + esc(v[x[0]]) + '" style="width:' + (x[0] === 'exec' ? 520 : 220) + 'px"></label>'; }).join('') +
+  box(id, f.map(function (x) { return '<label>' + x[1] + ': <input id="e_' + x[0] + '_' + id + '" value="' + esc(v[x[0]]) + '" style="width:' + (x[0] === 'exec' ? 520 : 220) + 'px">' + (x[0] === 'email' ? ' <span class="muted">للموافقات بس: أي إيميل بيستقبل رسايل ينفع.</span>' : '') + '</label>'; }).join('') +
     '<br><button class="a p" onclick="saveEdit(\'' + id + '\')">حفظ</button> <button class="a" onclick="box(\'' + id + '\')">إلغاء</button>' +
     '<div class="muted">الاسم والموبايل والإيميل بيوصلوا لنسخة العميل على طول بعد الحفظ. الموبايل ده هو «المشتري» اللي بيتحكم في حسابات المتحكمين، والإيميل بتروح له الموافقات.</div>');
 }
@@ -302,7 +302,7 @@ function saveEdit(id) {
 }
 function showAdd() {
   var f = [['company', 'اسم الشركة'], ['name', 'اسم المسؤول'], ['phone', 'الموبايل (المشتري)'], ['email', 'إيميل الشركة (الموافقات)'], ['price', 'السعر / ملاحظة']];
-  $('addBox').innerHTML = '<div class="box"><b>➕ عميل جديد</b><br>' + f.map(function (x) { return '<label>' + x[1] + ': <input id="ad_' + x[0] + '" style="width:220px"' + (x[0] === 'email' || x[0] === 'phone' ? ' dir="ltr"' : '') + '></label>'; }).join('') +
+  $('addBox').innerHTML = '<div class="box"><b>➕ عميل جديد</b><br>' + f.map(function (x) { return '<label>' + x[1] + ': <input id="ad_' + x[0] + '" style="width:220px"' + (x[0] === 'email' || x[0] === 'phone' ? ' dir="ltr"' : '') + '>' + (x[0] === 'email' ? ' <span class="muted">للموافقات بس: أي إيميل بيستقبل رسايل ينفع.</span>' : '') + '</label>'; }).join('') +
     '<br><button class="a p" onclick="addC()">حفظ</button> <button class="a" onclick="$(\'addBox\').innerHTML=\'\'">إلغاء</button>' +
     '<div class="muted">بيتسجل «طلب جديد». بعدها من كارت العميل: «تفعيل تجربة» أو «تمديد / تجديد» (وفيه اختيار «مفتوح»).</div></div>';
 }
