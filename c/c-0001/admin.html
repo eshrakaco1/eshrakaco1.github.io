@@ -538,7 +538,7 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
     <h2>طلب انضمام كمتحكم جديد</h2>
     <div class="muted">الطلب بيروح لإيميل الشركة، وأول ما صاحبه يوافق تقدر تدخل باسم المستخدم وكلمة السر دول.</div>
     <label>رقم موبايلك (اسمك بيتجاب من قايمة الموظفين بيه)<input id="jPhone" name="tel" autocomplete="tel" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx"></label>
-    <label id="jNameL" class="hide">اسمك كامل (رقمك مش في قايمة الموظفين)<input id="jName" name="name" autocomplete="name"></label>
+    <label id="jNameL">اسمك (لو رقمك مش في قايمة الموظفين)<input id="jName" name="name" autocomplete="name"></label>
     <label>إيميل جوجل بتاعك (Gmail) — بيتفتحلك بيه السجل على Drive<input id="jEmail" type="email" name="email" autocomplete="email" autocapitalize="none" spellcheck="false" dir="ltr" placeholder="name@gmail.com"></label>
     <div class="muted" style="color:#9a5b00">⚠️ لازم يكون إيميل عليه حساب جوجل: Gmail، أو إيميل شركة على Google Workspace، أو أي إيميل معمول بيه حساب جوجل. من غيره مش هتعرف تفتح السجل على Drive.</div>
     <label>اسم المستخدم (بالإنجليزي، من غير مسافات)<input id="jU" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" dir="ltr" placeholder="مثلاً: ahmed.ali"></label>
@@ -3447,6 +3447,39 @@ function impRun(){
       if (dy) window.scrollBy({ top: dy, left: 0, behavior: 'instant' });
     }, 120);
   }, { passive: true });
+})();
+</script>
+<script>
+/* 12/16: عين 👁 لإظهار كلمة السر — بتتضاف لوحدها لكل خانة كلمة سر (حتى اللي بتظهر بعدين في الشاشات) */
+(function(){
+  var st = document.createElement('style');
+  st.textContent = '.pwx{position:relative;display:inline-block;max-width:100%;vertical-align:middle}' +
+    '#login .pwx,.auth .pwx{display:block;width:100%}' +
+    '.pwx>input{padding-right:40px !important}' +
+    '.pwx>.eye{position:absolute !important;right:4px !important;top:50% !important;transform:translateY(-50%) !important;width:auto !important;margin:0 !important;' +
+    'padding:4px 6px !important;background:none !important;border:0 !important;box-shadow:none !important;cursor:pointer;font-size:18px !important;line-height:1 !important;opacity:.75;color:inherit}' +
+    '.pwx>.eye:hover{opacity:1}';
+  document.head.appendChild(st);
+  function setEye(i, b, show){ i.type = show ? 'text' : 'password'; b.textContent = show ? '🙈' : '👁';
+    b.title = show ? 'إخفاء كلمة السر' : 'إظهار كلمة السر'; b.setAttribute('aria-label', b.title); }
+  function add(i){
+    if (i.dataset.eye) return; i.dataset.eye = '1';
+    var s = document.createElement('span'); s.className = 'pwx';
+    i.parentNode.insertBefore(s, i); s.appendChild(i);
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'eye'; b.tabIndex = -1;
+    setEye(i, b, false);
+    b.addEventListener('mousedown', function(e){ e.preventDefault(); });
+    b.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); setEye(i, b, i.type === 'password'); });
+    s.appendChild(b);
+  }
+  function scan(r){ if (r.querySelectorAll) r.querySelectorAll('input[type=password]').forEach(add); }
+  scan(document);
+  new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes.forEach(function(n){
+    if (n.nodeType !== 1) return;
+    if (n.matches && n.matches('input[type=password]')) add(n); else scan(n);
+  }); }); }).observe(document.body, { childList: true, subtree: true });
+  // بعد الإرسال الخانة ترجع مستخبية (والموبايل يعرض يحفظ كلمة السر عادي)
+  document.addEventListener('submit', function(){ document.querySelectorAll('.pwx>.eye').forEach(function(b){ setEye(b.previousSibling, b, false); }); }, true);
 })();
 </script>
 </body>
