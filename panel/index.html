@@ -427,5 +427,23 @@ else showLogin(false);
   document.addEventListener('submit', function(){ document.querySelectorAll('.pwx>.eye').forEach(function(b){ setEye(b.previousSibling, b, false); }); }, true);
 })();
 </script>
+<!-- 12/16: كل زرار بيهتز لما يتداس (قاعدة: مفيش زرار من غير مؤثر) -->
+<style>
+@keyframes ishShake { 0%, 100% { translate: 0 0; } 20% { translate: -3px 0; } 40% { translate: 3px 0; } 60% { translate: -2px 0; } 80% { translate: 2px 0; } }
+.ish-shake { animation: ishShake .35s ease; }
+@media (prefers-reduced-motion: reduce) { .ish-shake { animation: none; filter: brightness(.9); } }
+</style>
+<script>
+(function(){
+  var SEL = 'button, [role="button"], input[type="button"], input[type="submit"], input[type="reset"], .btn, .ni';
+  function shake(el){
+    if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true') return;
+    el.classList.remove('ish-shake'); void el.offsetWidth; el.classList.add('ish-shake');
+  }
+  document.addEventListener('pointerdown', function(e){ shake(e.target.closest && e.target.closest(SEL)); }, { capture: true, passive: true });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') shake(e.target.closest && e.target.closest(SEL)); }, true);
+  document.addEventListener('animationend', function(e){ if (e.animationName === 'ishShake') e.target.classList.remove('ish-shake'); }, true);
+})();
+</script>
 </body>
 </html>
