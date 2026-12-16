@@ -299,8 +299,12 @@ html,body{overscroll-behavior-y:contain}
   <!-- المرحلة 5: طلب راحة -->
   <div id="rest" class="card hide">
     <div class="huge">🌴</div>
-    <div class="big">طلب راحة</div>
-    <div class="last">الطلب بيروح للإدارة (المتحكم)</div>
+    <div class="big" id="rTitle">طلب راحة</div>
+    <div class="last" id="rNote">الطلب بيروح للإدارة (المتحكم)</div>
+    <div id="lvBox" class="hide">
+      <label class="fld">نوع الطلب<select id="rKind" onchange="rKindCh()"><option value="">راحة عمل</option><option value="annual">إجازة اعتيادية</option><option value="casual">إجازة عارضة</option></select></label>
+      <div id="lvBal" class="last" style="margin:6px 0"></div>
+    </div>
     <label class="fld">من يوم<input type="date" id="rFrom"></label>
     <label class="fld">لحد يوم<input type="date" id="rTo"></label>
     <textarea class="placeIn reasonIn" id="rReason" rows="2" maxlength="200" placeholder="السبب — مثلاً: ظرف عائلي"></textarea>
@@ -552,7 +556,7 @@ function waReq(q){
   var tg = waTarget(q);
   var me = (boot && boot.name) || store(KP + 'name') || '';
   var code = (boot && boot.code) ? ' (' + boot.code + ')' : '';
-  var what = q.type === 'REST' ? 'طلبت راحة ' + restDays(q)
+  var what = q.type === 'REST' ? 'طلبت ' + rName(q) + ' ' + restDays(q)
            : 'طلبت تصريح ' + (q.type === 'IN' ? 'حضور' : 'انصراف') + ' الساعة ' + q.hm + ' (' + q.kind + ')' + (q.perm_site ? ' في ' + q.perm_site : '');
   var t = 'السلام عليكم' + (tg.name ? ' يا ' + String(tg.name).split(' ')[0] : '') + '\n' +
           'أنا ' + me + code + ' — ' + what + '.\n' +
@@ -599,11 +603,11 @@ function lastLine(){
   var pend = '';
   mine.filter(function(q){ return q.status === 'مستني'; }).slice(0, 3).forEach(function(q){
     var wl = waReq(q);
-    pend += '<div class="p">⏳ ' + (q.type === 'REST' ? 'طلب راحة (' + restDays(q) + ') مستني المتحكم'
+    pend += '<div class="p">⏳ ' + (q.type === 'REST' ? 'طلب ' + rName(q) + ' (' + restDays(q) + ') مستني ' + (isLvQ(q) ? 'الموافقة' : 'المتحكم')
                                    : 'طلب ' + (q.type === 'IN' ? 'حضور' : 'انصراف') + ' ' + escH(q.hm) + ' — ' + toLine(q)) + '</div>' +
             (wl ? '<a class="wa sm" target="_blank" rel="noopener" href="' + escH(wl) + '">📲 فكّره على واتساب</a>' : '');
   });
-  var what = dec ? (dec.type === 'REST' ? 'الراحة (' + restDays(dec) + ')' : (dec.type === 'IN' ? 'الحضور' : 'الانصراف') + ' (' + escH(dec.hm) + ')') : '';
+  var what = dec ? (dec.type === 'REST' ? rName(dec) + ' (' + restDays(dec) + ')' : (dec.type === 'IN' ? 'الحضور' : 'الانصراف') + ' (' + escH(dec.hm) + ')') : '';
   $('mine').innerHTML = pend + (dec ? ('<span class="' + (dec.status === 'موافق' ? 'y">✔ ' : 'n">✖ ') + 'طلب ' + what + ' ' +
     (dec.status === 'موافق' ? 'اتقبل' : 'اترفض') + (dec.note ? ' — ' + escH(dec.note) : '') + '</span>') : '');
   if (boot && boot.approver) {
@@ -613,6 +617,7 @@ function lastLine(){
     $('presN').textContent = boot.present_count || 0;
     $('presentBtn').classList.toggle('hide', !(boot.my_sites && boot.my_sites.length));
   }
+  $('bRest').textContent = (boot && boot.leave) ? '🌴 راحة / إجازة' : '🌴 راحة';
   var box = $('bIn').parentNode;   // الزرار المفتوح يبقى فوق
   if (lockIn) box.insertBefore($('bOut'), $('bIn')); else box.insertBefore($('bIn'), $('bOut'));
 }
@@ -621,20 +626,38 @@ function lastLine(){
 function dmy(ymd){ return ymd ? ymd.slice(8, 10) + '/' + ymd.slice(5, 7) : ''; }
 function restDays(q){ return q.from === q.to_day || !q.to_day ? dmy(q.from) : dmy(q.from) + ' – ' + dmy(q.to_day); }
 function todayYmd(){ return new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); }
+function isLvQ(q){ return !!(q && q.kind && /إجازة/.test(q.kind)); }
+function rName(q){ return isLvQ(q) ? q.kind : 'راحة'; }
+function lvBalHtml(b){
+  if (!b) return '';
+  var one = function(n, x){ x = x || {}; return '<div>' + n + ': فاضل <b>' + (x.left || 0) + '</b> من ' + (x.quota || 0) + ' يوم' + (x.pend ? ' (' + x.pend + ' مستني)' : '') + '</div>'; };
+  return '<div style="font-weight:600">رصيد إجازاتك سنة ' + escH(b.year || '') + '</div>' + one('اعتيادي', b.annual) + one('عارض', b.casual);
+}
+function rKindCh(){
+  var k = $('rKind').value;
+  $('rTitle').textContent = k ? 'طلب ' + (k === 'annual' ? 'إجازة اعتيادية' : 'إجازة عارضة') : 'طلب راحة';
+  $('rNote').textContent = k ? 'بتتخصم أيام كاملة من رصيدك (شاملة الجمع والإجازات) — ومحتاجة موافقة' : 'الطلب بيروح للإدارة (المتحكم)';
+  $('rGo').textContent = k ? 'ابعت طلب الإجازة' : 'ابعت طلب الراحة';
+}
 function openRest(){
-  var t = todayYmd();
+  var t = todayYmd(), lv = boot && boot.leave;
   $('rFrom').value = t; $('rTo').value = t; $('rReason').value = '';
+  $('lvBox').classList.toggle('hide', !lv); $('rKind').value = ''; $('lvBal').innerHTML = lvBalHtml(lv); rKindCh();
   $('rErr').classList.add('hide'); show('rest');
 }
 function sendRest(){
   var f = $('rFrom').value, to = $('rTo').value || f, why = $('rReason').value.trim().replace(/\s+/g, ' ');
+  var lk = (boot && boot.leave) ? $('rKind').value : '';
   var err = !f ? 'اختار يوم البداية' : to < f ? 'يوم النهاية قبل يوم البداية' : why.length < 3 ? 'اكتب السبب (3 حروف على الأقل)' : '';
   if (err) { $('rErr').textContent = err; $('rErr').classList.remove('hide'); return; }
   $('busyT').textContent = 'جاري الإرسال…'; show('busy');
-  api({ action: 'rest', t: token, from: f, to: to, reason: why, dev: deviceId() }).then(function(r){
+  var body = { action: 'rest', t: token, from: f, to: to, reason: why, dev: deviceId() };
+  if (lk) body.lv = lk;
+  api(body).then(function(r){
     if (!r || !r.ok) { $('rErr').textContent = (r && r.error) || 'حصلت مشكلة'; $('rErr').classList.remove('hide'); beep(false); show('rest'); return; }
-    var q = { id: r.req_id, type: 'REST', status: 'مستني', from: r.from, to_day: r.to, reason: r.reason };
-    result(true, 'اتبعت طلب الراحة', restDays(q) + ' (' + r.days + ' يوم)<br>مستني موافقة المتحكم', '');
+    var q = { id: r.req_id, type: 'REST', status: 'مستني', from: r.from, to_day: r.to, reason: r.reason, kind: r.kind || '', to_whom: r.to_whom || null };
+    if (r.bal) boot.leave = r.bal;
+    result(true, 'اتبعت طلب ' + rName(q), restDays(q) + ' (' + r.days + ' يوم)<br>مستني ' + (isLvQ(q) ? 'الموافقة' : 'موافقة المتحكم'), '');
     $('resI').textContent = '🌴'; $('resI').className = 'huge pend'; $('resT').className = 'big pend';
     boot.mine = [q].concat(boot.mine || []); lastLine();
   }).catch(function(){ $('rErr').textContent = 'مفيش نت — جرّب تاني'; $('rErr').classList.remove('hide'); show('rest'); });
@@ -883,7 +906,7 @@ function mRender(r){
   $('mList').innerHTML = rows.map(function(x){
     var t = function(tm, tg){ return tm ? escH(tm) + (tg ? ' ⏳' : '') : '—'; };
     var tags = [x.in_tag, x.out_tag].filter(function(v){ return v; });
-    var l2 = [x.site, x.site_out ? 'انصراف: ' + x.site_out : '', x.hol ? x.hol : '', tags.length ? tags[0] : ''].filter(function(v){ return v; }).map(escH).join(' · ');
+    var l2 = [x.site, x.site_out ? 'انصراف: ' + x.site_out : '', x.hol ? x.hol : '', x.leave ? '🌴 ' + x.leave : '', tags.length ? tags[0] : ''].filter(function(v){ return v; }).map(escH).join(' · ');
     var side = (x.ot ? '<span class="bd">+' + fmtH(x.ot) + ' س</span>' : '') + (x.late ? '<span class="bd lt">متأخر</span>' : '') + (x.brk ? '<span class="bd">☕ الراحة</span>' : '');
     return '<div class="dr' + (x.color ? ' c-' + x.color : '') + '"' + (x.why && x.why.length ? ' title="' + escH(x.why.join(' — ')) + '"' : '') + '>' +
       '<div class="dd"><b>' + escH(x.dn || x.dm) + '</b><span>' + escH(x.day) + '</span></div>' +
@@ -897,7 +920,7 @@ function myReqs(){
     if (!r || !r.ok) { $('myReqs').innerHTML = '<div class="last">' + escH((r && r.error) || 'حصلت مشكلة') + '</div>'; return; }
     if (!r.rows.length) { $('myReqs').innerHTML = '<div class="card last">مفيش طلبات في آخر أسبوع</div>'; return; }
     $('myReqs').innerHTML = r.rows.map(function(q){
-      var what = q.type === 'REST' ? '🌴 راحة ' + restDays(q) : (q.type === 'IN' ? 'حضور' : 'انصراف') + ' ' + escH(q.time);
+      var what = q.type === 'REST' ? '🌴 ' + rName(q) + ' ' + restDays(q) : (q.type === 'IN' ? 'حضور' : 'انصراف') + ' ' + escH(q.time);
       var st = q.status === 'مستني' ? '<span class="st p">⏳ مستني</span>' : q.status === 'موافق' ? '<span class="st y">✔ اتقبل</span>' : '<span class="st n">✖ اترفض</span>';
       var wl = q.status === 'مستني' ? waReq(q) : '';
       return '<div class="rq"><div class="what"><b>' + what + '</b> ' + (q.type === 'REST' ? '' : '<span class="tag">' + escH(q.kind) + '</span> ') + st + '</div>' +
