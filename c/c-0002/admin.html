@@ -1103,8 +1103,8 @@ function login(){
     if (!r.ok) { if (r.revoked) { showRevoked(); return; } msg('loginMsg', r.error || 'كلمة السر غلط'); return; }
     S = r.s; saveS(r.s, $('remember').checked);
     storeCred(r.u || u, pw, r.name); $('pw').value = '';
-    ME = { name: r.name, u: r.u || '', legacy: !!r.legacy, email: '' };
-    saveMe(); enter(); meRefresh();
+    ME = { name: r.name, u: r.u || '', email: '' };
+    saveMe(); enter();
   }).catch(function(){ $('loginBtn').disabled = false; msg('loginMsg', 'مفيش نت'); });
 }
 /* حفظ اسم المستخدم وكلمة السر في مدير كلمات السر بتاع الموبايل (بيملاها بالبصمة بعد كده) */
@@ -1123,18 +1123,18 @@ function autoCred(){
 function meRefresh(){
   api({ action: 'admin_me' }).then(function(r){
     if (!r || !r.ok) return;
-    ME = { name: r.name, u: r.u || '', legacy: !!r.legacy, email: r.email || '', owner: !!r.owner, leave_on: !!r.leave_on }; saveMe(); showMe();
+    ME = { name: r.name, u: r.u || '', email: r.email || '', owner: !!r.owner, leave_on: !!r.leave_on }; saveMe(); showMe();
   }).catch(function(){});
 }
 function showMe(){
   $('who').textContent = '👤 ' + (ME ? ME.name : '');
-  $('chpwBtn').classList.toggle('hide', !ME || ME.legacy);
+  $('chpwBtn').classList.toggle('hide', !ME);
   $('logBtn2').classList.toggle('hide', !ME);
-  $('myEmRow').classList.toggle('hide', !ME || ME.legacy);
+  $('myEmRow').classList.toggle('hide', !ME);
   if (ME && document.activeElement !== $('myEmail')) $('myEmail').value = ME.email || '';
   var emX = false; try { emX = !!localStorage.getItem(KP + 'emhint'); } catch (e) {}
-  $('emHint').classList.toggle('hide', !ME || ME.legacy || !!ME.email || emX);
-  if ($('ctlBox')) { var own = !!(ME && ME.owner); $('ctlBox').classList.toggle('hide', !own); if (own && !ctlLoaded) { ctlLoaded = true; ctlLoad(); } }
+  $('emHint').classList.toggle('hide', !ME || !!ME.email || emX);
+  if ($('ctlBox')) { var own = !!(ME && ME.owner); $('ctlBox').classList.toggle('hide', !own); if (own && !ctlLoaded && CUR_TAB === 'company') { ctlLoaded = true; ctlLoad(); } }   // 12/16: بيتحمّل لما تفتح تاب الشركة بس
   if (typeof lvNav === 'function') lvNav();
 }
 function join(){
@@ -1145,6 +1145,7 @@ function join(){
   post(b).then(function(r){
     $('jBtn').disabled = false;
     if (!r.ok) { if (r.need_name) { $('jNameL').classList.remove('hide'); $('jName').focus(); } msg('jMsg', r.error); return; }
+    if (r.direct) { $('lu').value = b.u.toLowerCase(); $('jP').value = ''; $('jP2').value = ''; showAuth('fLogin'); msg('loginMsg', 'اتعمل حسابك ✔ باسم «' + r.name + '» — ادخل دلوقتي باسم المستخدم وكلمة السر اللي كتبتها.', true); $('pw').focus(); return; }
     msg('jMsg', 'اتبعت الطلب ✔ باسم «' + r.name + '». أول ما صاحب إيميل الشركة يوافق، ادخل باسم المستخدم ' + b.u.toLowerCase() + ' وكلمة السر دي.', true);
     $('lu').value = b.u.toLowerCase(); $('jP').value = ''; $('jP2').value = '';
   }).catch(function(){ $('jBtn').disabled = false; msg('jMsg', 'مفيش نت'); });
@@ -1287,7 +1288,7 @@ function addWorker(){
     $('rWa').textContent = r.worker.phone ? '📲 ابعت على واتساب' : '📲 ابعت على واتساب (اختار الشخص)';
     $('result').style.display = 'block';
     $('name').value = ''; $('phone').value = ''; $('code').value = '';
-    load();
+    load(r.list && r.list.ok ? r.list : undefined);
   }).catch(function(){ $('addBtn').disabled = false; msg('addMsg', 'مفيش نت — جرّب تاني'); });
 }
 
@@ -1296,6 +1297,8 @@ var DEF_RAD = 300, BOOT_BUSY = null, BOOT_SEEN = false;
 function applyBoot(r){
   if (!r) return;
   if (r.rad) DEF_RAD = Number(r.rad) || DEF_RAD;
+  if (r.co && r.co.name) { CO = { name: r.co.name, title: r.co.title || r.co.name }; try { localStorage.setItem(KP + 'co', JSON.stringify(CO)); } catch (e) {} coApply(); }
+  if (r.me && r.me.lic) licShow(r.me.lic);
   if (r.me && ME) { ME.owner = !!r.me.owner; ME.leave_on = !!r.me.leave_on; if (r.me.name) ME.name = r.me.name; if (r.me.email !== undefined) ME.email = r.me.email || ''; showMe(); }
   if (r.list && r.list.ok) load(r.list);
   if (r.unknown && r.unknown.ok) { unknown = r.unknown.rows; renderUnknown(); }
@@ -1310,7 +1313,7 @@ function bootLoad(){
   if (c && ME && c.u === ME.u && !BOOT_SEEN) { BOOT_SEEN = true; applyBoot(c.r); }
   BOOT_BUSY = api({ action: 'admin_boot', days: 30 }).then(function(r){
     BOOT_BUSY = null;
-    if (!r || !r.ok) { if (r && r.auth === false) return false; return Promise.all([load(), loadSites(), loadReqs(), loadDash()]); }   // نسخة سيرفر قديمة
+    if (!r || !r.ok) { if (r && (r.auth === false || r.locked)) return false; meRefresh(); return Promise.all([load(), loadSites(), loadReqs(), loadDash()]); }   // نسخة سيرفر قديمة
     applyBoot(r);
     try { localStorage.setItem(KP + 'boot', JSON.stringify({ u: ME && ME.u, r: r })); } catch (e) {}
     return true;
@@ -1409,7 +1412,7 @@ function resetDev(i, ok){
 function toggle(i, ok){
   var w = workers[i];
   if (ok !== true) { uiConfirm((w.active ? 'إيقاف ' : 'تشغيل ') + w.name + '؟' + (w.active ? '\nاللينك بتاعه هيبطل يشتغل، وسجله القديم هيفضل موجود.' : '')).then(function(y){ if (y) toggle(i, true); }); return; }
-  api({ action: 'admin_toggle', code: w.code, active: !w.active }).then(function(r){ if (r.ok) load(); else msg('listMsg', r.error); });
+  api({ action: 'admin_toggle', code: w.code, active: !w.active }).then(function(r){ if (r.ok) load(r.list && r.list.ok ? r.list : undefined); else msg('listMsg', r.error); });   // 12/16: القايمة جاية في نفس الرد
 }
 function rename(i, v){
   var w = workers[i];
@@ -1790,7 +1793,7 @@ function decideA(i, d, v){
   api({ action: 'admin_req_decide', by: by, id: q.id, decision: d, note: note }).then(function(r){
     if (!r.ok) { msg('reqMsg', r.error); loadReqs(); return; }
     msg('reqMsg', 'طلب ' + q.name + ': ' + r.status + (r.recorded ? ' ✔ — اتسجل ' + (q.type === 'REST' ? '' : 'الساعة ') + r.recorded : ' — متسجلش'), true);
-    loadReqs(); loadPunches(); load();
+    loadReqs(r.reqs && r.reqs.ok ? r.reqs : undefined); if (TAB_LOADED.punches) loadPunches(); load(r.list && r.list.ok ? r.list : undefined);   // 12/16: في نفس الرد
   }).catch(function(){ msg('reqMsg', 'مفيش نت — جرّب تاني'); });
 }
 function setSiteAppr(i, el){
@@ -1869,7 +1872,7 @@ var TAB_LOADERS = {
   dash: function(){ return [loadDash()]; }, reqs: function(){ return [loadReqs(), load()]; }, punches: function(){ return [loadPunches()]; },
   places: function(){ return [loadSites()]; }, workers: function(){ return [load()]; }, daily: function(){ return [loadDaily()]; },
   hols: function(){ return [loadHols()]; }, logv: function(){ return [loadLogv()]; }, report: function(){ return [loadReport()]; },
-  company: function(){ return [loadSet()]; }, archctl: function(){ return [loadArchives()]; }, sarki: function(){ return [loadSarki()]; }, cal: function(){ return [loadCal()]; },
+  company: function(){ if (ME && ME.owner) { ctlLoaded = true; ctlLoad(); } return [loadSet()]; }, archctl: function(){ return [loadArchives()]; }, sarki: function(){ return [loadSarki()]; }, cal: function(){ return [loadCal()]; },
   lvsum: function(){ return [loadLvSum()]; }, lvdet: function(){ return [loadLvDet()]; }
 };
 function refreshTab(btn){
@@ -2456,7 +2459,7 @@ function showTab(id){
   setTimeout(fitBoxes, 0);
   if (!TAB_LOADED[id]) {
     TAB_LOADED[id] = true;
-    var L = { daily: loadDaily, hols: loadHols, logv: loadLogv, dash: loadDash, report: loadReport, company: loadSet, cal: loadCal, sarki: loadSarki, punches: loadPunches, archctl: loadArchives, lvsum: loadLvSum, lvdet: loadLvDet }[id];
+    var L = { daily: loadDaily, hols: loadHols, logv: loadLogv, dash: loadDash, report: loadReport, company: function(){ if (ME && ME.owner && !ctlLoaded) { ctlLoaded = true; ctlLoad(); } return loadSet(); }, cal: loadCal, sarki: loadSarki, punches: loadPunches, archctl: loadArchives, lvsum: loadLvSum, lvdet: loadLvDet }[id];
     if (L) L();
   }
 }
@@ -2805,19 +2808,19 @@ if (QP.get('demo') === '1') {
   try { sessionStorage.setItem(KP + 's', 'demo'); sessionStorage.removeItem(KP + 'me'); } catch (e) {}
 }
 (function(){
-  coApply(); coLoad();   // الهوية
-  if (OPT) { opView(); return; }
-  if (OWT) { ownView(); return; }
+  coApply();   // الهوية (12/16: من admin_boot لما تكون داخل)
+  if (OPT) { coLoad(); opView(); return; }
+  if (OWT) { coLoad(); ownView(); return; }
   S = getS();
   try { localStorage.removeItem(KP + 'k'); sessionStorage.removeItem(KP + 'k'); } catch (e) {}   // كلمة السر القديمة مبقتش بتتحفظ
-  if (!S) { autoCred(); return; }
+  if (!S) { coLoad(); autoCred(); return; }
   var cached = getMe();
-  if (cached) { ME = cached; enter(); meRefresh(); return; }       // الريفريش ميخرجش: بنفتح على طول والسيرفر بيتأكد في الخلفية
+  if (cached) { ME = cached; enter(); return; }   // 12/16: admin_boot بيرجّع بياناتك ونسخة الاشتراك       // الريفريش ميخرجش: بنفتح على طول والسيرفر بيتأكد في الخلفية
   $('login').classList.add('hide'); mailView('جاري الدخول…', '');
   (function tryMe(n){
     api({ action: 'admin_me' }).then(function(r){
       if (!r || !r.ok) { $('mail').classList.add('hide'); if (S) { $('login').classList.remove('hide'); } return; }
-      ME = { name: r.name, u: r.u || '', legacy: !!r.legacy, email: r.email || '' }; saveMe(); enter();
+      ME = { name: r.name, u: r.u || '', email: r.email || '' }; saveMe(); enter();
     }).catch(function(){
       if (n < 3) { setTimeout(function(){ tryMe(n + 1); }, 2000); return; }
       $('mail').classList.add('hide'); $('login').classList.remove('hide'); msg('loginMsg', 'مفيش نت — اعمل ريفريش تاني');
@@ -3480,6 +3483,24 @@ function impRun(){
   }); }); }).observe(document.body, { childList: true, subtree: true });
   // بعد الإرسال الخانة ترجع مستخبية (والموبايل يعرض يحفظ كلمة السر عادي)
   document.addEventListener('submit', function(){ document.querySelectorAll('.pwx>.eye').forEach(function(b){ setEye(b.previousSibling, b, false); }); }, true);
+})();
+</script>
+<!-- 12/16: كل زرار بيهتز لما يتداس (قاعدة: مفيش زرار من غير مؤثر) -->
+<style>
+@keyframes ishShake { 0%, 100% { translate: 0 0; } 20% { translate: -3px 0; } 40% { translate: 3px 0; } 60% { translate: -2px 0; } 80% { translate: 2px 0; } }
+.ish-shake { animation: ishShake .35s ease; }
+@media (prefers-reduced-motion: reduce) { .ish-shake { animation: none; filter: brightness(.9); } }
+</style>
+<script>
+(function(){
+  var SEL = 'button, [role="button"], input[type="button"], input[type="submit"], input[type="reset"], .btn, .ni';
+  function shake(el){
+    if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true') return;
+    el.classList.remove('ish-shake'); void el.offsetWidth; el.classList.add('ish-shake');
+  }
+  document.addEventListener('pointerdown', function(e){ shake(e.target.closest && e.target.closest(SEL)); }, { capture: true, passive: true });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') shake(e.target.closest && e.target.closest(SEL)); }, true);
+  document.addEventListener('animationend', function(e){ if (e.animationName === 'ishShake') e.target.classList.remove('ish-shake'); }, true);
 })();
 </script>
 </body>
