@@ -540,6 +540,7 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
     <label>رقم موبايلك (اسمك بيتجاب من قايمة الموظفين بيه)<input id="jPhone" name="tel" autocomplete="tel" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx"></label>
     <label id="jNameL" class="hide">اسمك كامل (رقمك مش في قايمة الموظفين)<input id="jName" name="name" autocomplete="name"></label>
     <label>إيميل جوجل بتاعك (Gmail) — بيتفتحلك بيه السجل على Drive<input id="jEmail" type="email" name="email" autocomplete="email" autocapitalize="none" spellcheck="false" dir="ltr" placeholder="name@gmail.com"></label>
+    <div class="muted" style="color:#9a5b00">⚠️ لازم يكون إيميل عليه حساب جوجل: Gmail، أو إيميل شركة على Google Workspace، أو أي إيميل معمول بيه حساب جوجل. من غيره مش هتعرف تفتح السجل على Drive.</div>
     <label>اسم المستخدم (بالإنجليزي، من غير مسافات)<input id="jU" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" dir="ltr" placeholder="مثلاً: ahmed.ali"></label>
     <label>كلمة السر (8 على الأقل)<input type="password" id="jP" name="new-password" autocomplete="new-password" dir="ltr"></label>
     <label>اكتب كلمة السر تاني<input type="password" id="jP2" autocomplete="new-password" dir="ltr"></label>
@@ -765,6 +766,7 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
       <label>📧 إيميل جوجل بتاعك (بيتفتحلك بيه السجل على Drive)<input id="myEmail" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" dir="ltr" placeholder="name@gmail.com" onkeydown="if(event.key==='Enter')saveMyEmail()"></label>
       <button class="btn sec" onclick="saveMyEmail()">💾 حفظ</button>
     </div>
+    <div class="muted" style="color:#9a5b00">⚠️ لازم يكون إيميل عليه حساب جوجل: Gmail، أو إيميل شركة على Google Workspace، أو أي إيميل معمول بيه حساب جوجل. من غيره مش هتعرف تفتح السجل على Drive.</div>
     <div class="msg" id="emMsg"></div>
     <div style="margin-top:12px"><button class="btn sec" onclick="ownerLink(this)">📧 ابعت لينك إدارة المتحكمين لإيميل الشركة</button></div>
     <div class="msg" id="ownMsg"></div>
