@@ -496,6 +496,11 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
   #app .scrollbox.fitm thead th { position: sticky !important; top: 0; z-index: 2; }
   @media (max-width: 760px) { #app .scrollbox:not(.fitm) { overflow-x: auto !important; } }   /* الجداول العريضة على الموبايل بتتسحب جواها بدل ما توسّع الصفحة */
   @media print { #app .scrollbox.fitm { max-height: none !important; overflow: visible !important; } #app .scrollbox.fitm thead th { position: static !important; } }
+  /* 12/17: القايمة الجانبية ثابتة مكانها على الكمبيوتر ومابتتحركش مع العجلة حتى آخر الصفحة */
+  @media (min-width: 901px) {
+    #app.shell > #side { position: fixed; top: var(--hh); right: 0; width: var(--side); height: calc(100vh - var(--hh)); z-index: 20; }
+    #app.shell > #main { grid-column: 2; }
+  }
   /* 8: اسم شركة طويل من غير مسافات ما يوسّعش الصفحة على الموبايل */
   h1, h2, h3 { overflow-wrap: anywhere; }
   header > * { min-width: 0; }
