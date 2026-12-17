@@ -491,6 +491,11 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
     th { position: static; background: #eee !important; color: #000 !important; }
     .dcats details > summary .ar2 { display: none; }
   }
+  /* 12/17: صندوق الجدول بيملا لحد آخر الشاشة (كمبيوتر وموبايل) */
+  #app .scrollbox.fitm { max-height: var(--fh) !important; overflow: auto !important; }
+  #app .scrollbox.fitm thead th { position: sticky !important; top: 0; z-index: 2; }
+  @media (max-width: 760px) { #app .scrollbox:not(.fitm) { overflow-x: auto !important; } }   /* الجداول العريضة على الموبايل بتتسحب جواها بدل ما توسّع الصفحة */
+  @media print { #app .scrollbox.fitm { max-height: none !important; overflow: visible !important; } #app .scrollbox.fitm thead th { position: static !important; } }
   /* 8: اسم شركة طويل من غير مسافات ما يوسّعش الصفحة على الموبايل */
   h1, h2, h3 { overflow-wrap: anywhere; }
   header > * { min-width: 0; }
@@ -1445,17 +1450,38 @@ function fit12(){ fitBoxes(); }
 function fitBoxes(){
   var hd = document.querySelector('header'), hh = hd && hd.offsetHeight ? hd.offsetHeight : 58;
   try { document.documentElement.style.setProperty('--hh', hh + 'px'); } catch (e) {}   // 12/15: الشريط العلوي ثابت، والجداول تتحسب تحته
-  if (window.innerWidth <= 900) { document.querySelectorAll('#app .scrollbox').forEach(function(b){ b.style.maxHeight = ''; }); return; }   // 12/15: الموبايل بينزل سكرول عادي
-  var vh = window.innerHeight || document.documentElement.clientHeight;
-  var avail = vh - hh - 24;                                        // 12/15: الجدول كله (وشريطه العرضي) يبان تحت الشريط العلوي
-  document.querySelectorAll('#app .scrollbox').forEach(function(b){
-    if (!b.offsetParent) return;                                   // في تاب مقفول
-    var top = b.getBoundingClientRect().top + (window.pageYOffset || 0);
-    if (b.id === 'wbox') { b.style.maxHeight = Math.max(200, Math.round(vh - top - 20)) + 'px'; return; }   // 12/17: بيان الموظفين: الجدول بس اللي بيتحرك
-    var h = vh - top - 16;                                         // من مكانه لحد آخر الشاشة
-    if (h < avail * 0.6) h = avail;                                // تحت كلام كتير: يملا الشاشة لما تنزل له
-    b.style.maxHeight = Math.max(260, Math.round(Math.min(h, avail))) + 'px';
+  var vh = window.innerHeight || document.documentElement.clientHeight, mob = window.innerWidth <= 900;
+  var avail = vh - hh - 24;
+  /* 12/17: أي جدول طويل في أي صفحة أو تقرير بقى صندوق بسكرول: راس الجدول واللي فوقه ثابتين والصفوف بس اللي بتتحرك */
+  document.querySelectorAll('#app .tw:not(.scrollbox)').forEach(function(w){
+    if (w.closest('.mdl, .cm, #cosOv')) return;
+    var t = w.querySelector('table'); if (t && t.tHead) w.classList.add('scrollbox');
   });
+  var bs = [];
+  document.querySelectorAll('#app .scrollbox').forEach(function(b){
+    b.classList.remove('fitm'); b.style.removeProperty('--fh'); b.style.maxHeight = '';
+    if (b.offsetParent) bs.push(b);                                // اللي في تاب مقفول بيتساب
+  });
+  var last = null;
+  bs.forEach(function(b){
+    var r = b.getBoundingClientRect(), top = r.top + (window.pageYOffset || 0);
+    var sec = b.closest('.tabp') || b.closest('.card') || b.parentElement;
+    var tail = sec ? Math.max(0, sec.getBoundingClientRect().bottom - r.bottom) : 0;   // اللي تحت الجدول في نفس الصفحة
+    var h = vh - top - tail - 16, fh = 0;
+    if (h >= Math.max(220, vh * (mob ? 0.42 : 0.3))) { fh = h; last = b; }           // الجدول بيملا لحد آخر الشاشة واللي فوقه مايتحركش
+    else {                                                         // اللي فوقه كتير: الصفحة تنزل لحد ما كارت الجدول يلزق تحت الشريط، وبعدها الصفوف بس اللي بتتحرك
+      var cd = b.closest('.card') || sec, cr = cd.getBoundingClientRect();
+      var pre = r.top - cr.top, ctail = Math.max(0, cr.bottom - r.bottom);
+      fh = Math.max(220, vh - hh - pre - Math.min(ctail, 80) - 20);
+      if (mob && fh < vh * 0.5) fh = 0;                            // موبايل واللي فوق الجدول في الكارت كتير: يفضل سكرول الصفحة العادي
+    }
+    if (fh && b.scrollHeight > fh + 40) { b.classList.add('fitm'); b.style.setProperty('--fh', Math.round(fh) + 'px'); }
+    else if (b === last) last = null;
+  });
+  if (last) {                                                      // لو الصفحة لسه بتنزل شوية، نصغّر آخر جدول بالفرق
+    var over = document.documentElement.scrollHeight - vh, cur = parseFloat(last.style.getPropertyValue('--fh')) || 0;
+    if (over > 0 && over < 240 && cur - over >= 200) last.style.setProperty('--fh', Math.round(cur - over - 2) + 'px');
+  }
 }
 var FIT_T = null;
 function fitSoon(){ clearTimeout(FIT_T); FIT_T = setTimeout(fitBoxes, 60); }
@@ -1869,7 +1895,7 @@ function setAppr(i, el){
   var w = workers[i];
   api({ action: 'admin_approver', code: w.code, on: el.checked }).then(function(r){
     if (!r.ok) { el.checked = !el.checked; msg('listMsg', r.error); return; }
-    w.approver = el.checked; renderSites(); loadReqs();
+    w.approver = el.checked; renderSites(); fillAdmAppr(); loadReqs();   // 12/17: قايمة مصرح الإدارة بتتحدث على طول
     alertOk(w.name + (el.checked ? ' بقى مسؤول تصاريح ✔ (يفتح التطبيق تاني علشان يظهرله الزرار)' : ' مبقاش مسؤول تصاريح'));
   }).catch(function(){ el.checked = !el.checked; msg('listMsg', 'مفيش نت — جرّب تاني'); });
 }
@@ -2044,7 +2070,8 @@ function setNoloc(i, el){
   }).catch(function(){ el.checked = !el.checked; msg('listMsg', 'مفيش نت — جرّب تاني'); });
 }
 function fillAdmAppr(){
-  var el = $('admAppr'); if (!el || document.activeElement === el) return;
+  var el = $('admAppr'); if (!el) return;
+  if (document.activeElement === el) { el.onblur = function(){ el.onblur = null; fillAdmAppr(); }; return; }   // 12/17: لو القايمة مفتوحة وقت ما البيانات وصلت، تتملا أول ما تقفلها بدل ما تستنى التحديث الجاي
   var opts = workers.filter(function(w){ return w.active && w.approver; });
   var cur = ADM_SET === '-' ? '-' : ADM_APPR;
   el.innerHTML = '<option value="-"' + (cur === '-' || !cur ? ' selected' : '') + '>المتحكم بس</option>' +
@@ -3527,11 +3554,18 @@ function impRun(){
   var b = document.createElement('button'); b.id = 'toTop'; b.type = 'button'; b.title = 'لفوق'; b.textContent = '⬆'; b.className = 'hide noprint';
   b.onclick = function(){ window.scrollTo({ top: 0, behavior: 'smooth' }); document.querySelectorAll('#app .scrollbox').forEach(function(x){ x.scrollTop = 0; }); };
   document.body.appendChild(b);
-  var upd = function(){ b.classList.toggle('hide', (window.pageYOffset || 0) < 300); };
-  window.addEventListener('scroll', upd, { passive: true }); upd();
+  var upd = function(){ var y = window.pageYOffset || 0; document.querySelectorAll('#app .scrollbox.fitm').forEach(function(x){ if (x.offsetParent && x.scrollTop > y) y = x.scrollTop; }); b.classList.toggle('hide', y < 300); };
+  window.addEventListener('scroll', upd, { passive: true }); document.addEventListener('scroll', upd, { passive: true, capture: true }); upd();
   var snap = function(t){ var a = []; for (var e = t; e && e.nodeType === 1; e = e.parentElement) a.push([e, e.scrollTop, e.scrollLeft]); return a; };
   document.addEventListener('wheel', function(ev){
     if (ev.ctrlKey || ev.defaultPrevented) return;
+    var fb = ev.target && ev.target.closest && ev.target.closest('#app .scrollbox.fitm');   // 12/17: لتحت فوق جدول: الصفحة الأول لحد ما كارته يلزق فوق، بعدها الصفوف
+    if (fb && ev.deltaY > 0 && window.innerWidth > 900 && !document.querySelector('.mdl:not(.hide)')) {
+      var hd = document.querySelector('header'), hh = hd ? hd.getBoundingClientRect().bottom : 0;
+      var cd = fb.closest('.card') || fb, gap = cd.getBoundingClientRect().top - hh - 8;
+      var room = document.documentElement.scrollHeight - window.innerHeight - (window.pageYOffset || 0);
+      if (gap > 2 && room > 2) { ev.preventDefault(); window.scrollBy({ top: Math.min(gap, room, ev.deltaMode === 1 ? ev.deltaY * 40 : ev.deltaY), left: 0, behavior: 'instant' }); return; }
+    }
     var y0 = window.pageYOffset || 0, s0 = snap(ev.target), dy = ev.deltaY, dx = ev.deltaX;
     if (ev.deltaMode === 1) { dy *= 40; dx *= 40; } else if (ev.deltaMode === 2) { dy *= window.innerHeight; dx *= window.innerWidth; }
     setTimeout(function(){
@@ -3540,7 +3574,7 @@ function impRun(){
       if (document.querySelector('.mdl:not(.hide)')) return;
       if (dy) window.scrollBy({ top: dy, left: 0, behavior: 'instant' });
     }, 120);
-  }, { passive: true });
+  }, { passive: false });
 })();
 </script>
 <script>
