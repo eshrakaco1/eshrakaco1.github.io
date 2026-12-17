@@ -26,7 +26,7 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
   html, body { margin: 0; }
   body { font-family: Tahoma, "Segoe UI", Arial, sans-serif; background: var(--bg); color: var(--ink);
          min-height: 100vh; display: flex; flex-direction: column; }
-  header { background: var(--brand); color: #fff; padding: 16px 16px 14px; text-align: center; }
+  header { background: var(--brand); color: #fff; padding: 16px 16px 14px; text-align: center; position: relative; }
   header .co { font-size: 13px; opacity: .8; }
   header .nm { font-size: 24px; font-weight: bold; margin-top: 4px; min-height: 30px; }
   header .cd { font-size: 15px; margin-top: 4px; opacity: .92; min-height: 18px; }
@@ -183,6 +183,7 @@ html,body{overscroll-behavior-y:contain}
 </head>
 <body>
 <header>
+  <button id="cosBtn2" class="hide" onclick="cosOpen('e')" title="شركاتي" style="position:absolute;top:10px;left:10px;border:0;border-radius:10px;background:rgba(255,255,255,.18);color:#fff;font-size:18px;padding:6px 9px;cursor:pointer">🏢</button>
   <div class="co" id="co"></div>
   <div class="nm" id="nm"></div>
   <div class="cd" id="cd"></div>
@@ -340,7 +341,7 @@ html,body{overscroll-behavior-y:contain}
   <div id="month" class="hide">
     <div class="mtog"><button id="mCur" class="on" onclick="mPick(false)">الشهر ده</button><button id="mPrev" onclick="mPick(true)">الشهر اللي فات</button></div>
     <div class="mhead"><b id="mTitle">سجل حضورك لهذا الشهر</b><span id="mAt"></span></div>
-    <div class="mstats"><div><span>أيام الحضور</span><b id="msD">–</b></div><div><span>مرات التأخير</span><b id="msL">–</b></div><div><span>ساعات الإضافي</span><b id="msO">–</b></div></div>
+    <div class="mstats"><div><span>أيام الحضور</span><b id="msD">–</b></div><div><span>مرات التأخير</span><b id="msL">–</b></div><div><span>ساعات الإضافي</span><b id="msO">–</b></div><div id="msLvBox" style="grid-column:1/-1;display:none"><span>رصيد إجازاتك</span><b id="msLv" style="font-size:16px">–</b></div></div>
     <div class="mleg"><span><i style="background:#fdecec"></i>📍 مكان مش متسجل</span><span><i style="background:#fff3b0"></i>⏳ تصريح مستني أو مرفوض</span><span><i style="background:#000"></i>🎉 إجازة رسمية</span><span><i style="background:#dbeafe"></i>🌴 راحة أو إجازة أسبوعية</span></div>
     <div class="mzb"><button onclick="mZoom(-0.15)" aria-label="تصغير">−</button><button onclick="mZoom(0.15)" aria-label="تكبير">+</button><span>أو كبّر وصغّر بصباعين</span></div>
     <div class="mlist" id="mList" style="margin-top:8px"><div class="card"><div class="spin"></div></div></div>
@@ -387,8 +388,8 @@ function openAppr(){ show('appr'); }
 function coSet(c, save){
   if (!c || !c.name) return;
   $('co').textContent = c.title || c.name; document.title = 'حضور ' + c.name;
-  var m = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (m) m.setAttribute('content', 'حضور ' + c.name);
-  if (save !== false) store(KP + 'co', JSON.stringify({ name: c.name, title: c.title || c.name }));
+  var m = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (m) m.setAttribute('content', 'حضور ' + (c.short || c.name));   // 12/17: الاسم المختصر
+  if (save !== false) store(KP + 'co', JSON.stringify({ name: c.name, title: c.title || c.name, short: c.short || '' }));
 }
 function store(k, v){ try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
 
@@ -633,6 +634,14 @@ function lvBalHtml(b){
   var one = function(n, x){ x = x || {}; return '<div>' + n + ': فاضل <b>' + (x.left || 0) + '</b> من ' + (x.quota || 0) + ' يوم' + (x.pend ? ' (' + x.pend + ' مستني)' : '') + '</div>'; };
   return '<div style="font-weight:600">رصيد إجازاتك سنة ' + escH(b.year || '') + '</div>' + one('اعتيادي', b.annual) + one('عارض', b.casual);
 }
+/* 12/17: رصيد الإجازة كمربع في سجل الشهر (لما نظام الإجازات شغال) */
+function msLvShow(){
+  var b = boot && boot.leave, box = $('msLvBox'); if (!box) return;
+  if (!b) { box.style.display = 'none'; return; }
+  var l = function(x){ return (x && x.left) || 0; };
+  $('msLv').textContent = 'اعتيادي ' + l(b.annual) + ' يوم · عارض ' + l(b.casual) + ' يوم';
+  box.style.display = '';
+}
 function rKindCh(){
   var k = $('rKind').value;
   $('rTitle').textContent = k ? 'طلب ' + (k === 'annual' ? 'إجازة اعتيادية' : 'إجازة عارضة') : 'طلب راحة';
@@ -656,7 +665,7 @@ function sendRest(){
   api(body).then(function(r){
     if (!r || !r.ok) { $('rErr').textContent = (r && r.error) || 'حصلت مشكلة'; $('rErr').classList.remove('hide'); beep(false); show('rest'); return; }
     var q = { id: r.req_id, type: 'REST', status: 'مستني', from: r.from, to_day: r.to, reason: r.reason, kind: r.kind || '', to_whom: r.to_whom || null };
-    if (r.bal) boot.leave = r.bal;
+    if (r.bal) { boot.leave = r.bal; msLvShow(); }
     result(true, 'اتبعت طلب ' + rName(q), restDays(q) + ' (' + r.days + ' يوم)<br>مستني ' + (isLvQ(q) ? 'الموافقة' : 'موافقة المتحكم'), '');
     $('resI').textContent = '🌴'; $('resI').className = 'huge pend'; $('resT').className = 'big pend';
     boot.mine = [q].concat(boot.mine || []); lastLine();
@@ -900,7 +909,7 @@ function fmtH(h){ h = Number(h) || 0; if (!h) return '0'; var hh = Math.floor(h)
 function mRender(r){
   $('mTitle').textContent = 'سجل حضورك لشهر ' + (r.month_name || '');
   $('mAt').textContent = r.at ? 'آخر تحديث ' + r.at : '';
-  $('msD').textContent = r.days || 0; $('msL').textContent = r.late || 0; $('msO').textContent = fmtH(r.ot);
+  $('msD').textContent = r.days || 0; $('msL').textContent = r.late || 0; $('msO').textContent = fmtH(r.ot); msLvShow();
   var rows = r.rows || [];
   if (!rows.length) { $('mList').innerHTML = '<div class="card last">' + (r.prev ? 'مفيش بصمات في الشهر ده' : 'لسه مفيش بصمات الشهر ده') + '</div>'; return; }
   $('mList').innerHTML = rows.map(function(x){
@@ -1057,6 +1066,7 @@ function toast(t, kind){
     if (!b || !b.ok) { if (!cached) show('bad'); else { $('badT').textContent = 'الكود بتاعك اتوقف'; show('bad'); } return; }
     boot = b; store(KP + 'name', b.name); if (b.code) store(KP + 'code', b.code);
     if (b.co) coSet(b.co);
+    cosMark('e', (b.co && b.co.name) || ISH.name);   // 12/17: شركاتي
     if (b.block_hours) BLOCK_HOURS = Number(b.block_hours) || 14;
     $('nm').textContent = b.name; lastLine();
     if (!$('pick').classList.contains('hide') || !cached) show('pick');
@@ -1084,6 +1094,59 @@ function toast(t, kind){
   document.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') shake(e.target.closest && e.target.closest(SEL)); }, true);
   document.addEventListener('animationend', function(e){ if (e.animationName === 'ishShake') e.target.classList.remove('ish-shake'); }, true);
 })();
+</script>
+<!-- 12/17: شركاتي — نفس الشخص يقدر يدخل أكتر من شركة من نفس الأيقونة (كل شركة دخولها محفوظ لوحده على الجهاز) -->
+<style>
+#cosOv{position:fixed;inset:0;z-index:100000;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+#cosOv .bx{background:#fff;color:#1f2937;border-radius:16px;max-width:420px;width:100%;max-height:85vh;overflow:auto;padding:18px 16px;box-shadow:0 12px 40px rgba(0,0,0,.3);font-family:inherit;direction:rtl}
+#cosOv h3{margin:0 0 10px;font-size:18px;color:#12365a}
+#cosOv .it{display:flex;gap:8px;align-items:center;border:1px solid #dfe5ec;border-radius:12px;padding:10px 12px;margin:8px 0}
+#cosOv .it.cur{background:#eef6ff;border-color:#3b82f6}
+#cosOv .it b{flex:1;font-size:16px}
+#cosOv button{font-family:inherit;font-size:15px;border:0;border-radius:10px;padding:9px 12px;cursor:pointer;background:#e8eef5;color:#12365a}
+#cosOv button.p{background:#12365a;color:#fff}
+#cosOv input{font-family:inherit;font-size:15px;width:100%;box-sizing:border-box;padding:10px;border:1px solid #c7ced8;border-radius:10px;direction:ltr;margin:6px 0}
+#cosOv .mu{color:#6b7280;font-size:13px;line-height:1.7}
+#cosOv .er{color:#b42318;font-size:13px;min-height:16px}
+</style>
+<script>
+var COS_K = 'ish__cos';
+function cosGet(){ try { var a = JSON.parse(localStorage.getItem(COS_K) || '[]'); return Array.isArray(a) ? a.filter(function(o){ return o && /^[a-z0-9-]{1,40}$/.test(o.s || ''); }) : []; } catch (e) { return []; } }
+function cosSet(a){ try { localStorage.setItem(COS_K, JSON.stringify(a.slice(0, 20))); } catch (e) {} }
+function cosSlug(){ var m = location.pathname.match(/\/c\/([a-z0-9-]{1,40})\//); return m ? m[1] : ''; }
+function cosMark(kind, name){   // kind: c = متحكم، e = موظف
+  var s = cosSlug(); if (!s) return;
+  var a = cosGet(), x = null; a.forEach(function(o){ if (o.s === s) x = o; });
+  if (!x) { x = { s: s }; a.unshift(x); }
+  if (name) x.n = String(name).slice(0, 60); x[kind] = 1; cosSet(a); cosBtns();
+}
+function cosUrl(s, kind){ return location.pathname.replace(/\/c\/[a-z0-9-]{1,40}\/.*$/, '/c/' + s + '/') + (kind === 'c' ? 'admin.html' : 'index.html'); }
+function cosBtns(){ var n = cosGet().length; ['cosBtn', 'cosBtn2'].forEach(function(id){ var b = document.getElementById(id); if (b) b.classList.toggle('hide', !cosSlug()); }); }
+function cosEsc(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function cosOpen(kind){
+  var cur = cosSlug(), a = cosGet(), ov = document.getElementById('cosOv'); if (ov) ov.remove();
+  ov = document.createElement('div'); ov.id = 'cosOv';
+  var rows = a.map(function(o, i){
+    var k = o[kind] ? kind : (o.c ? 'c' : 'e');
+    return '<div class="it' + (o.s === cur ? ' cur' : '') + '"><b>' + cosEsc(o.n || o.s) + (o.s === cur ? ' <span class="mu">(دي اللي مفتوحة)</span>' : '') + '</b>' +
+      (o.s === cur ? '' : '<button class="p" onclick="location.href=cosUrl(\'' + o.s + '\',\'' + k + '\')">افتح</button>') +
+      (o.s === cur ? '' : '<button title="شيلها من القايمة (الدخول المحفوظ مابيتمسحش)" onclick="cosDel(' + i + ',\'' + kind + '\')">✖</button>') + '</div>';
+  }).join('') || '<div class="mu">لسه مفيش غير الشركة دي.</div>';
+  ov.innerHTML = '<div class="bx"><h3>🏢 شركاتي</h3><div class="mu">كل شركة بتفتح بدخولها المحفوظ على الجهاز ده، من نفس الأيقونة.</div>' + rows +
+    '<div style="margin-top:14px"><div class="mu">➕ شركة تانية: الصق لينك صفحتها (لينك المتحكم أو لينك الموظف اللي جالك على واتساب)</div>' +
+    '<input id="cosIn" placeholder="https://…/c/…/"><div class="er" id="cosEr"></div>' +
+    '<div style="display:flex;gap:8px;justify-content:space-between"><button class="p" onclick="cosAdd()">افتح الشركة دي</button><button onclick="document.getElementById(\'cosOv\').remove()">قفل</button></div></div></div>';
+  ov.addEventListener('click', function(e){ if (e.target === ov) ov.remove(); });
+  document.body.appendChild(ov);
+}
+function cosDel(i, kind){ var a = cosGet(); a.splice(i, 1); cosSet(a); cosOpen(kind); }
+function cosAdd(){
+  var v = String(document.getElementById('cosIn').value || '').trim(), u = null;
+  try { u = new URL(v, location.href); } catch (e) {}
+  if (!u || u.origin !== location.origin || !/\/c\/[a-z0-9-]{1,40}\//.test(u.pathname)) { document.getElementById('cosEr').textContent = 'اللينك ده مش لينك شركة على إشراقة'; return; }
+  location.href = u.pathname + u.search;
+}
+document.addEventListener('DOMContentLoaded', cosBtns);
 </script>
 </body>
 </html>
