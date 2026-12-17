@@ -41,6 +41,15 @@
   #login button { width: 100%; margin-top: 14px; padding: 11px; font-size: 16px; }
   .hide { display: none !important; }
   @media (max-width: 700px) { .grid { grid-template-columns: 1fr 1fr; } #search { width: 140px; } }
+  /* 12/17: شاشات التنبيه */
+  .alov { position: fixed; inset: 0; z-index: 99999; background: rgba(15,23,42,.65); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .albx { position: relative; background: #fff; border-radius: 18px; width: min(560px, 100%); max-height: 88vh; overflow: auto; padding: 22px 18px 18px; text-align: center; box-shadow: 0 16px 50px rgba(0,0,0,.35); animation: alin .25s ease; }
+  .albx h2 { margin: 4px 0 12px; font-size: 24px; color: #12365a; }
+  .alic { font-size: 54px; line-height: 1; }
+  .alrow { text-align: right; border: 1px solid #e3e8ef; border-radius: 12px; padding: 10px 12px; margin: 8px 0; line-height: 1.7; font-size: 16px; }
+  .alred { color: #d64545; font-weight: bold; }
+  .alx { position: absolute; top: 10px; left: 10px; border: 0; background: #eef2f7; border-radius: 10px; font-size: 18px; padding: 6px 11px; cursor: pointer; }
+  @keyframes alin { from { transform: scale(.9); opacity: 0; } to { transform: none; opacity: 1; } }
 </style>
 </head>
 <body>
@@ -217,7 +226,71 @@ function savePw() {
   if ($('pwN').value !== $('pwN2').value) return say('كلمة السر الجديدة مش زي بعض', true);
   call({ action: 'passwd', old: $('pwO').value, nw: $('pwN').value }, function () { $('set').innerHTML = ''; say('كلمة السر اتغيرت ✅'); });
 }
-function load() { call({ action: 'list' }, function (r) { ROWS = r.rows; CFG = r.cfg; drawCfg(); draw(); }); }
+function load() { call({ action: 'list' }, function (r) { ROWS = r.rows; CFG = r.cfg; drawCfg(); draw(); alerts(r.rows, r.cfg); }); }
+/* 12/17: تنبيهات اللوحة — (1) طلب تجربة جديد: شاشة كبيرة + صوت (والإيميل بيوصل من السيرفر)
+   (2) مرة كل يوم: شاشة واحدة بكل العملاء اللي فاضلهم أسبوع أو أقل أو اشتراكهم خلص، لحد ما يتجدد أو يتلغي */
+var AL_SEEN = 'pnl_seen_new', AL_DAY = 'pnl_sub_day', ACX = null;
+document.addEventListener('click', function () { try { if (!ACX) ACX = new (window.AudioContext || window.webkitAudioContext)(); if (ACX.state === 'suspended') ACX.resume(); } catch (e) {} }, true);
+function beep() {
+  try {
+    if (!ACX) ACX = new (window.AudioContext || window.webkitAudioContext)();
+    if (ACX.state === 'suspended') ACX.resume();
+    [0, 0.45, 0.9, 1.6, 2.05, 2.5].forEach(function (t, i) {
+      var o = ACX.createOscillator(), g = ACX.createGain(), t0 = ACX.currentTime + t;
+      o.type = 'sine'; o.frequency.value = i % 3 === 2 ? 1175 : 880; o.connect(g); g.connect(ACX.destination);
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.35, t0 + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.35);
+      o.start(t0); o.stop(t0 + 0.4);
+    });
+  } catch (e) {}
+}
+function daysTo(a, b) { var x = Date.parse(a + 'T00:00:00Z'), y = Date.parse(b + 'T00:00:00Z'); return isFinite(x) && isFinite(y) ? Math.round((y - x) / 864e5) : null; }
+function alOv(id, html) {
+  var o = document.getElementById(id); if (o) o.remove();
+  o = document.createElement('div'); o.id = id; o.className = 'alov';
+  o.innerHTML = '<div class="albx"><button class="alx" title="قفل" onclick="this.closest(\'.alov\').remove()">✖</button>' + html + '</div>';
+  document.body.appendChild(o);
+}
+function alerts(rows, cfg) {
+  rows = rows || []; cfg = cfg || {};
+  var seen = null; try { seen = JSON.parse(localStorage.getItem(AL_SEEN) || 'null'); } catch (e) {}
+  var neu = rows.filter(function (v) { return v.status === 'طلب جديد'; });
+  if (!Array.isArray(seen)) seen = neu.map(function (v) { return v.id; });   // أول مرة: اللي موجود قبل كده مايتنبهش عليه
+  else {
+    var fresh = neu.filter(function (v) { return seen.indexOf(v.id) < 0; });
+    if (fresh.length) {
+      alOv('alNew', '<div class="alic">🔔</div><h2>' + (fresh.length > 1 ? fresh.length + ' طلبات تجربة جديدة' : 'طلب تجربة جديد') + '</h2>' +
+        fresh.map(function (v) { return '<div class="alrow"><b>' + esc(v.company) + '</b><br>' + esc(v.name) + ' — ' + esc(v.phone) + '</div>'; }).join('') +
+        '<button class="a p" style="margin-top:12px;font-size:18px" onclick="this.closest(\'.alov\').remove();load();TAB=\'طلب جديد\';">اعرضها</button>');
+      beep();
+      fresh.forEach(function (v) { seen.push(v.id); });
+    }
+  }
+  try { localStorage.setItem(AL_SEEN, JSON.stringify(seen.slice(-300))); } catch (e) {}
+  // الاشتراكات: مرة في اليوم
+  var t = cfg.today; if (!t) return;
+  var done = ''; try { done = localStorage.getItem(AL_DAY) || ''; } catch (e) {}
+  if (done === t) return;
+  var due = rows.filter(function (v) {
+    if (v.open || v.status === 'ملغي' || v.status === 'طلب جديد') return false;
+    if (v.status === 'منتهي' || v.over) return true;
+    if (v.status !== 'تجربة' && v.status !== 'مفعّل') return false;
+    var d = daysTo(t, v.end); return d !== null && d <= 7;
+  }).map(function (v) { return { v: v, d: (v.status === 'منتهي' || v.over) ? -1 : daysTo(t, v.end) }; })
+    .sort(function (a, b) { return a.d - b.d; });
+  try { localStorage.setItem(AL_DAY, t); } catch (e) {}
+  if (!due.length) return;
+  alOv('alSub', '<div class="alic">⏰</div><h2>اشتراكات محتاجة تجديد</h2>' +
+    due.map(function (x) {
+      var v = x.v, w = x.d < 0 ? '<span class="alred">خلص' + (v.end ? ' (' + esc(v.end) + ')' : '') + '</span>' : x.d === 0 ? '<span class="alred">بيخلص النهارده</span>' : 'فاضل ' + x.d + ' يوم (لحد ' + esc(v.end) + ')';
+      return '<div class="alrow"><b>' + esc(v.company) + '</b> — ' + esc(v.status) + '<br>' + w + '<br><span class="muted">' + esc(v.name) + ' — ' + esc(v.phone) + '</span></div>';
+    }).join('') + '<div class="muted" style="margin-top:10px">التنبيه ده بيظهر مرة كل يوم لحد ما الاشتراك يتجدد أو الحساب يتلغي.</div>');
+}
+function poll() {
+  var s = sessionStorage.getItem(SK); if (!s || document.hidden) return;
+  post({ action: 'panel', s: s, req: { action: 'list' } }).then(function (r) { if (r && r.ok) alerts(r.rows, r.cfg); }).catch(function () {});
+}
+setInterval(poll, 60000);
+document.addEventListener('visibilitychange', function () { if (!document.hidden) poll(); });
 function drawCfg() {
   var miss = [];
   if (!CFG.public) miss.push('لينك نشر اللوحة'); if (!CFG.master) miss.push('رقم مشروع النسخة الأم');
