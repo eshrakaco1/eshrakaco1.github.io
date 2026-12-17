@@ -492,7 +492,7 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
     .dcats details > summary .ar2 { display: none; }
   }
   /* 12/17: صندوق الجدول بيملا لحد آخر الشاشة (كمبيوتر وموبايل) */
-  #app .scrollbox.fitm { max-height: var(--fh) !important; overflow: auto !important; }
+  #app .scrollbox.fitm { max-height: var(--fh) !important; overflow: auto !important; overscroll-behavior: contain; }
   #app .scrollbox.fitm thead th { position: sticky !important; top: 0; z-index: 2; }
   @media (max-width: 760px) { #app .scrollbox:not(.fitm) { overflow-x: auto !important; } }   /* الجداول العريضة على الموبايل بتتسحب جواها بدل ما توسّع الصفحة */
   @media print { #app .scrollbox.fitm { max-height: none !important; overflow: visible !important; } #app .scrollbox.fitm thead th { position: static !important; } }
@@ -500,6 +500,11 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
   @media (min-width: 901px) {
     #app.shell > #side { position: fixed; top: var(--hh); right: 0; width: var(--side); height: calc(100vh - var(--hh)); z-index: 20; }
     #app.shell > #main { grid-column: 2; }
+  /* 12/17: «بواسطة إشراقة» تحت القايمة الجانبية عشان الشاشة ماتنزلش ولا سنتي */
+  #app.shell { min-height: calc(100vh - var(--hh) - 2px); }
+  #app.shell ~ .ishby { position: fixed; bottom: 0; right: 0; width: var(--side); padding: 6px 0 !important; z-index: 21; }
+  #app.shell > #side { padding-bottom: 34px; }
+  #app.shell > #main { padding-bottom: 18px !important; }
   }
   /* 8: اسم شركة طويل من غير مسافات ما يوسّعش الصفحة على الموبايل */
   h1, h2, h3 { overflow-wrap: anywhere; }
@@ -1473,7 +1478,7 @@ function fitBoxes(){
     var sec = b.closest('.tabp') || b.closest('.card') || b.parentElement;
     var tail = sec ? Math.max(0, sec.getBoundingClientRect().bottom - r.bottom) : 0;   // اللي تحت الجدول في نفس الصفحة
     var h = vh - top - tail - 16, fh = 0;
-    if (h >= Math.max(220, vh * (mob ? 0.42 : 0.3))) { fh = h; last = b; }           // الجدول بيملا لحد آخر الشاشة واللي فوقه مايتحركش
+    if (h >= (mob ? Math.max(220, vh * 0.42) : 200)) { fh = h; last = b; }   /* 12/17: على الكمبيوتر الجدول بيملا باقي الشاشة لحد تحت */           // الجدول بيملا لحد آخر الشاشة واللي فوقه مايتحركش
     else {                                                         // اللي فوقه كتير: الصفحة تنزل لحد ما كارت الجدول يلزق تحت الشريط، وبعدها الصفوف بس اللي بتتحرك
       var cd = b.closest('.card') || sec, cr = cd.getBoundingClientRect();
       var pre = r.top - cr.top, ctail = Math.max(0, cr.bottom - r.bottom);
@@ -1485,7 +1490,7 @@ function fitBoxes(){
   });
   if (last) {                                                      // لو الصفحة لسه بتنزل شوية، نصغّر آخر جدول بالفرق
     var over = document.documentElement.scrollHeight - vh, cur = parseFloat(last.style.getPropertyValue('--fh')) || 0;
-    if (over > 0 && over < 240 && cur - over >= 200) last.style.setProperty('--fh', Math.round(cur - over - 2) + 'px');
+    if (over > 0 && cur - over >= (mob ? 200 : 120)) last.style.setProperty('--fh', Math.round(cur - over - 2) + 'px');
   }
 }
 var FIT_T = null;
@@ -3565,6 +3570,13 @@ function impRun(){
   document.addEventListener('wheel', function(ev){
     if (ev.ctrlKey || ev.defaultPrevented) return;
     var fb = ev.target && ev.target.closest && ev.target.closest('#app .scrollbox.fitm');   // 12/17: لتحت فوق جدول: الصفحة الأول لحد ما كارته يلزق فوق، بعدها الصفوف
+    /* 12/17: على الكمبيوتر الشاشة نفسها ثابتة: العجلة في أي حتة فاضية بتحرك صفوف الجدول، مش الصفحة */
+    if (!fb && window.innerWidth > 900 && ev.target.closest && ev.target.closest('#main') && !ev.target.closest('textarea, select, .scrollbox, [contenteditable]') && !document.querySelector('.mdl:not(.hide)')) {
+      var vis = Array.prototype.filter.call(document.querySelectorAll('#app .scrollbox.fitm'), function(x){ return x.offsetParent; });
+      var py = window.pageYOffset || 0, rm = document.documentElement.scrollHeight - window.innerHeight - py;
+      var d1 = ev.deltaMode === 1 ? ev.deltaY * 40 : ev.deltaY;
+      if (vis.length === 1 && ((d1 > 0 && rm <= 2) || (d1 < 0 && py <= 2))) { ev.preventDefault(); vis[0].scrollTop += d1; return; }
+    }
     if (fb && ev.deltaY > 0 && window.innerWidth > 900 && !document.querySelector('.mdl:not(.hide)')) {
       var hd = document.querySelector('header'), hh = hd ? hd.getBoundingClientRect().bottom : 0;
       var cd = fb.closest('.card') || fb, gap = cd.getBoundingClientRect().top - hh - 8;
@@ -3574,6 +3586,7 @@ function impRun(){
     var y0 = window.pageYOffset || 0, s0 = snap(ev.target), dy = ev.deltaY, dx = ev.deltaX;
     if (ev.deltaMode === 1) { dy *= 40; dx *= 40; } else if (ev.deltaMode === 2) { dy *= window.innerHeight; dx *= window.innerWidth; }
     setTimeout(function(){
+      if (fb) return;                                              // 12/17: آخر الجدول: الصفحة ماتتحركش
       if ((window.pageYOffset || 0) !== y0) return;
       for (var i = 0; i < s0.length; i++) if (s0[i][0].scrollTop !== s0[i][1] || s0[i][0].scrollLeft !== s0[i][2]) return;   // حاجة اتحركت = العجلة شغالة
       if (document.querySelector('.mdl:not(.hide)')) return;
