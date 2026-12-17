@@ -565,7 +565,7 @@ function fitList() {
   l.style.maxHeight = ''; l.style.overflowY = '';
   var vh = window.innerHeight || document.documentElement.clientHeight, top = l.getBoundingClientRect().top + (window.pageYOffset || 0);
   var h = vh - top - 30;
-  if (h >= Math.max(240, vh * (window.innerWidth <= 700 ? 0.45 : 0.3)) && l.scrollHeight > h + 40) { l.style.maxHeight = Math.round(h) + 'px'; l.style.overflowY = 'auto'; }
+  if (h >= (window.innerWidth <= 700 ? Math.max(240, vh * 0.45) : 200) && l.scrollHeight > h + 40) { l.style.maxHeight = Math.round(h) + 'px'; l.style.overflowY = 'auto'; l.style.overscrollBehavior = 'contain'; }
 }
 var FL_T = null; function fitSoon() { clearTimeout(FL_T); FL_T = setTimeout(fitList, 60); }
 window.addEventListener('resize', fitSoon);
