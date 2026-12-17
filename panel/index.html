@@ -13,6 +13,11 @@
   header { background: var(--brand); color: #fff; padding: 10px 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
   header b { font-size: 17px; }
   .tabs { display: flex; gap: 6px; flex-wrap: wrap; padding: 10px 14px 0; }
+  /* 12/17: الشريط اللي فوق والتابات ثابتين على الكمبيوتر، واللي تحتهم بس اللي بيتحرك */
+  @media (min-width: 701px) {
+    header { position: sticky; top: 0; z-index: 30; }
+    .tabs { position: sticky; top: var(--ph, 52px); z-index: 25; background: var(--bg); padding-bottom: 8px; }
+  }
   .tab { border: 0; border-radius: 10px 10px 0 0; padding: 8px 12px; background: #dde5ee; cursor: pointer; font-family: inherit; font-size: 14px; }
   .tab.on { background: #fff; font-weight: bold; color: var(--brand); }
   main { background: #fff; margin: 0 14px 14px; padding: 12px; border-radius: 0 10px 10px 10px; min-height: 300px; }
@@ -561,6 +566,7 @@ else showLogin(false);
 
 /* 12/17: القايمة الطويلة: الشريط والتبويبات واللي فوق القايمة ثابتين، والعملاء بس اللي بيتحركوا */
 function fitList() {
+  var hd = document.querySelector('header'); if (hd) document.documentElement.style.setProperty('--ph', hd.offsetHeight + 'px');
   var l = document.getElementById('list'); if (!l || !l.offsetParent) return;
   l.style.maxHeight = ''; l.style.overflowY = '';
   var vh = window.innerHeight || document.documentElement.clientHeight, top = l.getBoundingClientRect().top + (window.pageYOffset || 0);
