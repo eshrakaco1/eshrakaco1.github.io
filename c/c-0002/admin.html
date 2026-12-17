@@ -506,6 +506,17 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
   #app.shell > #side { padding-bottom: 34px; }
   #app.shell > #main { padding-bottom: 18px !important; }
   }
+  /* 12/17: السركي: العنوان واسم الموظف والدليل جنب خانات الاختيار، والجدول ياخد المساحة */
+  .sktop { flex-wrap: nowrap; align-items: flex-start; gap: 14px; }
+  .sktop > .skinfo { flex: 1 1 auto; min-width: 0; }
+  .sktop > .skinfo .skhead { margin: 4px 0 4px; }
+  .sktop > .skinfo .legend { margin: 0; }
+  .sktop > .row { flex: 0 0 auto; }
+  @media (max-width: 1200px) { .sktop { flex-wrap: wrap; } .sktop > .row { flex: 1 1 100%; } }
+  /* 12/17: عنوان الصفحة ثابت تحت الشريط اللي فوق في كل الصفحات، واللي تحته بس اللي بيتحرك */
+  @media (min-width: 901px) {
+    #app.shell > #main > .pghead { position: sticky; top: var(--hh); z-index: 15; background: var(--bg); padding-top: 8px; padding-bottom: 8px; }
+  }
   /* 12/17: كارت إضافة موظف + رفع الإكسيل جنب بعض */
   .addgrid { display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap; }
   .addgrid > .addmain { flex: 1 1 560px; min-width: 0; }
@@ -942,9 +953,12 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
   <!-- 12/15: سركي الموظف -->
   <section class="tabp" data-tab="sarki">
   <div class="card">
-    <div class="row noprint" style="justify-content:space-between;margin-bottom:6px">
-      <h2 style="margin:0">سركي الموظف</h2>
-      <div class="row">
+    <div class="row sktop" style="justify-content:space-between;margin-bottom:6px">
+      <div class="skinfo"><h2 class="noprint" style="margin:0">سركي الموظف</h2>
+        <div id="skHead" class="skhead"></div>
+        <div class="legend"><span><i style="background:#eef1f5"></i>الإجازة الأسبوعية</span><span><i style="background:#dbeafe"></i>يوم راحة</span><span><i style="background:#fdecec"></i>موقع مش متسجل</span><span><i style="background:#000"></i>إجازة رسمية</span><span><i style="background:#fff3b0"></i>تصريح مستني أو مرفوض</span><span><i style="background:#ede9fe"></i>تعديل يدوي (ونوعه)</span></div>
+      </div>
+      <div class="row noprint">
         <label>الموظف<select id="skW" onchange="loadSarki()"></select></label>
         <span class="navarr"><button class="btn sec" title="اللي قبله (PageUp)" onclick="empStep('skW',-1)">▲</button><button class="btn sec" title="اللي بعده (PageDown)" onclick="empStep('skW',1)">▼</button></span>
         <label>رقم الموظف<input id="skQ" style="min-width:0;width:120px" dir="ltr" placeholder="E-001" onkeydown="if(event.key==='Enter')skFind()" onchange="skFind()"></label>
@@ -953,8 +967,6 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
         <button class="btn sec" onclick="printSarki()">طباعة / PDF</button>
       </div>
     </div>
-    <div id="skHead" class="skhead"></div>
-    <div class="legend"><span><i style="background:#eef1f5"></i>الإجازة الأسبوعية</span><span><i style="background:#dbeafe"></i>يوم راحة</span><span><i style="background:#fdecec"></i>موقع مش متسجل</span><span><i style="background:#000"></i>إجازة رسمية</span><span><i style="background:#fff3b0"></i>تصريح مستني أو مرفوض</span><span><i style="background:#ede9fe"></i>تعديل يدوي (ونوعه)</span></div>
     <div class="msg" id="skMsg"></div>
     <div class="tw scrollbox"><table>
       <thead><tr><th>التاريخ</th><th>اليوم</th><th>الحضور</th><th>الانصراف</th><th>ساعة الراحة</th><th>الموقع</th><th>علاوة الموقع</th><th>الساعات</th><th>الإضافي</th><th>التعديل اليدوي</th></tr></thead>
@@ -1490,7 +1502,8 @@ function fitBoxes(){
     else {                                                         // اللي فوقه كتير: الصفحة تنزل لحد ما كارت الجدول يلزق تحت الشريط، وبعدها الصفوف بس اللي بتتحرك
       var cd = b.closest('.card') || sec, cr = cd.getBoundingClientRect();
       var pre = r.top - cr.top, ctail = Math.max(0, cr.bottom - r.bottom);
-      fh = Math.max(220, vh - hh - pre - Math.min(ctail, 80) - 20);
+      var ph = (!mob && document.querySelector('#main > .pghead')) ? document.querySelector('#main > .pghead').offsetHeight : 0;   // العنوان الثابت
+      fh = Math.max(220, vh - hh - ph - pre - Math.min(ctail, 80) - 20);
       if (mob && fh < vh * 0.5) fh = 0;                            // موبايل واللي فوق الجدول في الكارت كتير: يفضل سكرول الصفحة العادي
     }
     if (fh && b.scrollHeight > fh + 40) { b.classList.add('fitm'); b.style.setProperty('--fh', Math.round(fh) + 'px'); }
@@ -3586,7 +3599,7 @@ function impRun(){
       if (vis.length === 1 && ((d1 > 0 && rm <= 2) || (d1 < 0 && py <= 2))) { ev.preventDefault(); vis[0].scrollTop += d1; return; }
     }
     if (fb && ev.deltaY > 0 && window.innerWidth > 900 && !document.querySelector('.mdl:not(.hide)')) {
-      var hd = document.querySelector('header'), hh = hd ? hd.getBoundingClientRect().bottom : 0;
+      var hd = document.querySelector('#main > .pghead') || document.querySelector('header'), hh = hd ? hd.getBoundingClientRect().bottom : 0;
       var cd = fb.closest('.card') || fb, gap = cd.getBoundingClientRect().top - hh - 8;
       var room = document.documentElement.scrollHeight - window.innerHeight - (window.pageYOffset || 0);
       if (gap > 2 && room > 2) { ev.preventDefault(); window.scrollBy({ top: Math.min(gap, room, ev.deltaMode === 1 ? ev.deltaY * 40 : ev.deltaY), left: 0, behavior: 'instant' }); return; }
