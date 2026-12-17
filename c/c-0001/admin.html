@@ -506,6 +506,12 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
   #app.shell > #side { padding-bottom: 34px; }
   #app.shell > #main { padding-bottom: 18px !important; }
   }
+  /* 12/17: كارت إضافة موظف + رفع الإكسيل جنب بعض */
+  .addgrid { display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap; }
+  .addgrid > .addmain { flex: 1 1 560px; min-width: 0; }
+  .addgrid > .addimp { flex: 0 1 330px; min-width: 0; border-inline-start: 1px solid #e5e7eb; padding-inline-start: 18px; }
+  .addimp .impt { font-weight: 700; margin-bottom: 4px; }
+  @media (max-width: 960px) { .addgrid > .addimp { flex-basis: 100%; border-inline-start: 0; padding-inline-start: 0; border-top: 1px solid #e5e7eb; padding-top: 12px; } }
   /* 8: اسم شركة طويل من غير مسافات ما يوسّعش الصفحة على الموبايل */
   h1, h2, h3 { overflow-wrap: anywhere; }
   header > * { min-width: 0; }
@@ -631,17 +637,10 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
   </section>
 
   <section class="tabp" data-tab="workers">
-  <!-- 12/16: استيراد من إكسيل -->
-  <div class="card foldc" id="impCard">
-    <h2 onclick="if(innerWidth<=760)this.parentNode.classList.toggle('open')">📥 رفع ملف إكسيل للموظفين</h2>
-    <div class="muted">نفس أعمدة تاب «الموظفين» في شيت السجل (الكود، الاسم، نشط، الموبايل، مسؤول تصاريح، القسم، بصمة من غير موقع، الوردية، رصيد اعتيادي، رصيد عارض). الكود الجديد بيتضاف، والكود الموجود بيتحل محله (الخانة الفاضية في الملف بتسيب القديم). الملف مابيتحفظش في أي حتة.</div>
-    <div class="row" style="margin-top:8px"><label>الملف (xlsx أو csv)<input type="file" id="impF" accept=".xlsx,.xls,.csv" onchange="impRead()"></label></div>
-    <div id="impOut"></div>
-    <div class="msg" id="impMsg"></div>
-  </div>
   <!-- إضافة موظف -->
   <div class="card foldc" id="addCard">
     <h2 onclick="if(innerWidth<=760)this.parentNode.classList.toggle('open')">➕ إضافة موظف جديد</h2>
+    <div class="addgrid"><div class="addmain">
     <div class="row">
       <label>اسم الموظف (ثلاثي)<input id="name" placeholder="مثلاً: محمد أحمد علي"></label>
       <label>رقم الموبايل (واتساب) — اختياري<input id="phone" placeholder="01xxxxxxxxx" inputmode="tel" style="direction:ltr;text-align:right"></label>
@@ -658,6 +657,15 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
         <button class="btn sec" onclick="copyMsg(current)">📋 نسخ الرسالة</button>
       </div>
     </div>
+    </div>
+    <!-- 12/17: رفع الإكسيل جوه نفس الكارت (الناحية الشمال) عشان الجدول ياخد مساحة أكبر -->
+    <div class="addimp" id="impCard">
+      <div class="impt">📥 أو ارفع ملف إكسيل بالموظفين</div>
+      <div class="muted">نفس أعمدة تاب «الموظفين» في شيت السجل (الكود، الاسم، نشط، الموبايل، مسؤول تصاريح، القسم، بصمة من غير موقع، الوردية، رصيد اعتيادي، رصيد عارض). الكود الجديد بيتضاف، والكود الموجود بيتحل محله (الخانة الفاضية في الملف بتسيب القديم). الملف مابيتحفظش في أي حتة.</div>
+      <div class="row" style="margin-top:8px"><label>الملف (xlsx أو csv)<input type="file" id="impF" accept=".xlsx,.xls,.csv" onchange="impRead()"></label></div>
+      <div id="impOut"></div>
+      <div class="msg" id="impMsg"></div>
+    </div></div>
   </div>
 
   <!-- قائمة الموظفين -->
@@ -2428,7 +2436,7 @@ function toast(t, kind){
 }
 /* الشرح الطويل في الكروت ← «؟ إزاي بيشتغل» */
 function helpify(){
-  document.querySelectorAll('#app .card > .muted').forEach(function(m){
+  document.querySelectorAll('#app .card > .muted, #app .card .addmain > .muted, #app .card .addimp > .muted').forEach(function(m){
     if (m._h || m.id || m.textContent.length < 90) return; m._h = true;   // 3ب: اللي ليه id ده بيانات (زي قايمة المتأخرين) مش شرح
     var d = document.createElement('details'); d.className = 'help';
     var sm = document.createElement('summary'); sm.textContent = 'إزاي بيشتغل؟';
