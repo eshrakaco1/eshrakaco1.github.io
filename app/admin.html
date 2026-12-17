@@ -2436,7 +2436,7 @@ function toast(t, kind){
 }
 /* الشرح الطويل في الكروت ← «؟ إزاي بيشتغل» */
 function helpify(){
-  document.querySelectorAll('#app .card > .muted').forEach(function(m){
+  document.querySelectorAll('#app .card > .muted, #app .card .addmain > .muted, #app .card .addimp > .muted').forEach(function(m){
     if (m._h || m.id || m.textContent.length < 90) return; m._h = true;   // 3ب: اللي ليه id ده بيانات (زي قايمة المتأخرين) مش شرح
     var d = document.createElement('details'); d.className = 'help';
     var sm = document.createElement('summary'); sm.textContent = 'إزاي بيشتغل؟';
