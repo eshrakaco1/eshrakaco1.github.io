@@ -72,7 +72,7 @@
 
 <script>
 var ROWS = [], CFG = {}, TAB = 'all';
-var TABS = [['all', 'الكل'], ['طلب جديد', 'طلبات جديدة'], ['تجربة', 'تجربة'], ['مفعّل', 'مفعّل'], ['over', 'خلصت مدتهم'], ['ملغي', 'ملغي']];
+var TABS = [['all', 'الكل'], ['طلب جديد', 'طلبات جديدة'], ['تجربة', 'تجربة'], ['مفعّل', 'مفعّل'], ['over', 'خلصت مدتهم'], ['ملغي', 'ملغي'], ['log', '📜 سجل التحديثات']];
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function say(t, bad) { var m = document.getElementById('msg'); m.className = 'msg ' + (bad ? 'err' : 'ok'); m.textContent = t; if (!bad) setTimeout(function () { m.className = 'msg'; }, 6000); }
 var PANEL = 'https://script.google.com/macros/s/AKfycby9zjVdciHbzKEpDuQGtSZGJdIfQZzgK4PGBZ8eXN7vjmVf7TkU2nS1X42c1gq-l4qu/exec';   // لينك نشر اللوحة (آخره /exec)
@@ -138,9 +138,11 @@ function ghTest() {
   call({ action: 'ghtest' }, function (r) { say(r.tpl ? 'GitHub شغال ✅ المستودع ' + r.repo + ' والقالب app/ موجود.' : 'التوكن شغال على ' + r.repo + '، بس القالب app/ ناقص: ' + r.miss.join('، '), !r.tpl); });
 }
 function updAll(id) {
-  if (!confirm(id ? 'أحدّث سيرفر وصفحات ' + id + ' بآخر نسخة؟' : 'أحدّث كل العملاء (السيرفرات والصفحات) بآخر نسخة من النسخة الأم والقالب؟')) return;
+  if (!confirm(id ? 'أحدّث سيرفر وصفحات ' + id + ' بس بآخر نسخة؟' : 'أحدّث كل العملاء (السيرفرات والصفحات) بآخر نسخة من النسخة الأم والقالب؟')) return;
+  var note = '';
+  if (!id) { note = prompt('اكتب سطر عن اللي اتغيّر في التحديث ده (بيتسجل في «📜 سجل التحديثات») — ممكن تسيبه فاضي:', ''); if (note === null) return; }
   say('بحدّث' + (id ? ' ' + id : ' كل العملاء') + '… ممكن ياخد دقيقة، سيب الصفحة مفتوحة');
-  call({ action: 'updall', id: id || '' }, function (r) {
+  call({ action: 'updall', id: id || '', note: note }, function (r) {
     var bad = r.rows.filter(function (x) { return !x.ok; }), good = r.rows.length - bad.length;
     var t = 'تحديث ' + r.tag + ': ' + good + ' من ' + r.rows.length + ' سيرفر اتحدث' + (good ? ' ✅' : '') +
       (r.pages ? (r.pages.ok ? '، والصفحات اترفعت ✅' : '، ⚠️ الصفحات: ' + r.pages.error) : '');
@@ -324,9 +326,10 @@ function cls(v) { return v.over ? 'b-over' : v.status === 'طلب جديد' ? 'b
 function draw() {
   var cnt = {}; ROWS.forEach(function (v) { cnt[v.status] = (cnt[v.status] || 0) + 1; if (v.over) cnt.over = (cnt.over || 0) + 1; });
   document.getElementById('tabs').innerHTML = TABS.map(function (t) {
-    var n = t[0] === 'all' ? ROWS.length : (cnt[t[0]] || 0);
+    var n = t[0] === 'all' ? ROWS.length : t[0] === 'log' ? ((CFG && CFG.log) || []).length : (cnt[t[0]] || 0);
     return '<button class="tab' + (TAB === t[0] ? ' on' : '') + '" onclick="TAB=\'' + t[0] + '\';draw()">' + t[1] + ' (' + n + ')</button>';
   }).join('');
+  if (TAB === 'log') { document.getElementById('list').innerHTML = logHtml(); return; }
   var q = (document.getElementById('search').value || '').trim();
   var vs = ROWS.filter(function (v) {
     if (TAB === 'over' ? !v.over : (TAB !== 'all' && v.status !== TAB)) return false;
@@ -338,12 +341,12 @@ function card(v) {
   var L = v.links, id = esc(v.id);
   var st = v.open ? 'مفتوح ♾️' : v.over ? 'المدة خلصت (' + esc(v.end) + ')' : v.status;
   var h = '<div class="card" id="c_' + id + '"><h3>' + esc(v.company) + ' <span class="badge ' + cls(v) + '">' + esc(st) + '</span>' +
-    (v.soon ? '<span class="badge b-new">قربت تخلص</span>' : '') + (v.logo ? '<span class="badge">🖼️ لوجو خاص</span>' : '') + '<span class="muted">' + id + '</span></h3>' +
+    (v.soon ? '<span class="badge b-new">قربت تخلص</span>' : '') + (v.logo ? '<span class="badge">🖼️ لوجو خاص</span>' : '') + (behind(v) ? '<span class="badge b-end">⚠️ متأخر عن آخر تحديث</span>' : '') + '<span class="muted">' + id + '</span></h3>' +
     '<div class="grid"><div><span>الاسم: </span>' + esc(v.name) + '</div><div><span>الموبايل: </span>' + esc(v.phone) + '</div>' +
     '<div><span>الإيميل: </span>' + esc(v.email) + '</div><div><span>الطلب: </span>' + esc(v.asked) + '</div>' +
     '<div><span>من: </span>' + esc(v.start || '—') + '</div><div><span>لحد: </span>' + esc(v.open ? 'مفتوح' : (v.end || '—')) + '</div>' +
     '<div><span>الموظفين: </span>' + esc((v.used || '—') + ' من ' + (v.open ? 'غير محدود' : (v.limit || '—'))) + '</div><div><span>السعر: </span>' + esc(v.price || '—') + '</div>' +
-    '<div><span>آخر اتصال: </span>' + esc(v.seen || 'لسه') + '</div><div><span>نسخة الكود: </span>' + esc(v.ver || '—') + '</div><div><span>فولدر الصفحات: </span>' + esc(v.slug || '—') + '</div>' +
+    '<div><span>آخر اتصال: </span>' + esc(v.seen || 'لسه') + '</div><div><span>آخر تحديث وصله: </span>' + esc(lastUpd(v) || '—') + (behind(v) ? ' <b style="color:#d64545">(الأحدث ' + esc(CFG.build) + ')</b>' : (lastUpd(v) && CFG && CFG.build ? ' ✅' : '')) + '</div><div><span>فولدر الصفحات: </span>' + esc(v.slug || '—') + '</div>' +
     '<div style="grid-column:span 2"><span>لينك السيرفر: </span>' + (v.exec ? '✅ متسجل' : '<b style="color:#d64545">لسه</b>') + '</div></div>';
   if (v.note) h += '<div class="muted">ملاحظات: ' + esc(v.note) + '</div>';
   if (L.admin && v.exec && (v.status === 'تجربة' || v.status === 'مفعّل')) h += '<div class="row" style="align-items:center"><span>🔑 لينك صفحة المتحكم: </span>' +
@@ -357,7 +360,7 @@ function card(v) {
   h += '<button class="a p" onclick="showRenew(\'' + id + '\')">📅 تمديد / تجديد</button>' +
     '<button class="a" onclick="showEdit(\'' + id + '\')">✏️ تعديل البيانات</button>' +
     '<button class="a" onclick="showLogo(\'' + id + '\')">🖼️ لوجو العميل</button>';
-  if (L.folder) h += '<button class="a" onclick="updAll(\'' + id + '\')">🔄 حدّث العميل ده</button><button class="a" onclick="ghPush(\'' + id + '\')">🌐 رفع الصفحات على GitHub</button><button class="a" onclick="pages(\'' + id + '\')">📄 ملفات GitHub يدوي</button><button class="a" onclick="welcome(\'' + id + '\')">✉️ رسالة التسليم</button>' +
+  if (L.folder) h += '<button class="a" onclick="updAll(\'' + id + '\')">🔄 حدّث العميل ده بس</button><button class="a" onclick="ghPush(\'' + id + '\')">🌐 رفع الصفحات على GitHub</button><button class="a" onclick="pages(\'' + id + '\')">📄 ملفات GitHub يدوي</button><button class="a" onclick="welcome(\'' + id + '\')">✉️ رسالة التسليم</button>' +
     '<button class="a" onclick="boot(\'' + id + '\')">🎫 تذكرة تشغيل جديدة</button>';
   if (v.status !== 'ملغي' && v.status !== 'طلب جديد') h += '<button class="a r" onclick="cancelC(\'' + id + '\')">⛔ إلغاء الحساب</button>';
   if (v.status === 'ملغي') h += '<button class="a r" onclick="wipe(\'' + id + '\')">🗑️ مسح نهائي</button>';
@@ -367,10 +370,25 @@ function row(id) { return ROWS.filter(function (v) { return v.id === id; })[0]; 
 function box(id, html) { document.getElementById('x_' + id).innerHTML = html ? '<div class="box">' + html + '</div>' : ''; }
 function upd(r) { if (r && r.row) { ROWS = ROWS.map(function (v) { return v.id === r.row.id ? r.row : v; }); draw(); } }
 function provTxt(p) { if (!p) return ''; return (p.made.length ? ' اتعمل: ' + p.made.join('، ') + '.' : '') + (p.scriptMsg ? ' ⚠️ ' + p.scriptMsg : ''); }
+function nextStep(p) {
+  return p && p.exec ? ' ✅ السيرفر اتنشر ولينكه اتسجل لوحده. فاضل خطوة واحدة: افتح «⚙️ السيرفر» ← اختار setup ← Run ← Allow.'
+    : ' الخطوة الجاية: افتح «⚙️ السيرفر» وشغّل setup، وبعدين انشره.';
+}
+function lastUpd(v) { return v.upd || v.ver || ''; }
+function behind(v) { var l = lastUpd(v); return !!(CFG && CFG.build && l && v.exec && v.status !== 'ملغي' && l < CFG.build); }
+function logHtml() {
+  var L = (CFG && CFG.log) || [];
+  if (!L.length) return '<p class="muted">لسه مفيش تحديثات متسجلة.</p>';
+  var late = ROWS.filter(behind).map(function (v) { return esc(v.company); });
+  return '<div class="card"><h3>📜 سجل التحديثات</h3>' +
+    '<p class="muted">كل مرة تدوس «🔄 حدّث كل العملاء» بيتسجل هنا سطر. آخر تحديث: <b>' + esc(CFG.build || '—') + '</b>' +
+    (late.length ? ' — ⚠️ متأخرين: ' + late.join('، ') : ' — كل العملاء واخدينه ✅') + '</p>' +
+    L.map(function (e) { return '<div class="alrow" style="text-align:right"><b>#' + esc(e.n) + '</b> — <span dir="ltr">' + esc(e.tag) + '</span><br>' + esc(e.note) + '</div>'; }).join('') + '</div>';
+}
 function act(a, id) {
   if (a === 'trial' && !confirm('تفعيل تجربة ' + CFG.trialDays + ' أيام لحد ' + CFG.trialLimit + ' موظف؟ هيتعمل للعميل فولدر وشيت ونسخة سيرفر.')) return;
   say('جاري التنفيذ…');
-  call({ action: a, id: id }, function (r) { upd(r); say('تمام ✅' + provTxt(r.prov) + ghTxt(r.gh) + (a === 'trial' ? ' الخطوة الجاية: افتح «⚙️ السيرفر» وشغّل setup، وبعدين انشره.' : '')); });
+  call({ action: a, id: id }, function (r) { upd(r); say('تمام ✅' + provTxt(r.prov) + ghTxt(r.gh) + (a === 'trial' ? nextStep(r.prov) : '')); });
 }
 function showRenew(id) {
   var v = row(id), d = v.end && v.end >= CFG.today ? v.end : CFG.today;
@@ -383,7 +401,7 @@ function showRenew(id) {
 }
 function renew(id) {
   var e = document.getElementById('re_' + id).value, l = document.getElementById('rl_' + id).value, p = document.getElementById('rp_' + id).value, o = document.getElementById('ro_' + id).checked;
-  call({ action: 'renew', id: id, end: e, limit: l, price: p, open: o }, function (r) { box(id); upd(r); say((o ? 'اتفعّل مفتوح ✅' : 'اتجدد لحد ' + e + ' ✅') + provTxt(r.prov)); });
+  call({ action: 'renew', id: id, end: e, limit: l, price: p, open: o }, function (r) { box(id); upd(r); say((o ? 'اتفعّل مفتوح ✅' : 'اتجدد لحد ' + e + ' ✅') + provTxt(r.prov) + (r.prov && r.prov.made.length ? nextStep(r.prov) : '')); });
 }
 function showEdit(id) {
   var v = row(id), f = [['company', 'الشركة'], ['name', 'الاسم'], ['phone', 'الموبايل'], ['email', 'الإيميل (موافقات المتحكمين بتروح له)'],
@@ -540,6 +558,18 @@ else showLogin(false);
   document.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') shake(e.target.closest && e.target.closest(SEL)); }, true);
   document.addEventListener('animationend', function(e){ if (e.animationName === 'ishShake') e.target.classList.remove('ish-shake'); }, true);
 })();
+
+/* 12/17: القايمة الطويلة: الشريط والتبويبات واللي فوق القايمة ثابتين، والعملاء بس اللي بيتحركوا */
+function fitList() {
+  var l = document.getElementById('list'); if (!l || !l.offsetParent) return;
+  l.style.maxHeight = ''; l.style.overflowY = '';
+  var vh = window.innerHeight || document.documentElement.clientHeight, top = l.getBoundingClientRect().top + (window.pageYOffset || 0);
+  var h = vh - top - 30;
+  if (h >= Math.max(240, vh * (window.innerWidth <= 700 ? 0.45 : 0.3)) && l.scrollHeight > h + 40) { l.style.maxHeight = Math.round(h) + 'px'; l.style.overflowY = 'auto'; }
+}
+var FL_T = null; function fitSoon() { clearTimeout(FL_T); FL_T = setTimeout(fitList, 60); }
+window.addEventListener('resize', fitSoon);
+try { new MutationObserver(fitSoon).observe(document.querySelector('main'), { childList: true, subtree: true }); } catch (e) {}
 </script>
 </body>
 </html>
