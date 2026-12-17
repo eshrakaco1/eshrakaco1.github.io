@@ -2,7 +2,9 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<script>/* صفحة الموظف بقت index.html بس، علشان أيقونة المتحكم تتثبت لوحدها */ if (/\/$/.test(location.pathname)) location.replace(location.pathname + 'index.html' + location.search + location.hash);</script>
+<script>
+function cosPend(k, n){ (window.COS_PEND = window.COS_PEND || []).push([k, n]); }   // 12/17: شركاتي بتتعرّف تحت
+/* صفحة الموظف بقت index.html بس، علشان أيقونة المتحكم تتثبت لوحدها */ if (/\/$/.test(location.pathname)) location.replace(location.pathname + 'index.html' + location.search + location.hash);</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>الحضور والانصراف</title>
 <script src="config.js"></script>
@@ -1068,7 +1070,7 @@ function toast(t, kind){
     if (!b || !b.ok) { if (!cached) show('bad'); else { $('badT').textContent = 'الكود بتاعك اتوقف'; show('bad'); } return; }
     boot = b; store(KP + 'name', b.name); if (b.code) store(KP + 'code', b.code);
     if (b.co) coSet(b.co);
-    cosMark('e', (b.co && b.co.name) || ISH.name);   // 12/17: شركاتي
+    (window.cosMark || cosPend)('e', (b.co && b.co.name) || ISH.name);   // 12/17: شركاتي
     if (b.block_hours) BLOCK_HOURS = Number(b.block_hours) || 14;
     $('nm').textContent = b.name; lastLine();
     if (!$('pick').classList.contains('hide') || !cached) show('pick');
@@ -1149,6 +1151,7 @@ function cosAdd(){
   location.href = u.pathname + u.search;
 }
 document.addEventListener('DOMContentLoaded', cosBtns);
+(window.COS_PEND || []).forEach(function(p){ cosMark(p[0], p[1]); }); window.COS_PEND = [];
 </script>
 </body>
 </html>

@@ -6,7 +6,9 @@
 <meta name="robots" content="noindex">
 <title>المتحكم — الحضور والانصراف</title>
 <script src="config.js"></script>
-<script>/* إشراقة: إعدادات العميل من config.js (اللينك والاسم والألوان) — الصفحات نفسها واحدة لكل العملاء */
+<script>
+function cosPend(k, n){ (window.COS_PEND = window.COS_PEND || []).push([k, n]); }   // 12/17: شركاتي بتتعرّف تحت
+/* إشراقة: إعدادات العميل من config.js (اللينك والاسم والألوان) — الصفحات نفسها واحدة لكل العملاء */
 var ISH = self.ISH || { slug: 'x', exec: '', name: 'شركتك', title: 'شركتك', colors: {} };
 var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين باسم العميل (كل العملاء على نفس الدومين)
 (function(){ var c = ISH.colors || {}, r = document.documentElement.style;
@@ -1211,7 +1213,7 @@ function enter(){
   $('who').classList.remove('hide'); document.body.classList.add('in'); showMe(); instShow();
   initPunches(); TAB_LOADED.dash = true; bootLoad();   // 12/16: طلب واحد بدل 6 (وبيعرض آخر نسخة محفوظة على الجهاز على طول)
   initTabs();   // المرحلة 9
-  cosMark('c', CO && CO.name);   // 12/17: شركاتي
+  (window.cosMark || cosPend)('c', CO && CO.name);   // 12/17: شركاتي
   setTimeout(repWrite, 4000);   // المرحلة 2: التاب اليومي في الشيت (مرة كل ساعة بس)
 }
 function logout(){
@@ -1339,7 +1341,7 @@ var DEF_RAD = 300, BOOT_BUSY = null, BOOT_SEEN = false;
 function applyBoot(r){
   if (!r) return;
   if (r.rad) DEF_RAD = Number(r.rad) || DEF_RAD;
-  if (r.co && r.co.name) { CO = { name: r.co.name, title: r.co.title || r.co.name, short: r.co.short || '' }; try { localStorage.setItem(KP + 'co', JSON.stringify(CO)); } catch (e) {} coApply(); cosMark('c', CO.name); }
+  if (r.co && r.co.name) { CO = { name: r.co.name, title: r.co.title || r.co.name, short: r.co.short || '' }; try { localStorage.setItem(KP + 'co', JSON.stringify(CO)); } catch (e) {} coApply(); (window.cosMark || cosPend)('c', CO.name); }
   if (r.me && r.me.lic) licShow(r.me.lic);
   if (r.me && ME) { ME.owner = !!r.me.owner; ME.leave_on = !!r.me.leave_on; if (r.me.name) ME.name = r.me.name; if (r.me.email !== undefined) ME.email = r.me.email || ''; showMe(); }
   if (r.list && r.list.ok) load(r.list);
@@ -3644,6 +3646,7 @@ function cosAdd(){
   location.href = u.pathname + u.search;
 }
 document.addEventListener('DOMContentLoaded', cosBtns);
+(window.COS_PEND || []).forEach(function(p){ cosMark(p[0], p[1]); }); window.COS_PEND = [];
 </script>
 </body>
 </html>
