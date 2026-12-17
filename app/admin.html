@@ -1088,6 +1088,9 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
 var PRINT_TABS = null;   // 3ب: بيتملي تحت (طباعة التابات)
 
 var API = ISH.exec;   // إشراقة: لينك سيرفر العميل من config.js
+/* 12/17: الصفحة دي من غير ?demo=1 هي القالب العام لإشراقة ومش مربوطة بأي شركة، فبنقول كده بدل «مفيش نت» */
+var TPL_MSG = 'دي صفحة القالب العام لإشراقة، ومش مربوطة بأي شركة، فمفيش دخول منها. افتح لينك صفحة المتحكم بتاع شركتك.';
+if (/CLIENT_DEPLOYMENT_ID/.test(API) && !/[?&]demo=1/.test(location.search)) document.addEventListener('DOMContentLoaded', function(){ try { msg('loginMsg', TPL_MSG); } catch (e) {} });
 var S = null, ME = null, workers = [], current = null;
 
 /* الهوية: اسم الشركة من السيرفر (الافتراضي من config.js) — بيتحفظ علشان الصفحة تفتح بالاسم على طول */
@@ -1161,6 +1164,7 @@ function showAuth(id){
 }
 function login(){
   var u = $('lu').value.trim(), pw = $('pw').value;
+  if (/CLIENT_DEPLOYMENT_ID/.test(API)) { msg('loginMsg', TPL_MSG); return; }   // 12/17: القالب العام مش مربوط بأي شركة
   if (!pw) { msg('loginMsg', 'اكتب كلمة السر'); return; }
   $('loginBtn').disabled = true; msg('loginMsg', '');
   post({ action: 'admin_login', u: u, p: pw }).then(function(r){
