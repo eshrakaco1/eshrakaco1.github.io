@@ -406,7 +406,8 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
   td.ctr { text-align: center; color: var(--ok); font-weight: 700; }
   td.num { text-align: center; }
   tr.tot td { background: #f1f5f9 !important; border-top: 2px solid var(--line); }
-  .scrollbox { overscroll-behavior: auto; }   /* 12/15: العجلة تكمّل للصفحة لما الجدول يخلص */
+  .scrollbox { overscroll-behavior: auto; }
+  #app #wbox { overscroll-behavior: contain; }   /* 12/17: العجلة على جدول الموظفين مابتحركش الصفحة */   /* 12/15: العجلة تكمّل للصفحة لما الجدول يخلص */
   /* 12/15: شريط تمرير عريض بلون البرنامج + الشريط العلوي ثابت + مسافة تحت + زرار ⬆ */
   html { overflow-y: scroll; }
   header { position: -webkit-sticky; position: sticky; top: 0; }
@@ -488,6 +489,9 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
     th { position: static; background: #eee !important; color: #000 !important; }
     .dcats details > summary .ar2 { display: none; }
   }
+  /* 8: اسم شركة طويل من غير مسافات ما يوسّعش الصفحة على الموبايل */
+  h1, h2, h3 { overflow-wrap: anywhere; }
+  header > * { min-width: 0; }
 </style>
 </head>
 <body>
@@ -501,6 +505,7 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
     <span id="who" class="hide"></span>
     <button id="instBtn2" class="hide" onclick="installApp()">📲 أيقونة المتحكم</button>
     <button id="logBtn2" class="hide" onclick="openLog(true)">📊 شيت السجل</button>
+    <button id="cosBtn" class="hide" onclick="cosOpen('c')">🏢 شركاتي</button>
     <button id="chpwBtn" class="hide" onclick="openChpw()">🔑 تغيير كلمة السر</button>
     <button id="logout" class="hide" onclick="logout()">خروج</button>
   </div>
@@ -644,11 +649,12 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
       <h2 style="margin:0">👥 الموظفين المسجلين (<span id="count">0</span>)</h2>
       <div class="row">
         <input class="search" id="q" placeholder="🔍 بحث بالاسم أو الكود" oninput="render()">
+        <button class="btn sec" onclick="wExport(this)" title="بينزل كل الموظفين في ملف إكسيل بنفس أعمدة الاستيراد">⬇️ إكسيل</button>
       </div>
     </div>
     <div class="msg" id="listMsg"></div>
     <div class="tw scrollbox" id="wbox"><table>
-      <thead><tr><th class="srt" onclick="sortBy('workers','code')">الكود<span class="ar" data-t="workers" data-k="code">⇅</span></th><th class="srt" onclick="sortBy('workers','name')">الاسم<span class="ar" data-t="workers" data-k="name">⇅</span></th><th class="srt" onclick="sortBy('workers','phone')">الموبايل<span class="ar" data-t="workers" data-k="phone">⇅</span></th><th class="srt" onclick="sortBy('workers','last')">آخر تسجيل<span class="ar" data-t="workers" data-k="last">⇅</span></th><th class="srt" onclick="sortBy('workers','st')">الحالة<span class="ar" data-t="workers" data-k="st">⇅</span></th><th class="srt" onclick="sortBy('workers','appr')">مسؤول تصاريح<span class="ar" data-t="workers" data-k="appr">⇅</span></th><th class="srt" onclick="sortBy('workers','dept')">القسم<span class="ar" data-t="workers" data-k="dept">⇅</span></th><th class="srt" onclick="sortBy('workers','noloc')" title="البصمة بتتقبل من غير لوكيشن أو بره المواقع، ومن غير أي تصريح (تأخير أو انصراف أو إجازة)">من غير موقع ولا تصريح<span class="ar" data-t="workers" data-k="noloc">⇅</span></th><th>إجراءات</th></tr></thead>
+      <thead><tr><th class="srt" onclick="sortBy('workers','code')">الكود<span class="ar" data-t="workers" data-k="code">⇅</span></th><th class="srt" onclick="sortBy('workers','name')">الاسم<span class="ar" data-t="workers" data-k="name">⇅</span></th><th class="srt" onclick="sortBy('workers','phone')">الموبايل<span class="ar" data-t="workers" data-k="phone">⇅</span></th><th class="srt" onclick="sortBy('workers','last')">آخر تسجيل<span class="ar" data-t="workers" data-k="last">⇅</span></th><th class="srt" onclick="sortBy('workers','st')">الحالة<span class="ar" data-t="workers" data-k="st">⇅</span></th><th class="srt" onclick="sortBy('workers','appr')">مسؤول تصاريح<span class="ar" data-t="workers" data-k="appr">⇅</span></th><th class="srt" onclick="sortBy('workers','dept')">القسم<span class="ar" data-t="workers" data-k="dept">⇅</span></th><th class="srt" onclick="sortBy('workers','noloc')" title="البصمة بتتقبل من غير لوكيشن أو بره المواقع، ومن غير أي تصريح (تأخير أو انصراف أو إجازة)">من غير موقع ولا تصريح<span class="ar" data-t="workers" data-k="noloc">⇅</span></th><th id="thLv" class="hide" title="فاضي = رصيد الشركة">رصيد الإجازة<br>اعتيادي / عارض</th><th>إجراءات</th></tr></thead>
       <tbody id="tbody"><tr><td colspan="9" class="muted">جاري التحميل…</td></tr></tbody>
     </table></div>
   </div>
@@ -781,6 +787,16 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
 
   <!-- 12/15: الأرشفة والتحكم -->
   <section class="tabp" data-tab="archctl">
+  <!-- 12/17: دعوة متحكم على واتساب (زي زرار الدعوة في اللوحة: واتساب بيفتح وانت اللي بتبعت) -->
+  <div class="card">
+    <h2>📲 دعوة متحكم على واتساب</h2>
+    <div class="muted">اكتب رقم واتساب الشخص: واتساب هيفتح برسالة فيها لينك صفحة المتحكم وخطوات الدخول، وانت اللي بتدوس إرسال. بعد ما يطلب الانضمام هتوصلك الموافقة زي العادي.</div>
+    <div class="row" style="margin-top:10px;align-items:flex-end">
+      <label>رقم الواتساب<input type="tel" id="ivPh" inputmode="tel" placeholder="01xxxxxxxxx" style="direction:ltr"></label>
+      <button class="btn pri" onclick="ctlInvite()">📲 دعوة على واتساب</button>
+    </div>
+    <div class="msg" id="ivMsg"></div>
+  </div>
   <!-- المرحلة 8: شيت السجل + الأرشيف + مصرح الإدارة -->
   <div class="card">
     <h2>📊 شيت السجل</h2>
@@ -1038,11 +1054,11 @@ var API = ISH.exec;   // إشراقة: لينك سيرفر العميل من con
 var S = null, ME = null, workers = [], current = null;
 
 /* الهوية: اسم الشركة من السيرفر (الافتراضي من config.js) — بيتحفظ علشان الصفحة تفتح بالاسم على طول */
-var CO = (function(){ try { var c = JSON.parse(localStorage.getItem(KP + 'co') || 'null'); if (c && c.name) return c; } catch (e) {} return { name: ISH.name || 'شركتك', title: ISH.title || ISH.name || 'شركتك' }; })();
+var CO = (function(){ try { var c = JSON.parse(localStorage.getItem(KP + 'co') || 'null'); if (c && c.name) return c; } catch (e) {} return { name: ISH.name || 'شركتك', title: ISH.title || ISH.name || 'شركتك', short: ISH.short || '' }; })();
 function coApp(){ return 'حضور ' + CO.name; }
 function coApply(){
   document.title = 'المتحكم — ' + coApp();
-  var m = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (m) m.setAttribute('content', 'متحكم ' + CO.name);
+  var m = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (m) m.setAttribute('content', 'متحكم ' + (CO.short || CO.name));
   [].forEach.call(document.querySelectorAll('.coApp'), function(e){ e.textContent = coApp(); });
   [].forEach.call(document.querySelectorAll('.coTitle'), function(e){ e.textContent = CO.title || CO.name; });
   document.body.dataset.co = coApp();
@@ -1050,7 +1066,7 @@ function coApply(){
 function coLoad(){
   post({ action: 'co_info' }).then(function(r){
     if (!r || !r.ok || !r.name) return;
-    CO = { name: r.name, title: r.title || r.name }; try { localStorage.setItem(KP + 'co', JSON.stringify(CO)); } catch (e) {}
+    CO = { name: r.name, title: r.title || r.name, short: r.short || '' }; try { localStorage.setItem(KP + 'co', JSON.stringify(CO)); } catch (e) {}
     coApply();
   }).catch(function(){});
 }
@@ -1085,8 +1101,20 @@ function api(body){
   body.s = S;
   return post(body).then(function(r){
     if (r && r.auth === false) { if (r.revoked) showRevoked(); else { logout(); msg('loginMsg', r.error); } }
+    if (r && r.ok && /^admin_/.test(body.action || '') && !AS_READ.test(body.action)) afterSave();   // 12/17
     return r;
   });
+}
+/* 12/17: بعد أي حفظ أو قرار ← الصفحة المفتوحة تتحدث، وباقي الصفحات والتقارير تتحسب من جديد أول ما تتفتح (من غير ريفرش) */
+var AS_READ = /^admin_(archives|backups|boot|ctl_list|ctl_req|daily|dash|hols|leave_det|leave_sum|list|log_open|logview|me|punches|report|reqs|sarki|sites|unknown|cal\w*|login|join|forgot|owner_link|map_link|chpw|set_email|reset_req|restore_req|delbk_req|settings_req|logo|short|req_hide|req_hide_all|unk_hide)$/;
+var AS_SELF = { workers: 1, reqs: 1, punches: 1, places: 1, hols: 1, company: 1, archctl: 1 };   // دول بيحدّثوا نفسهم بعد الحفظ
+var AS_T = null;
+function afterSave(){
+  clearTimeout(AS_T);
+  AS_T = setTimeout(function(){
+    Object.keys(TAB_LOADED).forEach(function(k){ if (k !== CUR_TAB) delete TAB_LOADED[k]; });
+    if (CUR_TAB && !AS_SELF[CUR_TAB] && TAB_LOADERS[CUR_TAB]) { try { TAB_LOADERS[CUR_TAB](); } catch (e) {} }
+  }, 400);
 }
 
 /* ---- المرحلة 7: الحسابات ---- */
@@ -1183,6 +1211,7 @@ function enter(){
   $('who').classList.remove('hide'); document.body.classList.add('in'); showMe(); instShow();
   initPunches(); TAB_LOADED.dash = true; bootLoad();   // 12/16: طلب واحد بدل 6 (وبيعرض آخر نسخة محفوظة على الجهاز على طول)
   initTabs();   // المرحلة 9
+  cosMark('c', CO && CO.name);   // 12/17: شركاتي
   setTimeout(repWrite, 4000);   // المرحلة 2: التاب اليومي في الشيت (مرة كل ساعة بس)
 }
 function logout(){
@@ -1273,6 +1302,19 @@ function copyMsg(w){
   (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){ alertOk('اتنسخت الرسالة ✔'); })
     .catch(function(){ uiPrompt('📋 انسخ الرسالة', t, { area: true, ok: 'تمام' }); });
 }
+function ctlInvite(){
+  var d = String($('ivPh').value || '').replace(/[^\d+]/g, '').replace(/^\+/, '').replace(/^00/, '');
+  if (/^01\d{9}$/.test(d)) d = '2' + d; else if (/^1\d{9}$/.test(d)) d = '20' + d;
+  if (!/^\d{10,15}$/.test(d)) { msg('ivMsg', 'اكتب رقم واتساب صح (زي 01012345678)'); return; }
+  var link = location.origin + location.pathname;
+  var t = 'السلام عليكم 👋\n' +
+          'ده لينك صفحة المتحكم في نظام الحضور بتاع شركة ' + (CO.name || '') + ':\n' + link + '\n' +
+          '١- افتح اللينك ودوس «طلب انضمام كمتحكم جديد»\n' +
+          '٢- اكتب موبايلك وإيميل جوجل بتاعك واختار اسم مستخدم وكلمة سر\n' +
+          '٣- أول ما الطلب يتوافق عليه ادخل باسم المستخدم وكلمة السر ✅';
+  window.open('https://wa.me/' + d + '?text=' + encodeURIComponent(t), '_blank');
+  msg('ivMsg', 'واتساب اتفتح ✔ دوس إرسال من عندك', true);
+}
 function alertOk(t){ msg('listMsg', t, true); setTimeout(function(){ msg('listMsg', ''); }, 2500); }
 
 function addWorker(){
@@ -1297,7 +1339,7 @@ var DEF_RAD = 300, BOOT_BUSY = null, BOOT_SEEN = false;
 function applyBoot(r){
   if (!r) return;
   if (r.rad) DEF_RAD = Number(r.rad) || DEF_RAD;
-  if (r.co && r.co.name) { CO = { name: r.co.name, title: r.co.title || r.co.name }; try { localStorage.setItem(KP + 'co', JSON.stringify(CO)); } catch (e) {} coApply(); }
+  if (r.co && r.co.name) { CO = { name: r.co.name, title: r.co.title || r.co.name, short: r.co.short || '' }; try { localStorage.setItem(KP + 'co', JSON.stringify(CO)); } catch (e) {} coApply(); cosMark('c', CO.name); }
   if (r.me && r.me.lic) licShow(r.me.lic);
   if (r.me && ME) { ME.owner = !!r.me.owner; ME.leave_on = !!r.me.leave_on; if (r.me.name) ME.name = r.me.name; if (r.me.email !== undefined) ME.email = r.me.email || ''; showMe(); }
   if (r.list && r.list.ok) load(r.list);
@@ -1333,6 +1375,7 @@ function load(pre){
     if (r.shifts) SHIFTS = r.shifts;
     if (r.rules) { $('rulesA').textContent = r.rules.a; $('rulesB').textContent = r.rules.b; }
     ADM_APPR = r.admin_approver || ''; ADM_SET = r.admin_approver_set || '';
+    if (r.def_a !== undefined) LVDEF = { on: !!r.leave_on, a: r.def_a, c: r.def_c };   // 12/17
     workers = r.workers; render(); fillWorkers(); if (sites.length) renderSites(); fillAdmAppr();
     if (r.ctl_phone !== undefined && document.activeElement !== $('ctlPhone')) $('ctlPhone').value = r.ctl_phone ? '0' + String(r.ctl_phone).replace(/^20/, '') : '';
   }).catch(function(){ msg('listMsg', 'مفيش نت — دوس تحديث'); return false; });
@@ -1352,12 +1395,23 @@ function refresh(btn, fn){
   });
 }
 
+var LVDEF = { on: false, a: '', c: '' };
+function lvOnW(){ return !!(LVDEF.on || (ME && ME.leave_on)); }
+/* 12/17: رصيد الإجازة لكل موظف من بيان الموظفين */
+function wQuota(i){
+  var w = workers[i]; if (!w) return;
+  api({ action: 'admin_quota', code: w.code, annual: $('wqa_' + i).value, casual: $('wqc_' + i).value }).then(function(r){
+    if (!r.ok) { msg('listMsg', r.error); return; }
+    w.qa = String(r.annual); w.qc = String(r.casual); msg('listMsg', 'اتحفظ رصيد ' + w.name + ' ✔', true);
+  }).catch(function(){ msg('listMsg', 'مفيش نت — جرّب تاني'); });
+}
 function render(){
   applySort('workers');
+  var lvc = lvOnW(); $('thLv').classList.toggle('hide', !lvc);
   var q = $('q').value.trim();
   var list = workers.filter(function(w){ return !q || w.name.indexOf(q) >= 0 || w.code.toLowerCase().indexOf(q.toLowerCase()) >= 0; });
   $('count').textContent = workers.filter(function(w){ return w.active; }).length;
-  if (!list.length) { $('tbody').innerHTML = '<tr><td colspan="9" class="muted">مفيش موظفين</td></tr>'; fit12(); return; }
+  if (!list.length) { $('tbody').innerHTML = '<tr><td colspan="' + (lvc ? 10 : 9) + '" class="muted">مفيش موظفين</td></tr>'; fit12(); return; }
   $('tbody').innerHTML = list.map(function(w, i){
     var idx = workers.indexOf(w);
     var last = w.last ? '<span class="pill ' + (w.last.type === 'IN' ? 'in">حضور' : 'out">انصراف') + '</span> ' + esc(w.last.time) : '<span class="muted">لسه</span>';
@@ -1373,6 +1427,7 @@ function render(){
         (w.dept && DEPTS.indexOf(w.dept) < 0 ? '<option value="' + esc(w.dept) + '" selected>⚠️ ' + esc(w.dept) + ' (قديم — اختار الجديد)</option>' : '') +
         DEPTS.map(function(d){ return '<option' + (w.dept === d ? ' selected' : '') + '>' + esc(d) + '</option>'; }).join('') + '</select>' + shiftSel(w, idx) + '</td>' +
       '<td class="nw" style="text-align:center"><input type="checkbox" class="chk" title="البصمة بتتقبل من غير لوكيشن أو بره المواقع (المواعيد زي ما هي)"' + (w.noloc ? ' checked' : '') + ' onchange="setNoloc(' + idx + ', this)"></td>' +
+      (lvc ? '<td class="nw"><input class="qin" inputmode="numeric" id="wqa_' + idx + '" value="' + esc(w.qa || '') + '" placeholder="' + esc(LVDEF.a) + '"> / <input class="qin" inputmode="numeric" id="wqc_' + idx + '" value="' + esc(w.qc || '') + '" placeholder="' + esc(LVDEF.c) + '"> <button class="btn sec sm" onclick="wQuota(' + idx + ')">حفظ</button></td>' : '') +
       '<td class="nw"><div class="acts">' +
         (w.active ? '<a class="btn wa sm" target="_blank" rel="noopener" href="' + esc(waUrl(w)) + '">📲 ابعت</a>' +
                     '<button class="btn sec sm" onclick="copyMsg(workers[' + idx + '])">📋 نسخ</button>' : '') +
@@ -1394,6 +1449,7 @@ function fitBoxes(){
   document.querySelectorAll('#app .scrollbox').forEach(function(b){
     if (!b.offsetParent) return;                                   // في تاب مقفول
     var top = b.getBoundingClientRect().top + (window.pageYOffset || 0);
+    if (b.id === 'wbox') { b.style.maxHeight = Math.max(200, Math.round(vh - top - 20)) + 'px'; return; }   // 12/17: بيان الموظفين: الجدول بس اللي بيتحرك
     var h = vh - top - 16;                                         // من مكانه لحد آخر الشاشة
     if (h < avail * 0.6) h = avail;                                // تحت كلام كتير: يملا الشاشة لما تنزل له
     b.style.maxHeight = Math.max(260, Math.round(Math.min(h, avail))) + 'px';
@@ -2648,11 +2704,14 @@ function setRender(){
     '<label>لون خلفية الأيقونة<input type="color" id="stLogoBg" value="#ffffff" onchange="logoPick()"></label></div><div id="stLogoP" class="logoprev"></div>' +
     '<div class="row"><button class="btn pri" id="stLogoBtn" disabled onclick="logoSend()">⬆️ رفع اللوجو</button> <button class="btn sec" onclick="logoSend(true)">↩️ رجّع لوجو إشراقة</button></div>' +
     '<div class="muted" style="margin-top:6px">بيظهر في أيقونة التطبيق على الموبايل وفي صفحة الموظف وصفحة المتحكم والطباعة، بعد دقيقتين تقريبًا. الرفع ده مالوش علاقة بموافقة الإيميل.</div><div class="msg" id="logoMsg"></div></div>';
+  // 12/17: الاسم المختصر تحت الأيقونة
+  h += '<div class="setsec"><h3>🏷️ اسم الشركة المختصر (تحت الأيقونة)</h3><div class="row" style="align-items:flex-end"><label>الاسم المختصر (20 حرف بالكتير)<input class="nm" id="stShort" maxlength="20" value="' + esc(CO.short || '') + '" placeholder="مثلاً: النور" oninput="shortHint()"></label>' +
+    '<button class="btn pri" onclick="shortSend()">💾 حفظ الاسم المختصر</button></div><div class="muted" id="stShortH" style="margin-top:6px"></div><div class="msg" id="shortMsg"></div></div>';
   // 12/16: الإجازات الاعتيادية والعارضة
   h += '<div class="setsec"><h3>🏖️ الإجازات الاعتيادية والعارضة</h3><label class="opt"><input type="checkbox" id="stLv"' + (w.leave_on ? ' checked' : '') + '> شغّل نظام الإجازات (الموظف يطلب إجازة اعتيادية أو عارضة من تطبيقه)</label>' +
     '<div class="row" style="margin-top:8px"><label>رصيد الإجازة الاعتيادية في السنة (يوم)<input class="n2" inputmode="numeric" id="stLvA" value="' + esc(w.leave_annual == null ? 21 : w.leave_annual) + '"></label>' +
     '<label>رصيد الإجازة العارضة في السنة (يوم)<input class="n2" inputmode="numeric" id="stLvC" value="' + esc(w.leave_casual == null ? 6 : w.leave_casual) + '"></label></div>' +
-    '<div class="muted" style="margin-top:6px">ده رصيد كل موظف إلا لو اتحطله رصيد خاص من «موقف الإجازات الإجمالي». السنة بتبدأ أول يناير ومفيش ترحيل. الطلب بيتمنع لو الرصيد مايكفيش، والموافقة من نفس مصرح التصاريح (قسم الإدارة لمصرح الإدارة).</div></div>';
+    '<div class="muted" style="margin-top:6px">ده رصيد كل موظف إلا لو اتحطله رصيد خاص من «بيان الموظفين» أو «موقف الإجازات الإجمالي». السنة بتبدأ أول يناير ومفيش ترحيل. الطلب بيتمنع لو الرصيد مايكفيش، والموافقة من نفس مصرح التصاريح (قسم الإدارة لمصرح الإدارة).</div></div>';
   // الأمان: ربط الموبايل
   h += '<div class="setsec"><h3>🔒 الأمان</h3><label class="opt"><input type="checkbox" id="stDev"' + (w.strict_device ? ' checked' : '') + '> ارفض البصمة من موبايل غير الموبايل المربوط بالموظف</label>' +
     '<div class="muted" style="margin-top:6px">كل موظف بيتربط بأول موبايل يبصم منه. لو الاختيار ده شغال: أي بصمة أو طلب راحة من موبايل تاني بيترفض، والموظف لازم يكلّمك تفك ربط موبايله من «👥 الموظفين» (📵 فك الربط) وبعدين يبصم من الموبايل الجديد. لو مقفول (زي دلوقتي): البصمة من موبايل تاني بتتسجل وبيتكتب عليها «جهاز مختلف».</div></div>';
@@ -2695,7 +2754,7 @@ function setRender(){
     var L = r.limits[k];
     return '<label>' + esc(L[2]) + ' <span class="muted">(من ' + L[0] + ' لـ ' + L[1] + ')</span><input class="n2" inputmode="numeric" data-lim="' + k + '" value="' + esc(w[k]) + '"></label>';
   }).join('') + '</div></div>';
-  $('setBody').innerHTML = h;
+  $('setBody').innerHTML = h; shortHint();
 }
 /* بيقرا الصفحة كلها في SETW (قبل أي إضافة أو مسح أو إرسال) */
 function setCollect(){
@@ -2801,8 +2860,11 @@ if (QP.get('demo') === '1') {
         edits: n === 4 ? [{ kind: 'إضافة يدوي', type: 'انصراف', time: '05:00 م', by: 'تجربة', reason: 'نسي يبصم' }] : [] });
     });
     R.admin_sarki = { ok: true, name: 'موظف تجربة رقم 1', dept: 'المقاولات', shift: '', late_from: '08:30', at: '10:30 ص', days: SD,
-      sum: { work: 5, hrs: 42.5, ot: 1.5, rest: 0, offwork: 1, absent: 1, late: 1, late_min: 15, unreg: 1, manual: 1, alw_days: 3, brk: 1 },
+      sum: { work: 5, hrs: 42.5, ot: 1.5, rest: 0, offwork: 1, wk_work: 1, hol_work: 0, absent: 1, late: 1, late_min: 15, unreg: 1, manual: 1, alw_days: 3, brk: 1 },
       perms: [{ id: 1, time: '03/12 09:40 ص', type: 'حضور', kind: 'متأخر', reason: 'مشوار', status: 'موافق', by: 'محمود', decided: '03/12 10:00 ص', note: '' }] };
+    R.admin_list.def_a = 21; R.admin_list.def_c = 6; R.admin_list.leave_on = true; W[0].qa = '30';   // 12/17
+    R.admin_boot = { ok: true, me: { owner: true, leave_on: true, name: 'تجربة عرض الشكل' }, list: R.admin_list, dash: R.admin_dash,
+      sites: { ok: true, sites: [] }, reqs: { ok: true, rows: [] }, unknown: { ok: true, rows: [] } };   // 12/17: المعاينة بقت بطلب واحد زي الحقيقي
     return Promise.resolve(R[b.action] || { ok: true, rows: [], sites: [] });
   };
   try { sessionStorage.setItem(KP + 's', 'demo'); sessionStorage.removeItem(KP + 'me'); } catch (e) {}
@@ -2970,7 +3032,7 @@ function renderSarki(){
   var s = r.sum || {};
   var tile = function(n, label, cls){ return '<div class="kpi ' + (cls || '') + '"><b>' + n + '</b><span>' + label + '</span></div>'; };
   $('skSum').innerHTML = tile(s.work || 0, 'أيام العمل', 'g') + tile(fmtHM(s.hrs), 'ساعات العمل') + tile(fmtHM(s.ot), 'ساعات إضافي') +
-    tile(s.absent || 0, 'أيام غياب', 'r') + tile(s.rest || 0, 'أيام راحة') + (s.leave ? tile(s.leave, 'أيام إجازة') : '') + tile(s.offwork || 0, 'شغل في راحة أو إجازة', 'v') +
+    tile(s.absent || 0, 'أيام غياب', 'r') + tile(s.rest || 0, 'أيام راحة') + (s.leave ? tile(s.leave, 'أيام إجازة') : '') + tile(s.wk_work || 0, 'شغل يوم إجازة أسبوعية', 'v') + tile(s.hol_work || 0, 'شغل يوم إجازة رسمية', 'v') +
     tile(s.late || 0, 'مرات تأخير', 'o') + tile(s.alw_days || 0, 'أيام بعلاوة موقع');
   var n = [], att = (s.work || 0) + (s.absent || 0);
   if (att) n.push('نسبة الحضور ' + Math.round((s.work || 0) / att * 100) + '% (' + (s.work || 0) + ' من ' + att + ' يوم).');
@@ -2978,7 +3040,8 @@ function renderSarki(){
   if (s.absent) n.push('غاب ' + s.absent + ' يوم من غير بصمة.');
   if (s.late) n.push('اتأخر ' + s.late + ' مرة، إجمالي ' + (s.late_min || 0) + ' دقيقة' + (s.late >= 3 ? ' — محتاج متابعة.' : '.'));
   if (s.ot) n.push('اشتغل ' + fmtHM(s.ot) + ' ساعة إضافي.');
-  if (s.offwork) n.push('اشتغل ' + s.offwork + ' يوم في راحة أو إجازة.');
+  if (s.wk_work) n.push('اشتغل ' + s.wk_work + ' يوم في الإجازة الأسبوعية.');
+  if (s.hol_work) n.push('اشتغل ' + s.hol_work + ' يوم في إجازة رسمية.');
   if (s.unreg) n.push('بصم ' + s.unreg + ' مرة من مكان مش متسجل — راجع «الأماكن والمواقع».');
   if (s.manual) n.push('فيه ' + s.manual + ' تعديل يدوي من المتحكم في الشهر ده.');
   $('skNotes').innerHTML = n.length ? '<b>ملاحظات:</b> ' + n.map(esc).join(' ') : '';
@@ -3021,9 +3084,7 @@ function rpCols(){
 function renderReport(){
   var r = reportInfo; if (!r) return;
   $('rpM').textContent = r.month.slice(5, 7) + '/' + r.month.slice(0, 4);
-  var t = report.reduce(function(a, x){ a.d += x.days; a.o += x.ot; a.ab += x.absent; return a; }, { d: 0, o: 0, ab: 0 });
-  $('rpInfo').innerHTML = 'أيام الشغل اللي فاتت في الشهر: <b>' + r.workdays + '</b>' + (r.off_name ? ' (من غير ' + esc(r.off_name) + ' والإجازات الرسمية)' : '') + ' — ' +
-    'الإجمالي: ' + t.d + ' يوم حضور، ' + t.ab + ' يوم غياب، ' + fmtHM(t.o) + ' ساعة إضافي' +
+  $('rpInfo').innerHTML = 'أيام الشغل اللي فاتت في الشهر: <b>' + r.workdays + '</b>' + (r.off_name ? ' (من غير ' + esc(r.off_name) + ' والإجازات الرسمية)' : '') +   // 12/17: مفيش إجمالي — كل موظف لوحده
     (rpLevels().length ? '<br>العلاوة بتتحسب من موقع الانصراف (ولو مفيش انصراف من موقع الحضور).' : '') +
     (r.tab ? '<br>اتحدّث تاب «' + esc(r.tab) + '» في الشيت الساعة ' + esc(r.at) + '.' : '') +
     '<br><span class="muted">الغياب بيتحسب من أول بصمة للموظف. البصمات اللي اتأرشفت مش داخلة.</span>';
@@ -3036,10 +3097,7 @@ function renderReport(){
       var v = o.g(x); return i < 3 || o.k === 'shift' ? '<td class="nw">' + esc(v) + '</td>' :
         '<td class="num"' + (o.k === 'absent' && v ? ' style="color:#b42318;font-weight:bold"' : '') + '>' + (o.f === 'h' ? (v ? fmtHM(v) : '0') : v) + '</td>';
     }).join('') + '</tr>';
-  }).join('') + '<tr class="tot">' + cols.map(function(o, i){
-    if (i === 0) return '<td class="nw"><b>الإجمالي</b></td>'; if (i < 3 || o.k === 'shift') return '<td></td>';
-    var s = report.reduce(function(a, x){ return a + (Number(o.g(x)) || 0); }, 0); return '<td class="num"><b>' + (o.f === 'h' ? fmtHM(s) : Math.round(s * 100) / 100) + '</b></td>';
-  }).join('') + '</tr>';
+  }).join('');
 }
 function csvReport(){ if (!report.length) { msg('rpMsg', 'مفيش حاجة تتنزل'); return; } tableCsv('rep', 'التقرير الشهري ' + $('rpMonth').value); }
 function printReport(){ if (!reportInfo) { msg('rpMsg', 'استنى التقرير يتحسب الأول'); return; } printTab(); }
@@ -3286,6 +3344,21 @@ function logoSend(reset){
   if (reset) uiConfirm('ترجّع لوجو إشراقة بدل لوجو الشركة؟', 'رجّع').then(function(y){ if (y) go(); }); else go();
 }
 
+function shortHint(){
+  var v = String(($('stShort') || {}).value || '').trim();
+  if ($('stShortH')) $('stShortH').textContent = 'هيظهر تحت أيقونة الموظفين «حضور ' + (v || CO.name) + '» وتحت أيقونة المتحكم «متحكم ' + (v || CO.name) + '». الأيقونة اللي متثبتة قبل كده ممكن تحتاج تتشال وتتثبت تاني علشان الاسم يتغير.';
+}
+function shortSend(){
+  var v = String($('stShort').value || '').replace(/\s+/g, ' ').trim();
+  if (v.length > 20) { msg('shortMsg', '20 حرف بالكتير'); return; }
+  msg('shortMsg', 'جاري الحفظ…', true);
+  api({ action: 'admin_short', short: v }).then(function(r){
+    if (!r.ok) { msg('shortMsg', r.error); return; }
+    CO.short = r.short || ''; try { localStorage.setItem(KP + 'co', JSON.stringify(CO)); } catch (e) {} coApply();
+    msg('shortMsg', r.msg || 'اتحفظ ✔', true);
+  }).catch(function(){ msg('shortMsg', 'مفيش نت — جرّب تاني'); });
+}
+
 /* ---- استيراد الموظفين من إكسيل (الملف بيتقرا في المتصفح، ومابيتحفظش في أي حتة) ---- */
 var IMP = null;
 var IMP_COLS = { 'الكود': 'code', 'الاسم': 'name', 'نشط': 'active', 'الموبايل': 'phone', 'مسؤول تصاريح': 'approver', 'القسم': 'dept',
@@ -3296,6 +3369,22 @@ function xlsxLib(){
     var sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
     sc.onload = function(){ ok(window.XLSX); }; sc.onerror = function(){ bad(); }; document.head.appendChild(sc);
   });
+}
+/* 12/17: تنزيل بيان الموظفين إكسيل — نفس أعمدة الاستيراد، فينفع يتعدل ويترفع تاني */
+function wExport(b){
+  if (!workers || !workers.length) { msg('listMsg', 'مفيش موظفين لسه'); return; }
+  if (b) b.disabled = true;
+  xlsxLib().then(function(X){
+    var yn = function(v){ return v ? 'نعم' : 'لا'; };
+    var aoa = [Object.keys(IMP_COLS)].concat(workers.map(function(w){
+      return [w.code, w.name, yn(w.active), w.phone || '', yn(w.approver), w.dept || '', yn(w.noloc), w.shift || '', w.qa || '', w.qc || ''];
+    }));
+    var ws = X.utils.aoa_to_sheet(aoa); ws['!cols'] = aoa[0].map(function(h, i){ return { wch: i === 1 ? 26 : 14 }; });
+    ws['!views'] = [{ RTL: true }];
+    var wb = X.utils.book_new(); wb.Workbook = { Views: [{ RTL: true }] }; X.utils.book_append_sheet(wb, ws, 'الموظفين');
+    X.writeFile(wb, 'الموظفين - ' + (CO.name || 'الشركة') + ' - ' + new Date().toISOString().slice(0, 10) + '.xlsx');
+  }).catch(function(){ msg('listMsg', 'مش قادر أحمّل أداة الإكسيل — اتأكد من النت'); })
+    .then(function(){ if (b) b.disabled = false; });
 }
 function impRead(){
   var f = $('impF').files[0]; IMP = null; $('impOut').innerHTML = ''; if (!f) return;
@@ -3502,6 +3591,59 @@ function impRun(){
   document.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') shake(e.target.closest && e.target.closest(SEL)); }, true);
   document.addEventListener('animationend', function(e){ if (e.animationName === 'ishShake') e.target.classList.remove('ish-shake'); }, true);
 })();
+</script>
+<!-- 12/17: شركاتي — نفس الشخص يقدر يدخل أكتر من شركة من نفس الأيقونة (كل شركة دخولها محفوظ لوحده على الجهاز) -->
+<style>
+#cosOv{position:fixed;inset:0;z-index:100000;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+#cosOv .bx{background:#fff;color:#1f2937;border-radius:16px;max-width:420px;width:100%;max-height:85vh;overflow:auto;padding:18px 16px;box-shadow:0 12px 40px rgba(0,0,0,.3);font-family:inherit;direction:rtl}
+#cosOv h3{margin:0 0 10px;font-size:18px;color:#12365a}
+#cosOv .it{display:flex;gap:8px;align-items:center;border:1px solid #dfe5ec;border-radius:12px;padding:10px 12px;margin:8px 0}
+#cosOv .it.cur{background:#eef6ff;border-color:#3b82f6}
+#cosOv .it b{flex:1;font-size:16px}
+#cosOv button{font-family:inherit;font-size:15px;border:0;border-radius:10px;padding:9px 12px;cursor:pointer;background:#e8eef5;color:#12365a}
+#cosOv button.p{background:#12365a;color:#fff}
+#cosOv input{font-family:inherit;font-size:15px;width:100%;box-sizing:border-box;padding:10px;border:1px solid #c7ced8;border-radius:10px;direction:ltr;margin:6px 0}
+#cosOv .mu{color:#6b7280;font-size:13px;line-height:1.7}
+#cosOv .er{color:#b42318;font-size:13px;min-height:16px}
+</style>
+<script>
+var COS_K = 'ish__cos';
+function cosGet(){ try { var a = JSON.parse(localStorage.getItem(COS_K) || '[]'); return Array.isArray(a) ? a.filter(function(o){ return o && /^[a-z0-9-]{1,40}$/.test(o.s || ''); }) : []; } catch (e) { return []; } }
+function cosSet(a){ try { localStorage.setItem(COS_K, JSON.stringify(a.slice(0, 20))); } catch (e) {} }
+function cosSlug(){ var m = location.pathname.match(/\/c\/([a-z0-9-]{1,40})\//); return m ? m[1] : ''; }
+function cosMark(kind, name){   // kind: c = متحكم، e = موظف
+  var s = cosSlug(); if (!s) return;
+  var a = cosGet(), x = null; a.forEach(function(o){ if (o.s === s) x = o; });
+  if (!x) { x = { s: s }; a.unshift(x); }
+  if (name) x.n = String(name).slice(0, 60); x[kind] = 1; cosSet(a); cosBtns();
+}
+function cosUrl(s, kind){ return location.pathname.replace(/\/c\/[a-z0-9-]{1,40}\/.*$/, '/c/' + s + '/') + (kind === 'c' ? 'admin.html' : 'index.html'); }
+function cosBtns(){ var n = cosGet().length; ['cosBtn', 'cosBtn2'].forEach(function(id){ var b = document.getElementById(id); if (b) b.classList.toggle('hide', !cosSlug()); }); }
+function cosEsc(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function cosOpen(kind){
+  var cur = cosSlug(), a = cosGet(), ov = document.getElementById('cosOv'); if (ov) ov.remove();
+  ov = document.createElement('div'); ov.id = 'cosOv';
+  var rows = a.map(function(o, i){
+    var k = o[kind] ? kind : (o.c ? 'c' : 'e');
+    return '<div class="it' + (o.s === cur ? ' cur' : '') + '"><b>' + cosEsc(o.n || o.s) + (o.s === cur ? ' <span class="mu">(دي اللي مفتوحة)</span>' : '') + '</b>' +
+      (o.s === cur ? '' : '<button class="p" onclick="location.href=cosUrl(\'' + o.s + '\',\'' + k + '\')">افتح</button>') +
+      (o.s === cur ? '' : '<button title="شيلها من القايمة (الدخول المحفوظ مابيتمسحش)" onclick="cosDel(' + i + ',\'' + kind + '\')">✖</button>') + '</div>';
+  }).join('') || '<div class="mu">لسه مفيش غير الشركة دي.</div>';
+  ov.innerHTML = '<div class="bx"><h3>🏢 شركاتي</h3><div class="mu">كل شركة بتفتح بدخولها المحفوظ على الجهاز ده، من نفس الأيقونة.</div>' + rows +
+    '<div style="margin-top:14px"><div class="mu">➕ شركة تانية: الصق لينك صفحتها (لينك المتحكم أو لينك الموظف اللي جالك على واتساب)</div>' +
+    '<input id="cosIn" placeholder="https://…/c/…/"><div class="er" id="cosEr"></div>' +
+    '<div style="display:flex;gap:8px;justify-content:space-between"><button class="p" onclick="cosAdd()">افتح الشركة دي</button><button onclick="document.getElementById(\'cosOv\').remove()">قفل</button></div></div></div>';
+  ov.addEventListener('click', function(e){ if (e.target === ov) ov.remove(); });
+  document.body.appendChild(ov);
+}
+function cosDel(i, kind){ var a = cosGet(); a.splice(i, 1); cosSet(a); cosOpen(kind); }
+function cosAdd(){
+  var v = String(document.getElementById('cosIn').value || '').trim(), u = null;
+  try { u = new URL(v, location.href); } catch (e) {}
+  if (!u || u.origin !== location.origin || !/\/c\/[a-z0-9-]{1,40}\//.test(u.pathname)) { document.getElementById('cosEr').textContent = 'اللينك ده مش لينك شركة على إشراقة'; return; }
+  location.href = u.pathname + u.search;
+}
+document.addEventListener('DOMContentLoaded', cosBtns);
 </script>
 </body>
 </html>

@@ -4,6 +4,7 @@ self.ISH = {
   exec: "https://script.google.com/macros/s/AKfycbxPJix3B-QR-tvQE6kif_BfgPNhgo0x_mjOIZlsHyLkaeoHB5JWTa-bCNrOXmcKgKcIzQ/exec",
   name: "ELBORAKFORELECTROMECHANICAL",
   title: "ELBORAKFORELECTROMECHANICAL",
+  short: "",
   colors: { brand: '#12365a', head: '#3b97d3' },
   v: 1
 };
