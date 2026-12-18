@@ -1090,6 +1090,13 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
     </table></div>
   </div>
   </section>
+
+  <!-- 12/18: موديول المرتبات — الصفحات بتتملي من /mods/pay.js -->
+  <section class="tabp" data-tab="payrun"></section>
+  <section class="tabp" data-tab="paybank"></section>
+  <section class="tabp" data-tab="payadv"></section>
+  <section class="tabp" data-tab="paylog"></section>
+  <section class="tabp" data-tab="paycfg"></section>
 </main>
 </div>
 
@@ -1159,7 +1166,7 @@ function api(body){
   });
 }
 /* 12/17: بعد أي حفظ أو قرار ← الصفحة المفتوحة تتحدث، وباقي الصفحات والتقارير تتحسب من جديد أول ما تتفتح (من غير ريفرش) */
-var AS_READ = /^admin_(archives|backups|boot|ctl_list|ctl_req|daily|dash|hols|leave_det|leave_sum|list|log_open|logview|me|punches|report|reqs|sarki|sites|unknown|cal\w*|login|join|forgot|owner_link|map_link|chpw|set_email|reset_req|restore_req|delbk_req|settings_req|logo|short|req_hide|req_hide_all|unk_hide|photo|digest)$/;
+var AS_READ = /^admin_(archives|backups|boot|ctl_list|ctl_req|daily|dash|hols|leave_det|leave_sum|list|log_open|logview|me|punches|report|reqs|sarki|sites|unknown|cal\w*|login|join|forgot|owner_link|map_link|chpw|set_email|reset_req|restore_req|delbk_req|settings_req|logo|short|req_hide|req_hide_all|unk_hide|photo|digest|pay_\w+)$/;   // 12/18: المرتبات مالهاش دعوة بصفحات الحضور
 var AS_SELF = { workers: 1, reqs: 1, punches: 1, places: 1, hols: 1, company: 1, archctl: 1 };   // دول بيحدّثوا نفسهم بعد الحفظ
 var AS_T = null;
 function afterSave(){
@@ -1411,13 +1418,14 @@ function applyBoot(r){
   if (r.rad) DEF_RAD = Number(r.rad) || DEF_RAD;
   if (r.co && r.co.name) { CO = { name: r.co.name, title: r.co.title || r.co.name, short: r.co.short || '' }; try { localStorage.setItem(KP + 'co', JSON.stringify(CO)); } catch (e) {} coApply(); (window.cosMark || cosPend)('c', CO.name); }
   if (r.me && r.me.lic) licShow(r.me.lic);
-  if (r.me && ME) { ME.owner = !!r.me.owner; ME.leave_on = !!r.me.leave_on; if (r.me.digest !== undefined) ME.digest = r.me.digest; if (r.me.name) ME.name = r.me.name; if (r.me.email !== undefined) ME.email = r.me.email || ''; showMe(); }
+  if (r.me && ME) { ME.owner = !!r.me.owner; ME.leave_on = !!r.me.leave_on; ME.pay_on = !!r.me.pay_on; if (r.me.digest !== undefined) ME.digest = r.me.digest; if (r.me.name) ME.name = r.me.name; if (r.me.email !== undefined) ME.email = r.me.email || ''; showMe(); }
   if (r.list && r.list.ok) load(r.list);
   if (r.unknown && r.unknown.ok) { unknown = r.unknown.rows; renderUnknown(); }
   if (r.sites && r.sites.ok) { sites = r.sites.sites; renderSites(); fillSites(); }
   if (r.reqs && r.reqs.ok) loadReqs(r.reqs);
   if (r.dash && r.dash.ok) loadDash(r.dash);
   if (typeof lvNav === 'function') lvNav();
+  payNav();
 }
 function bootLoad(){
   if (BOOT_BUSY) return BOOT_BUSY;
@@ -2601,10 +2609,12 @@ var NAV = [
   { g: 'rep', t: 'التقارير', i: 'chart', items: [
     { id: 'daily', t: 'الحضور والغياب اليومي' }, { id: 'sarki', t: 'سركي الموظف' },
     { id: 'report', t: 'التقرير الشهري' }, { id: 'logv', t: 'السجل' },
-    { id: 'lvsum', t: 'موقف الإجازات الإجمالي' }, { id: 'lvdet', t: 'تفصيلي الإجازات' } ] },
+    { id: 'lvsum', t: 'موقف الإجازات الإجمالي' }, { id: 'lvdet', t: 'تفصيلي الإجازات' },
+    { id: 'payrun', t: 'كشف المرتبات', pay: 1 }, { id: 'paybank', t: 'كشف الصرف والتحويل', pay: 1 },
+    { id: 'payadv', t: 'السلف', pay: 1 }, { id: 'paylog', t: 'سجل المرتبات', pay: 1 } ] },
   { g: 'set', t: 'الإعدادات', i: 'gear', items: [
     { id: 'hols', t: 'الأجازات الرسمية' }, { id: 'company', t: 'إعدادات الشركة' },
-    { id: 'archctl', t: 'الأرشفة والتحكم' }, { id: 'cal', t: 'تقويم السنة' } ] }
+    { id: 'archctl', t: 'الأرشفة والتحكم' }, { id: 'cal', t: 'تقويم السنة' }, { id: 'paycfg', t: 'ضبط المرتبات', pay: 1 } ] }
 ];
 var TABS = []; NAV.forEach(function(n){ (n.items || [n]).forEach(function(x){ TABS.push(x); }); });
 var CUR_TAB = null, TAB_LOADED = {};
@@ -2614,7 +2624,7 @@ function navToggle(g){
   el.classList.toggle('shut'); try { localStorage.setItem(KP + 'nav_' + g, el.classList.contains('shut') ? '0' : '1'); } catch (e) {}
 }
 function renderTabs(){
-  var it = function(x, ic){ return '<button type="button" class="ni" data-id="' + x.id + '" onclick="showTab(\'' + x.id + '\')">' + (ic ? svg(ic) : '') +
+  var it = function(x, ic){ return '<button type="button" class="ni' + (x.pay && !payOn() ? ' hide' : '') + '" data-id="' + x.id + '" onclick="showTab(\'' + x.id + '\')">' + (ic ? svg(ic) : '') +
     '<span>' + esc(x.t) + '</span>' + (x.id === 'reqs' ? '<span class="tb hide" id="tbReqs"></span>' : '') + '</button>'; };
   $('nav').innerHTML = NAV.map(function(n){
     if (!n.items) return it(n, n.i);
@@ -2637,7 +2647,12 @@ function showTab(id, sure){
   if (!sure && CUR_TAB === 'company' && id !== 'company' && window.UI && $('setBody') && UI.isDirty($('setBody'))) {   // 12/18: تعديلات الإعدادات لسه ماتبعتتش
     UI.leave($('setBody')).then(function(y){ if (y) showTab(id, true); }); return;
   }
+  var pcf = document.querySelector('.tabp[data-tab="paycfg"]');
+  if (!sure && CUR_TAB === 'paycfg' && id !== 'paycfg' && window.UI && pcf && UI.isDirty(pcf)) {   // 12/18: ضبط المرتبات لسه ماتحفظش
+    UI.leave(pcf).then(function(y){ if (y) showTab(id, true); }); return;
+  }
   if (!TABS.some(function(t){ return t.id === id; })) id = 'dash';
+  if (PAY_TABS[id] && !payOn()) id = 'dash';     // 12/18: موديول المرتبات مش مفعّل للشركة
   if ($('hideAll')) $('hideAll').classList.toggle('hide', id !== 'reqs');
   if ($('prtBtn')) $('prtBtn').classList.toggle('hide', !(PRINT_TABS && PRINT_TABS[id]));
   CUR_TAB = id; try { localStorage.setItem(KP + 'tab', id); } catch (e) {}
@@ -2650,6 +2665,7 @@ function showTab(id, sure){
   if (!TAB_LOADED[id]) {
     TAB_LOADED[id] = true;
     var L = { daily: loadDaily, hols: loadHols, logv: loadLogv, dash: loadDash, report: loadReport, company: function(){ if (ME && ME.owner && !ctlLoaded) { ctlLoaded = true; ctlLoad(); } return loadSet(); }, cal: loadCal, sarki: loadSarki, punches: loadPunches, archctl: loadArchives, lvsum: loadLvSum, lvdet: loadLvDet }[id];
+    if (PAY_TABS[id]) L = function(){ payOpen(id); };
     if (L) L();
   }
 }
@@ -3258,6 +3274,8 @@ function tableCsv(tbodyId, name){
 PRINT_TABS.daily = ['portrait', 'الحضور والغياب اليومي']; PRINT_TABS.sarki = ['landscape', 'سركي الموظف'];
 PRINT_TABS.report = ['landscape', 'التقرير الشهري']; PRINT_TABS.logv = ['landscape', 'السجل'];
 PRINT_TABS.lvsum = ['landscape', 'موقف الإجازات الإجمالي']; PRINT_TABS.lvdet = ['portrait', 'تقرير تفصيلي إجازات'];
+PRINT_TABS.payrun = ['landscape', 'كشف المرتبات']; PRINT_TABS.paybank = ['portrait', 'كشف الصرف والتحويل'];
+PRINT_TABS.payadv = ['portrait', 'السلف']; PRINT_TABS.paylog = ['landscape', 'سجل مراجعة المرتبات'];
 function printTab(){
   var t = PRINT_TABS[CUR_TAB]; if (!t) return;
   var extra = '', dmy = function(v){ return v ? v.split('-').reverse().join('/') : ''; };
@@ -3270,6 +3288,7 @@ function printTab(){
   if (CUR_TAB === 'report') extra = ' — ' + dmy($('rpMonth').value);
   if (CUR_TAB === 'lvsum') extra = ' — سنة ' + $('lsY').value;
   if (CUR_TAB === 'lvdet') extra = ' — ' + ($('ldW').selectedIndex >= 0 ? $('ldW').options[$('ldW').selectedIndex].text : '') + ' — سنة ' + $('ldY').value;
+  if (PAY_TABS[CUR_TAB] && window.PAY) extra = PAY.printExtra(CUR_TAB);
   if (CUR_TAB === 'logv') extra = ' — ' + dmy($('lvMonth').value) + ($('lvWorker').value ? ' — ' + $('lvWorker').options[$('lvWorker').selectedIndex].text : '');
   var now = new Date();
   document.body.dataset.ptitle = coApp() + ' — ' + t[1] + extra + ' — طُبع ' + cairo(now).split('-').reverse().join('/') + ' ' + cairo(now, 'time');
@@ -3326,6 +3345,26 @@ function lvNav(){
   var on = !!(ME && ME.leave_on);
   ['lvsum', 'lvdet'].forEach(function(id){ var el = document.querySelector('#nav .ni[data-id="' + id + '"]'); if (el) el.classList.toggle('hide', !on); });
 }
+/* ---- 12/18: موديول المرتبات (بالتعاقد) — التابات مستخبية لو مش مفعّل، والكود بتاعه بيتحمّل بس لما تفتح تاب منه ---- */
+var PAY_TABS = { payrun: 1, paybank: 1, payadv: 1, paylog: 1, paycfg: 1 }, PAY_JS = null;
+function payOn(){ return !!(ME && ME.pay_on); }
+function payNav(){
+  var on = payOn();
+  Object.keys(PAY_TABS).forEach(function(id){ var el = document.querySelector('#nav .ni[data-id="' + id + '"]'); if (el) el.classList.toggle('hide', !on); });
+  if (!on && PAY_TABS[CUR_TAB]) showTab('dash');
+}
+function payOpen(id){
+  var host = document.querySelector('.tabp[data-tab="' + id + '"]');
+  if (window.PAY) return PAY.open(id);
+  if (host) host.innerHTML = '<div class="card"><span class="muted">جاري تحميل المرتبات…</span></div>';
+  if (!PAY_JS) PAY_JS = new Promise(function(ok, bad){
+    var sc = document.createElement('script'); sc.src = '/mods/pay.js?v=1'; sc.onload = ok; sc.onerror = function(){ PAY_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
+  });
+  return PAY_JS.then(function(){ return window.PAY ? PAY.open(id) : false; }).catch(function(){
+    TAB_LOADED[id] = false; if (host) host.innerHTML = '<div class="card"><div class="msg err">مش قادر أحمّل صفحة المرتبات — اتأكد من النت وافتح التاب تاني</div></div>'; return false;
+  });
+}
+Object.keys(PAY_TABS).forEach(function(id){ TAB_LOADERS[id] = function(){ return [payOpen(id)]; }; });   // زرار «تحديث» فوق
 function lvYear(id){ var el = $(id); if (!el.value) el.value = cairo(new Date()).slice(0, 4); return el.value; }
 function loadLvSum(){
   var y = lvYear('lsY');
