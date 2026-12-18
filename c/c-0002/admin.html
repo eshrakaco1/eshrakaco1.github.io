@@ -1412,6 +1412,7 @@ function addWorker(){
 }
 
 /* 12/16: فتح الصفحة بطلب واحد admin_boot. آخر رد بيتحفظ على الجهاز فالصفحة بتظهر على طول وبعدين تتحدّث */
+var PAY_TABS = { payrun: 1, paybank: 1, payadv: 1, paylog: 1, paycfg: 1 }, PAY_JS = null;   // 12/19: لازم تتعرّف قبل أول applyBoot (الدخول من الكاش)
 var DEF_RAD = 300, BOOT_BUSY = null, BOOT_SEEN = false;
 function applyBoot(r){
   if (!r) return;
@@ -3346,7 +3347,6 @@ function lvNav(){
   ['lvsum', 'lvdet'].forEach(function(id){ var el = document.querySelector('#nav .ni[data-id="' + id + '"]'); if (el) el.classList.toggle('hide', !on); });
 }
 /* ---- 12/18: موديول المرتبات (بالتعاقد) — التابات مستخبية لو مش مفعّل، والكود بتاعه بيتحمّل بس لما تفتح تاب منه ---- */
-var PAY_TABS = { payrun: 1, paybank: 1, payadv: 1, paylog: 1, paycfg: 1 }, PAY_JS = null;
 function payOn(){ return !!(ME && ME.pay_on); }
 function payNav(){
   var on = payOn();
