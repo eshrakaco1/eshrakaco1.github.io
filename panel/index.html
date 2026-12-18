@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>لوحة إشراقة</title>
 <link rel="icon" href="../logo.png">
+<link rel="stylesheet" href="/ui/ui.css?v=1"><script src="/ui/ui.js?v=1" defer></script><!-- 12/18: مكتبة الواجهة المشتركة -->
 <style>
   :root { --brand: #12365a; --ok: #1f9d55; --bad: #d64545; --warn: #b7791f; --bg: #f3f5f8; --ink: #1d2430; }
   * { box-sizing: border-box; }
@@ -79,7 +80,16 @@
 var ROWS = [], CFG = {}, TAB = 'all';
 var TABS = [['all', 'الكل'], ['طلب جديد', 'طلبات جديدة'], ['تجربة', 'تجربة'], ['مفعّل', 'مفعّل'], ['over', 'خلصت مدتهم'], ['ملغي', 'ملغي'], ['log', '📜 سجل التحديثات']];
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-function say(t, bad) { var m = document.getElementById('msg'); m.className = 'msg ' + (bad ? 'err' : 'ok'); m.textContent = t; if (!bad) setTimeout(function () { m.className = 'msg'; }, 6000); }
+/* 12/18: نوافذ التأكيد من المكتبة المشتركة (بدل نوافذ المتصفح). لو المكتبة ماحملتش لأي سبب نرجع للقديم علشان اللوحة ماتقفش */
+function dlg(o) {
+  if (window.UI) return UI.ask(o);
+  var t = (o.title || '') + (o.msg ? '\n' + o.msg : '') + (o.facts ? '\n' + o.facts.map(function (x) { return x[0] + ': ' + x[1]; }).join('\n') : '');
+  if (!o.fields || !o.fields.length) return Promise.resolve(window['con' + 'firm'](t) ? true : null);
+  var v = {};
+  for (var i = 0; i < o.fields.length; i++) { var x = o.fields[i], a = window['pro' + 'mpt'](t + '\n' + (x.label || ''), x.value || ''); if (a == null) return Promise.resolve(null); v[x.k] = a; }
+  return Promise.resolve(v);
+}
+function say(t, bad) { if (window.UI && bad) UI.toast(t, 'err'); var m = document.getElementById('msg'); m.className = 'msg ' + (bad ? 'err' : 'ok'); m.textContent = t; if (!bad) setTimeout(function () { m.className = 'msg'; }, 6000); }
 var PANEL = 'https://script.google.com/macros/s/AKfycby9zjVdciHbzKEpDuQGtSZGJdIfQZzgK4PGBZ8eXN7vjmVf7TkU2nS1X42c1gq-l4qu/exec';   // لينك نشر اللوحة (آخره /exec)
 var SK = 'ish_panel_s', FIRST = false;
 function $(i) { return document.getElementById(i); }
@@ -115,7 +125,9 @@ function logout() { var s = sessionStorage.getItem(SK); sessionStorage.removeIte
 function call(req, done, fail) {
   var s = sessionStorage.getItem(SK);
   if (!s) { fail && fail(); return showLogin(false); }
-  post({ action: 'panel', s: s, req: req }).then(function (r) {
+  var P = post({ action: 'panel', s: s, req: req });
+  if (window.UI) UI.track(P);   // 12/18: الزرار يتقفل بمؤشر تحميل لحد الرد
+  P.then(function (r) {
     if (r.auth) { fail && fail(); sessionStorage.removeItem(SK); return showLogin(false, r.error); }
     if (!r.ok) { fail && fail(); return say(r.error || 'حصلت مشكلة', true); }
     done && done(r);
@@ -128,24 +140,36 @@ function showSettings() {
     return '<label>' + x[1] + ':<br><input id="sf_' + x[0] + '" value="' + esc(x[2]) + '" dir="ltr" style="width:min(520px,80vw)"></label>'; }).join('<br>') +
     '<br><label>توكن GitHub ' + (CFG.gh ? '<b style="color:#1f9d55">✅ متسجل</b> (اكتب واحد جديد بس لو عايز تغيّره)' : '<b style="color:#d64545">لسه</b>') +
     ':<br><input id="sf_GH_TOKEN" type="password" autocomplete="off" dir="ltr" style="width:min(520px,80vw)" placeholder="github_pat_…"></label>' +
+    '<hr><b>🎁 عرض التجربة والشركات الصغيرة</b> <span class="muted">(بيظهر في صفحة التجربة وصفحة البيع، وبيتطبق على أي تفعيل جديد)</span><br>' +
+    [['SMALL_LIMIT', 'الشركة الصغيرة: لحد كام موظف', CFG.smallLimit, 50], ['SMALL_MONTHS', 'مدتها المجانية (شهور)', CFG.smallMonths, 12],
+     ['TRIAL_DAYS_P', 'التجربة العادية (أيام)', CFG.trialDays, 60], ['TRIAL_LIMIT_P', 'التجربة العادية: لحد كام موظف', CFG.trialLimit, 500]].map(function (x) {
+      return '<label style="display:inline-block;margin:4px 10px 4px 0">' + x[1] + ': <input id="sf_' + x[0] + '" type="number" min="1" max="' + x[3] + '" step="1" value="' + esc(x[2]) + '" dir="ltr" style="width:80px"></label>'; }).join('') +
     '<br><button class="a p" onclick="saveSettings()">حفظ</button> <button class="a" onclick="ghTest()">🔌 جرّب الاتصال بـ GitHub</button>' +
     '<hr><b>🔑 تغيير كلمة سر اللوحة</b><br><label>القديمة: <input id="pwO" type="password" autocomplete="current-password" dir="ltr"></label>' +
     '<label>الجديدة: <input id="pwN" type="password" autocomplete="new-password" dir="ltr"></label>' +
     '<label>تاني: <input id="pwN2" type="password" autocomplete="new-password" dir="ltr"></label> <button class="a p" onclick="savePw()">تغيير</button>' +
-    '<br><button class="a" onclick="$(\'set\').innerHTML=\'\'">قفل</button></div>';
+    '<br><button class="a" onclick="setClose()">قفل</button></div>';
+  if (window.UI) { UI.dirty($('set')); ['SMALL_LIMIT', 'SMALL_MONTHS', 'TRIAL_DAYS_P', 'TRIAL_LIMIT_P'].forEach(function (k) {
+    var i = $('sf_' + k); UI.check(i, function (v) { var n = Number(v); return v === '' || (n >= 1 && n <= Number(i.max) && Math.floor(n) === n) ? '' : 'رقم صحيح من 1 لـ ' + i.max; }); }); }
 }
+function setClose() { var go = function () { $('set').innerHTML = ''; }; if (window.UI) UI.leave($('set')).then(function (y) { if (y) go(); }); else go(); }
 function saveSettings() {
-  var f = {}; ['PUBLIC_URL', 'MASTER_SCRIPT_ID', 'PAGES_BASE', 'CONTACT', 'GH_TOKEN'].forEach(function (k) { f[k] = $('sf_' + k).value; });
-  call({ action: 'setcfg', f: f }, function (r) { CFG = Object.assign(CFG, r.cfg); drawCfg(); $('set').innerHTML = ''; say('اتحفظ ✅'); });
+  if (window.UI && !UI.valid($('set'))) return;
+  var f = {}; ['PUBLIC_URL', 'MASTER_SCRIPT_ID', 'PAGES_BASE', 'CONTACT', 'GH_TOKEN', 'SMALL_LIMIT', 'SMALL_MONTHS', 'TRIAL_DAYS_P', 'TRIAL_LIMIT_P'].forEach(function (k) { f[k] = $('sf_' + k).value; });
+  call({ action: 'setcfg', f: f }, function (r) { if (window.UI) UI.clean($('set')); CFG = Object.assign(CFG, r.cfg); drawCfg(); $('set').innerHTML = ''; say('اتحفظ ✅'); });
 }
 function ghTest() {
   say('بجرّب…');
   call({ action: 'ghtest' }, function (r) { say(r.tpl ? 'GitHub شغال ✅ المستودع ' + r.repo + ' والقالب app/ موجود.' : 'التوكن شغال على ' + r.repo + '، بس القالب app/ ناقص: ' + r.miss.join('، '), !r.tpl); });
 }
 function updAll(id) {
-  if (!confirm(id ? 'أحدّث سيرفر وصفحات ' + id + ' بس بآخر نسخة؟' : 'أحدّث كل العملاء (السيرفرات والصفحات) بآخر نسخة من النسخة الأم والقالب؟')) return;
-  var note = '';
-  if (!id) { note = prompt('اكتب سطر عن اللي اتغيّر في التحديث ده (بيتسجل في «📜 سجل التحديثات») — ممكن تسيبه فاضي:', ''); if (note === null) return; }
+  var n = ROWS.filter(function (v) { return v.status === 'تجربة' || v.status === 'مفعّل'; }).length;
+  dlg({ title: id ? 'تحديث ' + row(id).company + ' بس' : 'تحديث كل العملاء', ok: id ? '🔄 حدّث العميل ده' : '🔄 حدّث كل العملاء',
+    msg: id ? 'السيرفر والصفحات بتوع العميل ده بس هياخدوا آخر نسخة.' : 'كل السيرفرات والصفحات هتاخد آخر نسخة من النسخة الأم والقالب.',
+    facts: id ? [['العميل', id]] : [['العملاء الشغالين', n]],
+    fields: id ? [] : [{ k: 'note', label: 'سطر عن اللي اتغيّر (بيتسجل في «📜 سجل التحديثات») — ممكن تسيبه فاضي' }] }).then(function (v) {
+  if (!v) return;
+  var note = id ? '' : v.note;
   say('بحدّث' + (id ? ' ' + id : ' كل العملاء') + '… ممكن ياخد دقيقة، سيب الصفحة مفتوحة');
   call({ action: 'updall', id: id || '', note: note }, function (r) {
     var bad = r.rows.filter(function (x) { return !x.ok; }), good = r.rows.length - bad.length;
@@ -153,6 +177,7 @@ function updAll(id) {
       (r.pages ? (r.pages.ok ? '، والصفحات اترفعت ✅' : '، ⚠️ الصفحات: ' + r.pages.error) : '');
     if (bad.length) t += ' — ⚠️ ' + bad.map(function (x) { return x.id + ': ' + x.msg; }).join(' | ');
     say(t, bad.length > 0 || (r.pages && !r.pages.ok)); load();
+  });
   });
 }
 function ghTxt(g) { if (!g) return ''; return g.ok ? ' والصفحات اترفعت على GitHub ✅' : ' ⚠️ الصفحات ماترفعتش على GitHub: ' + g.error; }
@@ -224,9 +249,11 @@ function logoSend(id) {
   call({ action: 'ghlogo', id: id, files: LOGO[id] }, function (r) { delete LOGO[id]; logoDone(r, 'اللوجو اترفع ✅'); });
 }
 function logoReset(id) {
-  if (!confirm('ترجّع لوجو إشراقة لـ «' + row(id).company + '»؟')) return;
-  say('جاري التنفيذ…');
-  call({ action: 'ghlogo', id: id, reset: true }, function (r) { logoDone(r, 'رجع لوجو إشراقة ✅'); });
+  dlg({ title: 'ترجيع لوجو إشراقة', msg: 'لوجو «' + row(id).company + '» الخاص هيتشال، وأيقونات وصفحات العميل هترجع للوجو إشراقة.', ok: 'رجّع لوجو إشراقة', danger: true }).then(function (y) {
+    if (!y) return;
+    say('جاري التنفيذ…');
+    call({ action: 'ghlogo', id: id, reset: true }, function (r) { logoDone(r, 'رجع لوجو إشراقة ✅'); });
+  });
 }
 function savePw() {
   if ($('pwN').value.length < 8) return say('كلمة السر لازم تكون 8 حروف أو أكتر', true);
@@ -354,6 +381,7 @@ function card(v) {
     '<div><span>آخر اتصال: </span>' + esc(v.seen || 'لسه') + '</div><div><span>آخر تحديث وصله: </span>' + esc(lastUpd(v) || '—') + (behind(v) ? ' <b style="color:#d64545">(الأحدث ' + esc(CFG.build) + ')</b>' : (lastUpd(v) && CFG && CFG.build ? ' ✅' : '')) + '</div><div><span>فولدر الصفحات: </span>' + esc(v.slug || '—') + '</div>' +
     '<div style="grid-column:span 2"><span>لينك السيرفر: </span>' + (v.exec ? '✅ متسجل' : '<b style="color:#d64545">لسه</b>') + '</div></div>';
   if (v.note) h += '<div class="muted">ملاحظات: ' + esc(v.note) + '</div>';
+  if (v.plan === 'small' && v.status === 'تجربة') h += '<div class="muted">🎁 فترة مجانية للشركات الصغيرة</div>';
   if (L.admin && v.exec && (v.status === 'تجربة' || v.status === 'مفعّل')) h += '<div class="row" style="align-items:center"><span>🔑 لينك صفحة المتحكم: </span>' +
     '<a dir="ltr" target="_blank" rel="noopener" style="flex:1;min-width:220px;word-break:break-all" href="' + esc(L.admin) + '">' + esc(L.admin) + '</a>' +
     '<button class="a" onclick="copyTxt(\'' + esc(L.admin) + '\')">📋 نسخ</button>' +
@@ -361,7 +389,7 @@ function card(v) {
   h += '<div class="row">' + (L.folder ? '<a class="l" target="_blank" rel="noopener" href="' + esc(L.folder) + '">📁 الفولدر</a>' : '') +
     (L.sheet ? '<a class="l" target="_blank" rel="noopener" href="' + esc(L.sheet) + '">📊 السجل</a>' : '') + (L.script ? '<a class="l" target="_blank" rel="noopener" href="' + esc(L.script) + '">⚙️ السيرفر</a>' : '') +
     (L.admin ? '<a class="l" target="_blank" rel="noopener" href="' + esc(L.admin) + '">🔑 صفحة المتحكم</a>' : '') + '</div><div class="row">';
-  if (v.status === 'طلب جديد' || v.status === 'ملغي') h += '<button class="a g" onclick="act(\'trial\',\'' + id + '\')">▶️ تفعيل تجربة أسبوع</button>';
+  if (v.status === 'طلب جديد' || v.status === 'ملغي') h += '<button class="a g" onclick="act(\'trial\',\'' + id + '\')">▶️ تفعيل تجربة أو فترة مجانية</button>';
   h += '<button class="a p" onclick="showRenew(\'' + id + '\')">📅 تمديد / تجديد</button>' +
     '<button class="a" onclick="showEdit(\'' + id + '\')">✏️ تعديل البيانات</button>' +
     '<button class="a" onclick="showLogo(\'' + id + '\')">🖼️ لوجو العميل</button>';
@@ -391,9 +419,22 @@ function logHtml() {
     L.map(function (e) { return '<div class="alrow" style="text-align:right"><b>#' + esc(e.n) + '</b> — <span dir="ltr">' + esc(e.tag) + '</span><br>' + esc(e.note) + '</div>'; }).join('') + '</div>';
 }
 function act(a, id) {
-  if (a === 'trial' && !confirm('تفعيل تجربة ' + CFG.trialDays + ' أيام لحد ' + CFG.trialLimit + ' موظف؟ هيتعمل للعميل فولدر وشيت ونسخة سيرفر.')) return;
+  if (a === 'trial') return trialAsk(id);
   say('جاري التنفيذ…');
   call({ action: a, id: id }, function (r) { upd(r); say('تمام ✅' + provTxt(r.prov) + ghTxt(r.gh) + (a === 'trial' ? nextStep(r.prov) : '')); });
+}
+/* 12/18: تفعيل تجربة عادية أو فترة مجانية للشركة الصغيرة — الأرقام من «⚙️ إعدادات اللوحة» */
+function trialAsk(id) {
+  var v = row(id), m = /عدد الموظفين:\s*(\d+)/.exec(v.note || ''), emp = m ? Number(m[1]) : 0;
+  var sm = Number(CFG.smallLimit) || 5, mo = Number(CFG.smallMonths) || 2, d = Number(CFG.trialDays) || 7, n = Number(CFG.trialLimit) || 20;
+  dlg({ title: 'تفعيل حساب ' + v.company, ok: '▶️ تفعيل', msg: 'هيتعمل للعميل فولدر وشيت ونسخة سيرفر.',
+    facts: emp ? [['عدد الموظفين اللي كتبه', emp]] : null,
+    fields: [{ k: 'plan', label: 'نوع التفعيل', value: emp && emp <= sm ? 'small' : 'trial',
+      opts: [{ v: 'trial', t: 'تجربة ' + (d === 7 ? 'أسبوع' : d + ' أيام') + ' لحد ' + n + ' موظف' }, { v: 'small', t: 'شركة صغيرة: ' + mo + ' ' + (mo > 2 ? 'شهور' : mo === 2 ? 'شهرين' : 'شهر') + ' مجانًا لحد ' + sm + ' موظفين' }] }] }).then(function (x) {
+    if (!x) return;
+    say('جاري التنفيذ…');
+    call({ action: 'trial', id: id, plan: x.plan }, function (r) { upd(r); say('تمام ✅' + provTxt(r.prov) + ghTxt(r.gh) + nextStep(r.prov)); });
+  });
 }
 function showRenew(id) {
   var v = row(id), d = v.end && v.end >= CFG.today ? v.end : CFG.today;
@@ -429,7 +470,8 @@ function showAdd() {
 function inviteTxt() {
   var d = Number(CFG.trialDays) || 7, n = Number(CFG.trialLimit) || 20;
   return 'أهلاً، ده نظام إشراقة لتتبع الحضور والانصراف للشركات والمواقع. الموظف بيسجل حضوره من الموبايل بالموقع، وانت بتتابع التقارير وتطبعها. ' +
-    'تقدر تجربه ' + (d === 7 ? 'أسبوع' : d + ' أيام') + ' مجاناً لحد ' + n + ' موظف من هنا: ' + (CFG.pages || 'https://eshrakaco1.github.io/') +
+    'تقدر تجربه ' + (d === 7 ? 'أسبوع' : d + ' أيام') + ' مجاناً لحد ' + n + ' موظف' +
+    (CFG.smallLimit ? '، ولو شركتك ' + CFG.smallLimit + ' موظفين أو أقل ليك ' + (Number(CFG.smallMonths) === 2 ? 'شهرين' : CFG.smallMonths + ' شهور') + ' مجانًا' : '') + '، من هنا: ' + (CFG.pages || 'https://eshrakaco1.github.io/') +
     (CFG.contact ? '\nلأي سؤال: ' + CFG.contact : '');
 }
 function showInvite() {
@@ -451,14 +493,20 @@ function addC() {
   call({ action: 'add', f: f }, function (r) { $('addBox').innerHTML = ''; ROWS.unshift(r.row); TAB = 'all'; draw(); say('اتضاف ' + r.row.id + ' ✅ الخطوة الجاية من الكارت بتاعه: تفعيل تجربة أو تمديد / تجديد.'); });
 }
 function cancelC(id) {
-  if (!confirm('إلغاء حساب ' + row(id).company + '؟\nالنسخة هتتقفل (لا بصمة ولا عرض)، والبيانات هتفضل محفوظة. ترجّعه بزرار «تمديد / تجديد».')) return;
-  call({ action: 'cancel', id: id }, function (r) { upd(r); say('اتلغى واتقفل ✅ البيانات محفوظة.'); });
+  dlg({ title: 'إلغاء حساب ' + row(id).company, msg: 'النسخة هتتقفل (لا بصمة ولا عرض)، والبيانات هتفضل محفوظة. ترجّعه بزرار «تمديد / تجديد».',
+    facts: [['الموظفين', row(id).used || 0]], ok: 'إلغاء الحساب', danger: true }).then(function (y) {
+    if (y) call({ action: 'cancel', id: id }, function (r) { upd(r); say('اتلغى واتقفل ✅ البيانات محفوظة.'); });
+  });
 }
 function wipe(id) {
   var v = row(id);
-  var t = prompt('⚠️ مسح نهائي لـ «' + v.company + '»: فولدر العميل كله (السجل والنسخ الاحتياطية والأرشيف والسيرفر) هيروح سلة Drive (بيتمسح منها بعد 30 يوم)، والصف هيتشال من الشيت.\n\nعلشان تأكد اكتب اسم الشركة بالظبط:');
-  if (t == null) return;
+  dlg({ title: 'مسح نهائي لـ «' + v.company + '»', danger: true, ok: 'امسح نهائي',
+    msg: 'فولدر العميل كله (السجل والنسخ الاحتياطية والأرشيف والسيرفر) هيروح سلة Drive (بيتمسح منها بعد 30 يوم)، والصف هيتشال من الشيت.',
+    fields: [{ k: 't', label: 'علشان تأكد اكتب اسم الشركة بالظبط', req: true, fn: function (x) { return x.trim() === String(v.company).trim() ? '' : 'الاسم مش زي اسم الشركة بالظبط'; } }] }).then(function (o) {
+  if (!o) return;
+  var t = o.t;
   call({ action: 'wipe', id: id, confirm: t }, function (r) { ROWS = ROWS.filter(function (x) { return x.id !== id; }); draw(); say('اتمسح ✅ ' + (r.gone || []).join('، ') + ' (فولدر Drive في السلة 30 يوم لو احتجته).'); });
+  });
 }
 function copyTxt(t) {
   var ok = function () { say('اتنسخ ✅'); };
@@ -502,11 +550,12 @@ function waSend(id) {
   }, function () { if (w) w.close(); });
 }
 function boot(id) {
-  if (!confirm('تذكرة تشغيل جديدة؟ استخدمها لو setup ماتشغلش خلال 7 أيام، أو لو عملت نسخة السيرفر باليد.')) return;
-  call({ action: 'boot', id: id }, function (r) {
+  dlg({ title: 'تذكرة تشغيل جديدة', msg: 'استخدمها لو setup ماتشغلش خلال 7 أيام، أو لو عملت نسخة السيرفر باليد.', ok: 'اعمل تذكرة' }).then(function (y) {
+  if (y) call({ action: 'boot', id: id }, function (r) {
     box(id, '<b>تمام ✅ التذكرة شغالة لحد ' + esc(r.until) + '.</b><div class="muted">النسخة اللي اللوحة عملتها: شغّل setup بس. ' +
       'نسخة يدوية: حط الملف ده مكان «0 العميل» وبعدين شغّل setup.</div>' + copyBtn('bt_' + id) +
       '<textarea id="bt_' + id + '" rows="7">' + esc(r.file0) + '</textarea><button class="a" onclick="box(\'' + id + '\')">قفل</button>');
+  });
   });
 }
 if (PANEL.indexOf('PANEL_' + 'DEPLOYMENT_ID') >= 0) { document.body.innerHTML = '<p style="padding:30px">الصفحة لسه ماتربطتش بلينك اللوحة.</p>'; }
@@ -554,6 +603,7 @@ else showLogin(false);
 </style>
 <script>
 (function(){
+  if (window.ISH_SHAKE) return; window.ISH_SHAKE = 1;   // 12/18: المكتبة المشتركة بتعمله، ده احتياطي
   var SEL = 'button, [role="button"], input[type="button"], input[type="submit"], input[type="reset"], .btn, .ni';
   function shake(el){
     if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true') return;
