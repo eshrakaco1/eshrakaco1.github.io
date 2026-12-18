@@ -122,6 +122,10 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
 .etabs{display:flex;gap:6px;padding:10px 12px 0;background:var(--bg)}
 .etabs button{flex:1;border:0;border-radius:14px 14px 0 0;padding:12px 6px;font-family:inherit;font-size:16px;font-weight:bold;background:#dfe5ec;color:var(--brand)}
 .etabs button.on{background:var(--brand);color:#fff}
+@media(max-width:420px){.etabs button{font-size:14px;padding:10px 3px}}
+.ynet{display:flex;justify-content:space-between;align-items:center;font-size:17px}.ynet b{font-size:24px;color:var(--brand)}
+.ysec{padding:10px 14px}.yh{font-weight:bold;margin-bottom:6px}.yl{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed #e3e8ef;font-size:15px}
+.yl small{color:#667085;font-size:12px}.yl b{white-space:nowrap}.yl.yt{border-bottom:0;border-top:2px solid #c9d2de;font-weight:bold;margin-top:4px}
 .mhead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px;color:#5b6575;margin-bottom:8px}
 .mhead b{color:var(--brand);font-size:17px}
 .mtog{display:flex;gap:8px;margin-bottom:10px}
@@ -199,6 +203,7 @@ html,body{overscroll-behavior-y:contain}
 <div class="etabs hide" id="etabs">
   <button id="etP" class="on" onclick="home()">🖐️ البصمة</button>
   <button id="etM" onclick="openMonth()">📅 سجل الشهر</button>
+  <button id="etY" class="hide" onclick="openPay()">💰 مرتبي</button>
   <button id="etA" class="hide" onclick="openAppr()">🛡️ المصرح<span class="n hide" id="etAn"></span></button>
   <button id="etC" class="hide" onclick="location.href='admin.html?from=app'">🖥️ المتحكم</button>
 </div>
@@ -355,6 +360,11 @@ html,body{overscroll-behavior-y:contain}
     <div id="myReqs"><div class="last">لحظة…</div></div>
   </div>
 
+  <div id="pay" class="hide">
+    <div class="mhead"><b id="yTitle">كشف مرتبك</b><span id="yAt"></span></div>
+    <div id="yBody"><div class="card"><div class="spin"></div></div></div>
+  </div>
+
   <div id="bad" class="card hide">
     <div class="huge err">✖</div>
     <div class="big err" id="badT">اللينك ده مش شغال</div>
@@ -384,10 +394,10 @@ var token = null, boot = null, pending = null, deferredPrompt = null, lastCoords
 
 function $(i){ return document.getElementById(i); }
 function escH(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
-function show(id){ ['pick','busy','res','noloc','weak','place','reason','reqs','rest','present','proxy','month','appr','bad','load'].forEach(function(x){ $(x).classList.toggle('hide', x !== id); });
+function show(id){ ['pick','busy','res','noloc','weak','place','reason','reqs','rest','present','proxy','month','pay','appr','bad','load'].forEach(function(x){ $(x).classList.toggle('hide', x !== id); });
   var ap = ['appr', 'reqs', 'present', 'proxy'].indexOf(id) >= 0;   // 1أ: تاب المصرح
-  var et = id === 'pick' || id === 'month' || ap;
-  $('etabs').classList.toggle('hide', !et); $('etP').classList.toggle('on', id === 'pick'); $('etM').classList.toggle('on', id === 'month'); $('etA').classList.toggle('on', ap);
+  var et = id === 'pick' || id === 'month' || id === 'pay' || ap;
+  $('etabs').classList.toggle('hide', !et); $('etP').classList.toggle('on', id === 'pick'); $('etM').classList.toggle('on', id === 'month'); $('etY').classList.toggle('on', id === 'pay'); $('etA').classList.toggle('on', ap);
   $('inst').style.display = id === 'pick' ? '' : 'none'; }
 function openAppr(){ show('appr'); }
 /* الهوية: اسم الشركة من السيرفر (وأول ما الصفحة تفتح من config.js) */
@@ -706,6 +716,7 @@ function lastLine(){
   codeLine();
   $('last').textContent = ''; todayCard();   // 1أ
   $('etC').classList.toggle('hide', !(boot && boot.ctl));   // 1ب: شاشة المتحكم من جوه التطبيق
+  $('etY').classList.toggle('hide', !(boot && boot.pay));   // 12/18: كشف المرتب — بيظهر بس لما المتحكم يبعته
   // اللي اتسجل (أو اتطلب) من أقل من 14 ساعة يتقفل، والتاني يفضل مفتوح.
   // المرحلة 6: الطلب المستني عمره ما يقفل الزرار التاني — الانصراف مسموح حتى لو الحضور لسه مستني
   var recent = l && l.iso && (Date.now() - new Date(l.iso).getTime()) < BLOCK_HOURS * 3600000;
@@ -1083,6 +1094,34 @@ function openMonth(){
     if (!r || !r.ok) { $('mAt').textContent = (r && r.error) || 'حصلت مشكلة'; return; }
     store(key, JSON.stringify(r)); mRender(r);
   }).catch(function(){ if (seq === M_SEQ) $('mAt').textContent = 'مفيش نت — اللي ظاهر آخر نسخة اتحملت'; });
+}
+/* 12/18: كشف المرتب — بيظهر بس بعد ما المتحكم يراجعه ويبعته، وبيختفي بعد يوم 7 من الشهر الجاي */
+var Y_SEQ = 0;
+function yNum(v){ v = Number(v) || 0; return v.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
+function yRender(r){
+  var s = r.slip, cur = escH(s.cur || 'ج.م'), st = s.st || {};
+  var ym = String(s.ym || ''), mn = ym ? ym.slice(5, 7) + '/' + ym.slice(0, 4) : '';
+  $('yTitle').textContent = 'كشف مرتبك لشهر ' + mn;
+  $('yAt').textContent = r.until ? 'ظاهر لحد ' + r.until.split('-').reverse().join('/') : '';
+  var ln = function(L){ return (L || []).map(function(x){ return '<div class="yl"><span>' + escH(x.t) + (x.n ? ' <small>' + escH(x.n) + '</small>' : '') + '</span><b>' + yNum(x.v) + '</b></div>'; }).join(''); };
+  $('yBody').innerHTML =
+    '<div class="card ynet"><span>الصافي المستحق</span><b>' + yNum(s.net) + ' ' + cur + '</b></div>' +
+    '<div class="mstats" style="grid-template-columns:repeat(4,1fr)"><div><span>أيام الحضور</span><b>' + (st.days || 0) + '</b></div><div><span>أيام الغياب</span><b>' + (st.absent || 0) + '</b></div><div><span>دقايق التأخير</span><b>' + (st.late_min || 0) + '</b></div><div><span>ساعات الإضافي</span><b>' + (st.ot || 0) + '</b></div></div>' +
+    '<div class="card ysec"><div class="yh">الاستحقاقات</div>' + ln(s.ear) + '<div class="yl yt"><span>الإجمالي</span><b>' + yNum(s.gross) + '</b></div></div>' +
+    '<div class="card ysec"><div class="yh">الخصومات</div>' + (s.ded && s.ded.length ? ln(s.ded) : '<div class="yl"><span>مفيش خصومات</span><b></b></div>') + '<div class="yl yt"><span>الإجمالي</span><b>' + yNum(s.dsum) + '</b></div></div>' +
+    '<div class="last" style="text-align:center">لو عندك سؤال عن الحساب كلّم المسؤول عن المرتبات</div>';
+}
+function openPay(){
+  show('pay');
+  var seq = ++Y_SEQ, key = KP + 'pay_' + String(token).slice(-8);
+  var c = null; try { c = JSON.parse(store(key) || 'null'); } catch (e) {}
+  if (c && c.slip && boot && boot.pay && c.slip.ym === boot.pay.ym) yRender(c);
+  api({ action: 'my_pay', t: token }).then(function(r){
+    if (seq !== Y_SEQ) return;
+    if (!r || !r.ok) { $('yAt').textContent = (r && r.error) || 'حصلت مشكلة'; return; }
+    if (r.none) { try { localStorage.removeItem(key); } catch (e) {} if (boot) boot.pay = null; $('etY').classList.add('hide'); $('yBody').innerHTML = '<div class="card last">مفيش كشف مرتب ظاهر دلوقتي</div>'; return; }
+    store(key, JSON.stringify(r)); yRender(r);
+  }).catch(function(){ if (seq === Y_SEQ) $('yAt').textContent = 'مفيش نت — اللي ظاهر آخر نسخة اتحملت'; });
 }
 /* تكبير وتصغير الجدول بصباعين (الصفحة نفسها متقفلة على التكبير علشان زراير البصمة) */
 (function(){
