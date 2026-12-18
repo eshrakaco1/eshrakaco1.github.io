@@ -33,12 +33,14 @@
   .small { color: #7a8494; font-size: 13px; margin-top: 10px; line-height: 1.7; }
   footer { text-align: center; color: #7a8494; font-size: 13px; padding: 18px; }
 </style>
+<link rel="stylesheet" href="/ui/ui.css?v=1"><script src="/ui/ui.js?v=1" defer></script><!-- 12/18: مكتبة الواجهة المشتركة -->
 </head>
 <body>
 <header>
   <img src="logo-wide.png" alt="إشراقة — نظام تتبع الحضور والانصراف">
   <h1 class="sr">نظام إشراقة لتتبع الحضور والانصراف</h1>
-  <p>جرّبه أسبوع مجاناً — لحد 20 موظف</p>
+  <p id="offer">جرّبه أسبوع مجاناً — لحد 20 موظف<br><b>شركتك 5 موظفين أو أقل؟ ليك شهرين مجانًا</b></p>
+  <p><a href="sales/" style="color:inherit;font-weight:bold">📋 اعرف كل المميزات والأسعار</a></p>
 </header>
 <main>
   <div class="pts">
@@ -57,6 +59,7 @@
     <label for="company">اسم الشركة</label><input id="company" name="company" required maxlength="100" autocomplete="organization">
     <label for="phone">رقم الموبايل (واتساب)</label><input id="phone" name="phone" required maxlength="20" inputmode="tel" autocomplete="tel" dir="ltr">
     <label for="email">الإيميل</label><input id="email" name="email" type="email" required maxlength="120" autocomplete="email" dir="ltr">
+    <label for="emp">عدد الموظفين تقريبًا (اختياري)</label><input id="emp" name="emp" type="number" min="1" max="100000" inputmode="numeric" dir="ltr">
     <div class="hp" aria-hidden="true"><label>سيب الخانة دي فاضية<input id="hp" tabindex="-1" autocomplete="off"></label></div>
     <button id="go" type="submit">ابعت الطلب</button>
     <div class="msg" id="msg"></div>
@@ -68,20 +71,38 @@
 // لينك نشر لوحة إشراقة (اللي آخره /exec) — مش سر
 var PANEL = 'https://script.google.com/macros/s/AKfycby9zjVdciHbzKEpDuQGtSZGJdIfQZzgK4PGBZ8eXN7vjmVf7TkU2nS1X42c1gq-l4qu/exec';
 function v(id) { return document.getElementById(id).value.trim(); }
-function say(t, bad) { var m = document.getElementById('msg'); m.className = 'msg ' + (bad ? 'err' : 'ok'); m.textContent = t; }
+/* 12/18: أرقام العرض من اللوحة (بتتعدّل من هناك) + التحقق تحت كل خانة */
+function offerTxt(o) {
+  var mo = Number(o.smallMonths), d = Number(o.trialDays);
+  return 'جرّبه ' + (d === 7 ? 'أسبوع' : d + ' أيام') + ' مجاناً — لحد ' + o.trialLimit + ' موظف<br><b>شركتك ' + o.smallLimit + ' موظفين أو أقل؟ ليك ' + (mo === 1 ? 'شهر' : mo === 2 ? 'شهرين' : mo + ' شهور') + ' مجانًا</b>';
+}
+fetch(PANEL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'offer' }) })
+  .then(function (r) { return r.json(); }).then(function (o) { if (o && o.ok && o.trialDays) document.getElementById('offer').innerHTML = offerTxt(o); }).catch(function () {});
+window.addEventListener('load', function () {
+  if (!window.UI) return;
+  document.getElementById('f').noValidate = true;   // الغلط يظهر تحت الخانة بدل فقاعة المتصفح
+  var C = { name: function (x) { return x.length < 2 ? 'اكتب اسمك' : ''; }, company: function (x) { return x.length < 2 ? 'اكتب اسم الشركة' : ''; },
+    phone: function (x) { return x.replace(/\D/g, '').length < 8 ? 'رقم الموبايل مش مظبوط (مثال: 01012345678)' : ''; },
+    email: function (x) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(x.trim()) ? '' : 'الإيميل مش مظبوط (مثال: name@company.com)'; },
+    emp: function (x) { return !x || Number(x) >= 1 ? '' : 'اكتب رقم من 1 وطالع'; } };
+  Object.keys(C).forEach(function (k) { UI.check(document.getElementById(k), function (x) { return C[k](String(x).trim()); }); });
+});
+function say(t, bad) { if (window.UI && bad) UI.toast(t, 'err', 'صلّح المكتوب أو جرّب تاني بعد شوية'); var m = document.getElementById('msg'); m.className = 'msg ' + (bad ? 'err' : 'ok'); m.textContent = t; }
 function send(e) {
   e.preventDefault();
   var go = document.getElementById('go');
-  var b = { action: 'signup', name: v('name'), company: v('company'), phone: v('phone'), email: v('email'), hp: v('hp') };
+  var b = { action: 'signup', name: v('name'), company: v('company'), phone: v('phone'), email: v('email'), emp: v('emp'), hp: v('hp') };
+  if (window.UI && !UI.valid(document.getElementById('f'))) return false;   // 12/18: الغلط بيظهر تحت الخانة نفسها
   if (b.phone.replace(/\D/g, '').length < 8) { say('رقم الموبايل مش مظبوط', true); return false; }
-  go.disabled = true; go.textContent = 'جاري الإرسال…';
+  go.disabled = true; go.textContent = 'جاري الإرسال…'; if (window.UI) UI.busy(go, true);
   fetch(PANEL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(b) })
     .then(function (r) { return r.json(); })
     .then(function (r) {
+      if (window.UI) UI.busy(go, false);
       if (r && r.ok) { say(r.msg || 'طلبك وصل ✅'); document.getElementById('f').reset(); go.textContent = 'اتبعت ✅'; }
       else { say((r && r.error) || 'حصلت مشكلة، جرّب تاني', true); go.disabled = false; go.textContent = 'ابعت الطلب'; }
     })
-    .catch(function () { say('مفيش نت أو حصلت مشكلة، جرّب تاني', true); go.disabled = false; go.textContent = 'ابعت الطلب'; });
+    .catch(function () { if (window.UI) UI.busy(go, false); say('مفيش نت أو حصلت مشكلة، جرّب تاني', true); go.disabled = false; go.textContent = 'ابعت الطلب'; });
   return false;
 }
 </script>
@@ -93,6 +114,7 @@ function send(e) {
 </style>
 <script>
 (function(){
+  if (window.ISH_SHAKE) return; window.ISH_SHAKE = 1;
   var SEL = 'button, [role="button"], input[type="button"], input[type="submit"], input[type="reset"], .btn, .ni';
   function shake(el){
     if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true') return;
