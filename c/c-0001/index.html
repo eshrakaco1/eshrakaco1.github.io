@@ -8,6 +8,7 @@ function cosPend(k, n){ (window.COS_PEND = window.COS_PEND || []).push([k, n]); 
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>الحضور والانصراف</title>
 <script src="config.js"></script>
+<link rel="stylesheet" href="/ui/ui.css?v=1"><script src="/ui/ui.js?v=1" defer></script><!-- 12/18: مكتبة الواجهة المشتركة -->
 <script>/* إشراقة: إعدادات العميل من config.js (اللينك والاسم والألوان) — الصفحات نفسها واحدة لكل العملاء */
 var ISH = self.ISH || { slug: 'x', exec: '', name: 'شركتك', title: 'شركتك', colors: {} };
 var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين باسم العميل (كل العملاء على نفس الدومين)
@@ -212,6 +213,7 @@ html,body{overscroll-behavior-y:contain}
   <div id="pick" class="hide">
     <div class="today hide" id="today"></div>
     <div class="last" id="last"></div>
+    <div class="last hide" id="offLine" style="color:#9a5b00"></div>
     <div class="mine" id="mine"></div>
     <div class="btns" style="margin-top:12px">
       <button class="btn in"  id="bIn"  onclick="go('IN')"><span class="ar">➜</span><span class="t">حضور<span class="sub" id="sIn"></span></span></button>
@@ -413,9 +415,11 @@ function deviceId(){
 
 /* ---- الاتصال بجوجل: من غير كوكيز علشان مشكلة الحسابات المتعددة ---- */
 function api(body){
-  return fetch(API, { method: 'POST', credentials: 'omit', redirect: 'follow',
+  var P = fetch(API, { method: 'POST', credentials: 'omit', redirect: 'follow',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
     .then(function(r){ return r.json(); });
+  if (window.UI) UI.track(P);   // 12/18: الزرار يتقفل بمؤشر تحميل لحد الرد
+  return P;
 }
 
 /* ---- الصوت والاهتزاز ---- */
@@ -436,7 +440,46 @@ function beep(ok){
 
 function home(){ show('pick'); }
 
+/* ==== 12/18: الصورة مع البصمة (الكاميرا الأمامية) ==== */
+var PH = null, PXPH = null;
+function snap(){
+  return new Promise(function(done){
+    var i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.setAttribute('capture', 'user');
+    i.style.cssText = 'position:fixed;left:-999px;top:0;opacity:0';
+    var fin = false, end = function(v){ if (fin) return; fin = true; try { i.remove(); } catch (e) {} done(v); };
+    i.onchange = function(){
+      var f = i.files && i.files[0]; if (!f) { end(null); return; }
+      var u = URL.createObjectURL(f), im = new Image();
+      im.onload = function(){
+        try {
+          var cut = function(max, q){
+            var k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+            c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
+            c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', q);
+          };
+          var big = cut(480, 0.6); if (big.length > 390000) big = cut(360, 0.5);
+          URL.revokeObjectURL(u); end({ photo: big, thumb: cut(64, 0.5) });
+        } catch (e) { end(null); }
+      };
+      im.onerror = function(){ end(null); };
+      im.src = u;
+    };
+    window.addEventListener('focus', function(){ setTimeout(function(){ if (!i.files || !i.files.length) end(null); }, 1500); }, { once: true });
+    document.body.appendChild(i); i.click();
+  });
+}
 function go(type){
+  PH = null;
+  if (boot && boot.selfie) {   // الشركة طالبة صورة للموظف ده: الكاميرا الأول (لازم من دوسة الزرار نفسها)
+    snap().then(function(p){
+      if (!p) { toast('ما اتسجلش — لازم تتصور مع البصمة', 'err', 'دوس الزرار تاني وصوّر وشّك بالكاميرا الأمامية'); return; }
+      PH = p; locate(type);
+    });
+    return;
+  }
+  locate(type);
+}
+function locate(type){
   pending = type;
   $('busyT').textContent = 'جاري تحديد مكانك…';
   show('busy');
@@ -475,17 +518,76 @@ function weakLoc(c){
 
 function noLoc(why){ $('nolocWhy').textContent = why; beep(false); show('noloc'); }
 
+var LAST_REASON = '';
 function send(type, c, place, reason){
-  pending = type;
+  pending = type; LAST_REASON = reason || '';
   lastCoords = c ? { latitude: c.latitude, longitude: c.longitude, accuracy: c.accuracy } : null;
   lastPlace = place || '';
   $('busyT').textContent = 'جاري التسجيل…';
   show('busy');
-  api({ action: 'punch', t: token, type: type,
+  var body = { action: 'punch', t: token, type: type,
         lat: c ? c.latitude : null, lng: c ? c.longitude : null, acc: c ? c.accuracy : null, dev: deviceId(),
-        place: place || '', reason: reason || '' })
-  .then(done).catch(function(){ result(false, 'ما اتسجلش!', 'مفيش نت أو النت ضعيف — جرّب تاني', ''); });
+        place: place || '', reason: reason || '' };
+  if (PH) { body.photo = PH.photo; body.thumb = PH.thumb; }
+  if (navigator.onLine === false) { offQueue(body); return; }   // 12/18: من غير نت ← تتسجل على الموبايل
+  api(body).then(done).catch(function(){ offQueue(body); });
 }
+
+/* ==== 12/18: البصمة من غير نت — بتتحفظ على الموبايل بوقتها ومكانها وتتبعت لوحدها لما النت يرجع ==== */
+var CLK = Number(store(KP + 'clk')) || 0, OFF_K = KP + 'offq', OFF_BUSY = false;
+function offList(){ try { return JSON.parse(localStorage.getItem(OFF_K) || '[]') || []; } catch (e) { return []; } }
+function offSave(q){ try { localStorage.setItem(OFF_K, JSON.stringify(q)); return true; } catch (e) { return false; } }
+function hmOf(ms){ return new Date(ms).toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit', timeZone: 'Africa/Cairo' }); }
+function offQueue(body){
+  var q = offList();
+  if (q.length >= 8) { result(false, 'ما اتسجلش!', 'فيه بصمات كتير مستنية النت على الموبايل', 'شغّل النت الأول علشان يتبعتوا، وبعدين ابصم'); return; }
+  var it = JSON.parse(JSON.stringify(body)); it.at = Date.now() + CLK; it.oid = 'O' + deviceId().slice(-8) + it.at.toString(36);
+  q.push(it);
+  if (!offSave(q)) { result(false, 'ما اتسجلش!', 'مفيش مساحة على الموبايل تكفي البصمة', 'شغّل النت وجرّب تاني'); return; }
+  PH = null; $('placeIn').value = ''; $('reasonIn').value = '';
+  if (boot) { boot.last = { type: it.type, time: hmOf(it.at), iso: new Date(it.at).toISOString(), off: true }; try { store(KP + 'boot', JSON.stringify(boot)); } catch (e) {} }
+  $('resTo').classList.add('hide'); $('resWa').classList.add('hide');
+  $('resI').textContent = '📴'; $('resI').className = 'huge pend';
+  $('resT').className = 'big pend'; $('resT').textContent = 'اتسجلت على الموبايل';
+  $('resD').innerHTML = (it.type === 'IN' ? 'حضور' : 'انصراف') + ' الساعة ' + escH(hmOf(it.at)) + '<br>مفيش نت دلوقتي';
+  $('resW').textContent = 'هتتبعت للشركة لوحدها بنفس الوقت ده أول ما النت يرجع. لازم يرجع خلال ' + (boot && boot.off_h || 48) + ' ساعة.';
+  beep(true); show('res'); offShow();
+}
+function offShow(){
+  var q = offList(), el = $('offLine'); if (!el) return;
+  el.classList.toggle('hide', !q.length);
+  if (q.length) el.innerHTML = '📴 ' + (q.length === 1 ? 'بصمة واحدة' : q.length + ' بصمات') + ' مستنية النت علشان تتبعت' +
+    (q.some(function(x){ return x.wait; }) ? ' <button type="button" class="wa sm" onclick="offFlush(true)">📤 كمّل وابعت</button>' : '');
+}
+function offFlush(manual){
+  if (OFF_BUSY || !token || navigator.onLine === false) { offShow(); return; }
+  var q = offList(); if (!q.length) { offShow(); return; }
+  var it = q[0];
+  if (it.wait && !manual) { offShow(); return; }
+  OFF_BUSY = true; delete it.wait;
+  var b = JSON.parse(JSON.stringify(it));
+  fetch(API, { method: 'POST', credentials: 'omit', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(b) })
+  .then(function(r){ return r.json(); }).then(function(r){
+    OFF_BUSY = false;
+    var what = (it.type === 'IN' ? 'الحضور' : 'الانصراف') + ' ' + hmOf(it.at);
+    if (r && (r.need_place || r.need_reason)) {
+      ask({ title: 'بصمة ' + what + ' (اتسجلت من غير نت)', msg: r.need_place ? 'كنت بره المواقع المتسجلة — اكتب كنت فين' : (r.msg || 'محتاجة سبب'),
+            min: 3, ok: 'ابعت', chips: r.need_place ? [] : ['زحمة الطريق', 'مأمورية', 'مشوار للشركة'] }).then(function(v){
+        var q2 = offList(), x = q2.filter(function(y){ return y.oid === it.oid; })[0]; if (!x) return;
+        if (v) { if (r.need_place) x.place = v; else x.reason = v; delete x.wait; offSave(q2); offFlush(true); }
+        else { x.wait = true; offSave(q2); offShow(); }
+      });
+      return;
+    }
+    offSave(offList().filter(function(y){ return y.oid !== it.oid; }));
+    if (r && r.ok) toast('اتبعتت بصمة ' + what + ' اللي اتسجلت من غير نت ✔' + (r.pending ? ' — مستنية الموافقة' : ''), 'ok');
+    else toast('بصمة ' + what + ' ما اتقبلتش', 'err', (r && (r.msg || r.error)) || 'كلّم الإدارة تضيفها');
+    refreshBoot(); setTimeout(offFlush, 400);
+  }).catch(function(){ OFF_BUSY = false; offShow(); });
+}
+window.addEventListener('online', function(){ setTimeout(offFlush, 1500); });
+document.addEventListener('visibilitychange', function(){ if (!document.hidden) offFlush(); });
+setInterval(function(){ if (offList().length) offFlush(); }, 60000);
 
 /* ---- بره أي موقع متسجل: نسأل الموظف هو فين ونبعت تاني بنفس المكان ---- */
 function askPlace(r){
@@ -518,6 +620,15 @@ function sendReason(){
 function done(r){
   if (r && r.need_place) { askPlace(r); return; }
   if (r && r.need_reason) { askReason(r); return; }
+  if (r && r.need_photo) {   // 12/18: الإدارة لسه مفعّلة الصورة للموظف ده
+    if (boot) boot.selfie = true;
+    ask({ title: '📸 لازم تتصور مع البصمة', msg: 'صوّر وشّك بالكاميرا الأمامية وهتتسجل على طول.', noInput: true, ok: '📸 افتح الكاميرا' }).then(function(v){
+      if (v === null) { result(false, 'ما اتسجلش!', 'لازم تتصور مع البصمة', 'دوس الزرار تاني وصوّر'); return; }
+      snap().then(function(p){ if (!p) { result(false, 'ما اتسجلش!', 'لازم تتصور مع البصمة', 'دوس الزرار تاني وصوّر'); return; } PH = p; send(pending, lastCoords, lastPlace, LAST_REASON); });
+    });
+    return;
+  }
+  PH = null;
   if (r && r.ok && r.pending) {
     $('placeIn').value = ''; $('reasonIn').value = '';
     $('resI').textContent = '⏳'; $('resI').className = 'huge pend';
@@ -600,7 +711,7 @@ function lastLine(){
   var recent = l && l.iso && (Date.now() - new Date(l.iso).getTime()) < BLOCK_HOURS * 3600000;
   var lockIn  = !!(recent && l.type === 'IN');
   var lockOut = !l || !!(recent && l.type === 'OUT');
-  var tag = l && l.pending ? '⏳ مستني موافقة ' : '✔ اتسجل ';
+  var tag = l && l.off ? '📴 اتسجل على الموبايل ' : l && l.pending ? '⏳ مستني موافقة ' : '✔ اتسجل ';
   $('bIn').disabled = lockIn;   $('sIn').textContent  = lockIn  ? tag + l.time : '';
   $('bOut').disabled = lockOut; $('sOut').textContent = (lockOut && l) ? tag + l.time : '';
   var mine = (boot && boot.mine) || [];
@@ -623,6 +734,7 @@ function lastLine(){
     $('presentBtn').classList.toggle('hide', !(boot.my_sites && boot.my_sites.length));
   }
   $('bRest').textContent = (boot && boot.leave) ? '🌴 راحة / إجازة' : '🌴 راحة';
+  offShow();
   var box = $('bIn').parentNode;   // الزرار المفتوح يبقى فوق
   if (lockIn) box.insertBefore($('bOut'), $('bIn')); else box.insertBefore($('bIn'), $('bOut'));
 }
@@ -737,7 +849,7 @@ function pxButtons(r){
   var l = r.last;
   var recent = l && l.iso && (Date.now() - new Date(l.iso).getTime()) < BLOCK_HOURS * 3600000;
   var lockIn = !!(recent && l.type === 'IN'), lockOut = !l || !!(recent && l.type === 'OUT');
-  var tag = l && l.pending ? '⏳ مستني موافقة ' : '✔ اتسجل ';
+  var tag = l && l.off ? '📴 اتسجل على الموبايل ' : l && l.pending ? '⏳ مستني موافقة ' : '✔ اتسجل ';
   $('pxIn').disabled = lockIn; $('pxOut').disabled = lockOut;
   $('pxSubIn').textContent = lockIn ? tag + l.time : '';
   $('pxSubOut').textContent = lockOut && l ? tag + l.time : '';
@@ -759,11 +871,19 @@ function pxLookup(){
 function pxGo(type){
   if (!pxWorker) return;
   if (!$('pxSite').value) { $('pxMsg').innerHTML = '<span class="err">اختار الموقع</span>'; return; }
+  PXPH = null;
+  if (pxWorker.selfie) {   // 12/18: الموظف ده لازم يتصور — مدير الموقع بيصوّره
+    snap().then(function(p){ if (!p) { $('pxMsg').innerHTML = '<span class="err">ما اتسجلش — الموظف ده لازم يتصور مع البصمة</span>'; return; } PXPH = p; pxSend(type, ''); });
+    return;
+  }
   pxSend(type, '');
 }
 function pxSend(type, reason){
   $('pxMsg').innerHTML = '<span class="last">جاري التسجيل…</span>';
-  api({ action: 'proxy_punch', t: token, code: pxWorker.code, type: type, dev: deviceId(), site: $('pxSite').value, reason: reason }).then(function(r){
+  var pb = { action: 'proxy_punch', t: token, code: pxWorker.code, type: type, dev: deviceId(), site: $('pxSite').value, reason: reason };
+  if (PXPH) { pb.photo = PXPH.photo; pb.thumb = PXPH.thumb; }
+  api(pb).then(function(r){
+    if (r && r.need_photo) { pxWorker.selfie = true; $('pxMsg').innerHTML = '<span class="err">📸 الموظف ده لازم يتصور — دوس الزرار تاني وصوّره</span>'; return; }
     if (r && r.need_reason) { ask({ title: 'محتاج تصريح', msg: r.msg || 'بره المواعيد', min: 3, ok: 'ابعت الطلب', chips: ['زحمة الطريق', 'مأمورية', 'مشوار للشركة', 'شغل زيادة في الموقع'] }).then(function(rs){ if (rs) pxSend(type, rs); else $('pxMsg').innerHTML = '<span class="err">ما اتسجلش — لازم تكتب السبب</span>'; }); return; }
     if (!r || !r.ok) { beep(false); $('pxMsg').innerHTML = '<span class="err">✖ ' + escH((r && (r.msg || r.error)) || 'حصلت مشكلة') + '</span>'; return; }
     beep(true);
@@ -774,7 +894,7 @@ function pxSend(type, reason){
     } else {
       $('pxMsg').innerHTML = '<span class="ok">✔ اتسجل ' + (type === 'IN' ? 'حضور' : 'انصراف') + ' ' + escH(r.name) + ' الساعة ' + escH(r.time) + ' — ' + escH(r.site) + '</span>';
     }
-    $('pxFound').classList.add('hide'); $('pxCode').value = ''; pxWorker = null;
+    $('pxFound').classList.add('hide'); $('pxCode').value = ''; pxWorker = null; PXPH = null;
   }).catch(function(){ $('pxMsg').innerHTML = '<span class="err">مفيش نت — جرّب تاني</span>'; });
 }
 
@@ -1008,6 +1128,12 @@ function todayCard(){
 
 /* ---- 1أ: نافذة جوه التطبيق (بدل prompt/confirm) + رسالة صغيرة (بدل alert) ---- */
 function ask(o){
+  if (window.UI) {   // 12/18: المكتبة المشتركة — نفس الشكل، والرد زي ما هو: null لو رجوع، '' لو من غير خانة، أو النص
+    var f = o.noInput ? [] : [{ k: 'v', value: o.value || '', ph: o.placeholder || 'اكتب هنا…', min: o.min || 0, oneSpace: true,
+      msg: o.min ? 'اكتب السبب (' + o.min + ' حروف على الأقل)' : '' }];
+    return UI.ask({ title: o.title, msg: o.msg, ok: o.ok, danger: o.danger, chips: o.chips, fields: f })
+      .then(function(v){ return v == null ? null : o.noInput ? '' : v.v; });
+  }
   return new Promise(function(done){
     var min = o.min || 0;
     $('mdlT').textContent = o.title || ''; $('mdlM').textContent = o.msg || '';
@@ -1030,7 +1156,8 @@ function ask(o){
   });
 }
 var TOAST_T = null;
-function toast(t, kind){
+function toast(t, kind, fix){
+  if (window.UI) return UI.toast(t, kind, fix);
   var el = $('toastEl');
   if (!el) { el = document.createElement('div'); el.id = 'toastEl'; document.body.appendChild(el); }
   el.className = 'toast' + (kind ? ' ' + kind : ''); el.textContent = t; el.style.display = '';
@@ -1069,6 +1196,9 @@ function toast(t, kind){
   api({ action: 'boot', t: token }).then(function(b){
     if (!b || !b.ok) { if (!cached) show('bad'); else { $('badT').textContent = 'الكود بتاعك اتوقف'; show('bad'); } return; }
     boot = b; store(KP + 'name', b.name); if (b.code) store(KP + 'code', b.code);
+    if (b.srv) { CLK = Number(b.srv) - Date.now(); store(KP + 'clk', String(CLK)); }   // 12/18: فرق ساعة الموبايل عن السيرفر
+    try { store(KP + 'boot', JSON.stringify(b)); } catch (e) {}
+    setTimeout(offFlush, 800);
     if (b.co) coSet(b.co);
     (window.cosMark || cosPend)('e', (b.co && b.co.name) || ISH.name);   // 12/17: شركاتي
     if (b.block_hours) BLOCK_HOURS = Number(b.block_hours) || 14;
@@ -1077,7 +1207,12 @@ function toast(t, kind){
     setupInstall();
   }).catch(function(){
     if (!cached) { $('badT').textContent = 'مفيش نت'; show('bad'); }
-    else { $('last').textContent = 'مفيش نت — شغّل النت وافتح التطبيق تاني'; setupInstall(); }
+    else {
+      var ob = null; try { ob = JSON.parse(store(KP + 'boot') || 'null'); } catch (e) {}
+      if (ob && ob.ok) { boot = ob; lastLine(); }   // 12/18: من غير نت — البصمة شغالة وبتتسجل على الموبايل
+      $('last').textContent = ob && ob.ok ? '📴 مفيش نت — البصمة هتتسجل على الموبايل وتتبعت لوحدها لما النت يرجع' : 'مفيش نت — شغّل النت وافتح التطبيق تاني';
+      setupInstall();
+    }
   });
 })();
 </script>
@@ -1089,6 +1224,7 @@ function toast(t, kind){
 </style>
 <script>
 (function(){
+  if (window.ISH_SHAKE) return; window.ISH_SHAKE = 1;   // 12/18: المكتبة المشتركة بتعمله، ده احتياطي لو ماحملتش
   var SEL = 'button, [role="button"], input[type="button"], input[type="submit"], input[type="reset"], .btn, .ni';
   function shake(el){
     if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true') return;
