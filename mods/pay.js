@@ -23,12 +23,12 @@
     '.pyl{width:100%;border-collapse:collapse}.pyl td{padding:3px 6px;border-bottom:1px dashed #e3e8ef;font-size:14px}.pyl td.v{text-align:left;white-space:nowrap}',
     '.pyl tr.t td{font-weight:700;border-top:2px solid #c9d2de}.pyl .n{color:#667085;font-size:12px}',
     '.pyx{border:0;background:none;color:#d64545;cursor:pointer;font-size:15px;padding:0 4px}',
-    '.pyfs{display:grid;gap:10px;max-width:640px}.pyfs label{display:flex;flex-direction:column;gap:4px;font-weight:600}',
-    '.pyfs label.ck{flex-direction:row;align-items:center;gap:8px;font-weight:500}.pyfs input[type=number]{max-width:160px}',
-    '.pynav{display:flex;gap:8px;justify-content:space-between;margin-top:14px;flex-wrap:wrap}',
+    '.pyfs{display:grid;gap:10px;max-width:640px}.pyfs label{display:flex;flex-direction:column;align-items:flex-start;gap:6px;font-weight:600;color:#111827;background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:9px 12px}.pyfs label .lt{display:flex;align-items:center;gap:0;flex-wrap:wrap}.pyfs label .ui-q{margin-inline-start:6px}.pyfs input[type=checkbox],.pyfs input[type=radio]{min-width:0!important;width:auto;flex:0 0 auto;margin:0}',
+    '.pyfs label.ck{flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;font-weight:600}.pyfs input[type=number]{max-width:160px}',
+    '.pynav{display:flex;gap:10px;justify-content:flex-start;margin-top:14px;flex-wrap:wrap}',
     '.pyemp input{width:96px}.pyemp input.w{width:140px}.pyemp select{min-width:0}',
     '.pysum{background:#f6f8fb;border-radius:10px;padding:10px 14px;line-height:1.9}',
-    '.pydep.off{opacity:.45}.pysub{display:grid;gap:8px;margin-inline-start:10px;padding-inline-start:12px;border-inline-start:3px solid #e3e8ef}',
+    '.pydep.off{opacity:.6}.pysub{display:grid;gap:8px;margin-inline-start:10px;padding-inline-start:12px;border-inline-start:3px solid #e3e8ef}',
     '.pyst.w{background:#fff4dc;color:#9a6200}.pyst.x{background:#fdecec;color:#b42318}',
     '.pyld{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.pyld span{border:1px solid #e3e8ef;border-radius:8px;padding:3px 8px;font-size:13px;display:inline-flex;gap:6px;align-items:center}',
     '.pyld span.w{background:#eefaf2;border-color:#b9e3c8}',
@@ -77,11 +77,11 @@
   }
   function f(k) { return C[k]; }
   function num(k, label, hint, step) {
-    return '<label>' + label + help(hint) + '<input type="number" step="' + (step || 'any') + '" min="0" data-k="' + k + '" value="' + esc(f(k)) + '"></label>';
+    return '<label><span class="lt">' + label + help(hint) + '</span><input type="number" step="' + (step || 'any') + '" min="0" data-k="' + k + '" value="' + esc(f(k)) + '"></label>';
   }
   function ck(k, label, hint) { return '<label class="ck"><input type="checkbox" data-k="' + k + '"' + (f(k) ? ' checked' : '') + '>' + label + (hint ? help(hint) : '') + '</label>'; }
   function sel(k, label, hint, opts) {
-    return '<label>' + label + help(hint) + '<select data-k="' + k + '">' + opts.map(function (o) { return '<option value="' + o[0] + '"' + (String(f(k)) === String(o[0]) ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></label>';
+    return '<label><span class="lt">' + label + help(hint) + '</span><select data-k="' + k + '">' + opts.map(function (o) { return '<option value="' + o[0] + '"' + (String(f(k)) === String(o[0]) ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></label>';
   }
   /* 12/19: الحقول التابعة بتتقفل لما الاختيار اللي فوقها يتشال — dep('ot_on' | 'late_mode=block' | 'tax_mode!=none' | 'ot_min_h>0', html) */
   function dep(cond, html) { return '<div class="pydep" data-dep="' + cond + '">' + html + '</div>'; }
@@ -113,7 +113,7 @@
         [['30', '30 يوم ثابت'], ['month', 'عدد أيام الشهر (28 لـ 31)'], ['work', 'أيام الشغل في الشهر (من غير الراحة والإجازات الرسمية)'], ['fixed', 'عدد أيام ثابت تكتبه (زي 26)']]) +
       dep('div=fixed', num('div_n', 'عدد الأيام', 'مثلاً 26 = 30 يوم ناقص 4 جمع (متوسط عام). أجر اليوم = المرتب ÷ الرقم ده في كل الشهور، سواء الشهر 28 أو 31 يوم. من 20 لـ 31.', '1')) +
       ck('alw_in', 'البدلات الثابتة تدخل في حساب أجر اليوم', 'أجر اليوم وأجر الساعة هما اللي بيتحسب بيهم خصم الغياب والتأخير وفلوس الإضافي. لو متعلّم: أجر اليوم = (الأساسي + البدلات الثابتة) ÷ عدد الأيام. لو مش متعلّم: الأساسي بس ÷ عدد الأيام. في الحالتين البدلات نفسها بتتصرف كاملة في المرتب.') +
-      '<label>العملة' + help('بتظهر جنب كل المبالغ في الكشوف وفي تطبيق العامل.') + '<input data-k="cur" value="' + esc(f('cur')) + '" maxlength="10" style="max-width:120px"></label>' +
+      '<label><span class="lt">العملة' + help('بتظهر جنب كل المبالغ في الكشوف وفي تطبيق العامل.') + '</span><input data-k="cur" value="' + esc(f('cur')) + '" maxlength="10" style="max-width:120px"></label>' +
       '<div class="muted">الموظف بأجر يومي: بياخد أجر اليوم × أيام حضوره (والإجازات المعتمدة)، ومابيتخصملوش غياب.</div></div>';
     if (STEP === 1) return '<div class="pyfs">' +
       sel('late_mode', 'خصم التأخير', 'بالدقيقة: كل دقيقة بعد بداية الوردية بتتخصم. بالبلوكات: التأخير بيتقرّب لتحت لأقرب بلوك — مثلاً البلوك 30 والوردية بتبدأ 8:00: لحد 8:29 مفيش تأخير، من 8:30 لـ 8:59 = 30 دقيقة، من 9:00 لـ 9:29 = 60 دقيقة. البداية من «التأخير بيتحسب من» في وردية كل موظف. الخصم = الدقايق ÷ 60 × أجر الساعة × المعامل.',
@@ -121,7 +121,7 @@
       dep('late_mode=block', num('late_block', 'طول البلوك (دقيقة)', 'كل يوم لوحده: دقايق التأخير بتتقرّب لتحت لمضاعفات الرقم ده. 30 = نص ساعة.', '1')) +
       dep('late_mode!=none', num('late_factor', 'معامل خصم التأخير', 'مثلاً 1 = الدقيقة بدقيقة، 2 = الدقيقة بدقيقتين.') +
         num('late_grace', 'دقايق سماح في الشهر', 'أول كام دقيقة تأخير في الشهر كله مابتتخصمش (بعد البلوكات لو مختارها). اكتب 0 لو مفيش سماح.', '1') +
-        '<div class="muted">أي يوم تأخير ممكن يتعفى من الخصم من «كشف المرتبات» ← تفاصيل الموظف ← «إعفاء» (بسبب، ومتسجل في السجل). تصريح الحضور لوحده مش بيعفي من الخصم.</div>') +
+        '<div class="muted">التصريح بيقبل البصمة بس، والتأخير بيتخصم برضه. لو عايز تشيل خصم يوم معيّن، اضغط «إعفاء» جنب اليوم ده في كشف المرتبات واكتب السبب.</div>') +
       num('abs_factor', 'معامل خصم يوم الغياب', 'يوم الغياب بيتخصم أجر يوم × المعامل. مثلاً 1 = يوم بيوم، 2 = اليوم بيومين.') +
       ck('rest_paid', 'أيام «الراحة» اللي الموظف بيطلبها مدفوعة', 'لو مش متعلّم: كل يوم راحة طلبه الموظف واتوافق عليه بيتخصم أجر يوم. الإجازات الاعتيادية والعارضة المعتمدة دايماً مدفوعة.') + '</div>';
     if (STEP === 2) return '<div class="pyfs">' +
