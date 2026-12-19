@@ -532,6 +532,15 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
 .swrind{font-size:13px;color:#2563eb;background:#eef4ff;border-radius:999px;padding:2px 10px;margin-inline-start:8px;white-space:nowrap}
 .apprbox{border:2px solid #f0c27a;background:#fffaf0}.apprbox .ai{border-top:1px solid #f0dcb4;padding:12px 0}.apprbox .ai:first-of-type{border-top:0}.apprbox .acts{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
 .optbl{border-collapse:collapse;width:100%;font-size:14px}.optbl th,.optbl td{border:1px solid var(--line,#e5e7eb);padding:6px 8px;text-align:right}.optbl th{background:#12365a;color:#fff}.optbl td.new{font-weight:700;color:#0a7a3d}
+/* 12/19 جولة: الكلام أسود وواضح، الـcheckbox والمفتاح جنب كلامهم، وكل حقل في صندوق خفيف وعنوانه فوقه على طول */
+:root{--mut:#374151}
+label{color:#1f2937}
+.muted{color:#4b5563}
+input[type=checkbox],input[type=radio]{min-width:0!important;width:auto;flex:0 0 auto}
+.opt{justify-content:flex-start}
+.setsec .row > label:not(.opt):not(.btn),.addmain .row > label:not(.opt):not(.btn){background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:8px 12px;gap:6px;font-size:14px;font-weight:600;color:#111827}
+.setsec .row > label:not(.opt):not(.btn) input,.setsec .row > label:not(.opt):not(.btn) select,.addmain .row > label:not(.opt):not(.btn) input{font-weight:400}
+input:disabled,select:disabled,textarea:disabled{color:#4b5563;background:#f3f4f6}
 </style>
 </head>
 <body>
@@ -1608,7 +1617,7 @@ function fitBoxes(){
   });
   var bs = [];
   document.querySelectorAll('#app .scrollbox').forEach(function(b){
-    b.classList.remove('fitm'); b.style.removeProperty('--fh'); b.style.maxHeight = '';
+    b.classList.remove('fitm'); b.style.removeProperty('--fh'); b.style.maxHeight = ''; b.style.minHeight = '';
     if (b.offsetParent) bs.push(b);                                // اللي في تاب مقفول بيتساب
   });
   var last = null;
@@ -1628,9 +1637,19 @@ function fitBoxes(){
     if (fh && b.scrollHeight > fh + 40) { b.classList.add('fitm'); b.style.setProperty('--fh', Math.round(fh) + 'px'); }
     else { if (fh) b.style.maxHeight = 'none'; if (b === last) last = null; }   /* 12/19: الجدول بيتمد لحد ما يملا الشاشة بدل ما يقف عند 380px وتحته فاضي */
   });
+  /* 12/19 جولة: آخر جدول في الصفحة لو صفوفه قليلة يتمد لحد آخر الشاشة بدل ما يسيب تحته فاضي (زي «المواقع المتسجلة») */
+  var lb = bs.length ? bs[bs.length - 1] : null;
+  if (lb && !mob && !lb.classList.contains('fitm')) {
+    var lr = lb.getBoundingClientRect(), lsec = lb.closest('.tabp') || lb.closest('.card') || lb.parentElement;
+    var ltail = lsec ? Math.max(0, lsec.getBoundingClientRect().bottom - lr.bottom) : 0;
+    var room = vh - (lr.top + (window.pageYOffset || 0)) - ltail - 16;
+    if (room > lb.offsetHeight + 20) lb.style.minHeight = Math.round(room) + 'px';
+  }
+  var mn = document.getElementById('main'), over = mn ? Math.round(mn.getBoundingClientRect().bottom - (parseFloat(getComputedStyle(mn).paddingBottom) || 0) + (window.pageYOffset || 0) - vh) : 0;   // 12/19: الزيادة بتتحسب من المحتوى نفسه مش من الصفحة كلها (كانت بتقصّ آخر صف)
+  if (over > 0 && lb && lb.style.minHeight) { var mh = parseFloat(lb.style.minHeight) - over - 2; lb.style.minHeight = mh > lb.scrollHeight ? Math.round(mh) + 'px' : ''; }
   if (last) {                                                      // لو الصفحة لسه بتنزل شوية، نصغّر آخر جدول بالفرق
-    var over = document.documentElement.scrollHeight - vh, cur = parseFloat(last.style.getPropertyValue('--fh')) || 0;
-    if (over > 0 && cur - over >= (mob ? 200 : 120)) last.style.setProperty('--fh', Math.round(cur - over - 2) + 'px');
+    var cur = parseFloat(last.style.getPropertyValue('--fh')) || 0;
+    if (over > 0 && cur - over >= (mob ? 200 : 120) && cur - over >= Math.min(last.scrollHeight, 260)) last.style.setProperty('--fh', Math.round(cur - over - 2) + 'px');
   }
 }
 var FIT_T = null;
@@ -3453,7 +3472,7 @@ function payOpen(id){
   if (window.PAY) return PAY.open(id);
   if (host) host.innerHTML = '<div class="card"><span class="muted">جاري تحميل المرتبات…</span></div>';
   if (!PAY_JS) PAY_JS = new Promise(function(ok, bad){
-    var sc = document.createElement('script'); sc.src = '/mods/pay.js?v=4'; sc.onload = ok; sc.onerror = function(){ PAY_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = '/mods/pay.js?v=5'; sc.onload = ok; sc.onerror = function(){ PAY_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
   });
   return PAY_JS.then(function(){ return window.PAY ? PAY.open(id) : false; }).catch(function(){
     TAB_LOADED[id] = false; if (host) host.innerHTML = '<div class="card"><div class="msg err">مش قادر أحمّل صفحة المرتبات — اتأكد من النت وافتح التاب تاني</div></div>'; return false;

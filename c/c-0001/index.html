@@ -167,6 +167,7 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
 .dr .bd{border-radius:8px;padding:1px 7px;background:#eef1f5;color:var(--brand)}
 .dr .bd.lt{background:#fdecec;color:#b42318}
 .dr.c-red{background:#fdecec;color:#9b1c1c;border-right-color:var(--bad)}
+.dr.c-abs{background:#f3f4f6;color:#374151;border-right-color:#9ca3af}
 .dr.c-yellow{background:#fff3b0;color:#7a5b00;border-right-color:#e0b100}
 .dr.c-black{background:#111;color:#fff;border-right-color:#000}.dr.c-black .bd{background:#333;color:#fff}
 .dr.c-blue{background:#dbeafe;color:#1e3a8a;border-right-color:#3b82f6}
@@ -1055,7 +1056,7 @@ function mRender(r){
     var side = (x.ot ? '<span class="bd">+' + fmtH(x.ot) + ' س</span>' : '') + (x.late ? '<span class="bd lt">متأخر</span>' : '') + (x.brk ? '<span class="bd">☕ الراحة</span>' : '');
     return '<div class="dr' + (x.color ? ' c-' + x.color : '') + '"' + (x.why && x.why.length ? ' title="' + escH(x.why.join(' — ')) + '"' : '') + '>' +
       '<div class="dd"><b>' + escH(x.dn || x.dm) + '</b><span>' + escH(x.day) + '</span></div>' +
-      '<div class="mn"><div class="l1">' + (M_ICON[x.color] || '') + t(x.in_time, x.in_tag) + ' ← ' + t(x.out_time, x.out_tag) + '</div>' +
+      '<div class="mn"><div class="l1">' + (x.absent ? '❌ ' + escH(x.absent) : (M_ICON[x.color] || '') + t(x.in_time, x.in_tag) + ' ← ' + t(x.out_time, x.out_tag)) + '</div>' +
       (l2 ? '<div class="l2">' + l2 + '</div>' : '') + '</div>' +
       (side ? '<div class="sd">' + side + '</div>' : '') + '</div>';
   }).join('');
