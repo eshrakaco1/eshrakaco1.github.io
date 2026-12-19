@@ -286,7 +286,7 @@ function beepOnce() {
 var BEEP_T = null;
 function beep() {
   clearInterval(BEEP_T); var n = 0; beepOnce(); sndBar();
-  BEEP_T = setInterval(function () { if (!document.getElementById('alNew') || ++n >= 7) { clearInterval(BEEP_T); return; } beepOnce(); }, 8000);
+  BEEP_T = setInterval(function () { if ((!document.getElementById('alNew') && !document.getElementById('alSub')) || ++n >= 7) { clearInterval(BEEP_T); return; } beepOnce(); }, 8000);
 }
 /* المتصفح بيمنع الصوت لحد ما تدوس على الصفحة مرة — شريط صغير بيفكّرك */
 function sndBar() {
@@ -341,9 +341,10 @@ function alerts(rows, cfg) {
       var v = x.v, w = x.d < 0 ? '<span class="alred">خلص' + (v.end ? ' (' + esc(v.end) + ')' : '') + '</span>' : x.d === 0 ? '<span class="alred">بيخلص النهارده</span>' : 'فاضل ' + x.d + ' يوم (لحد ' + esc(v.end) + ')';
       return '<div class="alrow"><b>' + esc(v.company) + '</b> — ' + esc(v.status) + '<br>' + w + '<br><span class="muted">' + esc(v.name) + ' — ' + esc(v.phone) + '</span></div>';
     }).join('') + '<div class="muted" style="margin-top:10px">التنبيه ده بيظهر مرة كل يوم لحد ما الاشتراك يتجدد أو الحساب يتلغي.</div>');
+  beep();   // 12/19: شاشة الاشتراكات ليها صوت هي كمان
 }
 function poll() {
-  var s = sessionStorage.getItem(SK); if (!s || document.hidden) return;
+  var s = sessionStorage.getItem(SK); if (!s) return;   // 12/19: بيشيّك حتى والتاب في الخلفية علشان الصوت يطلع
   post({ action: 'panel', s: s, req: { action: 'list' } }).then(function (r) { if (r && r.ok) alerts(r.rows, r.cfg); }).catch(function () {});
 }
 setInterval(poll, 60000);
