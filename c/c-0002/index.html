@@ -294,8 +294,8 @@ html,body{overscroll-behavior-y:contain}
     <div class="huge pend">⏳</div>
     <div class="big pend">محتاج تصريح</div>
     <div class="last" id="reasonMsg"></div>
-    <textarea class="placeIn reasonIn" id="reasonIn" rows="2" maxlength="200" placeholder="مثلاً: زحمة على الطريق — أو مشوار للشركة"></textarea>
-    <div class="err hide" id="reasonErr" style="margin-top:8px">اكتب السبب (3 حروف على الأقل)</div>
+    <textarea class="placeIn reasonIn" id="reasonIn" rows="2" maxlength="200" placeholder="السبب (اختياري) — مثلاً: زحمة على الطريق"></textarea>
+    <div class="err hide" id="reasonErr" style="margin-top:8px"></div>
     <button class="go" onclick="sendReason()">ابعت الطلب للمسؤول</button>
     <button class="link" onclick="home()">إلغاء</button>
   </div>
@@ -319,7 +319,7 @@ html,body{overscroll-behavior-y:contain}
     </div>
     <label class="fld">من يوم<input type="date" id="rFrom"></label>
     <label class="fld">لحد يوم<input type="date" id="rTo"></label>
-    <textarea class="placeIn reasonIn" id="rReason" rows="2" maxlength="200" placeholder="السبب — مثلاً: ظرف عائلي"></textarea>
+    <textarea class="placeIn reasonIn" id="rReason" rows="2" maxlength="200" placeholder="السبب (اختياري) — مثلاً: ظرف عائلي"></textarea>
     <div class="err hide" id="rErr" style="margin-top:8px"></div>
     <button class="go" id="rGo" onclick="sendRest()">ابعت طلب الراحة</button>
     <button class="link" onclick="home()">إلغاء</button>
@@ -528,9 +528,9 @@ function weakLoc(c){
 
 function noLoc(why){ $('nolocWhy').textContent = why; beep(false); show('noloc'); }
 
-var LAST_REASON = '';
-function send(type, c, place, reason){
-  pending = type; LAST_REASON = reason || '';
+var LAST_REASON = '', LAST_ROK = false;
+function send(type, c, place, reason, rok){
+  pending = type; LAST_REASON = reason || ''; LAST_ROK = !!rok;
   lastCoords = c ? { latitude: c.latitude, longitude: c.longitude, accuracy: c.accuracy } : null;
   lastPlace = place || '';
   $('busyT').textContent = 'جاري التسجيل…';
@@ -538,6 +538,7 @@ function send(type, c, place, reason){
   var body = { action: 'punch', t: token, type: type,
         lat: c ? c.latitude : null, lng: c ? c.longitude : null, acc: c ? c.accuracy : null, dev: deviceId(),
         place: place || '', reason: reason || '' };
+  if (rok) body.rok = 1;   // 12/19: اتسأل عن السبب — يتبعت حتى لو فاضي
   if (PH) { body.photo = PH.photo; body.thumb = PH.thumb; }
   if (navigator.onLine === false) { offQueue(body); return; }   // 12/18: من غير نت ← تتسجل على الموبايل
   api(body).then(done).catch(function(){ offQueue(body); });
@@ -582,9 +583,9 @@ function offFlush(manual){
     var what = (it.type === 'IN' ? 'الحضور' : 'الانصراف') + ' ' + hmOf(it.at);
     if (r && (r.need_place || r.need_reason)) {
       ask({ title: 'بصمة ' + what + ' (اتسجلت من غير نت)', msg: r.need_place ? 'كنت بره المواقع المتسجلة — اكتب كنت فين' : (r.msg || 'محتاجة سبب'),
-            min: 3, ok: 'ابعت', chips: r.need_place ? [] : ['زحمة الطريق', 'مأمورية', 'مشوار للشركة'] }).then(function(v){
+            min: r.need_place ? 3 : 0, placeholder: r.need_place ? '' : 'السبب (اختياري)', ok: 'ابعت', chips: r.need_place ? [] : ['زحمة الطريق', 'مأمورية', 'مشوار للشركة'] }).then(function(v){
         var q2 = offList(), x = q2.filter(function(y){ return y.oid === it.oid; })[0]; if (!x) return;
-        if (v) { if (r.need_place) x.place = v; else x.reason = v; delete x.wait; offSave(q2); offFlush(true); }
+        if (r.need_place ? v : v !== null) { if (r.need_place) x.place = v; else { x.reason = v; x.rok = 1; } delete x.wait; offSave(q2); offFlush(true); }
         else { x.wait = true; offSave(q2); offShow(); }
       });
       return;
@@ -623,8 +624,7 @@ function askReason(r){
 }
 function sendReason(){
   var t = $('reasonIn').value.trim().replace(/\s+/g, ' ');
-  if (t.length < 3) { $('reasonErr').classList.remove('hide'); $('reasonIn').focus(); return; }
-  send(pending, lastCoords, lastPlace, t);
+  send(pending, lastCoords, lastPlace, t, true);   // 12/19: السبب اختياري
 }
 
 function done(r){
@@ -634,7 +634,7 @@ function done(r){
     if (boot) boot.selfie = true;
     ask({ title: '📸 لازم تتصور مع البصمة', msg: 'صوّر وشّك بالكاميرا الأمامية وهتتسجل على طول.', noInput: true, ok: '📸 افتح الكاميرا' }).then(function(v){
       if (v === null) { result(false, 'ما اتسجلش!', 'لازم تتصور مع البصمة', 'دوس الزرار تاني وصوّر'); return; }
-      snap().then(function(p){ if (!p) { result(false, 'ما اتسجلش!', 'لازم تتصور مع البصمة', 'دوس الزرار تاني وصوّر'); return; } PH = p; send(pending, lastCoords, lastPlace, LAST_REASON); });
+      snap().then(function(p){ if (!p) { result(false, 'ما اتسجلش!', 'لازم تتصور مع البصمة', 'دوس الزرار تاني وصوّر'); return; } PH = p; send(pending, lastCoords, lastPlace, LAST_REASON, LAST_ROK); });
     });
     return;
   }
@@ -784,7 +784,7 @@ function openRest(){
 function sendRest(){
   var f = $('rFrom').value, to = $('rTo').value || f, why = $('rReason').value.trim().replace(/\s+/g, ' ');
   var lk = (boot && boot.leave) ? $('rKind').value : '';
-  var err = !f ? 'اختار يوم البداية' : to < f ? 'يوم النهاية قبل يوم البداية' : why.length < 3 ? 'اكتب السبب (3 حروف على الأقل)' : '';
+  var err = !f ? 'اختار يوم البداية' : to < f ? 'يوم النهاية قبل يوم البداية' : '';
   if (err) { $('rErr').textContent = err; $('rErr').classList.remove('hide'); return; }
   $('busyT').textContent = 'جاري الإرسال…'; show('busy');
   var body = { action: 'rest', t: token, from: f, to: to, reason: why, dev: deviceId() };
@@ -889,13 +889,14 @@ function pxGo(type){
   }
   pxSend(type, '');
 }
-function pxSend(type, reason){
+function pxSend(type, reason, rok){
   $('pxMsg').innerHTML = '<span class="last">جاري التسجيل…</span>';
   var pb = { action: 'proxy_punch', t: token, code: pxWorker.code, type: type, dev: deviceId(), site: $('pxSite').value, reason: reason };
+  if (rok) pb.rok = 1;
   if (PXPH) { pb.photo = PXPH.photo; pb.thumb = PXPH.thumb; }
   api(pb).then(function(r){
     if (r && r.need_photo) { pxWorker.selfie = true; $('pxMsg').innerHTML = '<span class="err">📸 الموظف ده لازم يتصور — دوس الزرار تاني وصوّره</span>'; return; }
-    if (r && r.need_reason) { ask({ title: 'محتاج تصريح', msg: r.msg || 'بره المواعيد', min: 3, ok: 'ابعت الطلب', chips: ['زحمة الطريق', 'مأمورية', 'مشوار للشركة', 'شغل زيادة في الموقع'] }).then(function(rs){ if (rs) pxSend(type, rs); else $('pxMsg').innerHTML = '<span class="err">ما اتسجلش — لازم تكتب السبب</span>'; }); return; }
+    if (r && r.need_reason) { ask({ title: 'محتاج تصريح', msg: r.msg || 'بره المواعيد', min: 0, placeholder: 'السبب (اختياري)', ok: 'ابعت الطلب', chips: ['زحمة الطريق', 'مأمورية', 'مشوار للشركة', 'شغل زيادة في الموقع'] }).then(function(rs){ if (rs !== null) pxSend(type, rs, true); else $('pxMsg').innerHTML = '<span class="err">ما اتسجلش — اتلغى</span>'; }); return; }
     if (!r || !r.ok) { beep(false); $('pxMsg').innerHTML = '<span class="err">✖ ' + escH((r && (r.msg || r.error)) || 'حصلت مشكلة') + '</span>'; return; }
     beep(true);
     if (r.pending) {
