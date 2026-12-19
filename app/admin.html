@@ -529,6 +529,9 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
   /* 8: اسم شركة طويل من غير مسافات ما يوسّعش الصفحة على الموبايل */
   h1, h2, h3 { overflow-wrap: anywhere; }
   header > * { min-width: 0; }
+.swrind{font-size:13px;color:#2563eb;background:#eef4ff;border-radius:999px;padding:2px 10px;margin-inline-start:8px;white-space:nowrap}
+.apprbox{border:2px solid #f0c27a;background:#fffaf0}.apprbox .ai{border-top:1px solid #f0dcb4;padding:12px 0}.apprbox .ai:first-of-type{border-top:0}.apprbox .acts{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+.optbl{border-collapse:collapse;width:100%;font-size:14px}.optbl th,.optbl td{border:1px solid var(--line,#e5e7eb);padding:6px 8px;text-align:right}.optbl th{background:#12365a;color:#fff}.optbl td.new{font-weight:700;color:#0a7a3d}
 </style>
 </head>
 <body>
@@ -578,7 +581,7 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
   <!-- طلب انضمام -->
   <form id="fJoin" class="auth hide" onsubmit="join(); return false;" autocomplete="on">
     <h2>طلب انضمام كمتحكم جديد</h2>
-    <div class="muted">الطلب بيروح لإيميل الشركة، وأول ما صاحبه يوافق تقدر تدخل باسم المستخدم وكلمة السر دول.</div>
+    <div class="muted">الطلب بيروح <span class="aprTo">لإيميل الشركة</span>، وأول ما يوافق تقدر تدخل باسم المستخدم وكلمة السر دول.</div>
     <label>رقم موبايلك (اسمك بيتجاب من قايمة الموظفين بيه)<input id="jPhone" name="tel" autocomplete="tel" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx"></label>
     <label id="jNameL">اسمك (لو رقمك مش في قايمة الموظفين)<input id="jName" name="name" autocomplete="name"></label>
     <label>إيميل جوجل بتاعك (Gmail) — بيتفتحلك بيه السجل على Drive<input id="jEmail" type="email" name="email" autocomplete="email" autocapitalize="none" spellcheck="false" dir="ltr" placeholder="name@gmail.com"></label>
@@ -593,7 +596,7 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
   <!-- نسيت كلمة السر -->
   <form id="fForgot" class="auth hide" onsubmit="forgot(); return false;" autocomplete="on">
     <h2>نسيت كلمة السر</h2>
-    <div class="muted">اكتب اسم المستخدم وكلمة سر جديدة. الطلب بيروح لإيميل الشركة، وأول ما يوافق تدخل بالجديدة. لو نسيت اسم المستخدم، صاحب إيميل الشركة يقدر يقولهولك من صفحة إدارة المتحكمين.</div>
+    <div class="muted">اكتب اسم المستخدم وكلمة سر جديدة. الطلب بيروح <span class="aprTo">لإيميل الشركة</span>، وأول ما يوافق تدخل بالجديدة. لو نسيت اسم المستخدم، صاحب إيميل الشركة يقدر يقولهولك من صفحة إدارة المتحكمين.</div>
     <label>اسم المستخدم<input id="fu" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" dir="ltr"></label>
     <label>كلمة السر الجديدة (8 على الأقل)<input type="password" id="fP" name="new-password" autocomplete="new-password" dir="ltr"></label>
     <label>اكتبها تاني<input type="password" id="fP2" autocomplete="new-password" dir="ltr"></label>
@@ -607,7 +610,7 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
 <div id="revoked" class="card rvk hide">
   <img src="logo.png" alt="" style="width:72px;height:72px;border-radius:14px">
   <div class="big">تم إلغاء صلاحيتك</div>
-  <div class="muted">الحساب ده اتوقف من صاحب إيميل الشركة، فمينفعش تفتح شاشة المتحكم. تقدر تمسح الأيقونة من موبايلك.</div>
+  <div class="muted">الحساب ده اتوقف بموافقة <span class="aprWho">صاحب إيميل الشركة</span>، فمينفعش تفتح شاشة المتحكم. تقدر تمسح الأيقونة من موبايلك.</div>
   <div style="margin-top:16px"><button class="btn sec" onclick="backToLogin()">دخول بحساب تاني</button></div>
 </div>
 
@@ -628,8 +631,9 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
   <aside id="side"><nav id="nav"></nav></aside>
   <div id="sideBg" onclick="sideOpen(false)"></div>
   <main class="wrap" id="main">
-  <div class="pghead noprint"><h1 id="pgT"></h1><div class="tabtools noprint"><button class="btn sec" id="refAll" onclick="refreshTab(this)" title="تحديث التاب المفتوح">🔄 تحديث</button><button class="btn sec hide" id="hideAll" onclick="reqHideAll(this)" title="بيخفي كل الطلبات اللي اتحسمت من الشاشة (بتفضل في الشيت)">🙈 إخفاء الكل</button><button class="btn sec hide" id="prtBtn" onclick="printTab()" title="طباعة جدول التاب ده">🖨️ طباعة</button></div></div>
+  <div class="pghead noprint"><h1 id="pgT"></h1><span id="swrInd" class="swrind hide" title="بنعرض آخر بيانات اتشافت، والجديد جاي من السيرفر">⟳ بيتحدث…</span><div class="tabtools noprint"><button class="btn sec" id="refAll" onclick="refreshTab(this)" title="تحديث التاب المفتوح">🔄 تحديث</button><button class="btn sec hide" id="hideAll" onclick="reqHideAll(this)" title="بيخفي كل الطلبات اللي اتحسمت من الشاشة (بتفضل في الشيت)">🙈 إخفاء الكل</button><button class="btn sec hide" id="prtBtn" onclick="printTab()" title="طباعة جدول التاب ده">🖨️ طباعة</button></div></div>
   <div id="emHint" class="hint hide"><button class="x" onclick="hideEmHint()" aria-label="إخفاء">✕</button>📧 ضيف إيميل جوجل بتاعك من كارت «👥 حسابات المتحكمين» تحت — هو اللي هيتفتحلك بيه السجل على Drive.</div>
+  <div id="apprBox" class="card apprbox noprint hide"></div>
   <section class="tabp" data-tab="reqs">
   <!-- طلبات التصاريح (المرحلة 3) -->
   <div class="card rcard">
@@ -784,12 +788,12 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
     <div class="row" style="justify-content:space-between;margin-bottom:6px">
       <h2 style="margin:0">⚙️ إعدادات الشركة</h2>
     </div>
-    <div class="muted">الورديات والإجازة الأسبوعية والأقسام والحدود. أي تعديل بيتبعت لإيميل الشركة، ومش بيتحفظ غير لما صاحبه يوافق — وقبل الحفظ بتتاخد نسخة احتياطية. <b>التعديل بيسري على كل البيانات، بما فيها الأيام اللي فاتت</b> (التأخير والساعات والإضافي بيتعاد حسابهم).</div>
+    <div class="muted">الورديات والإجازة الأسبوعية والأقسام والحدود. أي تعديل بيتبعت <span class="aprTo">لإيميل الشركة</span>، ومش بيتحفظ غير لما يوافق — وقبل الحفظ بتتاخد نسخة احتياطية. <b>التعديل بيسري على كل البيانات، بما فيها الأيام اللي فاتت</b> (التأخير والساعات والإضافي بيتعاد حسابهم).</div>
     <div id="setPend"></div>
     <div class="muted" id="setMeta" style="margin-top:6px"></div>
     <div id="setBody"><p class="muted">جاري التحميل…</p></div>
     <div class="row" style="margin-top:16px">
-      <button class="btn pri" id="setBtn" onclick="setSend()">📧 ابعت التعديل لإيميل الشركة</button>
+      <button class="btn pri" id="setBtn" onclick="setSend()">📧 ابعت التعديل <span class="aprTo">لإيميل الشركة</span></button>
       <button class="btn sec" onclick="setUndo()">↩️ رجّع اللي اتغير</button>
     </div>
     <div class="msg" id="setMsg"></div>
@@ -806,7 +810,7 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
 
   <div class="card">
     <h2>👥 حسابات المتحكمين</h2>
-    <div class="muted">كل متحكم بيدخل باسم مستخدم وكلمة سر خاصين بيه (من «طلب انضمام» في صفحة الدخول). صاحب إيميل الشركة بيوافق على الطلبات، ويقدر يوقف أي متحكم من صفحة إدارة المتحكمين — لينكها في كل إيميل، أو ابعته دلوقتي:</div>
+    <div class="muted">كل متحكم بيدخل باسم مستخدم وكلمة سر خاصين بيه (من «طلب انضمام» في صفحة الدخول). <span class="aprWho">صاحب إيميل الشركة</span> بيوافق على الطلبات، وصاحب إيميل الشركة يقدر يوقف أي متحكم من صفحة إدارة المتحكمين — لينكها في كل إيميل، أو ابعته دلوقتي:</div>
     <div class="row" id="myEmRow" style="margin-top:12px">
       <label>📧 إيميل جوجل بتاعك (بيتفتحلك بيه السجل على Drive)<input id="myEmail" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" dir="ltr" placeholder="name@gmail.com" onkeydown="if(event.key==='Enter')saveMyEmail()"></label>
       <button class="btn sec" onclick="saveMyEmail()">💾 حفظ</button>
@@ -824,7 +828,7 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
     <div class="msg" id="ownMsg"></div>
     <div id="ctlBox" class="hide" style="margin-top:14px">
       <h3 style="margin:0 0 6px">🔐 المتحكمين التانيين (لحساب المشتري بس)</h3>
-      <div class="muted">أي إيقاف أو مسح أو إعادة تشغيل بيروح لإيميل الشركة للموافقة الأول، ومابيتنفّذش غير بعدها.</div>
+      <div class="muted">أي إيقاف أو مسح أو إعادة تشغيل بيروح <span class="aprTo">لإيميل الشركة</span> للموافقة الأول، ومابيتنفّذش غير بعدها.</div>
       <div class="tw" style="margin-top:8px"><table><thead><tr><th>الاسم</th><th>اسم المستخدم</th><th>الموبايل</th><th>آخر دخول</th><th>الحالة</th><th></th></tr></thead><tbody id="ctlList"></tbody></table></div>
       <div class="msg" id="ctlMsg"></div>
     </div>
@@ -865,7 +869,7 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
   <!-- المرحلة 7: تصفير واستعادة وحسابات -->
   <div class="card">
     <h2>🧹 تصفير البرنامج</h2>
-    <div class="muted">مفيش حاجة بتتمسح من هنا على طول: الطلب بيروح لإيميل الشركة وأول ما صاحبه يوافق، البرنامج بياخد نسخة كاملة في Google Drive وبعدين يمسح. حسابات المتحكمين وكلمات السر وموبايل المتحكم مبيتمسحوش.</div>
+    <div class="muted">مفيش حاجة بتتمسح من هنا على طول: الطلب بيروح <span class="aprTo">لإيميل الشركة</span> وأول ما يوافق، البرنامج بياخد نسخة كاملة في Google Drive وبعدين يمسح. حسابات المتحكمين وكلمات السر وموبايل المتحكم مبيتمسحوش.</div>
     <div class="row" style="margin-top:12px">
       <label>هتمسح إيه؟<select id="rsScope" onchange="rsScope()">
         <option value="">— اختار —</option>
@@ -881,7 +885,7 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
       <label class="opt"><input type="radio" name="rsn" value="restart"> يبدأ من 1 تاني</label>
     </div>
     <div id="rsNote" class="muted hide" style="margin-top:8px"></div>
-    <div style="margin-top:12px"><button class="btn danger" id="rsBtn" onclick="resetReq()">📧 ابعت طلب التصفير لإيميل الشركة</button></div>
+    <div style="margin-top:12px"><button class="btn danger" id="rsBtn" onclick="resetReq()">📧 ابعت طلب التصفير <span class="aprTo">لإيميل الشركة</span></button></div>
     <div class="msg" id="rsMsg"></div>
   </div>
 
@@ -1133,7 +1137,40 @@ function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(
 function msg(id, text, ok){ var m = $(id); m.textContent = text || ''; m.className = 'msg' + (text ? (ok ? ' ok' : ' err') : ''); }
 function getS(){ try { return sessionStorage.getItem(KP + 's') || localStorage.getItem(KP + 's'); } catch (e) { return null; } }
 function saveS(s, remember){ try { sessionStorage.setItem(KP + 's', s); if (remember) localStorage.setItem(KP + 's', s); else localStorage.removeItem(KP + 's'); } catch (e) {} }
-function clearS(){ try { sessionStorage.removeItem(KP + 's'); localStorage.removeItem(KP + 's'); localStorage.removeItem(KP + 'k'); sessionStorage.removeItem(KP + 'k'); sessionStorage.removeItem(KP + 'me'); localStorage.removeItem(KP + 'me'); } catch (e) {} }
+function clearS(){ swrClear(); try { sessionStorage.removeItem(KP + 's'); localStorage.removeItem(KP + 's'); localStorage.removeItem(KP + 'k'); sessionStorage.removeItem(KP + 'k'); sessionStorage.removeItem(KP + 'me'); localStorage.removeItem(KP + 'me'); } catch (e) {} }
+/* ---- 12/19: فتح سريع — آخر بيانات اتشافت بتظهر على طول من الجهاز، والجديد بيتجاب في الخلفية ويتعرض بس لو اتغير ---- */
+var SWR_MAX = 1500000, SWR_N = 0, SWR_SEEN = {};
+function swrKey(b){ var o = {}; for (var k in b) if (k !== 's') o[k] = b[k]; return KP + 'c:' + ((ME && ME.u) || '') + ':' + JSON.stringify(o); }
+function swrInd(d){ SWR_N = Math.max(0, SWR_N + d); var e = $('swrInd'); if (e) e.classList.toggle('hide', !SWR_N); }
+function swrGet(k){ try { var v = localStorage.getItem(k); return v ? { j: v, r: JSON.parse(v) } : null; } catch (e) { return null; } }
+function swrPut(k, j){
+  if (j.length > SWR_MAX) return;
+  try { var ix = JSON.parse(localStorage.getItem(KP + 'cix') || '[]').filter(function(x){ return x !== k; }); ix.push(k);
+    while (ix.length > 30) localStorage.removeItem(ix.shift());
+    localStorage.setItem(k, j); localStorage.setItem(KP + 'cix', JSON.stringify(ix));
+  } catch (e) { swrClear(); }   // المساحة خلصت ← نمسح الكاش كله ونكمل عادي
+}
+function swrClear(){ try { JSON.parse(localStorage.getItem(KP + 'cix') || '[]').forEach(function(k){ localStorage.removeItem(k); }); localStorage.removeItem(KP + 'cix'); } catch (e) {} }
+/* زي api بالظبط، بس الـ then بيتنادي مرتين: من الكاش على طول، ومن السيرفر لو البيانات اتغيرت */
+function swr(body){
+  return { then: function(fn){
+    var k = swrKey(body), c = SWR_SEEN[k] ? null : swrGet(k);   // الكاش لأول فتحة بس — بعد أي تعديل بنجيب من السيرفر على طول
+    SWR_SEEN[k] = 1;
+    if (c && c.r && c.r.ok) { try { fn(c.r, true); } catch (e) {} swrInd(1); } else c = null;
+    return api(body).then(function(r){
+      if (c) swrInd(-1);
+      var j = r && r.ok ? JSON.stringify(r) : '';
+      if (c && j === c.j) return;          // مفيش جديد ← مفيش رسم تاني
+      if (j) swrPut(k, j);
+      return fn(r, false);
+    }, function(e){
+      if (!c) throw e;
+      swrInd(-1); toast('مفيش نت — ده آخر اللي اتشاف', 'err'); return false;
+    });
+  } };
+}
+var BOOT_J = {};
+function bootSame(k, v){ var j = JSON.stringify(v); if (BOOT_J[k] === j) return true; BOOT_J[k] = j; return false; }
 function saveMe(){ try { var v = JSON.stringify(ME); sessionStorage.setItem(KP + 'me', v); if (localStorage.getItem(KP + 's')) localStorage.setItem(KP + 'me', v); } catch (e) {} }
 function getMe(){ try { return JSON.parse(sessionStorage.getItem(KP + 'me') || localStorage.getItem(KP + 'me') || 'null'); } catch (e) { return null; } }
 
@@ -1236,7 +1273,7 @@ function join(){
     $('jBtn').disabled = false;
     if (!r.ok) { if (r.need_name) { $('jNameL').classList.remove('hide'); $('jName').focus(); } msg('jMsg', r.error); return; }
     if (r.direct) { $('lu').value = b.u.toLowerCase(); $('jP').value = ''; $('jP2').value = ''; showAuth('fLogin'); msg('loginMsg', 'اتعمل حسابك ✔ باسم «' + r.name + '» — ادخل دلوقتي باسم المستخدم وكلمة السر اللي كتبتها.', true); $('pw').focus(); return; }
-    msg('jMsg', 'اتبعت الطلب ✔ باسم «' + r.name + '». أول ما صاحب إيميل الشركة يوافق، ادخل باسم المستخدم ' + b.u.toLowerCase() + ' وكلمة السر دي.', true);
+    msg('jMsg', 'اتبعت الطلب ✔ باسم «' + r.name + '». أول ما ' + aprWho(r) + ' يوافق، ادخل باسم المستخدم ' + b.u.toLowerCase() + ' وكلمة السر دي.', true);
     $('lu').value = b.u.toLowerCase(); $('jP').value = ''; $('jP2').value = '';
   }).catch(function(){ $('jBtn').disabled = false; msg('jMsg', 'مفيش نت'); });
 }
@@ -1247,7 +1284,7 @@ function forgot(){
   post(b).then(function(r){
     $('fBtn').disabled = false;
     if (!r.ok) { msg('fMsg', r.error); return; }
-    msg('fMsg', 'اتبعت الطلب ✔ — أول ما صاحب إيميل الشركة يوافق، ادخل بكلمة السر الجديدة.', true);
+    msg('fMsg', 'اتبعت الطلب ✔ — أول ما ' + aprWho(r) + ' يوافق، ادخل بكلمة السر الجديدة.', true);
     $('lu').value = b.u.toLowerCase(); $('fP').value = ''; $('fP2').value = '';
   }).catch(function(){ $('fBtn').disabled = false; msg('fMsg', 'مفيش نت'); });
 }
@@ -1295,12 +1332,13 @@ function resetReq(ok){
   if (!scope) { msg('rsMsg', 'اختار هتمسح إيه'); return; }
   var rn = document.querySelector('input[name="rsn"]:checked').value;
   var txt = $('rsScope').options[$('rsScope').selectedIndex].text;
-  if (ok !== true) { uiConfirm('هيتبعت طلب لإيميل الشركة لمسح: ' + txt + '. مفيش حاجة هتتمسح غير بعد موافقته. تبعت؟').then(function(y){ if (y) resetReq(true); }); return; }
+  if (ok !== true) { uiConfirm(aprSelf() ? 'هيتمسح على طول: ' + txt + ' (وبتتاخد نسخة احتياطية قبلها). تكمّل؟' : 'هيتبعت طلب ' + aprTo() + ' لمسح: ' + txt + '. مفيش حاجة هتتمسح غير بعد موافقته. تبعت؟').then(function(y){ if (y) resetReq(true); }); return; }
   $('rsBtn').disabled = true; msg('rsMsg', 'جاري الإرسال…', true);
   api({ action: 'admin_reset_req', scope: scope, renumber: rn }).then(function(r){
     $('rsBtn').disabled = false;
     if (!r.ok) { msg('rsMsg', r.error); return; }
-    msg('rsMsg', 'اتبعت طلب التصفير لإيميل الشركة ✔ — هيتنفّذ أول ما يوافق (اللينك صالح 3 أيام). بعد الموافقة اعمل 🔄 تحديث.', true);
+    if (r.done) { msg('rsMsg', r.msg + ' اعمل 🔄 تحديث.', true); return; }
+    msg('rsMsg', 'اتبعت طلب التصفير ' + aprTo(r) + ' ✔ — هيتنفّذ أول ما يوافق (صالح 3 أيام). بعد الموافقة اعمل 🔄 تحديث.', true);
   }).catch(function(){ $('rsBtn').disabled = false; msg('rsMsg', 'مفيش نت'); });
 }
 var backups = [];
@@ -1316,20 +1354,22 @@ function loadBackups(){
 }
 function restoreReq(i, ok){
   var b = backups[i]; if (!b) return;
-  if (ok !== true) { uiConfirm('هيتبعت طلب لإيميل الشركة لاستعادة نسخة ' + b.when + '. البيانات الحالية هتتشال وتتحط بيانات النسخة (وبتتاخد نسخة من الحالي قبلها). تبعت؟').then(function(y){ if (y) restoreReq(i, true); }); return; }
+  if (ok !== true) { uiConfirm((aprSelf() ? 'هتتعمل استعادة نسخة ' + b.when + ' على طول.' : 'هيتبعت طلب ' + aprTo() + ' لاستعادة نسخة ' + b.when + '.') + ' البيانات الحالية هتتشال وتتحط بيانات النسخة (وبتتاخد نسخة من الحالي قبلها). تبعت؟').then(function(y){ if (y) restoreReq(i, true); }); return; }
   msg('bkMsg', 'جاري الإرسال…', true);
   api({ action: 'admin_restore_req', id: b.id }).then(function(r){
     if (!r.ok) { msg('bkMsg', r.error); return; }
-    msg('bkMsg', 'اتبعت طلب الاستعادة لإيميل الشركة ✔ — هيتنفّذ أول ما يوافق. بعدها اعمل 🔄 تحديث.', true);
+    if (r.done) { msg('bkMsg', r.msg + ' اعمل 🔄 تحديث.', true); loadBackups(); return; }
+    msg('bkMsg', 'اتبعت طلب الاستعادة ' + aprTo(r) + ' ✔ — هيتنفّذ أول ما يوافق. بعدها اعمل 🔄 تحديث.', true);
   }).catch(function(){ msg('bkMsg', 'مفيش نت'); });
 }
 function delbkReq(i, ok){
   var b = backups[i]; if (!b) return;
-  if (ok !== true) { uiConfirm('هيتبعت طلب لإيميل الشركة لمسح نسخة ' + b.when + ' (' + (b.kind || b.name) + '). النسخة مش هتتمسح غير بعد موافقته. تبعت؟').then(function(y){ if (y) delbkReq(i, true); }); return; }
+  if (ok !== true) { uiConfirm(aprSelf() ? 'هتتمسح نسخة ' + b.when + ' (' + (b.kind || b.name) + ') على طول. تكمّل؟' : 'هيتبعت طلب ' + aprTo() + ' لمسح نسخة ' + b.when + ' (' + (b.kind || b.name) + '). النسخة مش هتتمسح غير بعد موافقته. تبعت؟').then(function(y){ if (y) delbkReq(i, true); }); return; }
   msg('bkMsg', 'جاري الإرسال…', true);
   api({ action: 'admin_delbk_req', id: b.id }).then(function(r){
     if (!r.ok) { msg('bkMsg', r.error); return; }
-    msg('bkMsg', 'اتبعت طلب مسح النسخة لإيميل الشركة ✔ — هتتمسح أول ما يوافق. بعدها دوس «عرض النسخ».', true);
+    if (r.done) { msg('bkMsg', r.msg, true); loadBackups(); return; }
+    msg('bkMsg', 'اتبعت طلب مسح النسخة ' + aprTo(r) + ' ✔ — هتتمسح أول ما يوافق. بعدها دوس «عرض النسخ».', true);
   }).catch(function(){ msg('bkMsg', 'مفيش نت'); });
 }
 function ownerLink(btn){
@@ -1419,26 +1459,28 @@ function applyBoot(r){
   if (r.rad) DEF_RAD = Number(r.rad) || DEF_RAD;
   if (r.co && r.co.name) { CO = { name: r.co.name, title: r.co.title || r.co.name, short: r.co.short || '' }; try { localStorage.setItem(KP + 'co', JSON.stringify(CO)); } catch (e) {} coApply(); (window.cosMark || cosPend)('c', CO.name); }
   if (r.me && r.me.lic) licShow(r.me.lic);
-  if (r.me && ME) { ME.owner = !!r.me.owner; ME.leave_on = !!r.me.leave_on; ME.pay_on = !!r.me.pay_on; if (r.me.digest !== undefined) ME.digest = r.me.digest; if (r.me.name) ME.name = r.me.name; if (r.me.email !== undefined) ME.email = r.me.email || ''; showMe(); }
-  if (r.list && r.list.ok) load(r.list);
-  if (r.unknown && r.unknown.ok) { unknown = r.unknown.rows; renderUnknown(); }
-  if (r.sites && r.sites.ok) { sites = r.sites.sites; renderSites(); fillSites(); }
-  if (r.reqs && r.reqs.ok) loadReqs(r.reqs);
-  if (r.dash && r.dash.ok) loadDash(r.dash);
+  if (r.me && ME) { ME.owner = !!r.me.owner; ME.leave_on = !!r.me.leave_on; ME.pay_on = !!r.me.pay_on; if (r.me.digest !== undefined) ME.digest = r.me.digest; if (r.me.name) ME.name = r.me.name; if (r.me.email !== undefined) ME.email = r.me.email || ''; ME.appr_who = r.me.appr_who || ''; ME.appr_me = !!r.me.appr_me; ME.appr_n = Number(r.me.appr_n) || 0; saveMe(); showMe(); aprApply(); }
+  // 12/19: الجزء اللي ماتغيرش مابيترسمش تاني
+  if (r.list && r.list.ok && !bootSame('list', r.list)) load(r.list);
+  if (r.unknown && r.unknown.ok && !bootSame('unk', r.unknown)) { unknown = r.unknown.rows; renderUnknown(); }
+  if (r.sites && r.sites.ok && !bootSame('sites', r.sites)) { sites = r.sites.sites; renderSites(); fillSites(); }
+  if (r.reqs && r.reqs.ok && !bootSame('reqs', r.reqs)) loadReqs(r.reqs);
+  if (r.dash && r.dash.ok && !bootSame('dash', r.dash)) loadDash(r.dash);
   if (typeof lvNav === 'function') lvNav();
   payNav();
 }
 function bootLoad(){
   if (BOOT_BUSY) return BOOT_BUSY;
   var c = null; try { c = JSON.parse(localStorage.getItem(KP + 'boot') || 'null'); } catch (e) {}
-  if (c && ME && c.u === ME.u && !BOOT_SEEN) { BOOT_SEEN = true; applyBoot(c.r); }
+  var shown = false;
+  if (c && ME && c.u === ME.u && !BOOT_SEEN) { BOOT_SEEN = true; applyBoot(c.r); shown = true; swrInd(1); }
   BOOT_BUSY = api({ action: 'admin_boot', days: 30 }).then(function(r){
-    BOOT_BUSY = null;
+    BOOT_BUSY = null; if (shown) { shown = false; swrInd(-1); }
     if (!r || !r.ok) { if (r && (r.auth === false || r.locked)) return false; meRefresh(); return Promise.all([load(), loadSites(), loadReqs(), loadDash()]); }   // نسخة سيرفر قديمة
     applyBoot(r);
     try { localStorage.setItem(KP + 'boot', JSON.stringify({ u: ME && ME.u, r: r })); } catch (e) {}
     return true;
-  }).catch(function(){ BOOT_BUSY = null; msg('listMsg', 'مفيش نت — دوس تحديث'); return false; });
+  }).catch(function(){ BOOT_BUSY = null; if (shown) swrInd(-1); msg('listMsg', 'مفيش نت — دوس تحديث'); return false; });
   return BOOT_BUSY;
 }
 function repWrite(){
@@ -1584,7 +1626,7 @@ function fitBoxes(){
       if (mob && fh < vh * 0.5) fh = 0;                            // موبايل واللي فوق الجدول في الكارت كتير: يفضل سكرول الصفحة العادي
     }
     if (fh && b.scrollHeight > fh + 40) { b.classList.add('fitm'); b.style.setProperty('--fh', Math.round(fh) + 'px'); }
-    else if (b === last) last = null;
+    else { if (fh) b.style.maxHeight = 'none'; if (b === last) last = null; }   /* 12/19: الجدول بيتمد لحد ما يملا الشاشة بدل ما يقف عند 380px وتحته فاضي */
   });
   if (last) {                                                      // لو الصفحة لسه بتنزل شوية، نصغّر آخر جدول بالفرق
     var over = document.documentElement.scrollHeight - vh, cur = parseFloat(last.style.getPropertyValue('--fh')) || 0;
@@ -1839,7 +1881,7 @@ function fillSites(){
   $('fSite').value = keep;
 }
 function loadPunches(){
-  return api({ action: 'admin_punches', code: $('pWorker').value, from: $('pFrom').value, to: $('pTo').value }).then(function(r){
+  return swr({ action: 'admin_punches', code: $('pWorker').value, from: $('pFrom').value, to: $('pTo').value }).then(function(r){
     if (!r.ok) { msg('punchMsg', r.error); return false; }
     punches = r.rows; renderPunches(); DCACHE = {};
   }).catch(function(){ msg('punchMsg', 'مفيش نت — دوس تحديث'); return false; });
@@ -1962,7 +2004,7 @@ function renderReqs(){
         phThumb(q, 'R') +
         (q.proxy ? '<div class="muted" style="margin-top:4px">بصمة بواسطة ' + esc(nameOf(q.proxy)) + '</div>' : '') +
         (q.status === 'مستني' ? '<div class="muted" style="margin-top:4px">رايح لـ: ' + (q.to ? esc(q.to.name) : 'المتحكم بس') + '</div>' : '') + '</td>' +
-      '<td><span class="why">' + esc(q.reason) + '</span></td><td>' + where + '</td><td>' + dec + '</td><td class="hidec">' + hid + '</td></tr>';
+      '<td><span class="why">' + (q.reason ? esc(q.reason) : '<span class="muted">من غير سبب</span>') + '</span></td><td>' + where + '</td><td>' + dec + '</td><td class="hidec">' + hid + '</td></tr>';
   }).join('');
 }
 function restRange(q){
@@ -2015,7 +2057,7 @@ var CAL_M = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو',
 var CAL_D = ['سبت', 'حد', 'اتنين', 'تلات', 'أربع', 'خميس', 'جمعة'];   // الأسبوع بيبدأ السبت
 function loadCal(){
   if (!CALY) CALY = Number(cairo(new Date()).slice(0, 4));
-  return api({ action: 'admin_hols' }).then(function(r){
+  return swr({ action: 'admin_hols' }).then(function(r){
     if (!r.ok) { $('calGrid').innerHTML = '<div class="msg err" style="display:block">' + esc(r.error) + '</div>'; return false; }
     CALD = { hols: r.rows || [], off: r.off_days || [5] }; renderCal();
   }).catch(function(){ $('calGrid').innerHTML = '<p class="muted">مفيش نت — دوس تحديث</p>'; return false; });
@@ -2125,7 +2167,7 @@ function archive(){
   }).catch(function(){ b.disabled = false; msg('arcMsg', 'مفيش نت — جرّب تاني'); });
 }
 function loadArchives(){
-  return api({ action: 'admin_archives' }).then(function(r){
+  return swr({ action: 'admin_archives' }).then(function(r){
     if (!r.ok) return false;
     $('arcList').innerHTML = !r.rows.length ? '<span class="muted">لسه مفيش ملفات أرشيف</span>' :
       '<div class="tw"><table><thead><tr><th>الملف</th><th>بصمات</th><th>طلبات</th><th>اتعمل</th><th></th></tr></thead><tbody>' +
@@ -2350,12 +2392,64 @@ function mailView(title, body){
   $('login').classList.add('hide'); $('app').classList.add('hide'); $('mail').classList.remove('hide');
   $('mlT').textContent = title; if (body != null) $('mlB').innerHTML = body; msg('mlMsg', '');
 }
+/* 12/19: جدول التغييرات في صفحة الموافقة (القديم ← الجديد) */
+/* ---- 12/19: الموافقات من صاحب الحساب (لو اختيار «ownerok» شغال من لوحة إشراقة) ---- */
+function APR(){ return (ME && ME.appr_who) || 'إيميل الشركة'; }
+function aprSelf(){ return !!(ME && ME.appr_me); }   // 12/19: صاحب الحساب نفسه ← طلباته بتتنفّذ على طول
+function aprIsBuyer(w){ return /^صاحب الحساب/.test(w || APR()); }
+function aprTo(r){ var w = (r && r.who) || APR(); if (r && r.to === 'buyer') setTimeout(apprLoad, 300); return aprIsBuyer(w) ? 'ل' + w : 'لإيميل الشركة'; }
+function aprWho(r){ var w = (r && r.who) || APR(); return aprIsBuyer(w) ? w : 'صاحب إيميل الشركة'; }
+function aprApply(){
+  [].forEach.call(document.querySelectorAll('.aprTo'), function(e){ e.textContent = aprTo(); });
+  [].forEach.call(document.querySelectorAll('.aprWho'), function(e){ e.textContent = aprWho(); });
+  if (!(ME && ME.appr_me)) { $('apprBox').classList.add('hide'); return; }
+  if (ME.appr_n > 0 && !APPR_LOADED) apprLoad(); else if (!ME.appr_n) $('apprBox').classList.add('hide');
+}
+var APPR_LOADED = false;
+function apprLoad(){
+  if (!(ME && ME.appr_me)) return;
+  APPR_LOADED = true;
+  return api({ action: 'admin_appr_list' }).then(function(r){
+    if (!r || !r.ok) return;
+    ME.appr_n = r.rows.length; saveMe();
+    var b = $('apprBox');
+    if (!r.rows.length) { b.classList.add('hide'); b.innerHTML = ''; return; }
+    b.innerHTML = '<h2 style="margin:0 0 4px">🔐 طلبات مستنية موافقتك (' + r.rows.length + ')</h2>' +
+      '<div class="muted">انت صاحب الحساب، فالطلبات دي بتيجي لك هنا بدل إيميل الشركة. مفيش حاجة منها بتتنفّذ غير لما توافق.</div>' +
+      r.rows.map(function(x){
+        return '<div class="ai"><b>' + esc(x.title) + '</b>' +
+          '<div class="muted" style="font-size:13px">طلبه ' + esc(x.by || '—') + ' — ' + esc(x.at || '') + (x.till ? ' — صالح لحد ' + esc(x.till) : '') + '</div>' +
+          ((x.lines || []).length ? '<div style="margin-top:6px">' + x.lines.map(function(l){ return '• ' + esc(l); }).join('<br>') + '</div>' : '') +
+          opTbl(x.table) +
+          '<div class="acts"><button class="btn pri" onclick="apprDo(this,' + esc(JSON.stringify(x.id)) + ',\'ok\')">✅ موافق</button>' +
+          '<button class="btn danger" onclick="apprDo(this,' + esc(JSON.stringify(x.id)) + ',\'no\')">❌ رفض</button></div>' +
+          '<div class="msg" id="apM_' + esc(x.id) + '"></div></div>';
+      }).join('');
+    b.classList.remove('hide');
+  }).catch(function(){});
+}
+function apprDo(btn, id, d){
+  (d === 'ok' ? Promise.resolve(true) : uiConfirm('رفض الطلب ده؟\nمش هيتنفّذ، واللي طلبه هيعرف إنه اترفض.', '❌ رفض', true)).then(function(y){
+    if (!y) return;
+    var row = btn.closest('.ai'); [].forEach.call(row.querySelectorAll('button'), function(x){ x.disabled = true; });
+    api({ action: 'admin_appr_decide', id: id, d: d }).then(function(r){
+      if (!r || !r.ok) { [].forEach.call(row.querySelectorAll('button'), function(x){ x.disabled = false; }); msg('apM_' + id, (r && (r.error || r.msg)) || 'حصلت مشكلة'); return; }
+      toast((d === 'ok' ? '✅ ' : '❌ ') + (r.msg || 'تم'));
+      apprLoad(); bootLoad(); for (var k in TAB_LOADED) if (k !== CUR_TAB) TAB_LOADED[k] = false; try { Promise.all((TAB_LOADERS[CUR_TAB] || function(){ return []; })()); } catch (e) {}   // الأقسام اللي اتأثرت تتحدث
+    }).catch(function(){ [].forEach.call(row.querySelectorAll('button'), function(x){ x.disabled = false; }); msg('apM_' + id, 'مفيش نت — جرّب تاني'); });
+  });
+}
+function opTbl(t){
+  if (!t || !t.rows || !t.rows.length) return '';
+  return '<div style="overflow:auto;margin-top:12px"><table class="optbl"><tr>' + t.head.map(function(h){ return '<th>' + esc(h) + '</th>'; }).join('') + '</tr>' +
+    t.rows.map(function(r){ return '<tr>' + r.map(function(c, i){ return '<td' + (i === t.head.length - 1 && c ? ' class="new"' : '') + '>' + esc(c == null || c === '' ? (i === 2 ? '—' : '') : c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table></div>';
+}
 function opView(){
   mailView('جاري التحميل…', '');
   post({ action: 'op_get', tok: OPT }).then(function(r){
     if (!r || !r.ok) { mailView('اللينك ده مش شغال', '<p>الطلب اتنفّذ أو اترفض قبل كده، أو اللينك خلص.</p>'); return; }
     OPK = r.kind;
-    mailView(r.title, (r.lines || []).map(function(l){ return '<div>• ' + esc(l) + '</div>'; }).join('') +
+    mailView(r.title, (r.lines || []).map(function(l){ return '<div>• ' + esc(l) + '</div>'; }).join('') + opTbl(r.table) +
       '<div style="margin-top:18px" id="mlBt"><button class="btn wa" onclick="opGo(\'ok\')">✅ موافق</button> ' +
       '<button class="btn" style="background:var(--bad);color:#fff" onclick="opGo(\'no\')">❌ رفض</button></div>' +
       (OPK === 'reset' || OPK === 'restore' || OPK === 'settings' ? '<p class="muted">التنفيذ ممكن ياخد دقيقة — سيب الصفحة مفتوحة لحد ما تظهر النتيجة.</p>' : ''));
@@ -2416,7 +2510,7 @@ var report = [], reportInfo = null;
 function loadReport(silent){
   if (!$('rpMonth').value) $('rpMonth').value = cairo(new Date()).slice(0, 7);
   if (!silent) $('rep').innerHTML = '<tr><td colspan="14" class="muted">جاري الحساب وتحديث الشيت…</td></tr>';
-  return api({ action: 'admin_report', month: $('rpMonth').value, write: true }).then(function(r){
+  return swr({ action: 'admin_report', month: $('rpMonth').value, write: true }).then(function(r){
     if (!r.ok) { msg('rpMsg', r.error); return false; }
     msg('rpMsg', ''); reportInfo = r; report = r.rows || []; renderReport();
   }).catch(function(){ if (!silent) msg('rpMsg', 'مفيش نت — دوس تحديث'); return false; });
@@ -2685,7 +2779,7 @@ function shCols(tbodyId, on){
 /* ---- الإجازات والأعياد الرسمية ---- */
 var hols = [], holEdit = null;
 function loadHols(){
-  return api({ action: 'admin_hols' }).then(function(r){
+  return swr({ action: 'admin_hols' }).then(function(r){
     if (!r.ok) { msg('hMsg', r.error); return false; }
     hols = r.rows || []; renderHols();
   }).catch(function(){ msg('hMsg', 'مفيش نت — جرّب تاني'); return false; });
@@ -2745,7 +2839,7 @@ function loadLogv(){
     return '<option value="' + esc(w.code) + '">' + esc(w.code + ' — ' + w.name) + '</option>'; }).join('');
   $('lvWorker').value = keep;
   $('logv').innerHTML = '<tr><td colspan="9" class="muted">جاري التحميل…</td></tr>';
-  return api({ action: 'admin_logview', month: $('lvMonth').value, code: $('lvWorker').value }).then(function(r){
+  return swr({ action: 'admin_logview', month: $('lvMonth').value, code: $('lvWorker').value }).then(function(r){
     if (!r.ok) { msg('lvMsg', r.error); return false; }
     msg('lvMsg', r.more ? 'الشهر ده فيه أكتر من 3000 سطر — ظاهر آخر 3000 بس. اختار موظف علشان تشوف كله.' : '', false);
     logv = r.rows || []; logvMore = !!r.more; renderLogv();
@@ -2840,7 +2934,7 @@ function loadSet(){
 function setUndo(){ if (!SETR) return; msg('setMsg', ''); SETW = null; loadSet(); }
 function setRender(){
   var r = SETR, w = SETW; if (!r || !w) return;
-  $('setPend').innerHTML = r.pending ? '<div class="pendbox">⏳ <b>فيه تعديل مستني موافقة إيميل الشركة</b> (طلبه ' + esc(r.pending.by) + ' — ' + esc(r.pending.at) + '):<br>' +
+  $('setPend').innerHTML = r.pending ? '<div class="pendbox">⏳ <b>فيه تعديل مستني موافقة ' + esc(APR()) + '</b> (طلبه ' + esc(r.pending.by) + ' — ' + esc(r.pending.at) + '):<br>' +
     r.pending.lines.map(function(l){ return '• ' + esc(l); }).join('<br>') + '<br><span class="muted">لو بعت تعديل جديد، الطلب ده بيتلغي.</span></div>' : '';
   $('setMeta').textContent = r.meta ? 'آخر تعديل اتحفظ: ' + r.meta.at + ' — ' + r.meta.by : 'لسه متعدلش حاجة — دي القيم الافتراضية.';
   var shOpt = function(sel, first){ return (first ? '<option value="">' + esc(first) + '</option>' : '') + w.shifts.map(function(t){ return '<option value="' + esc(t.id) + '"' + (sel === t.id ? ' selected' : '') + '>' + esc(t.name) + '</option>'; }).join(''); };
@@ -2967,7 +3061,8 @@ function setSend(){
     $('setBtn').disabled = false;
     if (!r || !r.ok) { msg('setMsg', (r && r.error) || 'حصلت مشكلة'); return; }
     if (window.UI) UI.clean($('setBody'));
-    msg('setMsg', '📧 اتبعت لإيميل الشركة ✔ — هيتحفظ أول ما صاحبه يوافق. التغييرات: ' + r.lines.join(' • '), true);
+    if (r.done) { loadSet().then(function(){ msg('setMsg', r.msg, true); }); return; }
+    msg('setMsg', '📧 اتبعت ' + aprTo(r) + ' ✔ — هيتحفظ أول ما يوافق. التغييرات: ' + r.lines.join(' • '), true);
     SETR.pending = { by: (ME && ME.name) || '', at: 'دلوقتي', lines: r.lines }; setRender();
   }).catch(function(){ $('setBtn').disabled = false; msg('setMsg', 'مفيش نت — جرّب تاني'); });
 }
@@ -3050,7 +3145,7 @@ if (QP.get('demo') === '1') {
 
 /* ============ 12/15: النهارده + التقارير الأربعة + التصدير + التحديث اللحظي ============ */
 function loadDash(pre){
-  return (pre ? Promise.resolve(pre) : api({ action: 'admin_dash' })).then(function(r){
+  return (pre ? Promise.resolve(pre) : swr({ action: 'admin_dash' })).then(function(r){
     if (!r.ok) { $('kpis').innerHTML = '<div class="msg err" style="display:block">' + esc(r.error) + '</div>'; return false; }
     $('dsTitle').textContent = 'اليوم — ' + r.day + ' ' + r.dmy + (r.hol ? ' — إجازة رسمية: ' + r.hol : r.off ? ' — إجازة أسبوعية' : '') + ' (لحد ' + r.at + ')';
     var lf = esc(r.late_from || '08:30');
@@ -3086,7 +3181,7 @@ function loadDaily(silent){
   if (!$('dDate').value) $('dDate').value = cairo(new Date());
   $('dX').classList.remove('hide');
   if (!silent) $('daily').innerHTML = '<tr><td colspan="9" class="muted">جاري التحميل…</td></tr>';
-  return api({ action: 'admin_daily', date: $('dDate').value, absent: true }).then(function(r){
+  return swr({ action: 'admin_daily', date: $('dDate').value, absent: true }).then(function(r){
     if (!r.ok) { msg('dMsg', r.error); return false; }
     msg('dMsg', ''); dailyInfo = r;
     daily = r.rows.map(function(x, i){ x.n = i + 1; return x; });
@@ -3152,7 +3247,7 @@ function loadSarki(silent){
   var code = $('skW').value;
   if (!code) { $('sk').innerHTML = '<tr><td colspan="10" class="muted">مفيش موظفين لسه</td></tr>'; return Promise.resolve(); }
   if (!silent) $('sk').innerHTML = '<tr><td colspan="10" class="muted">جاري التحميل…</td></tr>';
-  return api({ action: 'admin_sarki', code: code, month: $('skM').value }).then(function(r){
+  return swr({ action: 'admin_sarki', code: code, month: $('skM').value }).then(function(r){
     if (!r.ok) { msg('skMsg', r.error); return false; }
     msg('skMsg', ''); sarki = r; renderSarki();
   }).catch(function(){ if (!silent) msg('skMsg', 'مفيش نت — دوس تحديث'); return false; });
@@ -3358,7 +3453,7 @@ function payOpen(id){
   if (window.PAY) return PAY.open(id);
   if (host) host.innerHTML = '<div class="card"><span class="muted">جاري تحميل المرتبات…</span></div>';
   if (!PAY_JS) PAY_JS = new Promise(function(ok, bad){
-    var sc = document.createElement('script'); sc.src = '/mods/pay.js?v=1'; sc.onload = ok; sc.onerror = function(){ PAY_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = '/mods/pay.js?v=4'; sc.onload = ok; sc.onerror = function(){ PAY_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
   });
   return PAY_JS.then(function(){ return window.PAY ? PAY.open(id) : false; }).catch(function(){
     TAB_LOADED[id] = false; if (host) host.innerHTML = '<div class="card"><div class="msg err">مش قادر أحمّل صفحة المرتبات — اتأكد من النت وافتح التاب تاني</div></div>'; return false;
@@ -3369,7 +3464,7 @@ function lvYear(id){ var el = $(id); if (!el.value) el.value = cairo(new Date())
 function loadLvSum(){
   var y = lvYear('lsY');
   $('ls').innerHTML = '<tr><td colspan="12" class="muted">جاري التحميل…</td></tr>';
-  return api({ action: 'admin_leave_sum', year: y }).then(function(r){
+  return swr({ action: 'admin_leave_sum', year: y }).then(function(r){
     if (!r.ok) { msg('lsMsg', r.error); return false; }
     msg('lsMsg', ''); lvSum = r; renderLvSum();
   }).catch(function(){ msg('lsMsg', 'مفيش نت — دوس تحديث'); return false; });
@@ -3423,7 +3518,7 @@ function ldFind(){
 function loadLvDet(){
   ldFill(); var y = lvYear('ldY'), code = $('ldW').value;
   if (!code) { $('ld').innerHTML = '<tr><td colspan="7" class="muted">مفيش موظفين لسه</td></tr>'; return Promise.resolve(); }
-  return api({ action: 'admin_leave_det', code: code, year: y }).then(function(r){
+  return swr({ action: 'admin_leave_det', code: code, year: y }).then(function(r){
     if (!r.ok) { msg('ldMsg', r.error); return false; }
     msg('ldMsg', ''); lvDetR = r;
     $('ldHead').innerHTML = '<b>' + esc(r.name) + '</b> <span class="muted">(' + esc(r.code) + ')</span>' + (r.dept ? ' — ' + esc(r.dept) : '') + ' — سنة ' + esc(r.year) +
@@ -3458,11 +3553,12 @@ function ctlLoad(){
 }
 function ctlAsk(u, a){
   var V = { off: 'إيقاف', on: 'إعادة تشغيل', del: 'مسح نهائي' };
-  uiConfirm(V[a] + ' حساب «' + u + '»؟\nهيتبعت طلب لإيميل الشركة، ومش هيتنفّذ غير بعد الموافقة من هناك.' + (a === 'del' ? '\nالمسح النهائي مالوش رجوع.' : ''), V[a], a === 'del').then(function(y){
+  uiConfirm(V[a] + ' حساب «' + u + '»؟\n' + (aprSelf() ? 'هيتنفّذ على طول.' : 'هيتبعت طلب ' + aprTo() + '، ومش هيتنفّذ غير بعد الموافقة.') + (a === 'del' ? '\nالمسح النهائي مالوش رجوع.' : ''), V[a], a === 'del').then(function(y){
     if (!y) return;
     api({ action: 'admin_ctl_req', u: u, a: a }).then(function(r){
       if (!r.ok) { msg('ctlMsg', r.error); return; }
-      msg('ctlMsg', '📧 اتبعت لإيميل الشركة ✔ — هيتنفّذ أول ما يتوافق عليه.', true); ctlLoad();
+      if (r.done) { msg('ctlMsg', r.msg, true); ctlLoad(); return; }
+      msg('ctlMsg', '📧 اتبعت ' + aprTo(r) + ' ✔ — هيتنفّذ أول ما يتوافق عليه.', true); ctlLoad();
     }).catch(function(){ msg('ctlMsg', 'مفيش نت'); });
   });
 }
