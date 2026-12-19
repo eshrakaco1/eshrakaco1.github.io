@@ -6,7 +6,7 @@
   var P = window.PAY = {};
   var ST = { draft: 'مسودة', rev: 'اتراجع', sent: 'اتبعت' };
   var STEPS = ['أساس الحساب', 'الخصومات', 'الإضافي والبدلات', 'التأمينات والضرايب', 'مرتبات الموظفين', 'مراجعة وحفظ'];
-  var C = null, DEF = null, EMPS = [], STEP = 0, RUN = null, FILT = '', OPEN = {}, ADV = null, LOGS = [];
+  var C = null, DEF = null, EMPS = [], STEP = 0, RUN = null, FILT = '', OPEN = {}, ADV = null, LOGS = [], PEND = { saved: 0, req: [] };
   var CUR = 'ج.م';
 
   /* ---------- شكل ---------- */
@@ -28,6 +28,10 @@
     '.pynav{display:flex;gap:8px;justify-content:space-between;margin-top:14px;flex-wrap:wrap}',
     '.pyemp input{width:96px}.pyemp input.w{width:140px}.pyemp select{min-width:0}',
     '.pysum{background:#f6f8fb;border-radius:10px;padding:10px 14px;line-height:1.9}',
+    '.pydep.off{opacity:.45}.pysub{display:grid;gap:8px;margin-inline-start:10px;padding-inline-start:12px;border-inline-start:3px solid #e3e8ef}',
+    '.pyst.w{background:#fff4dc;color:#9a6200}.pyst.x{background:#fdecec;color:#b42318}',
+    '.pyld{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.pyld span{border:1px solid #e3e8ef;border-radius:8px;padding:3px 8px;font-size:13px;display:inline-flex;gap:6px;align-items:center}',
+    '.pyld span.w{background:#eefaf2;border-color:#b9e3c8}',
     '@media print{.pydet{display:none}.pydet.on{display:table-row}.pyk div{border-color:#999}}'
   ].join('\n');
   document.head.appendChild(css);
@@ -66,7 +70,7 @@
     if (!C) h.innerHTML = '<div class="card"><span class="muted">جاري التحميل…</span></div>';
     return api({ action: 'admin_pay_cfg' }).then(function (r) {
       if (fail(r)) return false;
-      C = r.cfg; DEF = r.def; EMPS = r.emps; CUR = C.cur || CUR;
+      C = r.cfg; DEF = r.def; EMPS = r.emps; PEND = r.pend || PEND; CUR = C.cur || CUR;
       if (!C.done) STEP = Math.min(STEP, 5);
       renderCfg();
     }).catch(function () { net(); return false; });
@@ -79,6 +83,26 @@
   function sel(k, label, hint, opts) {
     return '<label>' + label + help(hint) + '<select data-k="' + k + '">' + opts.map(function (o) { return '<option value="' + o[0] + '"' + (String(f(k)) === String(o[0]) ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></label>';
   }
+  /* 12/19: الحقول التابعة بتتقفل لما الاختيار اللي فوقها يتشال — dep('ot_on' | 'late_mode=block' | 'tax_mode!=none' | 'ot_min_h>0', html) */
+  function dep(cond, html) { return '<div class="pydep" data-dep="' + cond + '">' + html + '</div>'; }
+  function cv(k) { var i = host('paycfg').querySelector('[data-k="' + k + '"]'); return i ? (i.type === 'checkbox' ? i.checked : i.value) : C[k]; }
+  function condOk(c) {
+    var m = /^(\w+)(!=|=|>)?(.*)$/.exec(c); if (!m) return true;
+    var v = cv(m[1]);
+    if (!m[2]) return !!v;
+    if (m[2] === '=') return String(v) === m[3];
+    if (m[2] === '!=') return String(v) !== m[3];
+    return Number(v) > Number(m[3]);
+  }
+  function deps() {
+    var h = host('paycfg');
+    [].forEach.call(h.querySelectorAll('.pydep'), function (d) {
+      var par = d.parentElement && d.parentElement.closest('.pydep');
+      var off = !condOk(d.getAttribute('data-dep')) || !!(par && par.classList.contains('off'));
+      d.classList.toggle('off', off);
+    });
+    [].forEach.call(h.querySelectorAll('.pydep input,.pydep select'), function (i) { i.disabled = !!i.closest('.pydep.off'); });
+  }
   function grab() {   // اللي في الخطوة المفتوحة ← C
     var h = host('paycfg');
     [].forEach.call(h.querySelectorAll('[data-k]'), function (i) { C[i.getAttribute('data-k')] = i.type === 'checkbox' ? i.checked : i.value; });
@@ -86,81 +110,113 @@
   function stepBody() {
     if (STEP === 0) return '<div class="pyfs">' +
       sel('div', 'قيمة اليوم = المرتب ÷', 'المرتب الشهري بيتقسم على الرقم ده علشان يطلع أجر اليوم، وأجر الساعة = أجر اليوم ÷ ساعات الوردية. أغلب الشركات في مصر بتقسم على 30.',
-        [['30', '30 يوم ثابت'], ['month', 'عدد أيام الشهر (28 لـ 31)'], ['work', 'أيام الشغل في الشهر (من غير الراحة والإجازات الرسمية)']]) +
-      ck('alw_in', 'البدلات الثابتة تدخل في حساب أجر اليوم', 'لو متعلّم: الخصم والإضافي بيتحسبوا على (الأساسي + البدلات). لو مش متعلّم: على الأساسي بس.') +
+        [['30', '30 يوم ثابت'], ['month', 'عدد أيام الشهر (28 لـ 31)'], ['work', 'أيام الشغل في الشهر (من غير الراحة والإجازات الرسمية)'], ['fixed', 'عدد أيام ثابت تكتبه (زي 26)']]) +
+      dep('div=fixed', num('div_n', 'عدد الأيام', 'مثلاً 26 = 30 يوم ناقص 4 جمع (متوسط عام). أجر اليوم = المرتب ÷ الرقم ده في كل الشهور، سواء الشهر 28 أو 31 يوم. من 20 لـ 31.', '1')) +
+      ck('alw_in', 'البدلات الثابتة تدخل في حساب أجر اليوم', 'أجر اليوم وأجر الساعة هما اللي بيتحسب بيهم خصم الغياب والتأخير وفلوس الإضافي. لو متعلّم: أجر اليوم = (الأساسي + البدلات الثابتة) ÷ عدد الأيام. لو مش متعلّم: الأساسي بس ÷ عدد الأيام. في الحالتين البدلات نفسها بتتصرف كاملة في المرتب.') +
       '<label>العملة' + help('بتظهر جنب كل المبالغ في الكشوف وفي تطبيق العامل.') + '<input data-k="cur" value="' + esc(f('cur')) + '" maxlength="10" style="max-width:120px"></label>' +
       '<div class="muted">الموظف بأجر يومي: بياخد أجر اليوم × أيام حضوره (والإجازات المعتمدة)، ومابيتخصملوش غياب.</div></div>';
     if (STEP === 1) return '<div class="pyfs">' +
-      sel('late_mode', 'خصم التأخير', 'بالدقيقة: دقايق التأخير في الشهر ÷ 60 × أجر الساعة × المعامل. التأخير بيتحسب من «التأخير بيتحسب من» في وردية الموظف.', [['minute', 'بالدقيقة'], ['none', 'مفيش خصم تأخير']]) +
-      num('late_factor', 'معامل خصم التأخير', 'مثلاً 1 = الدقيقة بدقيقة، 2 = الدقيقة بدقيقتين.') +
-      num('late_grace', 'دقايق سماح في الشهر', 'أول كام دقيقة تأخير في الشهر كله مابتتخصمش. اكتب 0 لو مفيش سماح.', '1') +
-      ck('late_excuse', 'التأخير اللي ليه تصريح متوافق عليه مايتخصمش') +
+      sel('late_mode', 'خصم التأخير', 'بالدقيقة: كل دقيقة بعد بداية الوردية بتتخصم. بالبلوكات: التأخير بيتقرّب لتحت لأقرب بلوك — مثلاً البلوك 30 والوردية بتبدأ 8:00: لحد 8:29 مفيش تأخير، من 8:30 لـ 8:59 = 30 دقيقة، من 9:00 لـ 9:29 = 60 دقيقة. البداية من «التأخير بيتحسب من» في وردية كل موظف. الخصم = الدقايق ÷ 60 × أجر الساعة × المعامل.',
+        [['minute', 'بالدقيقة'], ['block', 'بالبلوكات (كل نص ساعة مثلاً)'], ['none', 'مفيش خصم تأخير']]) +
+      dep('late_mode=block', num('late_block', 'طول البلوك (دقيقة)', 'كل يوم لوحده: دقايق التأخير بتتقرّب لتحت لمضاعفات الرقم ده. 30 = نص ساعة.', '1')) +
+      dep('late_mode!=none', num('late_factor', 'معامل خصم التأخير', 'مثلاً 1 = الدقيقة بدقيقة، 2 = الدقيقة بدقيقتين.') +
+        num('late_grace', 'دقايق سماح في الشهر', 'أول كام دقيقة تأخير في الشهر كله مابتتخصمش (بعد البلوكات لو مختارها). اكتب 0 لو مفيش سماح.', '1') +
+        '<div class="muted">أي يوم تأخير ممكن يتعفى من الخصم من «كشف المرتبات» ← تفاصيل الموظف ← «إعفاء» (بسبب، ومتسجل في السجل). تصريح الحضور لوحده مش بيعفي من الخصم.</div>') +
       num('abs_factor', 'معامل خصم يوم الغياب', 'يوم الغياب بيتخصم أجر يوم × المعامل. مثلاً 1 = يوم بيوم، 2 = اليوم بيومين.') +
       ck('rest_paid', 'أيام «الراحة» اللي الموظف بيطلبها مدفوعة', 'لو مش متعلّم: كل يوم راحة طلبه الموظف واتوافق عليه بيتخصم أجر يوم. الإجازات الاعتيادية والعارضة المعتمدة دايماً مدفوعة.') + '</div>';
     if (STEP === 2) return '<div class="pyfs">' +
-      ck('ot_on', 'احسب الإضافي', 'ساعات الإضافي هي اللي في التقرير الشهري (اللي فوق ساعات الوردية).') +
-      num('ot_rate', 'معامل ساعة الإضافي', 'ساعة الإضافي = أجر الساعة × المعامل. قانون العمل المصري بيقول على الأقل 1.35 بالنهار و1.7 بالليل — اختار اللي في عقودكم.') +
+      ck('ot_on', 'احسب الإضافي', 'ساعات الإضافي هي اللي في التقرير الشهري (اللي فوق ساعات الوردية). لو شلت العلامة: الإضافي مش بيتدفع خالص، والحقول اللي تحتها بتتقفل.') +
+      dep('ot_on', '<div class="pysub">' +
+        num('ot_rate', 'معامل ساعة الإضافي', 'ساعة الإضافي = أجر الساعة × المعامل. قانون العمل المصري بيقول على الأقل 1.35 بالنهار و1.7 بالليل — اختار اللي في عقودكم.') +
+        num('ot_min_h', 'المعامل بيبدأ بعد كام ساعة إضافي في اليوم', 'كل يوم لوحده: أول الساعات دي بتتحسب بـ «معامل الساعات اللي قبل الحد»، واللي بعدها بمعامل الإضافي. مثلاً 2 والموظف عمل 3 ساعات إضافي: ساعتين بالمعامل الأول + ساعة بـ 1.35. اكتب 0 لو المعامل من أول ساعة.') +
+        dep('ot_min_h>0', num('ot_pre_rate', 'معامل الساعات اللي قبل الحد', '1 = أجر الساعة العادي، 0 = مش بتتدفع، أو أي رقم تاني.')) + '</div>') +
       num('wk_rate', 'يوم الشغل في الراحة الأسبوعية بكام يوم', 'لكل يوم حضره الموظف في يوم راحته الأسبوعية بياخد أجر يوم × الرقم ده زيادة على مرتبه. مثلاً 1 = يوم زيادة.') +
       num('hol_rate', 'يوم الشغل في الإجازة الرسمية بكام يوم', 'لكل يوم حضره في إجازة رسمية بياخد أجر يوم × الرقم ده زيادة على مرتبه. مثلاً 2 = يومين.') +
-      ck('site_on', 'ادفع علاوة المواقع', 'نسبة العلاوة اللي في كل موقع (من «الأماكن والمواقع») × أجر اليوم، لكل يوم اشتغله الموظف هناك.') +
-      num('att_bonus', 'حافز الانتظام (مبلغ في الشهر)', 'بيتصرف للموظف اللي ماغابش ولا اتأخر خالص في الشهر. اكتب 0 لو مفيش حافز.') + '</div>';
+      ck('site_on', 'ادفع علاوة المواقع', 'نسبة العلاوة اللي في كل موقع (من «الأماكن والمواقع») × أجر اليوم، لكل يوم اشتغله الموظف هناك. لو شلت العلامة: العلاوة مش بتتدفع.') +
+      dep('site_on', '<div class="pysub"><div style="font-weight:600">في الأيام اللي فيها علاوة موقع بس، مايتدفعش:' +
+        help('فيه شركات علاوة الموقع (الغربة) عندها بتغني عن الإضافي أو بدل الشغل في الراحة والإجازات. علّم اللي مش بيتدفع في الأيام اللي فيها علاوة موقع. باقي الأيام بتتحسب عادي. لو مفيش ولا علامة: كله بيتدفع.') + '</div>' +
+        ck('site_no_ot', 'الإضافي') + ck('site_no_wk', 'الشغل في الراحة الأسبوعية') + ck('site_no_hol', 'الشغل في الإجازة الرسمية') + '</div>') +
+      num('att_bonus', 'حافز الانتظام (مبلغ في الشهر)', 'بيتصرف للموظف اللي ماغابش ولا اتخصمله تأخير في الشهر. اكتب 0 لو مفيش حافز.') + '</div>';
     if (STEP === 3) return '<div class="pyfs">' +
-      ck('ins_on', 'احسب التأمينات الاجتماعية', 'نصيب الموظف بيتخصم من أجر التأمينات اللي بتكتبه لكل موظف في الخطوة الجاية. الموظف اللي أجر تأميناته فاضي مابيتخصملوش.') +
-      num('ins_emp', 'نسبة نصيب الموظف %', 'اللي بيتخصم من مرتبه. اكتب النسبة اللي بتطبقوها.') +
-      num('ins_co', 'نسبة نصيب الشركة % (للعرض بس)', 'مابتتخصمش من الموظف — بتظهر في كشف المرتبات علشان تعرف تكلفة الشركة.') +
-      sel('tax_mode', 'ضريبة كسب العمل', 'الحساب الكامل للشرايح بيختلف من شركة لشركة، فعندك اختيارين بسيطين: مبلغ ثابت تكتبه لكل موظف، أو نسبة من الإجمالي بعد التأمينات.',
-        [['none', 'مفيش'], ['fixed', 'مبلغ ثابت لكل موظف'], ['pct', 'نسبة من الإجمالي بعد التأمينات']]) +
-      num('tax_pct', 'نسبة الضريبة % (لو اخترت النسبة)', 'بتتحسب على (الإجمالي − التأمينات).') +
+      ck('ins_on', 'احسب التأمينات الاجتماعية', 'نصيب الموظف بيتخصم من «أجر التأمينات» (الأجر التأميني) اللي بتكتبه لكل موظف في الخطوة الجاية — مش من المرتب كله. الموظف اللي أجر تأميناته فاضي يعني مش متأمن عليه ومابيتخصملوش.') +
+      dep('ins_on', num('ins_emp', 'نسبة نصيب الموظف %', 'اللي بيتخصم من مرتبه. اكتب النسبة اللي بتطبقوها.') +
+        num('ins_co', 'نسبة نصيب الشركة % (للعرض بس)', 'مابتتخصمش من الموظف — بتظهر في كشف المرتبات علشان تعرف تكلفة الشركة.')) +
+      sel('tax_mode', 'ضريبة كسب العمل', 'الحساب الكامل للشرايح بيختلف من شركة لشركة، فعندك اختيارين بسيطين: مبلغ ثابت تكتبه لكل موظف، أو نسبة من «وعاء الضريبة» بتاع كل موظف (لو فاضي: الإجمالي − التأمينات).',
+        [['none', 'مفيش'], ['fixed', 'مبلغ ثابت لكل موظف'], ['pct', 'نسبة من وعاء الضريبة']]) +
+      dep('tax_mode=pct', num('tax_pct', 'نسبة الضريبة %', 'بتتحسب على «وعاء الضريبة» اللي بتكتبه لكل موظف، ولو فاضي على (الإجمالي − التأمينات).')) +
+      dep('tax_mode!=none', sel('tax_by', 'الضريبة على (الافتراضي)', 'ده الافتراضي لكل الموظفين، وتقدر تغيّره لموظف لوحده من عمود «الضريبة على» في الخطوة الجاية. لو على الشركة: مابتتخصمش من الموظف، وبتظهر في الكشف التزام على الشركة.',
+        [['emp', 'الموظف — بتتخصم من مرتبه'], ['co', 'الشركة — مابتتخصمش وبتظهر التزام على الشركة']])) +
       sel('round', 'تقريب الصافي', 'الصافي بيتقرّب لأقرب رقم من دول علشان الصرف الكاش يبقى أسهل.', [['0', 'من غير تقريب (قروش)'], ['1', 'لأقرب جنيه'], ['5', 'لأقرب 5'], ['10', 'لأقرب 10']]) + '</div>';
     if (STEP === 4) return empTable();
     return reviewBox();
   }
+  var EF = ['type', 'base', 'allow', 'ins', 'tax', 'taxb', 'tax_by', 'method', 'acct', 'hire', 'left'];
+  function pendBadge(e) {
+    var q = e.pend; if (!q) return '';
+    if (q.st === 'req') return '<span class="pyst r" title="اتطلب التصريح ' + esc(q.at || '') + '">مستني تصريح</span>';
+    return q.dead ? '<span class="pyst x" title="الطلب اللي فات اترفض أو لينكه خلص">اترفض أو خلص — اطلبه تاني</span>' : '<span class="pyst w">محفوظ — لسه ماطلبتش التصريح</span>';
+  }
   function empTable() {
-    var ins = !!C.ins_on, tax = C.tax_mode === 'fixed';
-    var miss = EMPS.filter(function (e) { return e.active && !(Number(e.base) > 0); }).length;
-    return '<div class="muted">اكتب مرتب كل موظف مرة واحدة، وبعد كده بيتحسب كل شهر لوحده. ' + (miss ? '<b class="pybad">' + miss + ' موظف لسه مالهمش مرتب</b> — مش هيدخلوا الكشف لحد ما تكتبه.' : 'كل الموظفين ليهم مرتب ✔') + '</div>' +
+    var ins = !!C.ins_on, tax = C.tax_mode === 'fixed', pct = C.tax_mode === 'pct', tby = C.tax_mode !== 'none';
+    var miss = EMPS.filter(function (e) { return e.active && !(Number(e.ok_base) > 0); }).length;
+    var o = function (v, cur, t) { return '<option value="' + v + '"' + (String(cur || '') === v ? ' selected' : '') + '>' + t + '</option>'; };
+    return '<div class="pywarn">🔐 أي إضافة أو تعديل في المرتبات مش بيتطبق غير بعد موافقة ' + esc(APR()) + ': اكتب في الجدول ← «حفظ» ← «اطلب التصريح» (طلب واحد فيه جدول بكل التعديلات: القديم ← الجديد).' +
+        help('الموظف الجديد بيتسجل الأول في «بيان الموظفين»، وبعدها بيظهر هنا سطر فاضي تملاه. تقدر تملا من الشاشة أو من ملف إكسيل، وفي الحالتين لازم تصريح. أي تعديل بعد ما تطلب التصريح بيبقى طلب جديد لوحده.') + '</div>' +
+      (PEND.req && PEND.req.length ? '<div class="pywarn">⏳ ' + PEND.req.map(function (q) { return 'طلب مستني موافقة ' + esc(APR()) + ': ' + q.n + ' موظف — طلبه ' + esc(q.by) + ' ' + esc(q.at); }).join('<br>') + '</div>' : '') +
+      '<div class="muted">' + (miss ? '<b class="pybad">' + miss + ' موظف لسه مالهمش مرتب متصرّح بيه</b> — مش هيدخلوا الكشف لحد ما يتكتب ويتوافق عليه.' : 'كل الموظفين ليهم مرتب ✔') + '</div>' +
       '<div class="row noprint" style="margin:8px 0"><button class="btn sec sm" onclick="PAY.empXls()">⬇️ تنزيل إكسيل للتعبئة</button>' +
       '<label class="btn sec sm" style="cursor:pointer">⬆️ رفع إكسيل متعبّي<input type="file" accept=".xlsx,.xls,.csv" id="pyImp" onchange="PAY.empImp(this)" hidden></label>' +
       '<input class="search" id="pyEq" placeholder="🔍 بحث بالاسم أو الكود" oninput="PAY.empFilter()"></div>' +
       '<div class="tw scrollbox"><table class="pyemp"><thead><tr><th>الكود</th><th>الاسم</th><th>نوع المرتب' + help('شهري: مرتب ثابت في الشهر. يومي: أجر لكل يوم حضور.') + '</th><th>الأساسي' + help('للشهري: المرتب في الشهر. لليومي: أجر اليوم.') + '</th><th>بدلات ثابتة' + help('مبلغ ثابت في الشهر (مواصلات، سكن…).') + '</th>' +
-      (ins ? '<th>أجر التأمينات</th>' : '') + (tax ? '<th>الضريبة</th>' : '') +
-      '<th>الصرف</th><th>رقم الحساب أو المحفظة</th><th>تاريخ التعيين' + help('اختياري. لو اتعين في نص الشهر، المرتب بيتحسب من اليوم ده. لو فاضي، بيتحسب من أول بصمة ليه لو كانت في نص الشهر.') + '</th><th>آخر يوم شغل' + help('اختياري: لو ساب الشغل، الشهر بيتحسب لحد اليوم ده.') + '</th></tr></thead><tbody id="pyEb">' +
+      (ins ? '<th>أجر التأمينات' + help('الأجر التأميني اللي بيتحسب عليه نصيب الموظف والشركة (مش لازم يساوي المرتب). فاضي = مش متأمن عليه.') + '</th>' : '') +
+      (tax ? '<th>الضريبة' + help('مبلغ الضريبة الثابت في الشهر.') + '</th>' : '') +
+      (pct ? '<th>وعاء الضريبة' + help('المبلغ اللي بتتحسب عليه نسبة الضريبة. فاضي = الإجمالي − التأمينات.') + '</th>' : '') +
+      (tby ? '<th>الضريبة على' + help('الافتراضي من «التأمينات والضرايب». لو على الشركة: مابتتخصمش من الموظف وبتظهر التزام على الشركة.') + '</th>' : '') +
+      '<th>الصرف</th><th>رقم الحساب أو المحفظة</th><th>تاريخ التعيين' + help('اختياري. لو اتعين في نص الشهر، المرتب بيتحسب من اليوم ده. لو فاضي، بيتحسب من أول بصمة ليه لو كانت في نص الشهر.') + '</th><th>آخر يوم شغل' + help('اختياري: لو ساب الشغل، الشهر بيتحسب لحد اليوم ده.') + '</th><th>الحالة</th></tr></thead><tbody id="pyEb">' +
       EMPS.map(function (e, i) {
         return '<tr data-i="' + i + '" data-q="' + esc(e.code + ' ' + e.name) + '"' + (e.active ? '' : ' style="opacity:.6"') + '><td>' + esc(e.code) + '</td><td>' + esc(e.name) + (e.active ? '' : ' <span class="muted">(متوقف)</span>') + '</td>' +
-          '<td><select data-e="type"><option value="monthly"' + (e.type !== 'daily' ? ' selected' : '') + '>شهري</option><option value="daily"' + (e.type === 'daily' ? ' selected' : '') + '>يومي</option></select></td>' +
+          '<td><select data-e="type">' + o('monthly', e.type === 'daily' ? '' : 'monthly', 'شهري') + o('daily', e.type, 'يومي') + '</select></td>' +
           '<td><input type="number" min="0" step="any" data-e="base" value="' + esc(e.base) + '"></td><td><input type="number" min="0" step="any" data-e="allow" value="' + esc(e.allow) + '"></td>' +
           (ins ? '<td><input type="number" min="0" step="any" data-e="ins" value="' + esc(e.ins) + '"></td>' : '') + (tax ? '<td><input type="number" min="0" step="any" data-e="tax" value="' + esc(e.tax) + '"></td>' : '') +
-          '<td><select data-e="method"><option value="cash"' + (e.method !== 'bank' ? ' selected' : '') + '>كاش</option><option value="bank"' + (e.method === 'bank' ? ' selected' : '') + '>تحويل</option></select></td>' +
+          (pct ? '<td><input type="number" min="0" step="any" data-e="taxb" value="' + esc(e.taxb) + '"></td>' : '') +
+          (tby ? '<td><select data-e="tax_by">' + o('', e.tax_by, 'الافتراضي (' + (C.tax_by === 'co' ? 'الشركة' : 'الموظف') + ')') + o('emp', e.tax_by, 'الموظف') + o('co', e.tax_by, 'الشركة') + '</select></td>' : '') +
+          '<td><select data-e="method">' + o('cash', e.method === 'bank' ? '' : 'cash', 'كاش') + o('bank', e.method, 'تحويل') + '</select></td>' +
           '<td><input class="w" data-e="acct" value="' + esc(e.acct) + '" maxlength="60" dir="ltr"></td>' +
-          '<td><input type="date" data-e="hire" value="' + esc(e.hire) + '"></td><td><input type="date" data-e="left" value="' + esc(e.left) + '"></td></tr>';
+          '<td><input type="date" data-e="hire" value="' + esc(e.hire) + '"></td><td><input type="date" data-e="left" value="' + esc(e.left) + '"></td><td>' + pendBadge(e) + '</td></tr>';
       }).join('') + '</tbody></table></div>' +
-      '<div class="msg" id="pyEmsg"></div><div class="row" style="margin-top:8px"><button class="btn pri" onclick="PAY.empSave()">💾 حفظ مرتبات الموظفين</button></div>';
+      '<div class="msg" id="pyEmsg"></div><div class="row" style="margin-top:8px"><button class="btn sec" onclick="PAY.empSave()">💾 حفظ</button>' +
+      '<button class="btn pri" onclick="PAY.empReq()"' + (PEND.saved ? '' : ' disabled title="مفيش تعديلات محفوظة لسه"') + '>📨 اطلب التصريح' + (PEND.saved ? ' (' + PEND.saved + ')' : '') + '</button>' +
+      help('«حفظ» بيحفظ اللي كتبته من غير ما يتطبق. «اطلب التصريح» بيبعت كل المحفوظ في طلب واحد ' + aprTo() + '، وأول ما يوافق المرتبات بتتحسب بالبيانات الجديدة.') + '</div>';
   }
   function exampleCalc() {
-    var base = 6000, allow = 0, D = C.div === 'month' ? 30 : C.div === 'work' ? 26 : 30, H = 8;
-    var day = (base + (C.alw_in ? allow : 0)) / D, hr = day / H;
-    var late = C.late_mode === 'minute' ? Math.max(0, 45 - Number(C.late_grace || 0)) / 60 * hr * Number(C.late_factor || 0) : 0;
-    var abs = day * Number(C.abs_factor || 0), ot = C.ot_on ? 4 * hr * Number(C.ot_rate || 0) : 0;
-    return '<div class="pysum"><b>مثال:</b> موظف مرتبه ' + n2(base) + ' ' + esc(C.cur) + ' وورديته 8 ساعات' + (C.div === 'work' ? ' (والشهر فيه 26 يوم شغل)' : '') + ':<br>' +
+    var base = 6000, allow = 0, D = C.div === 'month' ? 30 : C.div === 'work' ? 26 : C.div === 'fixed' ? (Number(C.div_n) || 26) : 30, H = 8;
+    var day = (base + (C.alw_in ? allow : 0)) / D, hr = day / H, blk = Math.max(1, Number(C.late_block) || 30);
+    var lm = C.late_mode === 'block' ? Math.floor(45 / blk) * blk : C.late_mode === 'minute' ? 45 : 0;
+    var late = Math.max(0, lm - Number(C.late_grace || 0)) / 60 * hr * Number(C.late_factor || 0);
+    var thr = Number(C.ot_min_h) || 0, pre = Math.min(3, thr), post = 3 - pre;
+    var abs = day * Number(C.abs_factor || 0), ot = C.ot_on ? pre * hr * Number(C.ot_pre_rate || 0) + post * hr * Number(C.ot_rate || 0) : 0;
+    return '<div class="pysum"><b>مثال:</b> موظف مرتبه ' + n2(base) + ' ' + esc(C.cur) + ' وورديته 8 ساعات بتبدأ 8:00' + (C.div === 'work' ? ' (والشهر فيه 26 يوم شغل)' : '') + ':<br>' +
       'أجر اليوم ' + n2(day.toFixed(2)) + ' — أجر الساعة ' + n2(hr.toFixed(2)) + '<br>' +
       'غاب يوم ← بيتخصم ' + n2(abs.toFixed(2)) + '<br>' +
-      (C.late_mode === 'minute' ? 'اتأخر 45 دقيقة في الشهر ← بيتخصم ' + n2(late.toFixed(2)) + (Number(C.late_grace) ? ' (بعد ' + C.late_grace + ' دقيقة سماح)' : '') + '<br>' : 'التأخير مابيتخصمش<br>') +
-      (C.ot_on ? 'اشتغل 4 ساعات إضافي ← بياخد ' + n2(ot.toFixed(2)) + '<br>' : '') +
+      (C.late_mode === 'none' ? 'التأخير مابيتخصمش<br>' : 'جه 8:45 ← ' + (C.late_mode === 'block' ? 'بالبلوكات بيتحسب ' + lm + ' دقيقة' : '45 دقيقة') + ' ← بيتخصم ' + n2(late.toFixed(2)) + (Number(C.late_grace) ? ' (بعد ' + C.late_grace + ' دقيقة سماح في الشهر)' : '') + '<br>') +
+      (C.ot_on ? 'اشتغل 3 ساعات إضافي في يوم ← بياخد ' + n2(ot.toFixed(2)) + (thr ? ' (' + pre + ' × ' + C.ot_pre_rate + ' + ' + post + ' × ' + C.ot_rate + ')' : '') + '<br>' : '') +
       (C.ins_on ? 'التأمينات: ' + C.ins_emp + '% من أجر التأمينات بتاعه<br>' : '') + '</div>';
   }
   function reviewBox() {
-    var lab = { '30': '30 يوم', month: 'عدد أيام الشهر', work: 'أيام الشغل في الشهر' };
-    var tx = { none: 'مفيش', fixed: 'مبلغ ثابت لكل موظف', pct: C.tax_pct + '% من الإجمالي بعد التأمينات' };
-    var set = EMPS.filter(function (e) { return e.active && Number(e.base) > 0; }).length, act = EMPS.filter(function (e) { return e.active; }).length;
-    return '<div class="pysum">' +
+    var lab = { '30': '30 يوم', month: 'عدد أيام الشهر', work: 'أيام الشغل في الشهر', fixed: C.div_n + ' يوم ثابت' };
+    var tx = { none: 'مفيش', fixed: 'مبلغ ثابت لكل موظف', pct: C.tax_pct + '% من وعاء الضريبة' };
+    var nx = [C.site_no_ot ? 'الإضافي' : '', C.site_no_wk ? 'الشغل في الراحة' : '', C.site_no_hol ? 'الشغل في الإجازة الرسمية' : ''].filter(function (x) { return x; });
+    var set = EMPS.filter(function (e) { return e.active && Number(e.ok_base) > 0; }).length, act = EMPS.filter(function (e) { return e.active; }).length;
+    return (PEND.saved ? '<div class="pywarn">📨 فيه ' + PEND.saved + ' موظف بيانات مرتبهم محفوظة ولسه ماطلبتش التصريح — <a href="#" onclick="PAY.goEmp();return false">اطلب التصريح</a></div>' : '') +
+      '<div class="pysum">' +
       '• أجر اليوم = المرتب ÷ ' + esc(lab[C.div]) + (C.alw_in ? ' (الأساسي + البدلات)' : ' (الأساسي بس)') + '<br>' +
-      '• التأخير: ' + (C.late_mode === 'minute' ? 'بالدقيقة × ' + C.late_factor + (Number(C.late_grace) ? '، أول ' + C.late_grace + ' دقيقة في الشهر سماح' : '') + (C.late_excuse ? '، والتأخير بتصريح مابيتخصمش' : '') : 'مابيتخصمش') + '<br>' +
+      '• التأخير: ' + (C.late_mode === 'none' ? 'مابيتخصمش' : (C.late_mode === 'block' ? 'بالبلوكات (' + C.late_block + ' دقيقة)' : 'بالدقيقة') + ' × ' + C.late_factor + (Number(C.late_grace) ? '، أول ' + C.late_grace + ' دقيقة في الشهر سماح' : '') + '، والإعفاء لكل يوم من الكشف') + '<br>' +
       '• الغياب: اليوم × ' + C.abs_factor + ' — الراحة المطلوبة ' + (C.rest_paid ? 'مدفوعة' : 'بتتخصم') + '<br>' +
-      '• الإضافي: ' + (C.ot_on ? 'الساعة × ' + C.ot_rate : 'مش بيتحسب') + ' — الراحة الأسبوعية × ' + C.wk_rate + ' — الإجازة الرسمية × ' + C.hol_rate + '<br>' +
-      '• علاوة المواقع: ' + (C.site_on ? 'بتتصرف' : 'لأ') + (Number(C.att_bonus) ? ' — حافز الانتظام ' + n2(C.att_bonus) : '') + '<br>' +
-      '• التأمينات: ' + (C.ins_on ? C.ins_emp + '% على الموظف و' + C.ins_co + '% على الشركة' : 'مش بتتحسب') + ' — الضرايب: ' + esc(tx[C.tax_mode]) + '<br>' +
+      '• الإضافي: ' + (C.ot_on ? (Number(C.ot_min_h) ? 'أول ' + C.ot_min_h + ' ساعة في اليوم × ' + C.ot_pre_rate + ' وبعدها × ' + C.ot_rate : 'الساعة × ' + C.ot_rate) : 'مش بيتحسب') + ' — الراحة الأسبوعية × ' + C.wk_rate + ' — الإجازة الرسمية × ' + C.hol_rate + '<br>' +
+      '• علاوة المواقع: ' + (C.site_on ? 'بتتصرف' + (nx.length ? '، وفي أيامها مايتدفعش: ' + nx.join('، ') : '') : 'لأ') + (Number(C.att_bonus) ? ' — حافز الانتظام ' + n2(C.att_bonus) : '') + '<br>' +
+      '• التأمينات: ' + (C.ins_on ? C.ins_emp + '% على الموظف و' + C.ins_co + '% على الشركة' : 'مش بتتحسب') + ' — الضرايب: ' + esc(tx[C.tax_mode]) + (C.tax_mode !== 'none' ? ' (على ' + (C.tax_by === 'co' ? 'الشركة' : 'الموظف') + ' إلا لو اتغيرت لموظف)' : '') + '<br>' +
       '• تقريب الصافي: ' + (Number(C.round) ? 'لأقرب ' + C.round : 'من غير تقريب') + '<br>' +
-      '• الموظفين اللي ليهم مرتب: <b' + (set < act ? ' class="pybad"' : '') + '>' + set + ' من ' + act + '</b></div>' + exampleCalc();
+      '• الموظفين اللي ليهم مرتب متصرّح بيه: <b' + (set < act ? ' class="pybad"' : '') + '>' + set + ' من ' + act + '</b></div>' + exampleCalc();
   }
   function renderCfg() {
     var h = host('paycfg');
@@ -173,6 +229,8 @@
     if (window.UI) { UI.steps($('pySteps'), STEPS, STEP); UI.dirty(h); }
     [].forEach.call(h.querySelectorAll('#pySteps li'), function (li, i) { li.style.cursor = 'pointer'; li.onclick = function () { grab(); STEP = i; renderCfg(); }; });
     wire(h);
+    if (!h._pyDep) { h._pyDep = 1; h.addEventListener('change', function (e) { if (e.target && e.target.getAttribute('data-k')) deps(); }); h.addEventListener('input', function (e) { if (e.target && e.target.getAttribute('data-k') === 'ot_min_h') deps(); }); }
+    deps();
   }
   P.step = function (d) {
     grab();
@@ -199,14 +257,14 @@
   };
   function rowVals(tr) {
     var e = EMPS[Number(tr.getAttribute('data-i'))], o = { code: e.code };
-    ['type', 'base', 'allow', 'ins', 'tax', 'method', 'acct', 'hire', 'left'].forEach(function (k) { var i = tr.querySelector('[data-e="' + k + '"]'); o[k] = i ? i.value : e[k]; });
+    EF.forEach(function (k) { var i = tr.querySelector('[data-e="' + k + '"]'); o[k] = i ? i.value : e[k]; });
     return o;
   }
   function empChanged() {
     var out = [];
     [].forEach.call(document.querySelectorAll('#pyEb tr'), function (tr) {
       var e = EMPS[Number(tr.getAttribute('data-i'))], o = rowVals(tr);
-      if (['type', 'base', 'allow', 'ins', 'tax', 'method', 'acct', 'hire', 'left'].some(function (k) { return String(o[k] == null ? '' : o[k]) !== String(e[k] == null ? '' : e[k]); })) out.push(o);
+      if (EF.some(function (k) { return String(o[k] == null ? '' : o[k]) !== String(e[k] == null ? '' : e[k]); })) out.push(o);
     });
     return out;
   }
@@ -217,7 +275,7 @@
   P.empSave = function (then) {
     var ch = empChanged();
     if (!ch.length) { msg('pyEmsg', 'مفيش تغيير يتحفظ', true); if (then) then(); return; }
-    var bad = ch.filter(function (o) { return [o.base, o.allow, o.ins, o.tax].some(function (v) { return v !== '' && v != null && !(Number(v) >= 0); }); });
+    var bad = ch.filter(function (o) { return [o.base, o.allow, o.ins, o.tax, o.taxb].some(function (v) { return v !== '' && v != null && !(Number(v) >= 0); }); });
     if (bad.length) { msg('pyEmsg', 'فيه أرقام غلط عند: ' + bad.map(function (o) { return o.code; }).join('، ')); return; }
     msg('pyEmsg', 'جاري حفظ ' + ch.length + ' موظف…', true);
     api({ action: 'admin_pay_emp_save', rows: ch }).then(function (r) {
@@ -226,15 +284,34 @@
       var txt = r.msg + (r.errors && r.errors.length ? ' — مشاكل: ' + r.errors.join('، ') : ''), good = !(r.errors && r.errors.length);
       toast(r.msg, good ? 'ok' : 'warn'); TAB_LOADED.payrun = false;
       return api({ action: 'admin_pay_cfg' }).then(function (x) {
-        if (x && x.ok) { EMPS = x.emps; if (window.UI) UI.clean(host('paycfg')); if (then) return then(); renderCfg(); }
+        if (x && x.ok) { EMPS = x.emps; PEND = x.pend || PEND; if (window.UI) UI.clean(host('paycfg')); if (then) return then(); renderCfg(); }
         msg('pyEmsg', txt, good);
       });
     }).catch(net);
   };
+  /* 12/19: إيميل واحد لإيميل الشركة بكل التعديلات المحفوظة */
+  P.empReq = function () {
+    if (empChanged().length) {
+      UI.confirm('فيه تعديلات لسه ماتحفظتش', 'هحفظها الأول وبعدين نطلب التصريح لكل المحفوظ.', '💾 حفظ واطلب التصريح').then(function (y) { if (y) P.empSave(function () { renderCfg(); P.empReq(); }); });
+      return;
+    }
+    if (!PEND.saved) { msg('pyEmsg', 'مفيش تعديلات محفوظة تطلب لها تصريح'); return; }
+    (window.aprSelf && aprSelf() ? UI.confirm('تطبّق التعديلات على ' + PEND.saved + ' موظف؟', 'انت صاحب الحساب، فالتعديلات هتتطبق على طول من غير طلب تصريح.', '✅ طبّق التعديلات',
+      { facts: [['عدد الموظفين', PEND.saved]] }) : UI.confirm('اطلب التصريح لـ ' + PEND.saved + ' موظف؟', 'هيروح طلب واحد ' + aprTo() + ' فيه جدول بكل التعديلات (القديم ← الجديد). المرتبات مش هتتحسب بيها غير لما يوافق.', '📨 اطلب التصريح',
+      { facts: [['عدد الموظفين', PEND.saved]] })).then(function (y) {
+      if (!y) return;
+      msg('pyEmsg', 'جاري إرسال الطلب…', true);
+      api({ action: 'admin_pay_emp_req' }).then(function (r) {
+        if (fail(r, 'pyEmsg')) return;
+        toast(r.msg);
+        return api({ action: 'admin_pay_cfg' }).then(function (x) { if (x && x.ok) { EMPS = x.emps; PEND = x.pend || PEND; renderCfg(); } msg('pyEmsg', r.msg, true); });
+      }).catch(net);
+    });
+  };
   P.empXls = function () {
     xlsxLib().then(function (X) {
-      var aoa = [['الكود', 'الاسم', 'نوع المرتب (شهري/يومي)', 'المرتب الأساسي', 'بدلات ثابتة', 'أجر التأمينات', 'ضريبة ثابتة', 'طريقة الصرف (كاش/تحويل)', 'رقم الحساب أو المحفظة', 'تاريخ التعيين', 'آخر يوم شغل']]
-        .concat(EMPS.map(function (e) { return [e.code, e.name, e.type === 'daily' ? 'يومي' : 'شهري', e.base, e.allow, e.ins, e.tax, e.method === 'bank' ? 'تحويل' : 'كاش', e.acct, e.hire, e.left]; }));
+      var aoa = [['الكود', 'الاسم', 'نوع المرتب (شهري/يومي)', 'المرتب الأساسي', 'بدلات ثابتة', 'أجر التأمينات', 'ضريبة ثابتة', 'وعاء الضريبة', 'الضريبة على (الموظف/الشركة)', 'طريقة الصرف (كاش/تحويل)', 'رقم الحساب أو المحفظة', 'تاريخ التعيين', 'آخر يوم شغل']]
+        .concat(EMPS.map(function (e) { return [e.code, e.name, e.type === 'daily' ? 'يومي' : 'شهري', e.base, e.allow, e.ins, e.tax, e.taxb, e.tax_by === 'co' ? 'الشركة' : e.tax_by === 'emp' ? 'الموظف' : '', e.method === 'bank' ? 'تحويل' : 'كاش', e.acct, e.hire, e.left]; }));
       var ws = X.utils.aoa_to_sheet(aoa); ws['!cols'] = aoa[0].map(function (h, i) { return { wch: i === 1 ? 26 : 16 }; }); ws['!views'] = [{ RTL: true }];
       var wb = X.utils.book_new(); wb.Workbook = { Views: [{ RTL: true }] }; X.utils.book_append_sheet(wb, ws, 'المرتبات');
       X.writeFile(wb, 'مرتبات الموظفين - ' + (CO.name || '') + '.xlsx');
@@ -250,7 +327,7 @@
           var hi = aoa.findIndex(function (r) { return r.some(function (c) { return String(c).trim() === 'الكود'; }); });
           if (hi < 0) { msg('pyEmsg', 'مالقيتش عمود «الكود» في الملف'); return; }
           var col = function (name) { return aoa[hi].findIndex(function (c) { return String(c).indexOf(name) === 0; }); };
-          var ci = { base: col('المرتب الأساسي'), allow: col('بدلات'), ins: col('أجر التأمينات'), tax: col('ضريبة'), type: col('نوع المرتب'), method: col('طريقة الصرف'), acct: col('رقم الحساب'), hire: col('تاريخ التعيين'), left: col('آخر يوم') };
+          var ci = { base: col('المرتب الأساسي'), allow: col('بدلات'), ins: col('أجر التأمينات'), tax: col('ضريبة'), taxb: col('وعاء الضريبة'), tby: col('الضريبة على'), type: col('نوع المرتب'), method: col('طريقة الصرف'), acct: col('رقم الحساب'), hire: col('تاريخ التعيين'), left: col('آخر يوم') };
           var by = {}; EMPS.forEach(function (e, i) { by[e.code] = i; });
           var n = 0, miss = [];
           aoa.slice(hi + 1).forEach(function (r) {
@@ -260,6 +337,8 @@
             var put = function (k, v) { var el = tr.querySelector('[data-e="' + k + '"]'); if (el && v !== '' && v != null) el.value = v; };
             put('base', String(r[ci.base] || '').replace(/,/g, '')); put('allow', String(r[ci.allow] || '').replace(/,/g, ''));
             put('ins', String(r[ci.ins] || '').replace(/,/g, '')); put('tax', String(r[ci.tax] || '').replace(/,/g, ''));
+            if (ci.taxb >= 0) put('taxb', String(r[ci.taxb] || '').replace(/,/g, ''));
+            if (ci.tby >= 0 && r[ci.tby]) put('tax_by', /شرك/.test(r[ci.tby]) ? 'co' : /موظف/.test(r[ci.tby]) ? 'emp' : '');
             if (ci.type >= 0 && r[ci.type]) put('type', /يوم/.test(r[ci.type]) ? 'daily' : 'monthly');
             if (ci.method >= 0 && r[ci.method]) put('method', /تحويل|بنك/.test(r[ci.method]) ? 'bank' : 'cash');
             put('acct', r[ci.acct]);
@@ -267,7 +346,7 @@
             n++;
           });
           if (window.UI) host('paycfg')._uiDirty && (host('paycfg')._uiDirty.on = true);
-          msg('pyEmsg', 'اتملى ' + n + ' موظف من الملف' + (miss.length ? ' — أكواد مش موجودة: ' + miss.slice(0, 20).join('، ') : '') + '. راجع ودوس «حفظ مرتبات الموظفين».', true);
+          msg('pyEmsg', 'اتملى ' + n + ' موظف من الملف' + (miss.length ? ' — أكواد مش موجودة: ' + miss.slice(0, 20).join('، ') : '') + '. راجع ودوس «حفظ» وبعدين «اطلب التصريح».', true);
         } catch (e) { msg('pyEmsg', 'مش قادر أقرا الملف ده'); }
         inp.value = '';
       };
@@ -291,8 +370,8 @@
   }
   P.month = function () { TAB_LOADED.payrun = false; TAB_LOADED.paybank = false; TAB_LOADED[CUR_TAB] = true; loadRun($('pyMonth').value, CUR_TAB === 'paybank' ? 'paybank' : 'payrun'); };
   function counts() {
-    var c = { n: 0, d: 0, r: 0, s: 0, net: 0, gross: 0, ded: 0, co: 0 };
-    RUN.rows.forEach(function (x) { c.n++; c.net += x.net || 0; if (x.calc) { c.gross += x.calc.gross; c.ded += x.calc.dsum; c.co += x.calc.co_ins || 0; } c[stCls(x.status)]++; });
+    var c = { n: 0, d: 0, r: 0, s: 0, net: 0, gross: 0, ded: 0, co: 0, ctax: 0 };
+    RUN.rows.forEach(function (x) { c.n++; c.net += x.net || 0; if (x.calc) { c.gross += x.calc.gross; c.ded += x.calc.dsum; c.co += x.calc.co_ins || 0; c.ctax += x.calc.co_tax || 0; } c[stCls(x.status)]++; });
     return c;
   }
   function runHead(title, extra) {
@@ -312,7 +391,8 @@
         '<button class="btn sec" onclick="PAY.recalc()">🔄 احسب تاني</button><button class="btn sec" onclick="PAY.xls()">Excel</button><button class="btn sec" onclick="printTab()">طباعة / PDF</button>') +
       '<div class="pyk"><div><b>' + c.n + '</b><span>موظف في الكشف</span></div><div><b>' + money(c.net) + '</b><span>إجمالي الصافي</span></div>' +
       '<div><b>' + c.d + '</b><span>مسودة</span></div><div><b>' + c.r + '</b><span>اتراجع</span></div><div><b>' + c.s + '</b><span>اتبعت للعمال</span></div>' +
-      (c.co ? '<div><b>' + money(c.co) + '</b><span>تأمينات على الشركة</span></div>' : '') + '</div>' +
+      (c.co ? '<div><b>' + money(c.co) + '</b><span>تأمينات على الشركة</span></div>' : '') +
+      (c.ctax ? '<div><b>' + money(c.ctax) + '</b><span>ضرايب على الشركة</span></div>' : '') + '</div>' +
       (cur ? '<div class="pywarn">الشهر ده لسه ماخلصش — الحساب لحد النهارده بس، وهيتغير كل ما الحضور يزيد.</div>' : '') +
       (L ? '<div class="pywarn">🔒 الشهر اتعتمد يوم ' + esc(L.at) + ' بواسطة ' + esc(L.by) + '. أي تعديل في الحضور بعد كده بيظهر «تسوية» في الشهر الجاي، والإضافات اليدوية بتتعمل في الشهر الجاي.</div>' : '') +
       (RUN.missing.length ? '<div class="pywarn">' + RUN.missing.length + ' موظف مش في الكشف علشان مالهمش مرتب: ' + RUN.missing.slice(0, 12).map(function (m) { return esc(m.name); }).join('، ') + (RUN.missing.length > 12 ? '…' : '') + ' — <a href="#" onclick="PAY.goEmp();return false">اكتب مرتباتهم</a></div>' : '') +
@@ -359,7 +439,9 @@
       '<div><b>الخصومات</b><table class="pyl">' + (k.ded.length ? lines(k.ded) : '<tr><td class="muted">مفيش</td><td></td></tr>') + '<tr class="t"><td>الإجمالي</td><td class="v">' + n2(k.dsum) + '</td></tr></table>' +
       '<div style="margin-top:6px;font-weight:700">الصافي: ' + money(k.net) + '</div></div></div>' +
       '<div class="muted" style="padding:0 6px">أجر اليوم ' + n2(k.day) + ' — أجر الساعة ' + n2(k.hour) + ' — أيام الشغل في الشهر ' + ((k.st && k.st.workdays) || '') +
-      (k.co_ins ? ' — تأمينات على الشركة ' + n2(k.co_ins) : '') + (x.rev_by ? ' — راجعه ' + esc(x.rev_by) + ' ' + esc(x.rev_at) : '') + (x.sent_by ? ' — بعته ' + esc(x.sent_by) + ' ' + esc(x.sent_at) : '') + '</div>';
+      (k.co_ins ? ' — تأمينات على الشركة ' + n2(k.co_ins) : '') + (k.co_tax ? ' — ضرايب على الشركة ' + n2(k.co_tax) + ' (مش متخصمة من الموظف)' : '') + (x.rev_by ? ' — راجعه ' + esc(x.rev_by) + ' ' + esc(x.rev_at) : '') + (x.sent_by ? ' — بعته ' + esc(x.sent_by) + ' ' + esc(x.sent_at) : '') + '</div>';
+    if (k.site_x) h += '<div class="muted" style="padding:0 6px">مااتدفعش علشان أيام فيها علاوة موقع: ' + [k.site_x.ot ? k.site_x.ot + ' ساعة إضافي' : '', k.site_x.wk ? k.site_x.wk + ' يوم شغل في الراحة' : '', k.site_x.hol ? k.site_x.hol + ' يوم شغل في إجازة رسمية' : ''].filter(function (t) { return t; }).join('، ') + '</div>';
+    h += lateDays(x, locked);
     if (man.length) h += '<div style="padding:4px 6px"><b>الإضافات اليدوية:</b> ' + man.map(function (m) {
       return (m.k === 'bonus' ? 'مكافأة ' : 'خصم ') + n2(m.amt) + ' — ' + esc(m.why) + ' <span class="muted">(' + esc(m.by) + ')</span>' + (locked ? '' : '<button class="pyx noprint" title="مسح" onclick="PAY.itemDel(\'' + code + '\',\'' + esc(m.id) + '\')">✕</button>');
     }).join(' · ') + '</div>';
@@ -369,6 +451,29 @@
       '<button class="btn sec sm" onclick="PAY.slip(\'' + code + '\')">🖨️ كشف الموظف</button></div>';
     return h;
   }
+  /* 12/19: أيام التأخير + «إعفاء» لكل يوم (بسبب، ومتسجل في السجل) */
+  function dm(d) { return d.slice(8, 10) + '/' + d.slice(5, 7); }
+  function lateDays(x, locked) {
+    var L = (x.calc && x.calc.ld) || []; if (!L.length) return '';
+    var W = {}; ((x.man && x.man.waive) || []).forEach(function (w) { W[w.d] = w; });
+    var code = esc(x.code);
+    return '<div style="padding:4px 6px"><b>أيام التأخير</b>' + help('«إعفاء» بيشيل يوم التأخير ده من الخصم (مثلاً مأمورية أو ظرف متفق عليه). لازم تكتب السبب، وبيتسجل في سجل المرتبات باسمك. تصريح الحضور لوحده مش بيعفي من الخصم.') +
+      '<div class="pyld">' + L.map(function (l) {
+        var w = W[l.d], t = dm(l.d) + ' — ' + l.raw + ' دقيقة' + (l.m !== l.raw ? ' (بتتحسب ' + l.m + ')' : '');
+        if (w) return '<span class="w" title="' + esc(w.by + ' ' + w.at) + '">✔ ' + t + ' — متعفي: ' + esc(w.why) + (locked ? '' : ' <button class="btn sec sm noprint" onclick="PAY.unwaive(\'' + code + '\',\'' + l.d + '\')">إلغاء الإعفاء</button>') + '</span>';
+        return '<span>' + t + (locked || !l.m ? '' : ' <button class="btn sec sm noprint" onclick="PAY.waive(\'' + code + '\',\'' + l.d + '\')">إعفاء</button>') + '</span>';
+      }).join('') + '</div></div>';
+  }
+  P.waive = function (c, d) {
+    var x = rowOf(c), l = ((x.calc && x.calc.ld) || []).filter(function (z) { return z.d === d; })[0] || {};
+    UI.ask({ title: 'إعفاء ' + x.name + ' من تأخير يوم ' + dm(d), ok: 'إعفاء من الخصم', msg: 'اليوم ده مش هيتخصم منه تأخير. اسمك والسبب هيتسجلوا في سجل المرتبات.',
+      facts: [['التأخير', (l.raw || 0) + ' دقيقة']], fields: [{ k: 'why', label: 'السبب', req: true, area: true, min: 3, msg: 'اكتب السبب (3 حروف على الأقل)' }] })
+      .then(function (v) { if (v) api({ action: 'admin_pay_waive', month: RUN.month, code: c, d: d, why: v.why }).then(after).catch(net); });
+  };
+  P.unwaive = function (c, d) {
+    UI.confirm('إلغاء إعفاء يوم ' + dm(d) + '؟', 'التأخير بتاع اليوم ده هيرجع يتخصم، والإلغاء هيتسجل في السجل.', 'إلغاء الإعفاء', { danger: true })
+      .then(function (y) { if (y) api({ action: 'admin_pay_waive', month: RUN.month, code: c, d: d, del: true }).then(after).catch(net); });
+  };
   P.filt = function (s) { FILT = s; renderRun(); };
   P.search = function () { clearTimeout(P._qt); P._qt = setTimeout(renderRun, 250); };
   P.det = function (c) { OPEN[c] = !OPEN[c]; renderRun(); };
@@ -451,11 +556,11 @@
       var ear = [], ded = [];
       RUN.rows.forEach(function (x) { if (!x.calc) return; x.calc.ear.forEach(function (l) { if (ear.indexOf(l.t) < 0) ear.push(l.t); }); x.calc.ded.forEach(function (l) { if (ded.indexOf(l.t) < 0) ded.push(l.t); }); });
       var v = function (L, t) { return L.filter(function (l) { return l.t === t; }).reduce(function (a, l) { return a + l.v; }, 0) || ''; };
-      var aoa = [['الكود', 'الاسم', 'القسم', 'حضور', 'غياب', 'تأخير (دقيقة)', 'إضافي (ساعة)'].concat(ear, ['الإجمالي'], ded, ['الخصومات', 'الصافي', 'الحالة', 'طريقة الصرف', 'رقم الحساب'])]
+      var aoa = [['الكود', 'الاسم', 'القسم', 'حضور', 'غياب', 'تأخير (دقيقة)', 'إضافي (ساعة)'].concat(ear, ['الإجمالي'], ded, ['الخصومات', 'الصافي', 'الحالة', 'طريقة الصرف', 'رقم الحساب', 'تأمينات على الشركة', 'ضرايب على الشركة'])]
         .concat(RUN.rows.map(function (x) {
           var k = x.calc || { ear: [], ded: [], st: {} }, s = k.st || {};
           return [x.code, x.name, k.dept || '', s.days, s.absent, s.late_min, s.ot].concat(ear.map(function (t) { return v(k.ear, t); }), [k.gross], ded.map(function (t) { return v(k.ded, t); }),
-            [k.dsum, x.net, x.status, k.method === 'bank' ? 'تحويل' : 'كاش', k.acct || '']);
+            [k.dsum, x.net, x.status, k.method === 'bank' ? 'تحويل' : 'كاش', k.acct || '', k.co_ins || '', k.co_tax || '']);
         }));
       var ws = X.utils.aoa_to_sheet(aoa); ws['!cols'] = aoa[0].map(function (h, i) { return { wch: i === 1 ? 24 : 13 }; }); ws['!views'] = [{ RTL: true }];
       var wb = X.utils.book_new(); wb.Workbook = { Views: [{ RTL: true }] }; X.utils.book_append_sheet(wb, ws, 'كشف ' + RUN.month);
