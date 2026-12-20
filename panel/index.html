@@ -77,8 +77,8 @@
 <main><div class="msg" id="msg"></div><div id="cfg"></div><div id="set"></div><div id="addBox"></div><div id="list">جاري التحميل…</div></main></div>
 
 <script>
-var ROWS = [], CFG = {}, TAB = 'all';
-var TABS = [['all', 'الكل'], ['طلب جديد', 'طلبات جديدة'], ['تجربة', 'تجربة'], ['مفعّل', 'مفعّل'], ['over', 'خلصت مدتهم'], ['ملغي', 'ملغي'], ['log', '📜 سجل التحديثات']];
+var ROWS = [], CFG = {}, TAB = 'all', RATES = [];
+var TABS = [['all', 'الكل'], ['طلب جديد', 'طلبات جديدة'], ['تجربة', 'تجربة'], ['مفعّل', 'مفعّل'], ['over', 'خلصت مدتهم'], ['ملغي', 'ملغي'], ['rates', '⭐ التقييمات'], ['log', '📜 سجل التحديثات']];
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 /* 12/18: نوافذ التأكيد من المكتبة المشتركة (بدل نوافذ المتصفح). لو المكتبة ماحملتش لأي سبب نرجع للقديم علشان اللوحة ماتقفش */
 function dlg(o) {
@@ -260,7 +260,7 @@ function savePw() {
   if ($('pwN').value !== $('pwN2').value) return say('كلمة السر الجديدة مش زي بعض', true);
   call({ action: 'passwd', old: $('pwO').value, nw: $('pwN').value }, function () { $('set').innerHTML = ''; say('كلمة السر اتغيرت ✅'); });
 }
-function load() { call({ action: 'list' }, function (r) { ROWS = r.rows; CFG = r.cfg; drawCfg(); draw(); alerts(r.rows, r.cfg); setTimeout(sndBar, 1500); }); }
+function load() { call({ action: 'list' }, function (r) { ROWS = r.rows; CFG = r.cfg; RATES = r.rates || []; drawCfg(); draw(); alerts(r.rows, r.cfg); setTimeout(sndBar, 1500); }); }
 /* 12/17: تنبيهات اللوحة — (1) طلب تجربة جديد: شاشة كبيرة + صوت (والإيميل بيوصل من السيرفر)
    (2) مرة كل يوم: شاشة واحدة بكل العملاء اللي فاضلهم أسبوع أو أقل أو اشتراكهم خلص، لحد ما يتجدد أو يتلغي */
 var AL_SEEN = 'pnl_seen_new', AL_DAY = 'pnl_sub_day', ACX = null;
@@ -359,10 +359,11 @@ function cls(v) { return v.over ? 'b-over' : v.status === 'طلب جديد' ? 'b
 function draw() {
   var cnt = {}; ROWS.forEach(function (v) { cnt[v.status] = (cnt[v.status] || 0) + 1; if (v.over) cnt.over = (cnt.over || 0) + 1; });
   document.getElementById('tabs').innerHTML = TABS.map(function (t) {
-    var n = t[0] === 'all' ? ROWS.length : t[0] === 'log' ? ((CFG && CFG.log) || []).length : (cnt[t[0]] || 0);
+    var n = t[0] === 'all' ? ROWS.length : t[0] === 'log' ? ((CFG && CFG.log) || []).length : t[0] === 'rates' ? RATES.length : (cnt[t[0]] || 0);
     return '<button class="tab' + (TAB === t[0] ? ' on' : '') + '" onclick="TAB=\'' + t[0] + '\';draw()">' + t[1] + ' (' + n + ')</button>';
   }).join('');
   if (TAB === 'log') { document.getElementById('list').innerHTML = logHtml(); return; }
+  if (TAB === 'rates') { document.getElementById('list').innerHTML = ratesHtml(); return; }
   var q = (document.getElementById('search').value || '').trim();
   var vs = ROWS.filter(function (v) {
     if (TAB === 'over' ? !v.over : (TAB !== 'all' && v.status !== TAB)) return false;
@@ -374,7 +375,7 @@ function card(v) {
   var L = v.links, id = esc(v.id);
   var st = v.open ? 'مفتوح ♾️' : v.over ? 'المدة خلصت (' + esc(v.end) + ')' : v.status;
   var h = '<div class="card" id="c_' + id + '"><h3>' + esc(v.company) + ' <span class="badge ' + cls(v) + '">' + esc(st) + '</span>' +
-    (v.soon ? '<span class="badge b-new">قربت تخلص</span>' : '') + (v.logo ? '<span class="badge">🖼️ لوجو خاص</span>' : '') + (modOn(v, 'payroll') ? '<span class="badge b-act">💰 المرتبات</span>' : '') + (behind(v) ? '<span class="badge b-end">⚠️ متأخر عن آخر تحديث</span>' : '') + '<span class="muted">' + id + '</span></h3>' +
+    (v.soon ? '<span class="badge b-new">قربت تخلص</span>' : '') + (v.logo ? '<span class="badge">🖼️ لوجو خاص</span>' : '') + (modOn(v, 'payroll') ? '<span class="badge b-act">💰 المرتبات</span>' : '') + (v.hold ? '<span class="badge b-end">⚠️ طلب شركة تانية لنفس الشخص</span>' : '') + (modOn(v, 'multi') ? '<span class="badge b-act">🏢 أكتر من شركة</span>' : '') + (behind(v) ? '<span class="badge b-end">⚠️ متأخر عن آخر تحديث</span>' : '') + '<span class="muted">' + id + '</span></h3>' +
     '<div class="grid"><div><span>الاسم: </span>' + esc(v.name) + '</div><div><span>الموبايل: </span>' + esc(v.phone) + '</div>' +
     '<div><span>الإيميل: </span>' + esc(v.email) + '</div><div><span>الطلب: </span>' + esc(v.asked) + '</div>' +
     '<div><span>من: </span>' + esc(v.start || '—') + '</div><div><span>لحد: </span>' + esc(v.open ? 'مفتوح' : (v.end || '—')) + '</div>' +
@@ -390,12 +391,14 @@ function card(v) {
   h += '<div class="row">' + (L.folder ? '<a class="l" target="_blank" rel="noopener" href="' + esc(L.folder) + '">📁 الفولدر</a>' : '') +
     (L.sheet ? '<a class="l" target="_blank" rel="noopener" href="' + esc(L.sheet) + '">📊 السجل</a>' : '') + (L.script ? '<a class="l" target="_blank" rel="noopener" href="' + esc(L.script) + '">⚙️ السيرفر</a>' : '') +
     (L.admin ? '<a class="l" target="_blank" rel="noopener" href="' + esc(L.admin) + '">🔑 صفحة المتحكم</a>' : '') + '</div><div class="row">';
-  if (v.status === 'طلب جديد' || v.status === 'ملغي') h += '<button class="a g" onclick="act(\'trial\',\'' + id + '\')">▶️ تفعيل تجربة أو فترة مجانية</button>';
+  if (v.hold) h += '<div class="muted" style="color:#b45309">⚠️ نفس الموبايل أو الإيميل ده عنده حساب قبل كده: ' + esc(v.hold.replace(/,/g, '، ')) + '. التفعيل مقفول لحد ما تدوس «اسمح».</div>';
+  if (v.status === 'طلب جديد' || v.status === 'ملغي') h += (v.hold ? '<button class="a g" onclick="allow2(\'' + id + '\')">✅ اسمح بشركة تانية</button>' : '<button class="a g" onclick="act(\'trial\',\'' + id + '\')">▶️ تفعيل تجربة أو فترة مجانية</button>');
   h += '<button class="a p" onclick="showRenew(\'' + id + '\')">📅 تمديد / تجديد</button>' +
     '<button class="a" onclick="showEdit(\'' + id + '\')">✏️ تعديل البيانات</button>' +
     '<button class="a" onclick="showLogo(\'' + id + '\')">🖼️ لوجو العميل</button>' +
     (v.status === 'تجربة' || v.status === 'مفعّل' || modOn(v, 'payroll') ? '<button class="a' + (modOn(v, 'payroll') ? ' g' : '') + '" onclick="modAsk(\'' + id + '\',\'payroll\')">💰 موديول المرتبات: ' + (modOn(v, 'payroll') ? 'مفعّل' : 'مقفول') + '</button>' : '') +
-    (v.status === 'تجربة' || v.status === 'مفعّل' || modOn(v, 'ownerok') ? '<button class="a' + (modOn(v, 'ownerok') ? ' g' : '') + '" onclick="modAsk(\'' + id + '\',\'ownerok\')">✅ الموافقات: ' + (modOn(v, 'ownerok') ? 'من صاحب الحساب' : 'من إيميل الشركة') + '</button>' : '');
+    (v.status === 'تجربة' || v.status === 'مفعّل' || modOn(v, 'ownerok') ? '<button class="a' + (modOn(v, 'ownerok') ? ' g' : '') + '" onclick="modAsk(\'' + id + '\',\'ownerok\')">✅ الموافقات: ' + (modOn(v, 'ownerok') ? 'من صاحب الحساب' : 'من إيميل الشركة') + '</button>' : '') +
+    (v.status === 'تجربة' || v.status === 'مفعّل' || modOn(v, 'multi') ? '<button class="a' + (modOn(v, 'multi') ? ' g' : '') + '" onclick="modAsk(\'' + id + '\',\'multi\')">🏢 أكتر من شركة: ' + (modOn(v, 'multi') ? 'مسموح' : 'مقفول') + '</button>' : '');
   if (L.folder) h += '<button class="a" onclick="updAll(\'' + id + '\')">🔄 حدّث العميل ده بس</button><button class="a" onclick="ghPush(\'' + id + '\')">🌐 رفع الصفحات على GitHub</button><button class="a" onclick="pages(\'' + id + '\')">📄 ملفات GitHub يدوي</button><button class="a" onclick="welcome(\'' + id + '\')">✉️ رسالة التسليم</button>' +
     '<button class="a" onclick="boot(\'' + id + '\')">🎫 تذكرة تشغيل جديدة</button>';
   if (v.status !== 'ملغي' && v.status !== 'طلب جديد') h += '<button class="a r" onclick="cancelC(\'' + id + '\')">⛔ إلغاء الحساب</button>';
@@ -410,17 +413,29 @@ var MODT = {
     moff: 'تابات المرتبات هتستخبى من صفحة المتحكم، وكشف المرتب هيختفي من تطبيق العمال. كل بيانات المرتبات (الحالية والقديمة) بتفضل محفوظة عند العميل، وبترجع زي ما هي لو فعّلته تاني.' },
   ownerok: { name: 'الموافقات من صاحب الحساب', on: '✅ الموافقات من صاحب الحساب', off: '📧 رجّعها لإيميل الشركة',
     mon: 'أي طلب كان بيروح لإيميل الشركة (متحكم جديد، كلمة سر، إعدادات، تصفير أو استعادة، حسابات المتحكمين، بيانات المرتبات) هيظهر في صفحة المتحكم صاحب الحساب (رقم موبايله هو المتسجل هنا) وهو اللي يوافق أو يرفض، من غير إيميل. طلب كلمة سر جديدة لصاحب الحساب نفسه بيفضل يروح للإيميل. لو حساب صاحب الحساب مش موجود أو موقوف، الطلبات بترجع للإيميل.',
-    moff: 'الطلبات الجديدة هترجع تروح لإيميل الشركة زي الأول. الطلبات اللي كانت مستنية صاحب الحساب بتفضل لحد ما مدتها تخلص.' }
+    moff: 'الطلبات الجديدة هترجع تروح لإيميل الشركة زي الأول. الطلبات اللي كانت مستنية صاحب الحساب بتفضل لحد ما مدتها تخلص.' },
+  multi: { name: 'أكتر من شركة من نفس الأيقونة', on: '✅ اسمح', off: '🔒 اقفلها',
+    mon: 'متحكمين وموظفين الشركة دي هيقدروا يفتحوا شركات تانية من زرار «🏢 شركاتي» في نفس الأيقونة. علشان يتنقلوا بين شركتين، اسمح للشركتين الاتنين.',
+    moff: 'زرار «🏢 شركاتي» في الشركة دي هيقول إن فتح أكتر من شركة محتاج تصريح من إشراقة. الدخول على الشركة نفسها مش هيتأثر.' }
 };
+/* 12/19: «✅ اسمح» لطلب تجربة من شخص عنده شركة قبل كده — بعدها التفعيل بيبقى عادي */
+function allow2(id) {
+  var v = row(id);
+  dlg({ title: 'تسمح لـ ' + v.name + ' بشركة تانية؟', ok: '✅ اسمح', msg: 'نفس الموبايل أو الإيميل ده عنده حساب قبل كده (' + v.hold.replace(/,/g, '، ') + '). لو سمحت، زرار التفعيل هيظهر للطلب ده.' }).then(function (x) {
+    if (!x) return;
+    say('جاري التنفيذ…');
+    call({ action: 'allow2', id: id }, function (r) { upd(r); say('اتسمح ✅ تقدر تفعّل التجربة دلوقتي.'); });
+  });
+}
 function modAsk(id, m) {
   var v = row(id), on = modOn(v, m), T = MODT[m];
-  dlg({ title: (m === 'payroll' ? (on ? 'إلغاء ' : 'تفعيل ') + T.name : (on ? 'رجوع الموافقات لإيميل الشركة' : 'الموافقات من صاحب الحساب')) + ' لـ ' + v.company + '؟', ok: on ? T.off : T.on, danger: on && m === 'payroll',
+  dlg({ title: (m === 'payroll' ? (on ? 'إلغاء ' : 'تفعيل ') + T.name : m === 'multi' ? (on ? 'قفل ' : 'السماح بـ ') + T.name : (on ? 'رجوع الموافقات لإيميل الشركة' : 'الموافقات من صاحب الحساب')) + ' لـ ' + v.company + '؟', ok: on ? T.off : T.on, danger: on && m === 'payroll',
     msg: on ? T.moff : T.mon,
     fields: [{ k: 'note', label: 'ملاحظة (اختياري — مثلاً رقم العقد)', value: '' }] }).then(function (x) {
     if (!x) return;
     say('جاري التنفيذ…');
     call({ action: 'mods', id: id, mod: m, on: !on, note: x.note }, function (r) {
-      upd(r); say(r.same ? 'هو كده من الأول ✅' : (m === 'payroll' ? (on ? 'اتقفل موديول المرتبات ✅' : 'اتفعّل موديول المرتبات ✅') : (on ? 'الموافقات رجعت لإيميل الشركة ✅' : 'الموافقات بقت من صاحب الحساب ✅')) + (r.ping ? ' ووصل لنسخة العميل.' : ' هيوصل لنسخة العميل أول ما المتحكم يفتح صفحته، أو بالليل أوتوماتيك.'));
+      upd(r); say(r.same ? 'هو كده من الأول ✅' : (m === 'payroll' ? (on ? 'اتقفل موديول المرتبات ✅' : 'اتفعّل موديول المرتبات ✅') : m === 'multi' ? (on ? 'اتقفل فتح أكتر من شركة ✅' : 'اتسمح بأكتر من شركة ✅') : (on ? 'الموافقات رجعت لإيميل الشركة ✅' : 'الموافقات بقت من صاحب الحساب ✅')) + (r.ping ? ' ووصل لنسخة العميل.' : ' هيوصل لنسخة العميل أول ما المتحكم يفتح صفحته، أو بالليل أوتوماتيك.'));
     });
   });
 }
@@ -434,6 +449,25 @@ function nextStep(p) {
 }
 function lastUpd(v) { return v.upd || v.ver || ''; }
 function behind(v) { var l = lastUpd(v); return !!(CFG && CFG.build && l && v.exec && v.status !== 'ملغي' && l < CFG.build); }
+/* 12/19: تقييمات العملاء — إنت اللي بتختار أنهي تعليق يظهر في صفحة البيع */
+function stars(n) { n = Number(n) || 0; return '<span style="color:#f5a524;letter-spacing:1px">' + '★★★★★'.slice(0, n) + '</span><span style="color:#cbd2db;letter-spacing:1px">' + '★★★★★'.slice(0, 5 - n) + '</span>'; }
+function ratesHtml() {
+  var L = RATES.filter(function (v) { return v.live; }), n = L.length;
+  var avg = n ? Math.round(L.reduce(function (a, v) { return a + v.s; }, 0) / n * 10) / 10 : 0, shown = RATES.filter(function (v) { return v.show; }).length;
+  var head = '<div class="card"><h3>⭐ التقييمات</h3><p class="muted">' + (n ? 'المتوسط <b>' + avg + '</b> من 5 — ' + n + ' تقييم. ' : 'لسه مفيش تقييمات. ') +
+    (n >= 3 ? 'صفحة البيع بتعرض المتوسط والعدد، و' + shown + ' تعليق إنت اخترتهم.' : 'صفحة البيع مش هتعرض التقييمات غير لما يوصلوا 3.') +
+    ' المتحكم بيقيّم من «الإعدادات» في صفحته. لو غيّر نص تعليقه، بيرجع مستخبي لحد ما تعرضه تاني.</p></div>';
+  return head + RATES.map(function (v) {
+    return '<div class="card"><h3>' + esc(v.company) + ' ' + stars(v.s) + (v.show ? ' <span class="badge b-act">ظاهر في صفحة البيع</span>' : '') + (v.live ? '' : ' <span class="badge b-can">الحساب ملغي</span>') + ' <span class="muted">' + esc(v.id) + '</span></h3>' +
+      (v.t ? '<div style="white-space:pre-wrap;line-height:1.8">«' + esc(v.t) + '»</div>' : '<div class="muted">من غير تعليق</div>') +
+      '<div class="muted">' + esc(v.by || '') + (v.at ? ' — ' + esc(v.at) : '') + ' — ' + (v.nm ? 'يظهر باسم الشركة' : 'يظهر باسم «عميل إشراقة»') + '</div>' +
+      (v.t && v.live ? '<div class="row"><button class="a' + (v.show ? '' : ' g') + '" onclick="rateShow(\'' + esc(v.id) + '\',' + (v.show ? 'false' : 'true') + ')">' + (v.show ? '🙈 شيله من صفحة البيع' : '✅ اعرضه في صفحة البيع') + '</button></div>' : '') + '</div>';
+  }).join('');
+}
+function rateShow(id, on) {
+  say('جاري التنفيذ…');
+  call({ action: 'rateshow', id: id, on: on }, function (r) { RATES = r.rates || RATES; draw(); say(on ? 'التعليق هيظهر في صفحة البيع خلال 10 دقايق ✅' : 'اتشال من صفحة البيع ✅'); });
+}
 function logHtml() {
   var L = (CFG && CFG.log) || [];
   if (!L.length) return '<p class="muted">لسه مفيش تحديثات متسجلة.</p>';
