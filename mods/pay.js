@@ -26,7 +26,12 @@
     '.pyfs{display:grid;gap:10px;max-width:640px}.pyfs label{display:flex;flex-direction:column;align-items:flex-start;gap:6px;font-weight:600;color:#111827;background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:9px 12px}.pyfs label .lt{display:flex;align-items:center;gap:0;flex-wrap:wrap}.pyfs label .ui-q{margin-inline-start:6px}.pyfs input[type=checkbox],.pyfs input[type=radio]{min-width:0!important;width:auto;flex:0 0 auto;margin:0}',
     '.pyfs label.ck{flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;font-weight:600}.pyfs input[type=number]{max-width:160px}',
     '.pynav{display:flex;gap:10px;justify-content:flex-start;margin-top:14px;flex-wrap:wrap}',
-    '.pyemp input{width:96px}.pyemp input.w{width:140px}.pyemp select{min-width:0}',
+    /* 12/20: عرض أعمدة بيانات العاملين — الخانات بقت على قد الرقم، والاسم واسع وثابت هو والكود لما الجدول يتسحب بالعرض */
+    '#app .pyemp input,#app .pyemp select{min-width:0;padding:6px 8px;font-size:15px}#app .pyemp input[type=number]{width:110px}#app .pyemp input[type=date]{width:150px}#app .pyemp input.w{width:170px}#app .pyemp select{width:auto}',
+    '#app .pyemp th{white-space:normal;min-width:70px;vertical-align:middle}#app .pyemp td:nth-child(2){white-space:nowrap;min-width:200px;font-weight:600}',
+    '#app .pyemp th:nth-child(1),#app .pyemp td:nth-child(1){position:sticky;right:0;width:80px;min-width:80px;max-width:80px;z-index:1}#app .pyemp th:nth-child(2),#app .pyemp td:nth-child(2){position:sticky;right:80px;z-index:1}',
+    '#app .pyemp td:nth-child(1),#app .pyemp td:nth-child(2){background:var(--card,#fff)}#app .pyemp thead th:nth-child(1),#app .pyemp thead th:nth-child(2){z-index:3}#app .pyemp td:nth-child(2){box-shadow:-2px 0 0 #e3e8ef}',
+    '@media print{#app .pyemp th,#app .pyemp td{position:static!important;box-shadow:none!important}}',
     '.pysum{background:#f6f8fb;border-radius:10px;padding:10px 14px;line-height:1.9}',
     '.pydep.off{opacity:.6}.pysub{display:grid;gap:8px;margin-inline-start:10px;padding-inline-start:12px;border-inline-start:3px solid #e3e8ef}',
     '.pyst.w{background:#fff4dc;color:#9a6200}.pyst.x{background:#fdecec;color:#b42318}',
