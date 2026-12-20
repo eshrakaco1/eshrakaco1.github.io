@@ -33,6 +33,16 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
   * { box-sizing: border-box; }
   .licbar { max-width: 1400px; margin: 12px auto 0; padding: 10px 16px; border-radius: 12px; background: #eef6ff; color: #12365a; font-size: 14px; line-height: 1.8; }
   .licbar.bad { background: #fdecec; color: #9b1c1c; font-weight: bold; }
+  .licbar.warn { background: #fff4d6; color: #7a4b00; }
+  .licbt { margin-top: 6px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .hidb { background: #fff4d6; color: #7a4b00; }
+  #trptOv { position: fixed; inset: 0; z-index: 100000; background: rgba(15,23,42,.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  #trptOv .bx { background: #fff; color: #1f2937; border-radius: 16px; max-width: 560px; width: 100%; max-height: 88vh; overflow: auto; padding: 18px 16px; box-shadow: 0 12px 40px rgba(0,0,0,.3); }
+  #trptOv h3 { margin: 0 0 6px; color: #12365a; }
+  #trptOv .tg { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin: 12px 0; }
+  #trptOv .tb { background: #eef6ff; border-radius: 12px; padding: 10px; text-align: center; }
+  #trptOv .tb b { display: block; font-size: 24px; color: #12365a; }
+  #trptOv .tb span { font-size: 13px; color: #374151; }
   body { margin: 0; font-family: Tahoma, "Segoe UI", Arial, sans-serif; background: var(--bg); color: var(--ink); font-size: 15px; }
   header { background: var(--brand); color: #fff; padding: 14px 20px; display: flex; align-items: center; gap: 14px; }
   header img { width: 38px; height: 38px; border-radius: 8px; }
@@ -563,6 +573,7 @@ input:disabled,select:disabled,textarea:disabled{color:#4b5563;background:#f3f4f
 </header>
 
 <div id="licBar" class="licbar hide"></div>
+<div id="nbBar" class="licbar bad hide"></div><!-- 12/20: النسخة الليلية فشلت -->
 <!-- لينكات إيميل الشركة: الموافقة وإدارة المتحكمين -->
 <div id="mail" class="card hide">
   <h2 id="mlT" style="color:var(--brand);margin-top:0"></h2>
@@ -858,10 +869,28 @@ input:disabled,select:disabled,textarea:disabled{color:#4b5563;background:#f3f4f
     </div>
     <div class="msg" id="ivMsg"></div>
   </div>
+  <!-- 12/20: النسخة الاحتياطية الليلية -->
+  <div class="card">
+    <h2>🗄️ النسخة الاحتياطية الليلية</h2>
+    <div class="muted">كل يوم الساعة ٢ الصبح السيستم بيعمل لوحده نسخة مضغوطة من «السجل» و«التصاريح» و«الموظفين» والإعدادات والمواقع ومفاتيح البصمة، في فولدر «نسخ احتياطية» على درايف الشركة، وبيحتفظ بآخر ٣٠ يوم. لو النسخة فشلت هيظهر سطر أحمر فوق، وإشراقة بتتبلغ بالإيميل. النسخة بتقرا البيانات بس ومابتغيرش فيها حاجة.</div>
+    <div class="msg" id="nbNow" style="line-height:1.9"></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn pri" id="nbBtn" onclick="nbRunNow()">📦 اعمل نسخة دلوقتي</button>
+      <button class="btn" onclick="nbLoad()">📋 آخر النسخ</button>
+      <button class="btn" id="nbFBtn" onclick="nbFiles()">🗂️ النسخ والاسترجاع</button>
+    </div>
+    <div class="msg" id="nbOut" style="line-height:1.9"></div>
+    <div id="nbFiles" class="hide" style="margin-top:10px">
+      <div class="muted">«👁️ معاينة» بتعرض اللي في النسخة هنا في الصفحة من غير ما تغيّر حاجة. «♻️ استرجع» بترجّع النسخة على البيانات الحالية بعد موافقة إيميل الشركة: قبلها بتتعمل نسخة أمان، والبصمات والطلبات اللي اتسجلت بعد النسخة بترجع من غير تكرار، والطلب اللي اتاخد فيه قرار بعد النسخة بيفضل بقراره.</div>
+      <div class="tw scrollbox" style="margin-top:8px"><table class="mc"><thead><tr><th>النسخة</th><th>النوع</th><th>الحجم</th><th></th></tr></thead><tbody id="nbFT"></tbody></table></div>
+      <div class="msg" id="nbFMsg" style="line-height:1.9"></div>
+      <div id="nbPeek" style="margin-top:8px"></div>
+    </div>
+  </div>
   <!-- 12/20: تجربة «السيستم مشغول» — زحمة حقيقية على القفل وبصمة تجربة في تاب «_تجربة مشغول» (مش في السجل) -->
   <div class="card">
     <h2>🧪 تجربة «السيستم مشغول»</h2>
-    <div class="muted">الزرار ده بيعمل زحمة حقيقية على السيستم لمدة ٧ ثواني ويبعت بصمة تجربة، علشان تتأكد إن المسار كله شغال: مشغول ← الطابور ← إعادة إرسال ← بصمة واحدة، والمكررة بتترفض بهدوء. بصمة التجربة بتتكتب في تاب «_تجربة مشغول» في الشيت (مش في السجل)، ومعاها مين داس وامتى. جرّبه قبل تشغيل أي عميل جديد. خلال الـ٧ ثواني دول أي بصمة حقيقية بتستنى في طابور الموبايل وتتبعت لوحدها.</div>
+    <div class="muted">الزرار ده بيعمل زحمة حقيقية على السيستم لمدة ٤ ثواني ويبعت بصمة تجربة، علشان تتأكد إن المسار كله شغال: مشغول ← الطابور ← إعادة إرسال ← بصمة واحدة، والمكررة بتترفض بهدوء. بصمة التجربة بتتكتب في تاب «_تجربة مشغول» في الشيت (مش في السجل)، ومعاها مين داس وامتى. جرّبه قبل تشغيل أي عميل جديد. خلال الـ٤ ثواني دول أي بصمة حقيقية بتستنى في طابور الموبايل وتتبعت لوحدها.</div>
     <div style="margin-top:12px"><button class="btn pri" id="pktBtn" onclick="pkTest()">🧪 جرّب «مشغول»</button></div>
     <div class="msg" id="pktOut" style="line-height:1.9"></div>
   </div>
@@ -1208,7 +1237,29 @@ function licShow(l){
   else if (l.mode === 'expired') { t = '⏳ الاشتراك انتهى يوم ' + licDmy(l.end) + '. البصمات لسه بتتسجل عادي، بس السجلات بعد التاريخ ده مستخبية لحد التجديد.' + ct; cls += ' bad'; }
   else if (l.mode === 'ok' && l.small) { t = '🎁 فترة مجانية للشركات الصغيرة لحد ' + licDmy(l.end) + (l.limit ? ' — الموظفين ' + (l.used >= 0 ? l.used : '') + ' من ' + l.limit : '') + '. بعدها الاشتراك بالشهر.' + ct; }   // 12/18
   else if (l.mode === 'ok' && l.trial) { t = '🎁 نسخة تجريبية لحد ' + licDmy(l.end) + (l.limit ? ' — الموظفين ' + (l.used >= 0 ? l.used : '') + ' من ' + l.limit : '') + '.' + ct; }
-  b.textContent = t; b.className = cls + (t ? '' : ' hide');
+  var h = esc(t), wa = String(l.contact || '').replace(/\D/g, '');   // 12/20: حد التجربة + تقرير التجربة
+  if (l.hid > 0) { h += (h ? '<br>' : '') + '⏸ عندك ' + l.hid + ' موظف فوق حد التجربة (' + (l.limit || '') + ' موظف). بصماتهم بتتسجل عادي، بس مش هتظهر في التقارير غير بعد الاشتراك.'; if (!/bad/.test(cls)) cls += ' warn'; }
+  if (l.hid > 0 || l.trpt) h += '<div class="licbt">' + (l.trpt ? '<button class="btn sm" onclick="trptOpen()">📊 إشراقة عملت إيه في فترة التجربة</button> ' : '') +
+    (wa ? '<a class="btn wa sm" target="_blank" rel="noopener" href="https://wa.me/2' + esc(wa) + '?text=' + encodeURIComponent('عايز أشترك في إشراقة') + '">💬 اشترك دلوقتي</a>' : '') + '</div>';
+  b.innerHTML = h; b.className = cls + (h ? '' : ' hide');
+}
+/* 12/20: تقرير نهاية التجربة */
+function trptOpen(){
+  api({ action: 'admin_trial_rpt' }).then(function(r){
+    if (!r || !r.ok) { toast((r && r.error) || 'التقرير مش جاهز', 'bad'); return; }
+    var x = r.r || {}, wa = String(r.contact || '').replace(/\D/g, ''), ov = $('trptOv'); if (ov) ov.remove();
+    var box = function(n, t){ return '<div class="tb"><b>' + esc(n == null ? 0 : n) + '</b><span>' + esc(t) + '</span></div>'; };
+    ov = document.createElement('div'); ov.id = 'trptOv';
+    ov.innerHTML = '<div class="bx"><h3>📊 إشراقة عملت إيه لشركتك في فترة التجربة</h3><div class="muted">من ' + esc(licDmy(x.from)) + ' لحد ' + esc(licDmy(x.to)) + '</div><div class="tg">' +
+      box(x.punchers, 'موظف بصم') + box(x.days, 'يوم حضور اتسجل') + box(x.punches, 'بصمة') + box(x.late_n, 'مرة تأخير') + box(x.late_min, 'دقيقة تأخير اتحسبت') +
+      box(x.reqs, 'طلب تصريح') + box(x.req_ok, 'تصريح اتوافق عليه') + box(x.sites, 'موقع شغل') + box(x.ot, 'ساعة إضافي') + box(x.unk, 'بصمة من مكان مش متسجل') + '</div>' +
+      (x.hid ? '<div class="muted">⏸ و' + esc(x.hid) + ' موظف كمان بصماتهم متسجلة ومستنية الاشتراك.</div>' : '') +
+      '<div class="muted" style="margin-top:8px">كل ده اتعمل لوحده من غير كشوف ولا ورق. اشترك دلوقتي وكمّل من غير ما تخسر أي بيانات.</div>' +
+      '<div class="row" style="margin-top:14px;gap:8px">' + (wa ? '<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/2' + esc(wa) + '?text=' + encodeURIComponent('عايز أشترك في إشراقة') + '">💬 اشترك دلوقتي</a>' : '') +
+      '<button class="btn sec" onclick="$(\'trptOv\').remove()">قفل</button></div></div>';
+    ov.addEventListener('click', function(e){ if (e.target === ov) ov.remove(); });
+    document.body.appendChild(ov);
+  });
 }
 function api(body){
   body.s = S;
@@ -1219,6 +1270,85 @@ function api(body){
     if (r && r.ok && /^admin_/.test(body.action || '') && !AS_READ.test(body.action)) afterSave();   // 12/17
     return r;
   });
+}
+/* 12/20: النسخة الاحتياطية الليلية — سطر أحمر لو فشلت + زرار «اعمل نسخة دلوقتي» */
+function nbShow(n){
+  var b = $('nbBar'), st = $('nbNow');
+  if (b) { b.textContent = n && n.bad ? '⚠️ ' + n.msg : ''; b.classList.toggle('hide', !(n && n.bad)); }
+  if (st) st.innerHTML = !n ? '<span class="muted">لسه ماتعملتش ولا نسخة — أول نسخة الليلة الساعة ٢ الصبح.</span>'
+    : (n.ok ? '✅ آخر نسخة: ' + esc(n.day) + (n.size ? ' — ' + esc(n.size) : '') : '<span class="err">✖ آخر محاولة فشلت يوم ' + esc(n.day) + '</span>');
+}
+function nbList(l){
+  if (!l || !l.length) return '<span class="muted">مفيش نسخ لسه.</span>';
+  return l.map(function(x){ return (x.ok ? '✅ ' : '<span class="err">✖ ') + esc(x.when) + (x.size ? ' — ' + esc(x.size) : '') + (x.by ? ' — ' + esc(x.by) : '') + (x.note ? ' — ' + esc(x.note) : '') + (x.ok ? '' : '</span>'); }).join('<br>');
+}
+function nbLoad(){
+  $('nbOut').textContent = '⏳ بجيب آخر النسخ…';
+  api({ action: 'admin_nb' }).then(function(r){
+    if (!r || !r.ok) { $('nbOut').textContent = (r && r.error) || 'حصلت مشكلة'; return; }
+    nbShow(r.nb); $('nbOut').innerHTML = nbList(r.list);
+  }).catch(function(){ $('nbOut').textContent = 'مفيش نت — جرّب تاني'; });
+}
+function nbRunNow(){
+  var btn = $('nbBtn'); if (btn.disabled) return;
+  btn.disabled = true; $('nbOut').textContent = '⏳ بعمل النسخة… (ممكن تاخد دقيقة)';
+  api({ action: 'admin_nb_now' }).then(function(r){
+    btn.disabled = false;
+    if (r && r.nb !== undefined) nbShow(r.nb);
+    $('nbOut').innerHTML = (r && r.ok ? '✅ النسخة اتعملت' + (r.size ? ' — ' + esc(r.size) : '') + (r.rows ? ' — السجل ' + (r.rows['السجل'] || 0) + ' سطر، الطلبات ' + (r.rows['التصاريح'] || 0) + '، الموظفين ' + (r.rows['الموظفين'] || 0) : '')
+      : '<span class="err">✖ ' + esc((r && r.error) || 'النسخة فشلت') + '</span>') + (r && r.list ? '<br><br>' + nbList(r.list) : '');
+  }).catch(function(){ btn.disabled = false; $('nbOut').textContent = 'مفيش نت — جرّب تاني'; });
+}
+/* 12/20: النسخ والاسترجاع — معاينة جوه الصفحة + «استرجع على الشغال» بموافقة إيميل الشركة */
+var NBF = [];
+function nbKind(k){ return k === 'safety' ? 'نسخة أمان قبل استرجاع' : 'ليلية'; }
+function nbFiles(){
+  var box = $('nbFiles'), btn = $('nbFBtn'); box.classList.remove('hide');
+  if (btn.disabled) return; btn.disabled = true;
+  $('nbFT').innerHTML = '<tr><td colspan="4" class="muted">⏳ بجيب النسخ…</td></tr>';
+  api({ action: 'admin_nb_files' }).then(function(r){
+    btn.disabled = false;
+    if (!r || !r.ok) { $('nbFT').innerHTML = '<tr><td colspan="4" class="err">' + esc((r && r.error) || 'حصلت مشكلة') + '</td></tr>'; return; }
+    NBF = r.files || [];
+    $('nbFT').innerHTML = NBF.length ? NBF.map(function(f, i){
+      return '<tr><td class="nw">' + esc(f.when) + '</td><td>' + esc(nbKind(f.kind)) + '</td><td class="nw">' + esc(f.size) + '</td>' +
+        '<td class="nw"><div class="acts"><button class="btn sec sm" onclick="nbPeek(' + i + ')">👁️ معاينة</button><button class="btn sec sm" onclick="nbRestore(' + i + ')">♻️ استرجع</button></div></td></tr>';
+    }).join('') : '<tr><td colspan="4" class="muted">لسه مفيش نسخ — دوس «📦 اعمل نسخة دلوقتي» أو استنى نسخة الساعة ٢ الصبح.</td></tr>';
+  }).catch(function(){ btn.disabled = false; $('nbFT').innerHTML = '<tr><td colspan="4" class="err">مفيش نت — جرّب تاني</td></tr>'; });
+}
+function nbPeek(i, tab, day){
+  var f = NBF[i]; if (!f) return;
+  var out = $('nbPeek'); out.innerHTML = '<div class="muted">⏳ بفتح النسخة…</div>';
+  api({ action: 'admin_nb_peek', id: f.id, tab: tab || '', day: day || '' }).then(function(r){
+    if (!r || !r.ok) { out.innerHTML = '<div class="err">' + esc((r && r.error) || 'حصلت مشكلة') + '</div>'; return; }
+    var rw = r.rows || {}, h = '<div class="card" style="margin:0;background:#f8fafc"><b>👁️ ' + esc(r.when) + '</b> — للاطلاع بس، مفيش حاجة بتتغير<br>' +
+      (r.tabs || []).map(function(t){ return esc(t) + ': ' + (rw[t] || 0) + ' سطر'; }).join(' · ') +
+      '<div class="row" style="margin-top:8px;align-items:flex-end"><label>التاب<select id="nbPT">' + (r.tabs || []).map(function(t){ return '<option' + (t === (r.tab || tab) ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select></label>' +
+      '<label>اليوم (للسجل والتصاريح)<input type="date" id="nbPD" value="' + esc(day || '') + '"></label>' +
+      '<button class="btn sec" onclick="nbPeek(' + i + ',$(\'nbPT\').value,$(\'nbPD\').value)">اعرض</button></div>';
+    if (r.list) {
+      h += '<div class="muted" style="margin-top:6px">' + r.total + ' سطر' + (r.total > 200 ? ' (معروض آخر ٢٠٠)' : '') + '</div>' +
+        (r.list.length ? '<div style="overflow:auto;max-height:50vh;margin-top:6px"><table class="optbl"><tr>' + r.head.map(function(x){ return '<th>' + esc(x) + '</th>'; }).join('') + '</tr>' +
+        r.list.map(function(row){ return '<tr>' + row.map(function(x){ return '<td>' + esc(x) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table></div>' : '');
+    }
+    out.innerHTML = h + '</div>';
+  }).catch(function(){ out.innerHTML = '<div class="err">مفيش نت — جرّب تاني</div>'; });
+}
+function nbRestore(i, ok){
+  var f = NBF[i]; if (!f) return;
+  if (ok !== true) {
+    var hr = new Date().getHours(), work = hr >= 7 && hr < 19;
+    uiConfirm((aprSelf() ? 'هيتعمل استرجاع نسخة ' + f.when + ' على طول.' : 'هيتبعت طلب ' + aprTo() + ' لاسترجاع نسخة ' + f.when + '.') +
+      ' الموظفين والمواقع والإعدادات والسجل والطلبات هيرجعوا زي النسخة، واللي اتسجل بعدها بيرجع من غير تكرار، وقبلها بتتعمل نسخة أمان.' +
+      (work ? ' دلوقتي وقت شغل: أي بصمة توصل أثناء الاسترجاع هتستنى ثواني على الموبايل وتتبعت لوحدها.' : '') + ' تبعت؟').then(function(y){ if (y) nbRestore(i, true); });
+    return;
+  }
+  msg('nbFMsg', 'جاري الإرسال…', true);
+  api({ action: 'admin_nb_restore_req', id: f.id }).then(function(r){
+    if (!r || !r.ok) { msg('nbFMsg', (r && (r.error || r.msg)) || 'حصلت مشكلة'); return; }
+    if (r.done) { msg('nbFMsg', r.msg + ' اعمل 🔄 تحديث.', true); nbFiles(); return; }
+    msg('nbFMsg', 'اتبعت طلب الاسترجاع ' + aprTo(r) + ' ✔ — هيتنفّذ أول ما يوافق. بعدها اعمل 🔄 تحديث.', true);
+  }).catch(function(){ msg('nbFMsg', 'مفيش نت'); });
 }
 /* 12/20: تجربة «السيستم مشغول» — نفس بوابة البصمة على السيرفر (قفل ٣ ثواني ← «مشغول» ← مفتاح البصمة)،
    والصفحة بتعمل زي الموبايل: تحط البصمة في طابور، تستنى ٥–١٥ ثانية، تبعت تاني (٥ مرات بالكتير)، وبعدين تبعت نفس المفتاح تاني وتتأكد إنها اتسجلت مرة واحدة */
@@ -1240,25 +1370,34 @@ function pkTest(){
     btn.disabled = false; btn.textContent = '🧪 جرّب «مشغول»'; PKT_RUN = false;
   }
   function fail(){ fin(false, 'النت فصل أثناء التجربة — جرّب تاني'); }
-  line('١- بعمل زحمة على السيستم (بمسك القفل ٧ ثواني)…');
-  post({ action: 'admin_pk_hold', s: S }).catch(function(){});
-  var probes = 0;
-  setTimeout(function probe(){
-    pt({ step: 'punch', probe: 1 }).then(function(r){
+  line('١- بعمل زحمة على السيستم (بمسك القفل ٤ ثواني)…');
+  var cyc = 0;
+  (function go(){   // 12/20: الزحمة ٤ ثواني بس ← أول إرسال بيستنى على السيرفر لحد ما الزحمة تبدأ، ولو وصل متأخر نعيد الدورة (٣ مرات بالكتير)
+    var hk = oid + 'h' + (++cyc);
+    post({ action: 'admin_pk_hold', s: S, hk: hk }).catch(function(){});
+    setTimeout(function(){ probe(hk); }, 200);
+  })();
+  function again(){
+    if (cyc >= 3) return fin(false, 'ماعرفتش أعمل زحمة على السيستم — جرّب تاني');
+    line('   الزحمة خلصت قبل ما البصمة توصل ← بعيد المحاولة');
+    setTimeout(function(){ var hk = oid + 'h' + (++cyc); post({ action: 'admin_pk_hold', s: S, hk: hk }).catch(function(){}); setTimeout(function(){ probe(hk); }, 200); }, 4500);
+  }
+  function probe(hk){
+    pt({ step: 'punch', probe: 1, hk: hk }).then(function(r){
       if (r && r.auth === false) return fin(false, r.error || 'سجّل دخول تاني');
-      if (r && r.free) { if (++probes < 6) return setTimeout(probe, 1000); return fin(false, 'ماعرفتش أعمل زحمة على السيستم — جرّب تاني'); }
+      if (r && r.free) return again();
       if (!r || !r.busy) return fin(false, (r && r.error) || 'رد غريب من السيرفر');
       line('٢- بعتت البصمة ← السيستم رد «مشغول» (' + sec() + ')');
       try { localStorage.setItem(QK, JSON.stringify([{ oid: oid, at: t0, tr: 0 }])); } catch (e) {}
       line('٣- البصمة اتحطت في الطابور على الجهاز ده بوقت الدوسة، وهتتبعت تاني بعد ' + r.retry_s + ' ثانية');
       later(r.retry_s, 1);
     }).catch(fail);
-  }, 1500);
+  }
   function later(s, n){ setTimeout(function(){ resend(n); }, Math.min(15, Math.max(5, Number(s) || 0)) * 1000); }
   function resend(n){
     pt({ step: 'punch' }).then(function(r){
       if (r && r.busy) {
-        if (n >= 5) return fin(false, 'السيستم فضل مشغول ٥ محاولات — البصمة فضلت في الطابور (ده اللي بيحصل للموظف: بيشوف «ابعت تاني»)');
+        if (n >= 5) return fin(false, 'السيستم فضل مشغول ٥ محاولات — البصمة فضلت في الطابور (عند الموظف الموبايل بيكمّل يحاول لوحده لحد ربع ساعة)');
         line('   محاولة ' + n + ': لسه مشغول ← هنحاول تاني بعد ' + r.retry_s + ' ثانية');
         return later(r.retry_s, n + 1);
       }
@@ -1277,7 +1416,7 @@ function pkTest(){
   }
 }
 /* 12/17: بعد أي حفظ أو قرار ← الصفحة المفتوحة تتحدث، وباقي الصفحات والتقارير تتحسب من جديد أول ما تتفتح (من غير ريفرش) */
-var AS_READ = /^admin_(pk_hold|pk_test|archives|backups|boot|ctl_list|ctl_req|daily|dash|hols|leave_det|leave_sum|list|log_open|logview|me|punches|report|reqs|sarki|sites|unknown|cal\w*|login|join|forgot|owner_link|map_link|chpw|set_email|reset_req|restore_req|delbk_req|settings_req|logo|short|req_hide|req_hide_all|unk_hide|photo|digest|pay_\w+)$/;   // 12/18: المرتبات مالهاش دعوة بصفحات الحضور
+var AS_READ = /^admin_(pk_hold|pk_test|archives|backups|boot|ctl_list|ctl_req|daily|dash|hols|leave_det|leave_sum|list|log_open|logview|me|punches|report|reqs|sarki|sites|unknown|cal\w*|login|join|forgot|owner_link|map_link|chpw|set_email|reset_req|restore_req|delbk_req|settings_req|logo|short|req_hide|req_hide_all|unk_hide|photo|digest|trial_rpt|nb|nb_now|nb_files|nb_peek|nb_restore_req|pay_\w+)$/;   // 12/18: المرتبات مالهاش دعوة بصفحات الحضور
 var AS_SELF = { workers: 1, reqs: 1, punches: 1, places: 1, hols: 1, company: 1, archctl: 1 };   // دول بيحدّثوا نفسهم بعد الحفظ
 var AS_T = null;
 function afterSave(){
@@ -1533,6 +1672,7 @@ function applyBoot(r){
   if (r.rad) DEF_RAD = Number(r.rad) || DEF_RAD;
   if (r.co && r.co.name) { CO = { name: r.co.name, title: r.co.title || r.co.name, short: r.co.short || '', multi: !!r.co.multi, ct: r.co.ct || '' }; cosOk(CO); try { localStorage.setItem(KP + 'co', JSON.stringify(CO)); } catch (e) {} coApply(); (window.cosMark || cosPend)('c', CO.name); }
   if (r.me && r.me.lic) licShow(r.me.lic);
+  if (r.me && 'nb' in r.me) nbShow(r.me.nb);   // 12/20: النسخة الليلية
   if (r.me && ME) { ME.owner = !!r.me.owner; ME.leave_on = !!r.me.leave_on; ME.pay_on = !!r.me.pay_on; if (r.me.digest !== undefined) ME.digest = r.me.digest; if (r.me.name) ME.name = r.me.name; if (r.me.email !== undefined) ME.email = r.me.email || ''; ME.appr_who = r.me.appr_who || ''; ME.appr_me = !!r.me.appr_me; ME.appr_n = Number(r.me.appr_n) || 0; saveMe(); showMe(); aprApply(); }
   // 12/19: الجزء اللي ماتغيرش مابيترسمش تاني
   if (r.list && r.list.ok && !bootSame('list', r.list)) load(r.list);
@@ -1650,7 +1790,7 @@ function render(){
       '<td class="nw" style="direction:ltr;text-align:right">' + (w.phone ? esc(w.phone) : '<span class="muted">—</span>') +
         ' <button class="btn sec sm" onclick="editPhone(' + idx + ')">✏️</button></td>' +
       '<td class="nw">' + last + '</td>' +
-      '<td class="nw">' + (w.active ? '<span class="pill in">شغال</span>' : '<span class="pill off">متوقف</span>') + '</td>' +
+      '<td class="nw">' + (w.active ? '<span class="pill in">شغال</span>' : '<span class="pill off">متوقف</span>') + (w.hid ? ' <span class="pill hidb" title="بصماته بتتسجل، بس مش هتظهر غير بعد الاشتراك">⏸ فوق حد التجربة</span>' : '') + '</td>' +
       '<td class="nw" style="text-align:center"><input type="checkbox" class="chk" title="يقدر يوافق على التصاريح من تطبيقه"' + (w.approver ? ' checked' : '') + ' onchange="setAppr(' + idx + ', this)"></td>' +
       '<td class="nw"><select class="dsel" onchange="setDept(' + idx + ', this)"><option value="">—</option>' +
         (w.dept && DEPTS.indexOf(w.dept) < 0 ? '<option value="' + esc(w.dept) + '" selected>⚠️ ' + esc(w.dept) + ' (قديم — اختار الجديد)</option>' : '') +
