@@ -1,14 +1,15 @@
 // خدمة بسيطة: بتخلي الصفحة قابلة للتثبيت وتفتح بسرعة. التسجيل نفسه لازم نت.
 // إشراقة: الملف ده واحد لكل العملاء — اسم الكاش بياخد اسم فولدر العميل من config.js.
 // اللوحة بتكبّر رقم V لكل عميل مع كل رفع، والصفحة المفتوحة بتلاحظ وتعمل ريفرش لوحدها.
-const V = 'v31';
+const V = 'v32';
 try { importScripts('config.js'); } catch (e) {}
 const SLUG = (self.ISH && self.ISH.slug) || 'x';
 const P = 'ish-' + SLUG + '-';
 const C = P + V;
-const FILES = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'app-512.png'];
+const FILES = ['./', 'index.html', 'emp/index.html', 'config.js', 'emp/manifest.webmanifest', 'app-512.png'];   // 12/20: صفحة الموظف في emp/ والمتحكم في ctl/
 const UIF = ['/ui/ui.js', '/ui/ui.css'];   // 12/18: مكتبة الواجهة المشتركة (برّه فولدر العميل) — بتتخزن علشان التطبيق يفتح من غير نت
-self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(FILES).then(() => c.addAll(UIF).catch(() => {})))); self.skipWaiting(); });
+// 12/20: كل ملف لوحده — ملف ناقص مايوقفش تشغيل الخدمة كلها
+self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => Promise.all(FILES.concat(UIF).map(f => c.add(f).catch(() => {}))))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
   // بيمسح الكاش القديم بتاع العميل ده بس (العملاء التانيين على نفس الدومين)
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.indexOf(P) === 0 && k !== C).map(k => caches.delete(k)))));
@@ -20,7 +21,10 @@ self.addEventListener('fetch', e => {
   const isUI = u.pathname.indexOf('/ui/') === 0;
   if (!isUI && u.pathname.indexOf(self.registration.scope.replace(location.origin, '')) !== 0) return;   // صفحات عميل تاني
   const net = e.request.method === 'GET' ? new Request(u.href, { cache: 'no-cache' }) : e.request;   // دايماً آخر نسخة من GitHub
+  const nav = e.request.mode === 'navigate';
+  const home = u.pathname.indexOf('/ctl/') > 0 ? 'ctl/admin.html' : 'emp/index.html';   // 12/20: لو مفيش نت يفتح الصفحة الصح
   e.respondWith(fetch(net).then(r => {                     // النت الأول، ولو مفيش نت من الكاش
-    if (r.ok) { const cp = r.clone(); caches.open(C).then(c => c.put(e.request, cp)); } return r;
-  }).catch(() => caches.match(e.request, { ignoreSearch: isUI }).then(r => r || (isUI ? Response.error() : caches.match('index.html')))));
+    if (nav && r.redirected) return Response.redirect(r.url, 302);   // 12/20: فتح صفحة اتحوّلت مايدّيش شاشة بيضا
+    if (r.ok && !r.redirected) { const cp = r.clone(); caches.open(C).then(c => c.put(e.request, cp)); } return r;
+  }).catch(() => caches.match(e.request, { ignoreSearch: isUI || nav }).then(r => r || (isUI ? Response.error() : caches.match(home).then(h => h || caches.match('index.html'))))));
 });
