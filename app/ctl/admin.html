@@ -858,6 +858,13 @@ input:disabled,select:disabled,textarea:disabled{color:#4b5563;background:#f3f4f
     </div>
     <div class="msg" id="ivMsg"></div>
   </div>
+  <!-- 12/20: تجربة «السيستم مشغول» — زحمة حقيقية على القفل وبصمة تجربة في تاب «_تجربة مشغول» (مش في السجل) -->
+  <div class="card">
+    <h2>🧪 تجربة «السيستم مشغول»</h2>
+    <div class="muted">الزرار ده بيعمل زحمة حقيقية على السيستم لمدة ٧ ثواني ويبعت بصمة تجربة، علشان تتأكد إن المسار كله شغال: مشغول ← الطابور ← إعادة إرسال ← بصمة واحدة، والمكررة بتترفض بهدوء. بصمة التجربة بتتكتب في تاب «_تجربة مشغول» في الشيت (مش في السجل)، ومعاها مين داس وامتى. جرّبه قبل تشغيل أي عميل جديد. خلال الـ٧ ثواني دول أي بصمة حقيقية بتستنى في طابور الموبايل وتتبعت لوحدها.</div>
+    <div style="margin-top:12px"><button class="btn pri" id="pktBtn" onclick="pkTest()">🧪 جرّب «مشغول»</button></div>
+    <div class="msg" id="pktOut" style="line-height:1.9"></div>
+  </div>
   <!-- المرحلة 8: شيت السجل + الأرشيف + مصرح الإدارة -->
   <div class="card">
     <h2>📊 شيت السجل</h2>
@@ -1213,8 +1220,64 @@ function api(body){
     return r;
   });
 }
+/* 12/20: تجربة «السيستم مشغول» — نفس بوابة البصمة على السيرفر (قفل ٣ ثواني ← «مشغول» ← مفتاح البصمة)،
+   والصفحة بتعمل زي الموبايل: تحط البصمة في طابور، تستنى ٥–١٥ ثانية، تبعت تاني (٥ مرات بالكتير)، وبعدين تبعت نفس المفتاح تاني وتتأكد إنها اتسجلت مرة واحدة */
+var PKT_RUN = false;
+function pkTest(){
+  if (PKT_RUN) return; PKT_RUN = true;
+  var btn = $('pktBtn'), out = $('pktOut'), QK = KP + 'pktq', lines = [], t0 = Date.now();
+  var oid = 'T' + t0.toString(36) + Math.random().toString(36).slice(2, 7);
+  btn.disabled = true; btn.textContent = '⏳ التجربة شغالة…';
+  function line(t){ lines.push(t); out.className = 'msg'; out.innerHTML = lines.map(esc).join('<br>'); }
+  function sec(){ return Math.round((Date.now() - t0) / 1000) + ' ث'; }
+  function pt(x){ return post(Object.assign({ action: 'admin_pk_test', s: S, oid: oid, at: t0 }, x)); }
+  function fin(ok, t){
+    line((ok ? '✅ ' : '❌ ') + t);
+    out.className = 'msg ' + (ok ? 'ok' : 'err');
+    out.innerHTML = lines.map(esc).join('<br>');
+    pt({ step: 'log', what: 'النتيجة', res: (ok ? 'نجحت: ' : 'فشلت: ') + t + ' — ' + sec() }).catch(function(){});
+    try { localStorage.removeItem(QK); } catch (e) {}
+    btn.disabled = false; btn.textContent = '🧪 جرّب «مشغول»'; PKT_RUN = false;
+  }
+  function fail(){ fin(false, 'النت فصل أثناء التجربة — جرّب تاني'); }
+  line('١- بعمل زحمة على السيستم (بمسك القفل ٧ ثواني)…');
+  post({ action: 'admin_pk_hold', s: S }).catch(function(){});
+  var probes = 0;
+  setTimeout(function probe(){
+    pt({ step: 'punch', probe: 1 }).then(function(r){
+      if (r && r.auth === false) return fin(false, r.error || 'سجّل دخول تاني');
+      if (r && r.free) { if (++probes < 6) return setTimeout(probe, 1000); return fin(false, 'ماعرفتش أعمل زحمة على السيستم — جرّب تاني'); }
+      if (!r || !r.busy) return fin(false, (r && r.error) || 'رد غريب من السيرفر');
+      line('٢- بعتت البصمة ← السيستم رد «مشغول» (' + sec() + ')');
+      try { localStorage.setItem(QK, JSON.stringify([{ oid: oid, at: t0, tr: 0 }])); } catch (e) {}
+      line('٣- البصمة اتحطت في الطابور على الجهاز ده بوقت الدوسة، وهتتبعت تاني بعد ' + r.retry_s + ' ثانية');
+      later(r.retry_s, 1);
+    }).catch(fail);
+  }, 1500);
+  function later(s, n){ setTimeout(function(){ resend(n); }, Math.min(15, Math.max(5, Number(s) || 0)) * 1000); }
+  function resend(n){
+    pt({ step: 'punch' }).then(function(r){
+      if (r && r.busy) {
+        if (n >= 5) return fin(false, 'السيستم فضل مشغول ٥ محاولات — البصمة فضلت في الطابور (ده اللي بيحصل للموظف: بيشوف «ابعت تاني»)');
+        line('   محاولة ' + n + ': لسه مشغول ← هنحاول تاني بعد ' + r.retry_s + ' ثانية');
+        return later(r.retry_s, n + 1);
+      }
+      if (!r || !r.ok || r.dup) return fin(false, (r && (r.error || (r.dup && 'البصمة كانت متسجلة قبل الإعادة'))) || 'رد غريب من السيرفر');
+      try { localStorage.removeItem(QK); } catch (e) {}
+      line('٤- إعادة الإرسال رقم ' + n + ' نجحت ← البصمة اتسجلت (وقت الدوسة ' + r.at + '، وصلت ' + r.time + ') وخرجت من الطابور (' + sec() + ')');
+      pt({ step: 'punch' }).then(function(d){
+        if (!d || !d.dup) return fin(false, 'نفس المفتاح اتبعت تاني وما اترفضش!');
+        line('٥- بعتت نفس البصمة تاني بنفس المفتاح ← اترفضت بهدوء ورجّعت نفس الرد');
+        pt({ step: 'count' }).then(function(c){
+          if (c && c.n === 1) fin(true, 'المسار كله شغال: مشغول ← طابور ← إعادة إرسال ← بصمة واحدة بس في تاب «_تجربة مشغول» (' + sec() + ')');
+          else fin(false, 'عدد بصمات التجربة بالمفتاح ده ' + (c && c.n) + ' بدل ١');
+        }).catch(fail);
+      }).catch(fail);
+    }).catch(fail);
+  }
+}
 /* 12/17: بعد أي حفظ أو قرار ← الصفحة المفتوحة تتحدث، وباقي الصفحات والتقارير تتحسب من جديد أول ما تتفتح (من غير ريفرش) */
-var AS_READ = /^admin_(archives|backups|boot|ctl_list|ctl_req|daily|dash|hols|leave_det|leave_sum|list|log_open|logview|me|punches|report|reqs|sarki|sites|unknown|cal\w*|login|join|forgot|owner_link|map_link|chpw|set_email|reset_req|restore_req|delbk_req|settings_req|logo|short|req_hide|req_hide_all|unk_hide|photo|digest|pay_\w+)$/;   // 12/18: المرتبات مالهاش دعوة بصفحات الحضور
+var AS_READ = /^admin_(pk_hold|pk_test|archives|backups|boot|ctl_list|ctl_req|daily|dash|hols|leave_det|leave_sum|list|log_open|logview|me|punches|report|reqs|sarki|sites|unknown|cal\w*|login|join|forgot|owner_link|map_link|chpw|set_email|reset_req|restore_req|delbk_req|settings_req|logo|short|req_hide|req_hide_all|unk_hide|photo|digest|pay_\w+)$/;   // 12/18: المرتبات مالهاش دعوة بصفحات الحضور
 var AS_SELF = { workers: 1, reqs: 1, punches: 1, places: 1, hols: 1, company: 1, archctl: 1 };   // دول بيحدّثوا نفسهم بعد الحفظ
 var AS_T = null;
 function afterSave(){
