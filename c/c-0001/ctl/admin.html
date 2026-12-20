@@ -18,6 +18,7 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
 </script>
 
 <link rel="manifest" href="ctl.webmanifest"><!-- 12/20: صفحة المتحكم في فولدر ctl/ لوحدها -->
+<script>/* 12/20 أندرويد: التثبيت بيدّي شاشة بيضا على الموبايلات القديمة (أندرويد 9 أو أقل، أو Chrome أقدم من 139) وفي المتصفحات غير Chrome، فهناك نشيل ملف التطبيق ونخليها اختصار */ var UA0 = navigator.userAgent, AND0 = /Android/i.test(UA0); var CHR = AND0 && /Chrome\/\d+/.test(UA0) && !/SamsungBrowser|OPR\/|Opera|EdgA|MiuiBrowser|XiaoMi|HuaweiBrowser|HeyTapBrowser|OppoBrowser|VivoBrowser|UCBrowser|YaBrowser|DuckDuckGo|; wv\)|Version\/\d/i.test(UA0); var OLDAND = AND0 && (!CHR || (function(){ var a = UA0.match(/Android (\d+)/), c = UA0.match(/Chrome\/(\d+)/); return !!((a && +a[1] <= 9) || (c && +c[1] < 139)); })()); function scSteps(){ var u = UA0; if (/SamsungBrowser/i.test(u)) return 'دوس <b>☰</b> في الشريط اللي تحت ← <b>«إضافة صفحة إلى»</b> ← <b>«الشاشة الرئيسية»</b> ← <b>«إضافة»</b>'; if (/OPR\/|Opera/i.test(u)) return 'دوس <b>⋮</b> فوق ← <b>«الشاشة الرئيسية»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b> ← <b>«إضافة»</b>'; if (/EdgA/i.test(u)) return 'دوس <b>☰</b> أو <b>⋯</b> تحت ← <b>«إضافة إلى الهاتف»</b> ← <b>«إضافة»</b>'; if (/Firefox/i.test(u)) return 'دوس <b>⋮</b> ← <b>«إضافة إلى الشاشة الرئيسية»</b> ← <b>«إضافة»</b>'; if (CHR) return 'دوس <b>⋮</b> فوق على الجنب ← <b>«إضافة إلى الشاشة الرئيسية»</b> ← لو سألك اختار <b>«إنشاء اختصار»</b> ← <b>«إضافة»</b>'; return 'افتح قايمة المتصفح (<b>⋮</b> أو <b>☰</b>، فوق أو تحت) ← دوّر على <b>«إضافة إلى الشاشة الرئيسية»</b> أو <b>«إضافة إلى» ← «الشاشة الرئيسية»</b>. لو مش لاقيها افتح اللينك في <b>Chrome</b> واعمل نفس الخطوات هناك.'; } if (OLDAND) { var mfl = document.querySelector('link[rel="manifest"]'); if (mfl) mfl.parentNode.removeChild(mfl); }</script>
 <link rel="icon" href="../ctl-512.png">
 <link rel="apple-touch-icon" href="../ctl-apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2380,6 +2381,7 @@ function installApp(){
   if (installEvt) { installEvt.prompt(); installEvt.userChoice.then(function(){ installEvt = null; }); return; }
   var ua = navigator.userAgent, ios = /iphone|ipad|ipod/i.test(ua), sam = /SamsungBrowser/i.test(ua);
   var t = ios ? '<b>على الآيفون:</b> افتح الصفحة دي من Safari ← دوس زرار المشاركة ⬆️ تحت ← «إضافة إلى الشاشة الرئيسية» ← «إضافة».'
+        : OLDAND ? '<b>على أندرويد:</b> ' + scSteps() + '.'
         : sam ? '<b>متصفح سامسونج:</b> دوس ⋮ في الشريط اللي تحت ← «إضافة صفحة إلى» ← «الشاشة الرئيسية» ← «إضافة».'
               : '<b>على أندرويد (Chrome):</b> دوس ⋮ فوق ← «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق» ← «تثبيت».';
   if (!ios) t += '<br>لو الاختيار مش ظاهر: امسح أيقونة «' + esc(coApp()) + '» القديمة من الموبايل الأول (ضغطة طويلة ← إلغاء التثبيت)، وبعدين اقفل الصفحة وافتحها تاني.';

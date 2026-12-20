@@ -21,7 +21,7 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
 <link rel="manifest" href="manifest.webmanifest"><!-- 12/20: صفحة الموظف في فولدر emp/ ونطاق الأيقونة الفولدر كله (حل الشاشة البيضا) -->
 <link rel="icon" href="../app-512.png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<script>/* 12/20 آيفون: «إضافة للشاشة الرئيسية» تاخد الرابط اللي مفتوح (بالكود)، مش start_url من غير كود */ var IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); if (IOS) { var mfl = document.querySelector('link[rel="manifest"]'); if (mfl) mfl.parentNode.removeChild(mfl); }</script>
+<script>/* 12/20 آيفون: «إضافة للشاشة الرئيسية» تاخد الرابط اللي مفتوح (بالكود)، مش start_url من غير كود */ var IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); /* 12/20 أندرويد: التثبيت بيدّي شاشة بيضا على الموبايلات القديمة (أندرويد 9 أو أقل، أو Chrome أقدم من 139) وفي المتصفحات غير Chrome، فهناك نشيل ملف التطبيق ونخليها اختصار */ var UA0 = navigator.userAgent, AND0 = /Android/i.test(UA0); var CHR = AND0 && /Chrome\/\d+/.test(UA0) && !/SamsungBrowser|OPR\/|Opera|EdgA|MiuiBrowser|XiaoMi|HuaweiBrowser|HeyTapBrowser|OppoBrowser|VivoBrowser|UCBrowser|YaBrowser|DuckDuckGo|; wv\)|Version\/\d/i.test(UA0); var OLDAND = AND0 && (!CHR || (function(){ var a = UA0.match(/Android (\d+)/), c = UA0.match(/Chrome\/(\d+)/); return !!((a && +a[1] <= 9) || (c && +c[1] < 139)); })()); function scSteps(){ var u = UA0; if (/SamsungBrowser/i.test(u)) return 'دوس <b>☰</b> في الشريط اللي تحت ← <b>«إضافة صفحة إلى»</b> ← <b>«الشاشة الرئيسية»</b> ← <b>«إضافة»</b>'; if (/OPR\/|Opera/i.test(u)) return 'دوس <b>⋮</b> فوق ← <b>«الشاشة الرئيسية»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b> ← <b>«إضافة»</b>'; if (/EdgA/i.test(u)) return 'دوس <b>☰</b> أو <b>⋯</b> تحت ← <b>«إضافة إلى الهاتف»</b> ← <b>«إضافة»</b>'; if (/Firefox/i.test(u)) return 'دوس <b>⋮</b> ← <b>«إضافة إلى الشاشة الرئيسية»</b> ← <b>«إضافة»</b>'; if (CHR) return 'دوس <b>⋮</b> فوق على الجنب ← <b>«إضافة إلى الشاشة الرئيسية»</b> ← لو سألك اختار <b>«إنشاء اختصار»</b> ← <b>«إضافة»</b>'; return 'افتح قايمة المتصفح (<b>⋮</b> أو <b>☰</b>، فوق أو تحت) ← دوّر على <b>«إضافة إلى الشاشة الرئيسية»</b> أو <b>«إضافة إلى» ← «الشاشة الرئيسية»</b>. لو مش لاقيها افتح اللينك في <b>Chrome</b> واعمل نفس الخطوات هناك.'; } if (IOS || OLDAND) { var mfl = document.querySelector('link[rel="manifest"]'); if (mfl) mfl.parentNode.removeChild(mfl); }</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="الحضور">
 <style>
@@ -1032,6 +1032,8 @@ function setupInstall(){
       h.innerHTML = '١- دوس زرار المشاركة <b>⬆️</b> تحت<br>٢- اختار <b>«إضافة إلى الشاشة الرئيسية»</b><br>٣- دوس <b>«إضافة»</b>';
     } else if (inApp) {
       h.innerHTML = '١- دوس <b>⋮</b> فوق<br>٢- اختار <b>«فتح في Chrome»</b><br>٣- دوس الزرار ده تاني هناك';
+    } else if (OLDAND) {   // 12/20: أندرويد قديم أو متصفح غير Chrome — اختصار مش تثبيت
+      h.innerHTML = 'لو عندك أيقونة قديمة بتفتح بيضا وتقفل، امسحها الأول (ضغطة طويلة عليها ← إلغاء التثبيت).<br>' + scSteps();
     } else {
       h.innerHTML = '١- دوس <b>⋮</b> فوق على الجنب<br>٢- اختار <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b><br>٣- دوس <b>«تثبيت»</b>';
     }
@@ -1231,7 +1233,7 @@ function toast(t, kind, fix){
   var q = new URLSearchParams(location.search).get('t');
   if (q) { store(KEY, q); history.replaceState(null, '', location.pathname); }
   token = q || store(KEY);
-  if (token && IOS && !navigator.standalone) history.replaceState(null, '', location.pathname + '?t=' + encodeURIComponent(token));   // 12/20 آيفون: الكود يفضل في الرابط علشان الأيقونة تتحفظ بيه
+  if (token && (IOS || OLDAND) && !navigator.standalone) history.replaceState(null, '', location.pathname + '?t=' + encodeURIComponent(token));   // 12/20 آيفون: الكود يفضل في الرابط علشان الأيقونة تتحفظ بيه
   if (!token) { $('nm').textContent = ''; show('bad'); return; }
 
   // الاسم من آخر مرة (علشان الصفحة تفتح بسرعة حتى لو النت بطيء)
