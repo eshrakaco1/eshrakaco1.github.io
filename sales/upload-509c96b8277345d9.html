@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إشراقة | الحضور والانصراف من موبايل الموظف، في كل مواقع شغلك</title>
+<meta name="description" content="بصمة الحضور والانصراف من موبايل الموظف بالموقع، تصاريح وإجازات بموافقة، تقارير PDF وExcel، مواقع متعددة ومديرين مواقع، موديول مرتبات وربط ERPNext. الاشتراك بالجنيه المصري.">
+<meta name="theme-color" content="#13294b">
+<meta property="og:title" content="إشراقة | الحضور والانصراف من موبايل الموظف">
+<meta property="og:description" content="من غير جهاز بصمة. كل موظف بيبصم من موبايله والموقع بيتسجل معاه، والتقارير جاهزة آخر الشهر.">
+<meta property="og:image" content="../logo-wide.png">
+<link rel="icon" href="../logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap">
+<style>
+:root{--brand:#13294b;--brand2:#1d3d6e;--deep:#0b1a33;--sun:#f5a623;--sun2:#ffc65c;--ok:#1f9d55;--wa:#25d366;--bad:#d64545;--bg:#f5f7fa;--card:#fff;--ink:#16202e;--mut:#5a6677;--line:#e4e9f0;
+  --r:20px;--sh:0 1px 2px rgba(19,41,75,.05),0 8px 24px rgba(19,41,75,.07);--sh2:0 18px 50px rgba(11,26,51,.18);--f:"Cairo",Tahoma,"Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;font-family:var(--f);background:var(--bg);color:var(--ink);line-height:1.75;font-size:17px;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+img,svg,video{max-width:100%}
+a{color:inherit}
+.wrap{max-width:1140px;margin:0 auto;padding:0 20px}
+.hide{display:none!important}
+.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;display:inline-block}
+
+/* أزرار — كلها ليها إحساس دوسة */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:12px 24px;border-radius:16px;border:0;font:inherit;font-size:18px;font-weight:700;text-decoration:none;cursor:pointer;
+  transition:transform .14s ease,box-shadow .2s ease,filter .14s ease,background .2s;-webkit-tap-highlight-color:transparent;user-select:none}
+.btn svg{width:22px;height:22px;flex:none}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:scale(.95);filter:brightness(.9)}
+.btn:focus-visible{outline:3px solid var(--sun2);outline-offset:3px}
+.btn.sun{background:linear-gradient(180deg,#ffb83d,var(--sun));color:#241600;box-shadow:0 6px 18px rgba(245,166,35,.35)}
+.btn.wa{background:var(--wa);color:#05361c;box-shadow:0 6px 18px rgba(37,211,102,.3)}
+.btn.line{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.35)}
+.btn.line:hover{border-color:#fff}
+.btn.navy{background:var(--brand);color:#fff;box-shadow:0 6px 18px rgba(19,41,75,.25)}
+.btn.sm{min-height:44px;padding:8px 16px;font-size:16px;border-radius:13px}
+
+/* الشريط اللي فوق */
+.nav{position:sticky;top:0;z-index:40;background:rgba(11,26,51,.86);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);color:#fff;border-bottom:1px solid rgba(255,255,255,.08)}
+.nav .wrap{display:flex;align-items:center;gap:18px;height:68px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;font-size:23px;letter-spacing:0}
+.brand svg{width:40px;height:40px}
+.nav nav{display:flex;gap:6px;margin-inline-start:auto}
+.nav nav a{text-decoration:none;color:#c9d6ea;font-weight:600;font-size:16px;padding:8px 12px;border-radius:10px;transition:background .2s,color .2s}
+.nav nav a:hover{color:#fff;background:rgba(255,255,255,.08)}
+.nav nav a:active{transform:scale(.95)}
+@media(max-width:860px){.nav nav{display:none}.nav .btn{margin-inline-start:auto}}
+
+/* الهيرو */
+.hero{position:relative;overflow:hidden;background:radial-gradient(1200px 600px at 85% -10%,#2a4f8a 0,transparent 60%),linear-gradient(165deg,var(--deep),var(--brand) 70%);color:#fff;padding:56px 0 84px}
+.hero::after{content:"";position:absolute;inset:auto 0 -1px 0;height:70px;background:var(--bg);clip-path:ellipse(70% 100% at 50% 100%)}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;position:relative;z-index:1}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;background:rgba(245,166,35,.14);border:1px solid rgba(245,166,35,.4);color:var(--sun2);font-weight:700;font-size:15px;padding:5px 14px;border-radius:99px}
+.hero h1{font-size:clamp(32px,5.2vw,54px);line-height:1.3;margin:18px 0 14px;font-weight:800}
+.hero h1 em{font-style:normal;color:var(--sun)}
+.hero .lead{font-size:clamp(17px,2vw,20px);color:#cbd8ec;margin:0 0 26px;max-width:620px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.ticks{display:flex;flex-wrap:wrap;gap:8px 20px;margin:26px 0 0;padding:0;list-style:none;color:#d7e2f2;font-size:15.5px}
+.ticks li{display:flex;align-items:center;gap:8px}
+.ticks svg{width:20px;height:20px;color:var(--sun)}
+.rays{position:absolute;width:900px;height:900px;left:-260px;top:-300px;opacity:.07;animation:spin 90s linear infinite;pointer-events:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:900px){.hero .wrap{grid-template-columns:1fr}.hero{padding:36px 0 70px}.stage{order:2}}
+
+/* الموبايل المرسوم */
+.stage{position:relative;display:flex;justify-content:center;min-height:500px}
+.phone{position:relative;width:268px;height:540px;border-radius:44px;background:#0a1222;padding:12px;box-shadow:var(--sh2),inset 0 0 0 2px #2a3550;animation:floaty 6s ease-in-out infinite}
+.phone .scr{position:relative;width:100%;height:100%;border-radius:34px;overflow:hidden;background:#eef2f7;color:var(--ink);display:flex;flex-direction:column}
+.phone .notch{position:absolute;top:18px;left:50%;transform:translateX(-50%);width:92px;height:24px;background:#0a1222;border-radius:99px;z-index:3}
+.scr .bar{background:var(--brand);color:#fff;padding:44px 16px 14px;font-weight:700;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+.scr .bar small{font-weight:400;color:#b9c8e0;font-size:12px}
+.scr .map{position:relative;height:150px;background:#dfe9d8;overflow:hidden}
+.scr .map svg{width:100%;height:100%;display:block}
+.pin{position:absolute;left:50%;top:44%;transform:translate(-50%,-100%);width:30px;height:30px;color:var(--bad);filter:drop-shadow(0 3px 3px rgba(0,0,0,.25))}
+.pulse{position:absolute;left:50%;top:44%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:rgba(214,69,69,.35);animation:pulse 2s ease-out infinite}
+@keyframes pulse{0%{transform:scale(.6);opacity:1}100%{transform:scale(4);opacity:0}}
+.scr .body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px}
+.scr .clock{font-size:40px;font-weight:800;color:var(--brand);line-height:1}
+.scr .site{font-size:13px;color:var(--mut)}
+.fp{margin-top:10px;width:118px;height:118px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#34c172,var(--ok));color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:15px;box-shadow:0 10px 26px rgba(31,157,85,.45),0 0 0 8px rgba(31,157,85,.12)}
+.fp svg{width:42px;height:42px;margin-bottom:2px}
+.chip{position:absolute;z-index:4;background:#fff;color:var(--ink);border-radius:16px;padding:10px 14px;box-shadow:0 12px 30px rgba(0,0,0,.22);font-size:14px;line-height:1.5;display:flex;gap:10px;align-items:center;max-width:230px}
+.chip b{display:block;font-size:14.5px}
+.chip small{color:var(--mut);font-size:12.5px}
+.chip .ic{flex:none;width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center}
+.chip .ic svg{width:20px;height:20px}
+.chip.c1{top:70px;right:-6px;animation:floaty 5s ease-in-out infinite .4s}
+.chip.c2{bottom:96px;left:-18px;animation:floaty 5.5s ease-in-out infinite 1s}
+.chip.c3{bottom:12px;right:8px;animation:floaty 6.5s ease-in-out infinite 1.6s}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@media(max-width:420px){.chip.c2{left:-4px}.chip.c1{right:0}}
+
+/* الأقسام */
+section{padding:72px 0 8px}
+.head{text-align:center;max-width:720px;margin:0 auto 34px}
+.kick{display:inline-block;color:#a86600;background:#fff2d9;font-weight:700;font-size:14px;padding:3px 14px;border-radius:99px;margin-bottom:10px}
+h2{font-size:clamp(26px,3.6vw,38px);line-height:1.35;margin:0 0 10px;color:var(--brand);font-weight:800}
+.head p{margin:0;color:var(--mut);font-size:18px}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);border:1px solid var(--line)}
+
+/* ظهور ناعم وانت بتنزل */
+.rv{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}html{scroll-behavior:auto}}
+
+/* الفيديو */
+.vrow{display:grid;grid-template-columns:auto 1fr;gap:44px;align-items:center}
+.vbox{position:relative;width:300px;aspect-ratio:9/16;border-radius:30px;overflow:hidden;background:#000;box-shadow:var(--sh2);border:8px solid #0a1222}
+.vbox video{width:100%;height:100%;display:block;object-fit:cover}
+.vbox .play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.55));border:0;cursor:pointer;color:#fff;font:inherit;padding:0}
+.vbox .play span{width:84px;height:84px;border-radius:50%;background:rgba(245,166,35,.95);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 10px rgba(245,166,35,.25);transition:transform .15s}
+.vbox .play:hover span{transform:scale(1.07)}
+.vbox .play:active span{transform:scale(.9)}
+.vbox .play svg{width:34px;height:34px;margin-inline-start:-4px;color:#241600}
+.vbox .play em{position:absolute;bottom:18px;font-style:normal;font-weight:700;font-size:15px}
+.vtext h2{text-align:start}
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+.ba div{padding:16px 18px;border-radius:16px}
+.ba .b{background:#fdecec}.ba .a{background:#e6f6ec}
+.ba h4{margin:0 0 6px;font-size:16px}
+.ba ul{margin:0;padding-inline-start:18px;font-size:15.5px;color:#3b4656}
+@media(max-width:820px){.vrow{grid-template-columns:1fr;justify-items:center}.vtext{order:-1}.vtext h2{text-align:center}.vbox{width:min(300px,82vw)}.ba{grid-template-columns:1fr}}
+
+/* الخطوات */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;counter-reset:s;position:relative}
+.step{padding:28px 24px 24px;position:relative;text-align:center;transition:transform .25s,box-shadow .25s}
+.step:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(19,41,75,.12)}
+.step .ico{width:72px;height:72px;margin:0 auto 14px;border-radius:22px;background:linear-gradient(145deg,#fff5e0,#ffe2a8);color:#a35f00;display:flex;align-items:center;justify-content:center}
+.step .ico svg{width:36px;height:36px}
+.step::before{counter-increment:s;content:counter(s);position:absolute;top:16px;right:18px;width:30px;height:30px;border-radius:50%;background:var(--brand);color:#fff;font-weight:800;font-size:15px;line-height:30px}
+.step h3{margin:0 0 6px;font-size:20px;color:var(--brand)}
+.step p{margin:0;color:var(--mut);font-size:16px}
+@media(max-width:820px){.steps{grid-template-columns:1fr}}
+
+/* المميزات */
+.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
+.feat{padding:24px 24px 18px;transition:transform .25s,box-shadow .25s}
+.feat:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(19,41,75,.12)}
+.feat h3{display:flex;align-items:center;gap:12px;margin:0 0 12px;font-size:19.5px;color:var(--brand)}
+.feat h3 i{flex:none;width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:#eaf0f8;color:var(--brand)}
+.feat h3 i svg{width:24px;height:24px}
+.feat ul{list-style:none;margin:0;padding:0}
+.feat li{position:relative;padding-inline-start:26px;margin:7px 0;font-size:16px;color:#2c3747;line-height:1.7}
+.feat li::before{content:"";position:absolute;right:0;top:.55em;width:15px;height:15px;border-radius:50%;background:#e2f4ea url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f9d55' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center/9px no-repeat}
+.feat.pay{background:linear-gradient(160deg,#fffaf0,#fff);border-color:#f3dcae}
+.feat.pay h3 i{background:#fff0d1;color:#a35f00}
+.pill{display:inline-block;font-size:13px;font-weight:700;background:#fff0d1;color:#8a5300;border-radius:99px;padding:1px 11px;margin-inline-start:auto;white-space:nowrap}
+
+/* الصور */
+.gal{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 4px 22px;scrollbar-width:thin}
+.gal figure{margin:0;flex:none;scroll-snap-align:center;text-align:center}
+.gal .ph{width:230px}
+.gal .pc{width:min(560px,84vw)}
+.frame-ph{border-radius:26px;padding:7px;background:#0a1222;box-shadow:var(--sh)}
+.frame-ph img{border-radius:20px;display:block;width:100%;height:auto}
+.frame-pc{border-radius:14px;overflow:hidden;background:#fff;box-shadow:var(--sh);border:1px solid var(--line)}
+.frame-pc .dots{height:26px;background:#eef1f5;display:flex;gap:6px;align-items:center;padding:0 12px;direction:ltr}
+.frame-pc .dots i{width:9px;height:9px;border-radius:50%;background:#d0d6df}
+.frame-pc img{display:block;width:100%;height:auto}
+.gal img{cursor:zoom-in}
+figcaption{font-size:15px;color:var(--mut);margin-top:10px;font-weight:600}
+.galnav{display:flex;justify-content:center;gap:10px}
+.galnav button{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--brand);cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:var(--sh);transition:transform .14s}
+.galnav button:active{transform:scale(.9)}
+.galnav svg{width:22px;height:22px}
+.demo{font-size:14px;color:var(--mut);text-align:center;margin-top:6px}
+.zoom{position:fixed;inset:0;background:rgba(5,10,20,.9);display:flex;align-items:center;justify-content:center;z-index:90;padding:16px;cursor:zoom-out;animation:fade .2s}
+.zoom img{max-width:100%;max-height:100%;border-radius:14px}
+@keyframes fade{from{opacity:0}}
+
+/* أرقام تجريبية */
+.charts{display:grid;grid-template-columns:1.3fr 1fr;gap:18px;margin-top:26px}
+.charts .card{padding:22px}
+.charts h3{margin:0 0 12px;font-size:17px;color:var(--brand)}
+.bars{display:grid;gap:12px}
+.bar{display:grid;grid-template-columns:96px 1fr 52px;gap:10px;align-items:center;font-size:14.5px}
+.bar .t{display:grid;gap:4px}
+.bar .t i{display:block;height:12px;border-radius:99px;background:linear-gradient(90deg,#2bb168,var(--ok));transform-origin:right;transform:scaleX(0);transition:transform 1.1s cubic-bezier(.2,.7,.2,1)}
+.bar .t i.l{height:8px;background:linear-gradient(90deg,#ffc65c,var(--sun))}
+.in .bar .t i{transform:scaleX(1)}
+.legend{display:flex;gap:18px;font-size:14px;color:var(--mut);margin:-4px 0 12px}
+.legend span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;margin-inline-end:6px;background:var(--ok);vertical-align:middle}
+.legend span.l::before{background:var(--sun)}
+.donut{display:flex;align-items:center;gap:22px;flex-wrap:wrap;justify-content:center}
+.donut ul{list-style:none;margin:0;padding:0;font-size:15px}
+.donut li{display:flex;align-items:center;gap:8px;margin:5px 0}
+.donut li i{width:12px;height:12px;border-radius:4px}
+@media(max-width:820px){.charts{grid-template-columns:1fr}}
+
+/* ERPNext */
+.erp{background:linear-gradient(160deg,var(--deep),var(--brand2));color:#fff;border-radius:30px;padding:46px 40px;position:relative;overflow:hidden}
+.erp h2{color:#fff}
+.erp .head p{color:#c9d6ea}
+.erp .kick{background:rgba(245,166,35,.18);color:var(--sun2)}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:0;align-items:start;margin:10px 0 30px;position:relative}
+.node{text-align:center;position:relative;z-index:1;padding:0 6px}
+.node .disc{width:92px;height:92px;margin:0 auto 12px;border-radius:26px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;color:var(--sun2)}
+.node .disc svg{width:44px;height:44px}
+.node b{display:block;font-size:17px}
+.node span{font-size:14.5px;color:#b9c8e0}
+.flow::before{content:"";position:absolute;top:46px;right:12.5%;left:12.5%;height:3px;background:repeating-linear-gradient(90deg,var(--sun) 0 12px,transparent 12px 22px);background-size:22px 3px;animation:dash 1s linear infinite;opacity:.8}
+@keyframes dash{to{background-position:-22px 0}}
+.erpgrid{display:grid;grid-template-columns:1fr auto;gap:40px;align-items:center}
+.erp ul{list-style:none;margin:0 0 20px;padding:0}
+.erp li{display:flex;gap:10px;margin:9px 0;color:#e3ebf7;font-size:16.5px}
+.erp li svg{flex:none;width:22px;height:22px;color:var(--sun);margin-top:4px}
+.erpprice{display:inline-flex;align-items:baseline;gap:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:12px 20px;margin-bottom:18px}
+.erpprice b{font-size:34px;color:var(--sun);font-weight:800}
+.erp .vbox{width:250px;border-color:#050b16}
+@media(max-width:860px){.erp{padding:34px 20px;border-radius:24px}.flow{grid-template-columns:1fr 1fr;row-gap:24px}.flow::before{display:none}.erpgrid{grid-template-columns:1fr;justify-items:center}.erp .vbox{width:min(260px,78vw)}}
+
+/* المقارنة */
+.cmpw{overflow-x:auto;border-radius:var(--r);box-shadow:var(--sh);border:1px solid var(--line);background:#fff}
+table.cmp{width:100%;border-collapse:collapse;min-width:560px}
+.cmp th,.cmp td{padding:14px 12px;border-bottom:1px solid #eef1f5;text-align:center;font-size:15.5px}
+.cmp th{background:#f3f6fa;color:var(--brand);font-weight:800}
+.cmp th.me{background:var(--brand);color:#fff}
+.cmp td:first-child,.cmp th:first-child{text-align:right;font-weight:600}
+.cmp td.me{background:#f2fbf6;font-weight:800;color:#13693a}
+.cmp tr:last-child td{border-bottom:0}
+
+/* الأسعار */
+.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.tier{padding:28px 24px;text-align:center;position:relative;transition:transform .25s,box-shadow .25s}
+.tier:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(19,41,75,.12)}
+.tier .rng{font-weight:700;color:var(--mut);font-size:16px}
+.tier .p{font-size:52px;font-weight:800;color:var(--brand);line-height:1.2;margin:8px 0 0}
+.tier .p small{font-size:18px;font-weight:700;color:var(--mut)}
+.tier .u{color:var(--mut);font-size:15px}
+.tier.mid{border:2px solid var(--sun);box-shadow:0 14px 34px rgba(245,166,35,.18)}
+.tier .bdg{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:var(--sun);color:#241600;font-weight:800;font-size:13px;padding:3px 14px;border-radius:99px;white-space:nowrap}
+.hownote{text-align:center;color:var(--mut);margin:18px auto 0;max-width:760px;font-size:16px}
+.perks{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:22px}
+.perk{padding:18px;display:flex;gap:12px;align-items:flex-start}
+.perk i{flex:none;width:42px;height:42px;border-radius:13px;background:#eaf0f8;color:var(--brand);display:flex;align-items:center;justify-content:center}
+.perk i svg{width:22px;height:22px}
+.perk b{display:block;font-size:16px;color:var(--brand)}
+.perk span{font-size:14.5px;color:var(--mut);line-height:1.6;display:block}
+@media(max-width:960px){.perks{grid-template-columns:1fr 1fr}}
+@media(max-width:820px){.tiers{grid-template-columns:1fr}.tier.mid{order:-1}}
+@media(max-width:520px){.perks{grid-template-columns:1fr}}
+
+/* الحاسبة */
+.calc{display:grid;grid-template-columns:1.1fr .9fr;overflow:hidden}
+.calc .cin{padding:30px}
+.calc .out{padding:30px;background:linear-gradient(165deg,var(--brand),var(--deep));color:#fff;display:flex;flex-direction:column}
+.calc label.n{display:block;font-weight:700;color:var(--brand);margin-bottom:8px}
+.nrow{display:flex;align-items:center;gap:12px}
+.nbox{display:flex;align-items:center;border:2px solid var(--line);border-radius:16px;overflow:hidden;background:#fff}
+.nbox button{width:50px;height:54px;border:0;background:#f3f6fa;color:var(--brand);font-size:26px;font-weight:800;cursor:pointer;font-family:inherit;transition:background .15s,transform .12s}
+.nbox button:active{background:#e2e8f1;transform:scale(.92)}
+.nbox input{width:90px;height:54px;border:0;text-align:center;font:inherit;font-size:24px;font-weight:800;color:var(--ink);-moz-appearance:textfield;direction:ltr}
+.nbox input::-webkit-inner-spin-button{-webkit-appearance:none}
+.nbox input:focus{outline:none}
+.nbox:focus-within{border-color:var(--brand)}
+input[type=range]{width:100%;margin:18px 0 4px;accent-color:var(--sun);height:28px;cursor:pointer}
+.rlab{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);direction:ltr}
+.tg{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;margin-top:14px;cursor:pointer;transition:border-color .2s,background .2s;user-select:none}
+.tg:active{transform:scale(.99)}
+.tg:has(input:checked){border-color:var(--sun);background:#fffaf0}
+.tg input{position:absolute;opacity:0;pointer-events:none}
+.sw{flex:none;width:50px;height:30px;border-radius:99px;background:#cfd6e0;position:relative;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.2);transition:transform .2s}
+.tg input:checked+.sw{background:var(--ok)}
+.tg input:checked+.sw::after{transform:translateX(-20px)}
+.tg input:focus-visible+.sw{outline:3px solid var(--sun2);outline-offset:2px}
+.tg b{display:block;font-size:16.5px;color:var(--ink)}
+.tg span{font-size:14px;color:var(--mut)}
+.out .lbl{color:#b9c8e0;font-size:15px;font-weight:600}
+.out .big{font-size:46px;font-weight:800;line-height:1.25;color:#fff}
+.out .big small{font-size:18px;color:#b9c8e0;font-weight:700}
+.out .yr{margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.14)}
+.out .yr .big{font-size:32px;color:var(--sun2)}
+.save{display:inline-block;background:rgba(37,211,102,.16);color:#7ee3a6;border-radius:99px;padding:2px 12px;font-size:14px;font-weight:700;margin-top:4px}
+.brk{list-style:none;margin:16px 0 0;padding:14px 0 0;border-top:1px solid rgba(255,255,255,.14);font-size:15px;color:#d3deee}
+.brk li{display:flex;justify-content:space-between;gap:10px;margin:5px 0}
+.out .note{font-size:13.5px;color:#aebcd3;margin-top:12px}
+.out .btn{margin-top:auto}
+.out .spacer{flex:1;min-height:16px}
+.tick{animation:tick .35s ease}
+@keyframes tick{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}
+@media(max-width:860px){.calc{grid-template-columns:1fr}.calc .cin,.calc .out{padding:22px}}
+
+/* التقييمات */
+.rsum{display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:24px;flex-wrap:wrap}
+.rsum .avg{font-size:52px;font-weight:800;color:var(--brand);line-height:1}
+.stars{color:var(--sun);font-size:24px;letter-spacing:2px;direction:ltr;display:inline-block}
+.stars .off{color:#d8dee7}
+.rsum .cnt{color:var(--mut);font-size:15px}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.rcard{padding:22px}
+.rcard .stars{font-size:18px}
+.rcard p{margin:8px 0 12px;font-size:16px;color:#2c3747}
+.rcard b{color:var(--brand);font-size:15px}
+
+/* أسئلة */
+.faq{max-width:820px;margin:0 auto}
+.faq details{background:#fff;border:1px solid var(--line);border-radius:16px;margin:10px 0;box-shadow:var(--sh);overflow:hidden}
+.faq summary{cursor:pointer;list-style:none;padding:18px 20px;font-weight:700;font-size:17px;color:var(--brand);display:flex;justify-content:space-between;gap:12px;align-items:center;transition:background .15s}
+.faq summary:active{background:#f3f6fa}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-size:26px;color:var(--sun);transition:transform .2s;line-height:1}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{margin:0;padding:0 20px 18px;color:#3b4656;font-size:16px}
+
+/* الختام */
+.final{margin:80px 0 0;background:linear-gradient(120deg,#ffb83d,var(--sun));border-radius:30px;padding:44px 30px;text-align:center;color:#241600;position:relative;overflow:hidden}
+.final h2{color:#241600}
+.final p{margin:0 0 22px;font-size:18px;color:#4a3200}
+.final .cta{justify-content:center}
+.final .btn.navy{box-shadow:0 8px 20px rgba(19,41,75,.3)}
+footer{background:var(--deep);color:#b9c8e0;margin-top:70px;padding:40px 0 100px;font-size:15.5px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:24px 40px;justify-content:space-between;align-items:center}
+footer a{color:#fff;text-decoration:none}
+footer a:hover{text-decoration:underline}
+.fcontact{display:flex;flex-wrap:wrap;gap:10px 22px}
+.fcontact a{display:inline-flex;align-items:center;gap:8px;padding:6px 0}
+.fcontact svg{width:20px;height:20px;color:var(--sun)}
+.flinks{display:flex;gap:18px;flex-wrap:wrap}
+.copy{width:100%;border-top:1px solid rgba(255,255,255,.08);padding-top:18px;font-size:14px;color:#8899b3}
+
+/* زرار واتساب العائم */
+.waf{position:fixed;bottom:20px;left:20px;z-index:60;width:62px;height:62px;border-radius:50%;background:var(--wa);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:transform .14s;color:#fff}
+.waf svg{width:34px;height:34px}
+.waf::before{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 0 rgba(37,211,102,.5);animation:ring 2.4s infinite}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(37,211,102,.5)}80%,100%{box-shadow:0 0 0 18px rgba(37,211,102,0)}}
+.waf:hover{transform:scale(1.06)}
+.waf:active{transform:scale(.9)}
+@keyframes ishShake{0%,100%{translate:0 0}20%{translate:-3px 0}40%{translate:3px 0}60%{translate:-2px 0}80%{translate:2px 0}}
+.ish-shake{animation:ishShake .35s ease}
+</style>
+</head>
+<body>
+<script>
+/* ===== بيانات التواصل والأسعار — أي تعديل هنا بيظهر في الصفحة كلها =====
+   phone: رقم واتساب بالصيغة الدولية من غير + ولا مسافات
+   tiers: الشرايح — [لحد كام موظف، السعر للموظف في الشهر]. كل شريحة بسعرها (الموظفين اللي فوق الشريحة بيتحسبوا بالسعر اللي بعدها)
+   min: الحد الأدنى في الشهر للحضور والانصراف · pay: موديول المرتبات للموظف في الشهر · erp: ربط ERPNext مرة واحدة · yearPay: السنة بتدفع فيها كام شهر */
+var SALES = { phone: '201515743774', phoneTxt: '01515743774', email: 'eshraka.co1@gmail.com',
+  tiers: [[50, 50], [100, 40], [Infinity, 35]], min: 500, pay: 15, erp: 5000, yearPay: 10 };
+var PANEL = 'https://script.google.com/macros/s/AKfycby9zjVdciHbzKEpDuQGtSZGJdIfQZzgK4PGBZ8eXN7vjmVf7TkU2nS1X42c1gq-l4qu/exec';
+</script>
+
+<!-- الأيقونات -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="logo" viewBox="0 0 64 64"><g stroke="#f5a623" stroke-width="4" stroke-linecap="round"><path d="M32 6v7M13 14l5 5M51 14l-5 5M5 30h7M52 30h7"/></g><path d="M14 44a18 18 0 0 1 36 0z" fill="#f5a623"/><path d="M32 30v10l6 3" stroke="#13294b" stroke-width="3.2" stroke-linecap="round" fill="none"/><rect x="8" y="46" width="48" height="5" rx="2.5" fill="#fff"/></symbol>
+    <symbol id="i-wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12.04 2a9.9 9.9 0 0 0-8.5 14.98L2 22l5.17-1.5A9.92 9.92 0 1 0 12.04 2Zm0 18.13a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.07.89.9-2.98-.2-.31a8.22 8.22 0 1 1 6.86 3.73Zm4.5-6.15c-.25-.12-1.46-.72-1.69-.8-.23-.08-.39-.12-.55.12-.16.25-.63.8-.78.96-.14.16-.29.18-.53.06a6.7 6.7 0 0 1-3.34-2.92c-.25-.43.25-.4.72-1.34.08-.16.04-.3-.02-.42-.06-.12-.55-1.33-.76-1.82-.2-.48-.4-.41-.55-.42h-.47a.9.9 0 0 0-.65.3 2.73 2.73 0 0 0-.85 2.03 4.74 4.74 0 0 0 1 2.52 10.86 10.86 0 0 0 4.16 3.68c1.55.67 2.16.73 2.93.61.47-.07 1.46-.6 1.66-1.17.2-.58.2-1.07.15-1.17-.06-.1-.22-.16-.47-.28Z"/></symbol>
+    <symbol id="i-rocket" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09Z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2Z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></symbol>
+    <symbol id="i-sites" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l6-4v17M19 21V11l-8-3"/><path d="M8 10v.01M8 13v.01M8 16v.01M15 14v.01M15 17v.01"/></symbol>
+    <symbol id="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></symbol>
+    <symbol id="i-beach" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15v2M11 11v6M15 7v10M19 12v5"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-money" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></symbol>
+    <symbol id="i-gift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/></symbol>
+    <symbol id="i-db" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5Z"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></symbol>
+    <symbol id="i-tel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z"/></symbol>
+    <symbol id="i-fp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 11v3a8 8 0 0 1-1.2 4.2M8.5 8.6A4 4 0 0 1 16 11v2c0 2.3-.4 4.5-1.3 6.4M5.6 6.2A8 8 0 0 1 20 11v1.5M4 12.5V11a8 8 0 0 1 .6-3M7.7 18.5c.8-1.6 1.3-3.4 1.3-5.3V11a3 3 0 0 1 .4-1.5M18.5 16c-.2.9-.5 1.8-.9 2.7"/></symbol>
+    <symbol id="i-arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-offline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M2 8.82a15 15 0 0 1 4.17-2.65M10.66 5c4.01-.36 8.14.9 11.34 3.76M16.85 11.25a10 10 0 0 1 2.22 1.68M5 13a10 10 0 0 1 5.24-2.76M12 20h.01"/></symbol>
+  </defs>
+</svg>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="إشراقة"><svg><use href="#logo"/></svg>إشراقة</a>
+    <nav aria-label="أقسام الصفحة">
+      <a href="#video">في دقيقة</a><a href="#features">المميزات</a><a href="#erp">ERPNext</a><a href="#prices">الأسعار</a><a href="#calc">احسب اشتراكك</a><a href="#contact">تواصل معانا</a>
+    </nav>
+    <a class="btn sun sm" href="../">جرّب ببلاش</a>
+  </div>
+</header>
+
+<div class="hero" id="top">
+  <svg class="rays" viewBox="0 0 100 100" aria-hidden="true"><g stroke="#f5a623" stroke-width=".6"><path d="M50 50 50 0M50 50 85 15M50 50 100 50M50 50 85 85M50 50 50 100M50 50 15 85M50 50 0 50M50 50 15 15M50 50 69 4M50 50 96 31M50 50 96 69M50 50 69 96M50 50 31 96M50 50 4 69M50 50 4 31M50 50 31 4"/></g></svg>
+  <div class="wrap">
+    <div>
+      <span class="eyebrow"><svg width="18" height="18"><use href="#logo"/></svg>نظام تتبع الحضور والانصراف</span>
+      <h1>الحضور والانصراف من <em>موبايل الموظف</em>، في كل مواقع شغلك</h1>
+      <p class="lead">من غير جهاز بصمة. كل موظف بيبصم من موبايله والموقع بيتسجل معاه، مدير الموقع بيوافق على التصاريح في ساعتها، وآخر الشهر التقارير جاهزة PDF وExcel.</p>
+      <div class="cta">
+        <a class="btn sun" href="../"><svg><use href="#i-rocket"/></svg>جرّب ببلاش</a>
+        <a class="btn wa js-wa" href="#contact" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>كلّمنا على واتساب</a>
+      </div>
+      <ul class="ticks">
+        <li><svg><use href="#i-check"/></svg><span id="tTrial">تجربة أسبوع مجانًا</span></li>
+        <li><svg><use href="#i-check"/></svg>الاشتراك بالجنيه المصري</li>
+        <li><svg><use href="#i-check"/></svg>دعم بالعربي على واتساب</li>
+      </ul>
+    </div>
+    <div class="stage" aria-hidden="true">
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="scr">
+          <div class="bar"><span>حضور شركتك<br><small>أحمد سمير · فني تكييف</small></span><svg width="30" height="30"><use href="#logo"/></svg></div>
+          <div class="map">
+            <svg viewBox="0 0 240 150" preserveAspectRatio="xMidYMid slice"><rect width="240" height="150" fill="#e4eddc"/><path d="M-10 95 250 60" stroke="#fff" stroke-width="14"/><path d="M70-10 110 160" stroke="#fff" stroke-width="10"/><path d="M170-10 150 160" stroke="#fff" stroke-width="7"/><path d="M-10 30 250 20" stroke="#fff" stroke-width="5"/><rect x="18" y="104" width="40" height="30" rx="4" fill="#cfdcc4"/><rect x="185" y="88" width="46" height="40" rx="4" fill="#cfdcc4"/><circle cx="120" cy="66" r="34" fill="rgba(31,157,85,.14)" stroke="#1f9d55" stroke-dasharray="4 3"/></svg>
+            <span class="pulse"></span><svg class="pin"><use href="#i-pin"/></svg>
+          </div>
+          <div class="body">
+            <div class="clock num" id="hClock">08:02</div>
+            <div class="site">📍 داخل نطاق موقع التجمع الخامس</div>
+            <div class="fp"><svg><use href="#i-fp"/></svg>بصمة حضور</div>
+          </div>
+        </div>
+      </div>
+      <div class="chip c1"><span class="ic" style="background:#e2f4ea;color:#1f9d55"><svg><use href="#i-check"/></svg></span><span><b>اتسجل الحضور</b><small>08:02 · موقع التجمع الخامس</small></span></div>
+      <div class="chip c2"><span class="ic" style="background:#fff0d1;color:#a35f00"><svg><use href="#i-ok"/></svg></span><span><b>تصريح تأخير اتوافق عليه</b><small>من مدير الموقع على الموبايل</small></span></div>
+      <div class="chip c3"><span class="ic" style="background:#eaf0f8;color:#13294b"><svg><use href="#i-chart"/></svg></span><span><b>تقرير الشهر جاهز</b><small>PDF وExcel</small></span></div>
+    </div>
+  </div>
+</div>
+
+<main>
+  <section id="video">
+    <div class="wrap vrow">
+      <div class="vbox rv"><video id="v1" preload="none" playsinline poster="upload-0a9e8d1de60aaed9.jpg" src="upload-fea046353f8748a3.mp4"></video><button class="play" data-v="v1" aria-label="شغّل الفيديو"><span><svg><use href="#i-play"/></svg></span><em>شوف إشراقة في دقيقة</em></button></div>
+      <div class="vtext rv">
+        <span class="kick">شوف إشراقة في دقيقة</span>
+        <h2>من ورق وجهاز بصمة، لموبايل في إيد كل موظف</h2>
+        <p class="head" style="margin:0;color:var(--mut);font-size:18px;text-align:start;max-width:none">الفيديو بيوريك الفرق في شغل الشركة كل يوم، قبل إشراقة وبعدها.</p>
+        <div class="ba">
+          <div class="b"><h4>قبل</h4><ul><li>جهاز بصمة في مكان واحد</li><li>عمال المواقع بيتسجلوا على الورق</li><li>التصاريح بالتليفون ومحدش فاكر</li><li>آخر الشهر حسابات بالإيد</li></ul></div>
+          <div class="a"><h4>بعد</h4><ul><li>البصمة من موبايل الموظف في أي موقع</li><li>الموقع بيتسجل مع كل بصمة</li><li>التصريح بيتوافق عليه بدوسة</li><li>التقرير الشهري جاهز لوحده</li></ul></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="head rv"><span class="kick">بتشتغل إزاي</span><h2>3 خطوات وشركتك شغالة</h2><p>مفيش أجهزة تتركب ولا برامج تتسطب على الكمبيوتر.</p></div>
+      <div class="steps">
+        <div class="step card rv"><div class="ico"><svg><use href="#i-users"/></svg></div><h3>سجّل شركتك وموظفينك</h3><p>تطلب التجربة، ونجهز لك حسابك. تضيف الموظفين بإيدك أو من ملف Excel، وتحدد مواقع الشغل على الخريطة.</p></div>
+        <div class="step card rv"><div class="ico"><svg><use href="#i-fp"/></svg></div><h3>الموظف بيبصم من موبايله</h3><p>كل موظف بيفتح الرابط ويثبّت الأيقونة باسم شركتك، ويبصم حضور وانصراف بدوسة والموقع بيتسجل معاه.</p></div>
+        <div class="step card rv"><div class="ico"><svg><use href="#i-chart"/></svg></div><h3>انت بتتابع والتقارير جاهزة</h3><p>بتشوف مين حاضر وفين لحظة بلحظة، بتوافق على التصاريح، وآخر الشهر السركي والتقرير الشهري جاهزين.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <div class="head rv"><span class="kick">المميزات</span><h2>كل اللي في إشراقة</h2><p>كل اللي تحت ده شغال دلوقتي عند العملاء.</p></div>
+      <div class="feats">
+        <div class="feat card rv"><h3><i><svg><use href="#i-phone"/></svg></i>البصمة من الموبايل</h3><ul>
+          <li>الموظف بيبصم حضور وانصراف من موبايله بدوسة واحدة، من غير جهاز بصمة.</li>
+          <li>الموقع (GPS) بيتسجل مع كل بصمة وتقدر تفتحه على الخريطة.</li>
+          <li>البصمة بره المواقع المتسجلة بتسأل الموظف هو فين وبتتعلّم للمراجعة.</li>
+          <li>التطبيق بيتثبت أيقونة على الموبايل باسم شركتك ولوجوها.</li>
+          <li>ربط كل موظف بموبايله، وتقدر ترفض البصمة من موبايل تاني.</li>
+          <li>اختيار لموظفين معيّنين يبصموا من غير موقع (السواقين مثلًا).</li>
+          <li>صورة اختيارية مع البصمة بالكاميرا الأمامية للموظفين اللي تختارهم، وبتتمسح لوحدها بعد المدة اللي تحددها.</li>
+          <li>البصمة من غير نت: بتتسجل على الموبايل بوقتها ومكانها وتتبعت لوحدها أول ما النت يرجع.</li>
+        </ul></div>
+        <div class="feat card rv"><h3><i><svg><use href="#i-sites"/></svg></i>مواقع متعددة ومديرين مواقع</h3><ul>
+          <li>تسجّل مواقع الشغل كلها على الخريطة بنطاق لكل موقع.</li>
+          <li>بدل الموقع بيتحسب لكل موقع لوحده ويتسجل مع البصمة.</li>
+          <li>مدير الموقع بيبصم لعماله اللي معاهمش موبايل.</li>
+          <li>مدير الموقع بيشوف الحاضرين في مواقعه ويوافق على تصاريحهم من موبايله.</li>
+          <li>شاشة «النهارده»: مين حاضر وفين، مين متأخر، ومين غايب.</li>
+        </ul></div>
+        <div class="feat card rv"><h3><i><svg><use href="#i-ok"/></svg></i>التصاريح والمواعيد</h3><ul>
+          <li>ورديات ومواعيد لكل قسم أو لكل موظف، وأيام إجازة أسبوعية وإجازات رسمية.</li>
+          <li>البصمة بره المواعيد (تأخير، انصراف بدري، شغل يوم راحة) بتطلب سبب وتروح للمسؤول.</li>
+          <li>المسؤول بيوافق أو يرفض بدوسة، والموظف بيشوف الرد في التطبيق.</li>
+          <li>زرار يفكّر المسؤول بالطلب على واتساب.</li>
+          <li>طلبات أيام الراحة من التطبيق بموافقة.</li>
+        </ul></div>
+        <div class="feat card rv"><h3><i><svg><use href="#i-beach"/></svg></i>الإجازات</h3><ul>
+          <li>نظام إجازات اعتيادية وعارضة بتشغّله لو محتاجه.</li>
+          <li>رصيد للشركة كلها، ورصيد خاص لأي موظف.</li>
+          <li>الموظف بيطلب الإجازة من التطبيق ويشوف رصيده الباقي.</li>
+          <li>الطلب بيتمنع لو الرصيد مايكفيش، والموافقة من المسؤول.</li>
+          <li>تقرير بموقف إجازات كل الموظفين.</li>
+        </ul></div>
+        <div class="feat card rv"><h3><i><svg><use href="#i-chart"/></svg></i>التقارير</h3><ul>
+          <li>سركي الموظف: كل يوم بحضوره وانصرافه وساعاته والإضافي.</li>
+          <li>التقرير الشهري لكل الموظفين: أيام الحضور، مرات التأخير، الإضافي، الغياب.</li>
+          <li>طباعة وPDF وExcel لكل تقرير.</li>
+          <li>ساعة البريك بتتخصم لوحدها، والإضافي بيتحسب.</li>
+          <li>بيان الموظفين Excel، واستيراد الموظفين من ملف Excel.</li>
+          <li>ملخص يومي على إيميلك اختياري: الغياب والتأخير واللي مسجلش انصراف.</li>
+        </ul></div>
+        <div class="feat card rv"><h3><i><svg><use href="#i-shield"/></svg></i>التحكم والأمان</h3><ul>
+          <li>كل متحكم بحساب وكلمة سر خاصين بيه، والموافقة على المتحكمين من إيميل الشركة.</li>
+          <li>العمليات الحساسة (مسح نسخة، تصفير، تغيير الإعدادات) بتحتاج موافقة من إيميل الشركة.</li>
+          <li>السجل محفوظ في شيت على Google Drive، مع نسخ احتياطية وأرشيف.</li>
+          <li>لو عندك أكتر من شركة، تقدر تتنقل بينهم من نفس الأيقونة (بنفعّلها لك).</li>
+          <li>صفحة المتحكم شغالة على الكمبيوتر والموبايل.</li>
+        </ul></div>
+        <div class="feat card pay rv"><h3><i><svg><use href="#i-money"/></svg></i>موديول المرتبات <span class="pill" id="payPill">+15 جنيه للموظف</span></h3><ul>
+          <li>ضبط المرتبات خطوة بخطوة: الأساسي والبدلات والإضافي والخصومات.</li>
+          <li>المرتب بيتحسب من الحضور والتأخير والإضافي لوحده.</li>
+          <li>مكافآت وسلف وخصومات بتتسجل كل شهر.</li>
+          <li>كشف المرتبات طباعة وPDF وExcel، وكشف للبنك.</li>
+          <li>قفل الشهر بعد المراجعة، وسجل بكل تعديل حصل.</li>
+          <li>كل موظف بيشوف قسيمة مرتبه في التطبيق بعد ما تبعتها.</li>
+        </ul></div>
+        <div class="feat card pay rv"><h3><i><svg><use href="#i-link"/></svg></i>ربط ERPNext <span class="pill" id="erpPill">5,000 جنيه مرة واحدة</span></h3><ul>
+          <li>الحضور والتأخير والإضافي بيدخلوا ERPNext من غير إدخال يدوي.</li>
+          <li>المحاسب بيطلع المرتبات من ERPNext على أرقام الحضور الحقيقية.</li>
+          <li>وأي تخصيص يناسب طريقة شغلك، كلّمنا عليه.</li>
+        </ul><a class="btn navy sm" href="#erp" style="margin-top:8px">اعرف أكتر</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="shots">
+    <div class="wrap">
+      <div class="head rv"><span class="kick">شكل البرنامج</span><h2>شاشات بسيطة، وكل حاجة قدامك</h2><p>الصور دي ببيانات تجريبية لشركة وهمية. دوس على أي صورة تشوفها كبيرة.</p></div>
+      <div class="gal rv" id="gal">
+        <figure class="ph"><div class="frame-ph"><img loading="lazy" src="upload-895f2c98fddd1942.webp" width="560" height="1180" alt="شاشة البصمة على موبايل الموظف"></div><figcaption>البصمة من موبايل الموظف</figcaption></figure>
+        <figure class="pc"><div class="frame-pc"><div class="dots"><i></i><i></i><i></i></div><img loading="lazy" src="upload-b1a690eed00a6285.webp" width="940" height="588" alt="شاشة النهارده على الكمبيوتر"></div><figcaption>شاشة المتحكم: مين حاضر وفين لحظة بلحظة</figcaption></figure>
+        <figure class="ph"><div class="frame-ph"><img loading="lazy" src="upload-a6dffa08df2f7ad8.webp" width="560" height="1180" alt="موافقة المسؤول على تصريح تأخير"></div><figcaption>المسؤول بيوافق على التصريح</figcaption></figure>
+        <figure class="pc"><div class="frame-pc"><div class="dots"><i></i><i></i><i></i></div><img loading="lazy" src="upload-3c29ee2d57ace9f7.webp" width="940" height="588" alt="سركي الموظف"></div><figcaption>سركي الموظف بالساعات والإضافي</figcaption></figure>
+        <figure class="ph"><div class="frame-ph"><img loading="lazy" src="upload-be80f618671148ed.webp" width="560" height="1180" alt="شاشة النهارده على الموبايل"></div><figcaption>«النهارده» على موبايل المتحكم</figcaption></figure>
+        <figure class="pc"><div class="frame-pc"><div class="dots"><i></i><i></i><i></i></div><img loading="lazy" src="upload-310d7a6703836881.webp" width="940" height="588" alt="التقرير الشهري"></div><figcaption>التقرير الشهري، وبيطلع PDF وExcel</figcaption></figure>
+      </div>
+      <div class="galnav"><button type="button" data-d="1" aria-label="الصورة اللي قبل"><svg><use href="#i-arr"/></svg></button><button type="button" data-d="-1" aria-label="الصورة اللي بعد"><svg style="transform:scaleX(-1)"><use href="#i-arr"/></svg></button></div>
+      <div class="charts">
+        <div class="card rv" id="barsCard"><h3>أيام الحضور ومرات التأخير في الشهر</h3><div class="legend"><span>أيام الحضور</span><span class="l">مرات التأخير</span></div><div class="bars" id="bars"></div></div>
+        <div class="card rv"><h3>النهارده الساعة 9:30</h3><div class="donut"><svg id="donut" width="170" height="170" viewBox="0 0 42 42" role="img" aria-label="18 حاضر و2 متأخر و1 غايب و1 في إجازة"></svg><ul id="dl"></ul></div></div>
+      </div>
+      <p class="demo">أرقام تجريبية للتوضيح بس.</p>
+    </div>
+  </section>
+
+  <section id="erp">
+    <div class="wrap">
+      <div class="erp rv">
+        <div class="head"><span class="kick">ربط ERPNext</span><h2>من البصمة لقسيمة المرتب، من غير ما حد يكتب رقم</h2><p>لو شركتك شغالة على ERPNext، إشراقة بتبعت له الحضور والتأخير والإضافي، والمحاسب بيطلع المرتبات عليها.</p></div>
+        <div class="flow">
+          <div class="node"><div class="disc"><svg><use href="#i-fp"/></svg></div><b>البصمة</b><span>من موبايل الموظف</span></div>
+          <div class="node"><div class="disc"><svg><use href="#logo"/></svg></div><b>إشراقة</b><span>بتحسب الحضور والتأخير والإضافي</span></div>
+          <div class="node"><div class="disc"><svg><use href="#i-db"/></svg></div><b>ERPNext</b><span>الأرقام بتوصل لوحدها</span></div>
+          <div class="node"><div class="disc"><svg><use href="#i-file"/></svg></div><b>قسيمة المرتب</b><span>جاهزة على أرقام حقيقية</span></div>
+        </div>
+        <div class="erpgrid">
+          <div>
+            <div class="erpprice"><b class="num" id="erpPrice">5,000</b><span>جنيه، مرة واحدة</span></div>
+            <ul>
+              <li><svg><use href="#i-check"/></svg>مفيش إدخال يدوي للحضور في ERPNext، ولا أخطاء نقل.</li>
+              <li><svg><use href="#i-check"/></svg>التأخير والإضافي بيوصلوا بنفس حسابات إشراقة.</li>
+              <li><svg><use href="#i-check"/></svg>بنركّب الربط على سيرفر ERPNext بتاعك ونجربه معاك.</li>
+            </ul>
+            <a class="btn sun js-wa" data-msg="erp" href="#contact" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>اسأل عن الربط</a>
+          </div>
+          <div class="vbox"><video id="v2" preload="none" playsinline poster="upload-3a5fffc1a6322feb.jpg" src="upload-9c952c71fbd5423c.mp4"></video><button class="play" data-v="v2" aria-label="شغّل فيديو ربط ERPNext"><span><svg><use href="#i-play"/></svg></span><em>الربط في 20 ثانية</em></button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="cmp">
+    <div class="wrap">
+      <div class="head rv"><span class="kick">المقارنة</span><h2>إشراقة قدام الحلول التانية</h2><p>مقارنة بسيطة على الحاجات اللي بتفرق مع شركات المواقع.</p></div>
+      <div class="cmpw rv"><table class="cmp">
+        <thead><tr><th></th><th>جهاز بصمة</th><th>Jibble</th><th class="me">إشراقة</th></tr></thead>
+        <tbody>
+          <tr><td>محتاج تشتري جهاز</td><td>أيوه، جهاز لكل موقع</td><td>لأ</td><td class="me">لأ</td></tr>
+          <tr><td>البصمة من أي موقع شغل</td><td>مكان الجهاز بس</td><td>أيوه</td><td class="me">أيوه</td></tr>
+          <tr><td>الموقع على الخريطة مع البصمة</td><td>لأ</td><td>أيوه</td><td class="me">أيوه</td></tr>
+          <tr><td>الاشتراك بالجنيه المصري</td><td>شرا مرة واحدة</td><td>بالدولار</td><td class="me">أيوه</td></tr>
+          <tr><td>بدل لكل موقع ومدير موقع يبصم لعماله</td><td>لأ</td><td>—</td><td class="me">أيوه</td></tr>
+          <tr><td>التطبيق والدعم بالعربي المصري على واتساب</td><td>—</td><td>—</td><td class="me">أيوه</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <section id="prices">
+    <div class="wrap">
+      <div class="head rv"><span class="kick">الأسعار</span><h2>كل ما موظفينك يزيدوا، سعر الموظف يقل</h2><p>اشتراك شهري للموظف بالجنيه المصري، وكل شريحة بسعرها.</p></div>
+      <div class="tiers" id="tiers"></div>
+      <p class="hownote rv" id="howNote"></p>
+      <div class="perks">
+        <div class="perk card rv"><i><svg><use href="#i-gift"/></svg></i><div><b id="pSmallT">شركتك 5 موظفين أو أقل؟</b><span id="pSmall">ليك شهرين مجانًا.</span></div></div>
+        <div class="perk card rv"><i><svg><use href="#i-rocket"/></svg></i><div><b>جرّب قبل ما تدفع</b><span id="pTrial">تجربة أسبوع مجانًا لحد 20 موظف.</span></div></div>
+        <div class="perk card rv"><i><svg><use href="#i-cal"/></svg></i><div><b>ادفع سنة، وخد شهرين هدية</b><span id="pYear">بتدفع 10 شهور بس عن السنة كلها، والخصم على المرتبات كمان.</span></div></div>
+        <div class="perk card rv"><i><svg><use href="#i-money"/></svg></i><div><b>حد أدنى بسيط</b><span id="pMin">أقل اشتراك 500 جنيه في الشهر.</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="calc">
+    <div class="wrap">
+      <div class="head rv"><span class="kick">احسب اشتراكك</span><h2>اعرف هتدفع كام في ثواني</h2><p>اكتب عدد موظفينك واختار اللي محتاجه.</p></div>
+      <div class="calc card rv">
+        <div class="cin">
+          <label class="n" for="cN">عدد الموظفين</label>
+          <div class="nrow"><div class="nbox"><button type="button" id="cMinus" aria-label="أقل">−</button><input id="cN" type="number" inputmode="numeric" min="1" max="5000" value="30"><button type="button" id="cPlus" aria-label="أكتر">+</button></div><span style="color:var(--mut)">موظف</span></div>
+          <input id="cR" type="range" min="1" max="300" value="30" aria-label="عدد الموظفين">
+          <div class="rlab"><span>1</span><span>100</span><span>200</span><span>300+</span></div>
+          <label class="tg"><input type="checkbox" id="cPay"><span class="sw"></span><span><b>موديول المرتبات</b><span id="cPayT">+15 جنيه للموظف في الشهر</span></span></label>
+          <label class="tg"><input type="checkbox" id="cYear"><span class="sw"></span><span><b>دفع سنوي</b><span id="cYearT">بتدفع 10 شهور عن السنة كلها</span></span></label>
+          <label class="tg"><input type="checkbox" id="cErp"><span class="sw"></span><span><b>ربط ERPNext</b><span id="cErpT">5,000 جنيه مرة واحدة</span></span></label>
+        </div>
+        <div class="out" aria-live="polite">
+          <div class="lbl">في الشهر</div>
+          <div class="big"><span class="num" id="oM">0</span> <small>جنيه</small></div>
+          <div class="yr"><div class="lbl" id="oYL">لو دفعت سنة كاملة</div><div class="big"><span class="num" id="oY">0</span> <small>جنيه في السنة</small></div><span class="save hide" id="oS"></span></div>
+          <ul class="brk" id="oB"></ul>
+          <div class="note" id="oN"></div>
+          <div class="spacer"></div>
+          <a class="btn wa js-wa" data-msg="calc" href="#contact" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>ابعت لنا الحسبة على واتساب</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="rates" class="hide">
+    <div class="wrap">
+      <div class="head rv in"><span class="kick">آراء عملائنا</span><h2>عملاء إشراقة بيقولوا إيه</h2></div>
+      <div class="rsum"><span class="avg num" id="rAvg"></span><div><div class="stars" id="rStars"></div><div class="cnt" id="rCnt"></div></div></div>
+      <div class="rgrid" id="rList"></div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <div class="head rv"><span class="kick">أسئلة بتتسأل كتير</span><h2>عندك سؤال؟</h2></div>
+      <div class="faq rv">
+        <details><summary>محتاج أشتري جهاز بصمة أو أسطّب برنامج؟</summary><p>لأ. الموظف بيبصم من موبايله، والمتحكم بيفتح صفحته من الكمبيوتر أو الموبايل. مفيش أجهزة ولا برامج تتسطب.</p></details>
+        <details><summary>ممكن الموظف يبصم وهو مش في الموقع؟</summary><p>الموقع بيتسجل مع كل بصمة. لو البصمة بره المواقع المتسجلة، الموظف بيقول هو فين والبصمة بتتعلّم للمراجعة. وتقدر تربط كل موظف بموبايله.</p></details>
+        <details><summary>لو النت فصل في الموقع؟</summary><p>البصمة بتتسجل على الموبايل بوقتها ومكانها، وتتبعت لوحدها أول ما النت يرجع.</p></details>
+        <details><summary>البيانات بتتحفظ فين؟</summary><p>سجل الحضور محفوظ في شيت على Google Drive، ومعاه نسخ احتياطية وأرشيف. والعمليات الحساسة بتحتاج موافقة من إيميل شركتك.</p></details>
+        <details><summary>السعر بيتحسب إزاي لو عندي 120 موظف؟</summary><p id="fq">كل شريحة بسعرها: أول 50 موظف بـ 50 جنيه، والـ 50 اللي بعدهم بـ 40، والـ 20 الباقيين بـ 35. يعني 5,200 جنيه في الشهر. جرّب الحاسبة فوق.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="final rv">
+      <h2>جاهز تجرّب إشراقة في شركتك؟</h2>
+      <p id="finalP">ابدأ التجربة المجانية النهارده، ولو عندك أي سؤال كلّمنا على واتساب.</p>
+      <div class="cta"><a class="btn navy" href="../"><svg><use href="#i-rocket"/></svg>جرّب ببلاش</a><a class="btn wa js-wa" href="#contact" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>كلّمنا على واتساب</a></div>
+    </div>
+  </div>
+</main>
+
+<footer id="contact">
+  <div class="wrap">
+    <a class="brand" href="#top" style="color:#fff"><svg><use href="#logo"/></svg>إشراقة</a>
+    <div class="fcontact">
+      <a id="fTel" href="tel:+201515743774"><svg><use href="#i-tel"/></svg><span class="num">01515743774</span></a>
+      <a class="js-wa" href="#contact" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>واتساب</a>
+      <a id="fMail" href="mailto:eshraka.co1@gmail.com"><svg><use href="#i-mail"/></svg><span class="num">eshraka.co1@gmail.com</span></a>
+    </div>
+    <div class="flinks"><a href="../">اطلب تجربة</a><a href="../privacy/">سياسة الخصوصية</a></div>
+    <div class="copy">إشراقة · نظام تتبع الحضور والانصراف</div>
+  </div>
+</footer>
+<a class="waf js-wa" href="#contact" target="_blank" rel="noopener" aria-label="كلّمنا على واتساب"><svg><use href="#i-wa"/></svg></a>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var S = SALES, fmt = function (n) { return Math.round(n).toLocaleString('en-US'); };
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+
+  // واتساب + تليفون + إيميل
+  var MSG = { def: 'السلام عليكم، عايز أعرف أكتر عن نظام إشراقة للحضور والانصراف', erp: 'السلام عليكم، عايز أعرف أكتر عن ربط إشراقة بـ ERPNext' };
+  function waUrl(t) { return 'https://wa.me/' + String(S.phone).replace(/\D/g, '') + '?text=' + encodeURIComponent(t); }
+  function setWa() { document.querySelectorAll('.js-wa').forEach(function (a) { a.href = waUrl(a.dataset.msg === 'calc' ? calcMsg() : MSG[a.dataset.msg] || MSG.def); }); }
+  $('fTel').href = 'tel:+' + S.phone; $('fTel').querySelector('span').textContent = S.phoneTxt;
+  $('fMail').href = 'mailto:' + S.email; $('fMail').querySelector('span').textContent = S.email;
+
+  // الشرايح
+  function cost(n) { var t = 0, from = 0; S.tiers.forEach(function (x) { var k = Math.max(0, Math.min(n, x[0]) - from); t += k * x[1]; from = x[0]; }); return t; }
+  function tierLines(n) { var L = [], from = 0; S.tiers.forEach(function (x) { var k = Math.max(0, Math.min(n, x[0]) - from); if (k) L.push([k, x[1]]); from = x[0]; }); return L; }
+  var T = S.tiers;
+  $('tiers').innerHTML = T.map(function (x, i) {
+    var a = i ? T[i - 1][0] + 1 : 1, rng = x[0] === Infinity ? 'من ' + a + ' موظف وطالع' : (i ? 'من ' + a + ' لـ ' + x[0] + ' موظف' : 'أول ' + x[0] + ' موظف');
+    return '<div class="tier card rv' + (i === 1 ? ' mid' : '') + '">' + (i === 1 ? '<span class="bdg">الشريحة التانية</span>' : '') +
+      '<div class="rng">' + rng + '</div><div class="p"><span class="num">' + x[1] + '</span> <small>جنيه</small></div><div class="u">للموظف في الشهر</div></div>';
+  }).join('');
+  var ex = 60;
+  $('howNote').innerHTML = 'كل شريحة بسعرها. مثلًا شركة فيها <b>' + ex + '</b> موظف: أول 50 بـ 50 جنيه، والـ 10 الباقيين بـ 40، يعني <b class="num">' + fmt(cost(ex)) + '</b> جنيه في الشهر.';
+  $('fq').textContent = 'كل شريحة بسعرها: أول 50 موظف بـ 50 جنيه، والـ 50 اللي بعدهم بـ 40، والـ 20 الباقيين بـ 35. يعني ' + fmt(cost(120)) + ' جنيه في الشهر. جرّب الحاسبة فوق.';
+  $('pMin').textContent = 'أقل اشتراك ' + fmt(S.min) + ' جنيه في الشهر.';
+  $('pYear').textContent = 'بتدفع ' + S.yearPay + ' شهور بس عن السنة كلها، والخصم على المرتبات كمان.';
+  $('payPill').textContent = $('cPayT').textContent = '+' + S.pay + ' جنيه للموظف';
+  $('cPayT').textContent += ' في الشهر';
+  $('erpPill').textContent = $('cErpT').textContent = fmt(S.erp) + ' جنيه مرة واحدة';
+  $('erpPrice').textContent = fmt(S.erp);
+
+  // العروض (من لوحة إشراقة)
+  var O = { smallLimit: 5, smallMonths: 2, trialDays: 7, trialLimit: 20 };
+  function months(n) { n = Number(n); return n === 1 ? 'شهر' : n === 2 ? 'شهرين' : n + ' شهور'; }
+  function days(d) { d = Number(d); return d === 7 ? 'أسبوع' : d === 14 ? 'أسبوعين' : d + ' أيام'; }
+  function offer() {
+    $('tTrial').textContent = 'تجربة ' + days(O.trialDays) + ' مجانًا';
+    $('pTrial').textContent = 'تجربة ' + days(O.trialDays) + ' مجانًا لحد ' + O.trialLimit + ' موظف.';
+    $('pSmallT').textContent = 'شركتك ' + O.smallLimit + ' موظفين أو أقل؟';
+    $('pSmall').textContent = 'ليك ' + months(O.smallMonths) + ' مجانًا، وبعدها تشترك.';
+    calc();
+  }
+
+  // الحاسبة
+  var cN = $('cN'), cR = $('cR'), last = '';
+  function N() { var n = Math.floor(Number(cN.value)); return isFinite(n) && n > 0 ? Math.min(n, 5000) : 0; }
+  function calc() {
+    var n = N(), pay = $('cPay').checked, yr = $('cYear').checked, erp = $('cErp').checked;
+    var base = cost(n), att = n ? Math.max(S.min, base) : 0, p = pay ? n * S.pay : 0, m = att + p, y = m * S.yearPay, full = m * 12;
+    var B = tierLines(n).map(function (x) { return '<li><span><span class="num">' + x[0] + '</span> موظف × <span class="num">' + x[1] + '</span></span><span class="num">' + fmt(x[0] * x[1]) + '</span></li>'; });
+    if (n && base < S.min) B.push('<li><span>الحد الأدنى للاشتراك</span><span class="num">' + fmt(S.min) + '</span></li>');
+    if (pay) B.push('<li><span>المرتبات <span class="num">' + n + '</span> × <span class="num">' + S.pay + '</span></span><span class="num">' + fmt(p) + '</span></li>');
+    if (erp) B.push('<li><span>ربط ERPNext (مرة واحدة)</span><span class="num">' + fmt(S.erp) + '</span></li>');
+    $('oB').innerHTML = B.join('');
+    $('oM').textContent = fmt(m);
+    $('oY').textContent = fmt(yr ? y : full);
+    $('oYL').textContent = yr ? 'بالدفع السنوي' : 'في السنة بالدفع الشهري';
+    $('oS').classList.toggle('hide', !yr || !n);
+    $('oS').textContent = 'وفّرت ' + fmt(full - y) + ' جنيه';
+    var nt = [];
+    if (n && n <= O.smallLimit) nt.push('شركتك ' + n + (n > 1 ? ' موظفين' : ' موظف') + '؟ ليك ' + months(O.smallMonths) + ' مجانًا الأول.');
+    else if (n) nt.push('ابدأ بتجربة ' + days(O.trialDays) + ' مجانًا.');
+    if (erp) nt.push('ربط ERPNext بيتدفع مرة واحدة بس، ومش داخل في الشهري.');
+    $('oN').textContent = nt.join(' ');
+    var k = m + '|' + yr; if (k !== last) { last = k; ['oM', 'oY'].forEach(function (id) { var e = $(id); e.classList.remove('tick'); void e.offsetWidth; e.classList.add('tick'); }); }
+    setWa();
+  }
+  function calcMsg() {
+    var n = N(); if (!n) return MSG.def;
+    return 'السلام عليكم، عايز أشترك في إشراقة: ' + n + ' موظف' + ($('cPay').checked ? ' + موديول المرتبات' : '') + ($('cErp').checked ? ' + ربط ERPNext' : '') +
+      ($('cYear').checked ? '، دفع سنوي' : '، دفع شهري') + '. الحاسبة بتقول ' + $('oM').textContent + ' جنيه في الشهر.';
+  }
+  cN.addEventListener('input', function () { var n = N(); if (n) cR.value = Math.min(n, 300); calc(); });
+  cN.addEventListener('blur', function () { if (!N()) cN.value = 1; calc(); });
+  cR.addEventListener('input', function () { cN.value = cR.value; calc(); });
+  $('cMinus').onclick = function () { cN.value = Math.max(1, N() - 1); cR.value = Math.min(N(), 300); calc(); };
+  $('cPlus').onclick = function () { cN.value = Math.min(5000, N() + 1); cR.value = Math.min(N(), 300); calc(); };
+  ['cPay', 'cYear', 'cErp'].forEach(function (id) { $(id).addEventListener('change', calc); });
+  offer();
+
+  // التقييمات (بتظهر بس من 3 تقييمات حقيقية وطالع)
+  function stars(v) { var r = Math.round(v * 2) / 2, s = ''; for (var i = 1; i <= 5; i++) s += i <= r ? '★' : (i - .5 === r ? '<span style="position:relative;display:inline-block"><span class="off">★</span><span style="position:absolute;left:0;top:0;width:50%;overflow:hidden">★</span></span>' : '<span class="off">★</span>'); return s; }
+  function rates(R) {
+    if (!R || !(Number(R.n) >= 3)) return;
+    $('rAvg').textContent = Number(R.avg).toFixed(1);
+    $('rStars').innerHTML = stars(Number(R.avg));
+    $('rCnt').textContent = 'من ' + R.n + ' تقييم من عملاء إشراقة';
+    $('rList').innerHTML = (R.items || []).map(function (x) {
+      return '<div class="rcard card"><div class="stars">' + stars(Number(x.s) || 0) + '</div><p>' + esc(x.t) + '</p><b>' + esc(x.co || 'عميل إشراقة') + '</b></div>';
+    }).join('');
+    $('rates').classList.remove('hide');
+  }
+  if (/^https:\/\//.test(PANEL)) fetch(PANEL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'offer' }) })
+    .then(function (r) { return r.json(); }).then(function (o) {
+      if (o && o.ok && o.trialDays) { O = { smallLimit: o.smallLimit, smallMonths: o.smallMonths, trialDays: o.trialDays, trialLimit: o.trialLimit }; offer(); }
+      if (o && o.ok) rates(o.rates);
+    }).catch(function () {});
+
+  // الفيديوهات: بتتحمّل بس لما تدوس
+  document.querySelectorAll('.play').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var v = $(b.dataset.v); document.querySelectorAll('video').forEach(function (o) { if (o !== v) o.pause(); });
+      v.controls = true; b.remove(); var p = v.play(); if (p && p.catch) p.catch(function () {});
+    });
+  });
+
+  // الصور
+  var gal = $('gal');
+  document.querySelectorAll('.galnav button').forEach(function (b) {
+    b.addEventListener('click', function () { var f = gal.querySelector('figure'); gal.scrollBy({ left: Number(b.dataset.d) * (f.offsetWidth + 20), behavior: 'smooth' }); });
+  });
+  gal.addEventListener('click', function (e) {
+    var im = e.target.closest('img'); if (!im) return;
+    var z = document.createElement('div'); z.className = 'zoom'; z.innerHTML = '<img alt="" src="' + im.src + '">';
+    z.onclick = function () { z.remove(); }; document.body.appendChild(z);
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var z = document.querySelector('.zoom'); if (z) z.remove(); } });
+
+  // رسومات تجريبية
+  var M = [['أحمد سمير', 22, 1], ['منى عادل', 23, 0], ['كريم فتحي', 21, 3], ['سارة محمود', 22, 0], ['محمد عبد الله', 23, 2], ['يوسف حسن', 19, 4]];
+  $('bars').innerHTML = M.map(function (x) {
+    return '<div class="bar"><span>' + x[0] + '</span><span class="t"><i style="width:' + (x[1] / 23 * 100) + '%"></i><i class="l" style="width:' + Math.max(2, x[2] / 23 * 100) + '%"></i></span><span class="num">' + x[1] + ' / ' + x[2] + '</span></div>';
+  }).join('');
+  var D = [['حاضرين', 18, '#1f9d55'], ['متأخرين', 2, '#f5a623'], ['غايبين', 1, '#d64545'], ['في إجازة', 1, '#3b82f6']], tot = 22, off = 25, svg = '';
+  D.forEach(function (x) { var p = x[1] / tot * 100; svg += '<circle cx="21" cy="21" r="15.9155" fill="none" stroke="' + x[2] + '" stroke-width="6" stroke-dasharray="' + p + ' ' + (100 - p) + '" stroke-dashoffset="' + off + '"></circle>'; off = (off - p + 100) % 100; });
+  $('donut').innerHTML = svg + '<text x="21" y="22" text-anchor="middle" font-size="8" font-weight="800" fill="#13294b" font-family="Cairo,Tahoma">22</text><text x="21" y="28" text-anchor="middle" font-size="3.6" fill="#5a6677" font-family="Cairo,Tahoma">موظف</text>';
+  $('dl').innerHTML = D.map(function (x) { return '<li><i style="background:' + x[2] + '"></i>' + x[0] + ': <b class="num">' + x[1] + '</b></li>'; }).join('');
+
+  // ساعة الموبايل المرسوم
+  (function clk() { var d = new Date(), h = d.getHours(), m = d.getMinutes(); $('hClock').textContent = (h % 12 || 12) + ':' + (m < 10 ? '0' : '') + m; setTimeout(clk, 30000); })();
+
+  // ظهور ناعم
+  var R = document.querySelectorAll('.rv');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -8% 0px', threshold: .08 });
+    R.forEach(function (el) { io.observe(el); });
+  } else R.forEach(function (el) { el.classList.add('in'); });
+})();
+// كل زرار بيهتز لما يتداس
+(function () {
+  if (window.ISH_SHAKE) return; window.ISH_SHAKE = 1;
+  var SEL = 'button, .btn, .waf, .tg, summary, .nav nav a, [role="button"]';
+  document.addEventListener('pointerdown', function (e) { var el = e.target.closest && e.target.closest(SEL); if (!el) return; el.classList.remove('ish-shake'); void el.offsetWidth; el.classList.add('ish-shake'); }, { capture: true, passive: true });
+  document.addEventListener('animationend', function (e) { if (e.animationName === 'ishShake') e.target.classList.remove('ish-shake'); }, true);
+})();
+</script>
+</body>
+</html>
