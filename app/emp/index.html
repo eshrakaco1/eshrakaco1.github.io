@@ -549,34 +549,45 @@ function send(type, c, place, reason, rok){
         place: place || '', reason: reason || '' };
   if (rok) body.rok = 1;   // 12/19: اتسأل عن السبب — يتبعت حتى لو فاضي
   if (PH) { body.photo = PH.photo; body.thumb = PH.thumb; }
-  if (navigator.onLine === false) { offQueue(body); return; }   // 12/18: من غير نت ← تتسجل على الموبايل
-  api(body).then(done).catch(function(){ offQueue(body); });
+  var t0 = Date.now() + CLK;                       // 12/20: وقت ما الموظف داس — هو اللي بيتسجل لو البصمة اتأخرت
+  if (boot && boot.pk) body.oid = newOid();        // 12/20: مفتاح فريد للبصمة — لو اتبعتت مرتين بتتسجل مرة واحدة
+  if (navigator.onLine === false) { offQueue(body, false, t0); return; }   // 12/18: من غير نت ← تتسجل على الموبايل
+  api(body).then(function(r){
+    if (r && r.busy && body.oid) { offQueue(body, true, t0); return; }    // 12/20: السيستم مشغول ← الطابور بنفس الوقت
+    done(r);
+  }).catch(function(){ offQueue(body, false, t0); });
 }
+function newOid(){ return 'K' + deviceId().replace(/[^\w]/g, '').slice(-8) + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 
 /* ==== 12/18: البصمة من غير نت — بتتحفظ على الموبايل بوقتها ومكانها وتتبعت لوحدها لما النت يرجع ==== */
 var CLK = Number(store(KP + 'clk')) || 0, OFF_K = KP + 'offq', OFF_BUSY = false;
 function offList(){ try { return JSON.parse(localStorage.getItem(OFF_K) || '[]') || []; } catch (e) { return []; } }
 function offSave(q){ try { localStorage.setItem(OFF_K, JSON.stringify(q)); return true; } catch (e) { return false; } }
 function hmOf(ms){ return new Date(ms).toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit', timeZone: 'Africa/Cairo' }); }
-function offQueue(body){
+function offQueue(body, busy, t0){
   var q = offList();
   if (q.length >= 8) { result(false, 'ما اتسجلش!', 'فيه بصمات كتير مستنية النت على الموبايل', 'شغّل النت الأول علشان يتبعتوا، وبعدين ابصم'); return; }
-  var it = JSON.parse(JSON.stringify(body)); it.at = Date.now() + CLK; it.oid = 'O' + deviceId().slice(-8) + it.at.toString(36);
-  q.push(it);
+  var it = JSON.parse(JSON.stringify(body)); it.at = (body.oid && t0) || (Date.now() + CLK);
+  if (!it.oid) it.oid = 'O' + deviceId().slice(-8) + it.at.toString(36);   // 12/20: لو ليها مفتاح من الأول بنفس المفتاح (علشان ماتتسجلش مرتين)
+  if (busy) it.bq = 1;
+  if (!q.some(function(y){ return y.oid === it.oid; })) q.push(it);         // نفس البصمة مش بتتحط في الطابور مرتين
   if (!offSave(q)) { result(false, 'ما اتسجلش!', 'مفيش مساحة على الموبايل تكفي البصمة', 'شغّل النت وجرّب تاني'); return; }
   PH = null; $('placeIn').value = ''; $('reasonIn').value = '';
   if (boot) { boot.last = { type: it.type, time: hmOf(it.at), iso: new Date(it.at).toISOString(), off: true }; try { store(KP + 'boot', JSON.stringify(boot)); } catch (e) {} }
   $('resTo').classList.add('hide'); $('resWa').classList.add('hide');
-  $('resI').textContent = '📴'; $('resI').className = 'huge pend';
+  $('resI').textContent = busy ? '⏳' : '📴'; $('resI').className = 'huge pend';
   $('resT').className = 'big pend'; $('resT').textContent = 'اتسجلت على الموبايل';
-  $('resD').innerHTML = (it.type === 'IN' ? 'حضور' : 'انصراف') + ' الساعة ' + escH(hmOf(it.at)) + '<br>مفيش نت دلوقتي';
-  $('resW').textContent = 'هتتبعت للشركة لوحدها بنفس الوقت ده أول ما النت يرجع. لازم يرجع خلال ' + (boot && boot.off_h || 48) + ' ساعة.';
+  $('resD').innerHTML = (it.type === 'IN' ? 'حضور' : 'انصراف') + ' الساعة ' + escH(hmOf(it.at)) + '<br>' + (busy ? 'السيستم مشغول ثواني' : 'مفيش نت دلوقتي');
+  $('resW').textContent = busy ? 'هتتبعت للشركة لوحدها بعد ثواني بنفس الوقت ده — مش محتاج تبصم تاني.'
+    : 'هتتبعت للشركة لوحدها بنفس الوقت ده أول ما النت يرجع. لازم يرجع خلال ' + (boot && boot.off_h || 48) + ' ساعة.';
   beep(true); show('res'); offShow();
+  if (busy) setTimeout(offFlush, 4000 + Math.floor(Math.random() * 4000));   // 12/20: نحاول تاني بعد ثواني (مش كل الموبايلات في نفس اللحظة)
 }
 function offShow(){
   var q = offList(), el = $('offLine'); if (!el) return;
   el.classList.toggle('hide', !q.length);
-  if (q.length) el.innerHTML = '📴 ' + (q.length === 1 ? 'بصمة واحدة' : q.length + ' بصمات') + ' مستنية النت علشان تتبعت' +
+  var bq = q.length && q.every(function(x){ return x.bq; });   // 12/20: مستنية علشان السيستم كان مشغول (مش النت)
+  if (q.length) el.innerHTML = (bq ? '⏳ ' : '📴 ') + (q.length === 1 ? 'بصمة واحدة' : q.length + ' بصمات') + (bq ? ' مستنية تتبعت (السيستم كان مشغول)' : ' مستنية النت علشان تتبعت') +
     (q.some(function(x){ return x.wait; }) ? ' <button type="button" class="wa sm" onclick="offFlush(true)">📤 كمّل وابعت</button>' : '');
 }
 function offFlush(manual){
@@ -590,8 +601,9 @@ function offFlush(manual){
   .then(function(r){ return r.json(); }).then(function(r){
     OFF_BUSY = false;
     var what = (it.type === 'IN' ? 'الحضور' : 'الانصراف') + ' ' + hmOf(it.at);
+    if (r && r.busy) { offShow(); setTimeout(offFlush, Math.max(3, Number(r.retry_s) || 8) * 1000); return; }   // 12/20: لسه مشغول ← تفضل في الطابور ونحاول تاني
     if (r && (r.need_place || r.need_reason)) {
-      ask({ title: 'بصمة ' + what + ' (اتسجلت من غير نت)', msg: r.need_place ? 'كنت بره المواقع المتسجلة — اكتب كنت فين' : (r.msg || 'محتاجة سبب'),
+      ask({ title: 'بصمة ' + what + (it.bq ? '' : ' (اتسجلت من غير نت)'), msg: r.need_place ? 'كنت بره المواقع المتسجلة — اكتب كنت فين' : (r.msg || 'محتاجة سبب'),
             min: r.need_place ? 3 : 0, placeholder: r.need_place ? '' : 'السبب (اختياري)', ok: 'ابعت', chips: r.need_place ? [] : ['زحمة الطريق', 'مأمورية', 'مشوار للشركة'] }).then(function(v){
         var q2 = offList(), x = q2.filter(function(y){ return y.oid === it.oid; })[0]; if (!x) return;
         if (r.need_place ? v : v !== null) { if (r.need_place) x.place = v; else { x.reason = v; x.rok = 1; } delete x.wait; offSave(q2); offFlush(true); }
@@ -600,7 +612,7 @@ function offFlush(manual){
       return;
     }
     offSave(offList().filter(function(y){ return y.oid !== it.oid; }));
-    if (r && r.ok) toast('اتبعتت بصمة ' + what + ' اللي اتسجلت من غير نت ✔' + (r.pending ? ' — مستنية الموافقة' : ''), 'ok');
+    if (r && r.ok) toast('اتبعتت بصمة ' + what + (it.bq ? '' : ' اللي اتسجلت من غير نت') + ' ✔' + (r.pending ? ' — مستنية الموافقة' : ''), 'ok');
     else toast('بصمة ' + what + ' ما اتقبلتش', 'err', (r && (r.msg || r.error)) || 'كلّم الإدارة تضيفها');
     refreshBoot(); setTimeout(offFlush, 400);
   }).catch(function(){ OFF_BUSY = false; offShow(); });
