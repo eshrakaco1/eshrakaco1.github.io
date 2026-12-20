@@ -871,7 +871,7 @@ input:disabled,select:disabled,textarea:disabled{color:#4b5563;background:#f3f4f
   <!-- 12/20: تجربة «السيستم مشغول» — زحمة حقيقية على القفل وبصمة تجربة في تاب «_تجربة مشغول» (مش في السجل) -->
   <div class="card">
     <h2>🧪 تجربة «السيستم مشغول»</h2>
-    <div class="muted">الزرار ده بيعمل زحمة حقيقية على السيستم لمدة ٧ ثواني ويبعت بصمة تجربة، علشان تتأكد إن المسار كله شغال: مشغول ← الطابور ← إعادة إرسال ← بصمة واحدة، والمكررة بتترفض بهدوء. بصمة التجربة بتتكتب في تاب «_تجربة مشغول» في الشيت (مش في السجل)، ومعاها مين داس وامتى. جرّبه قبل تشغيل أي عميل جديد. خلال الـ٧ ثواني دول أي بصمة حقيقية بتستنى في طابور الموبايل وتتبعت لوحدها.</div>
+    <div class="muted">الزرار ده بيعمل زحمة حقيقية على السيستم لمدة ٤ ثواني ويبعت بصمة تجربة، علشان تتأكد إن المسار كله شغال: مشغول ← الطابور ← إعادة إرسال ← بصمة واحدة، والمكررة بتترفض بهدوء. بصمة التجربة بتتكتب في تاب «_تجربة مشغول» في الشيت (مش في السجل)، ومعاها مين داس وامتى. جرّبه قبل تشغيل أي عميل جديد. خلال الـ٤ ثواني دول أي بصمة حقيقية بتستنى في طابور الموبايل وتتبعت لوحدها.</div>
     <div style="margin-top:12px"><button class="btn pri" id="pktBtn" onclick="pkTest()">🧪 جرّب «مشغول»</button></div>
     <div class="msg" id="pktOut" style="line-height:1.9"></div>
   </div>
@@ -1272,25 +1272,34 @@ function pkTest(){
     btn.disabled = false; btn.textContent = '🧪 جرّب «مشغول»'; PKT_RUN = false;
   }
   function fail(){ fin(false, 'النت فصل أثناء التجربة — جرّب تاني'); }
-  line('١- بعمل زحمة على السيستم (بمسك القفل ٧ ثواني)…');
-  post({ action: 'admin_pk_hold', s: S }).catch(function(){});
-  var probes = 0;
-  setTimeout(function probe(){
-    pt({ step: 'punch', probe: 1 }).then(function(r){
+  line('١- بعمل زحمة على السيستم (بمسك القفل ٤ ثواني)…');
+  var cyc = 0;
+  (function go(){   // 12/20: الزحمة ٤ ثواني بس ← أول إرسال بيستنى على السيرفر لحد ما الزحمة تبدأ، ولو وصل متأخر نعيد الدورة (٣ مرات بالكتير)
+    var hk = oid + 'h' + (++cyc);
+    post({ action: 'admin_pk_hold', s: S, hk: hk }).catch(function(){});
+    setTimeout(function(){ probe(hk); }, 200);
+  })();
+  function again(){
+    if (cyc >= 3) return fin(false, 'ماعرفتش أعمل زحمة على السيستم — جرّب تاني');
+    line('   الزحمة خلصت قبل ما البصمة توصل ← بعيد المحاولة');
+    setTimeout(function(){ var hk = oid + 'h' + (++cyc); post({ action: 'admin_pk_hold', s: S, hk: hk }).catch(function(){}); setTimeout(function(){ probe(hk); }, 200); }, 4500);
+  }
+  function probe(hk){
+    pt({ step: 'punch', probe: 1, hk: hk }).then(function(r){
       if (r && r.auth === false) return fin(false, r.error || 'سجّل دخول تاني');
-      if (r && r.free) { if (++probes < 6) return setTimeout(probe, 1000); return fin(false, 'ماعرفتش أعمل زحمة على السيستم — جرّب تاني'); }
+      if (r && r.free) return again();
       if (!r || !r.busy) return fin(false, (r && r.error) || 'رد غريب من السيرفر');
       line('٢- بعتت البصمة ← السيستم رد «مشغول» (' + sec() + ')');
       try { localStorage.setItem(QK, JSON.stringify([{ oid: oid, at: t0, tr: 0 }])); } catch (e) {}
       line('٣- البصمة اتحطت في الطابور على الجهاز ده بوقت الدوسة، وهتتبعت تاني بعد ' + r.retry_s + ' ثانية');
       later(r.retry_s, 1);
     }).catch(fail);
-  }, 1500);
+  }
   function later(s, n){ setTimeout(function(){ resend(n); }, Math.min(15, Math.max(5, Number(s) || 0)) * 1000); }
   function resend(n){
     pt({ step: 'punch' }).then(function(r){
       if (r && r.busy) {
-        if (n >= 5) return fin(false, 'السيستم فضل مشغول ٥ محاولات — البصمة فضلت في الطابور (ده اللي بيحصل للموظف: بيشوف «ابعت تاني»)');
+        if (n >= 5) return fin(false, 'السيستم فضل مشغول ٥ محاولات — البصمة فضلت في الطابور (عند الموظف الموبايل بيكمّل يحاول لوحده لحد ربع ساعة)');
         line('   محاولة ' + n + ': لسه مشغول ← هنحاول تاني بعد ' + r.retry_s + ' ثانية');
         return later(r.retry_s, n + 1);
       }
