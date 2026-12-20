@@ -398,6 +398,7 @@ function card(v) {
   h += '<button class="a p" onclick="showRenew(\'' + id + '\')">📅 تمديد / تجديد</button>' +
     '<button class="a" onclick="showEdit(\'' + id + '\')">✏️ تعديل البيانات</button>' +
     '<button class="a" onclick="showLogo(\'' + id + '\')">🖼️ لوجو العميل</button>' +
+    (v.status === 'تجربة' ? '<button class="a" onclick="tlimAsk(\'' + id + '\')">👥 حد التجربة: ' + esc(v.limit || '—') + ' موظف</button>' : '') +   // 12/20
     (v.status === 'تجربة' || v.status === 'مفعّل' || modOn(v, 'payroll') ? '<button class="a' + (modOn(v, 'payroll') ? ' g' : '') + '" onclick="modAsk(\'' + id + '\',\'payroll\')">💰 موديول المرتبات: ' + (modOn(v, 'payroll') ? 'مفعّل' : 'مقفول') + '</button>' : '') +
     (v.status === 'تجربة' || v.status === 'مفعّل' || modOn(v, 'ownerok') ? '<button class="a' + (modOn(v, 'ownerok') ? ' g' : '') + '" onclick="modAsk(\'' + id + '\',\'ownerok\')">✅ الموافقات: ' + (modOn(v, 'ownerok') ? 'من صاحب الحساب' : 'من إيميل الشركة') + '</button>' : '') +
     (v.status === 'تجربة' || v.status === 'مفعّل' || modOn(v, 'multi') ? '<button class="a' + (modOn(v, 'multi') ? ' g' : '') + '" onclick="modAsk(\'' + id + '\',\'multi\')">🏢 أكتر من شركة: ' + (modOn(v, 'multi') ? 'مسموح' : 'مقفول') + '</button>' : '');
@@ -443,6 +444,17 @@ function modAsk(id, m) {
 }
 function row(id) { return ROWS.filter(function (v) { return v.id === id; })[0]; }
 function box(id, html) { document.getElementById('x_' + id).innerHTML = html ? '<div class="box">' + html + '</div>' : ''; }
+/* 12/20: استثناء حد التجربة لعميل واحد */
+function tlimAsk(id) {
+  var v = row(id); if (!v) return;
+  dlg({ title: 'حد التجربة لـ ' + v.company, msg: 'العميل يقدر يسجّل أي عدد، بس نتايج أول العدد ده بس هي اللي بتظهر له في التجربة. الباقي بصماتهم بتتسجل ومستخبية لحد الاشتراك.',
+    fields: [{ k: 'n', label: 'عدد الموظفين اللي نتايجهم تظهر', value: String(v.limit || 20), type: 'number', min: 1 }] }).then(function (x) {
+    if (!x) return;
+    var n = Math.floor(Number(x.n));
+    if (!(n >= 1 && n <= 5000)) return say('اكتب رقم من 1 لـ 5000', true);
+    call({ action: 'tlim', id: id, limit: n }, function (r) { upd(r); say('حد التجربة بقى ' + n + ' موظف ✅' + (r.ping ? '' : ' (هيوصل للعميل خلال يوم)')); });
+  });
+}
 function upd(r) { if (r && r.row) { ROWS = ROWS.map(function (v) { return v.id === r.row.id ? r.row : v; }); draw(); } }
 function provTxt(p) { if (!p) return ''; return (p.made.length ? ' اتعمل: ' + p.made.join('، ') + '.' : '') + (p.scriptMsg ? ' ⚠️ ' + p.scriptMsg : ''); }
 function nextStep(p) {
