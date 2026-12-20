@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <script>
 function cosPend(k, n){ (window.COS_PEND = window.COS_PEND || []).push([k, n]); }   // 12/17: شركاتي بتتعرّف تحت
+function cosOk(c){ window.COS_OK = !!(c && c.multi); window.COS_CT = String((c && c.ct) || ''); }   // 12/19: «شركاتي» بتصريح من إشراقة بس
 /* صفحة الموظف بقت index.html بس، علشان أيقونة المتحكم تتثبت لوحدها */ if (/\/$/.test(location.pathname)) location.replace(location.pathname + 'index.html' + location.search + location.hash);</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>الحضور والانصراف</title>
@@ -406,7 +407,8 @@ function coSet(c, save){
   if (!c || !c.name) return;
   $('co').textContent = c.title || c.name; document.title = 'حضور ' + c.name;
   var m = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (m) m.setAttribute('content', 'حضور ' + (c.short || c.name));   // 12/17: الاسم المختصر
-  if (save !== false) store(KP + 'co', JSON.stringify({ name: c.name, title: c.title || c.name, short: c.short || '' }));
+  cosOk(c);
+  if (save !== false) store(KP + 'co', JSON.stringify({ name: c.name, title: c.title || c.name, short: c.short || '', multi: !!c.multi, ct: c.ct || '' }));
 }
 function store(k, v){ try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
 
@@ -1307,6 +1309,13 @@ function cosEsc(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, functi
 function cosOpen(kind){
   var cur = cosSlug(), a = cosGet(), ov = document.getElementById('cosOv'); if (ov) ov.remove();
   ov = document.createElement('div'); ov.id = 'cosOv';
+  if (!window.COS_OK) {   // 12/19: من غير تصريح من إشراقة: الشركة دي بس
+    ov.innerHTML = '<div class="bx"><h3>🏢 شركاتي</h3><div class="it cur"><b>' + cosEsc((a.filter(function(o){ return o.s === cur; })[0] || {}).n || cur) + '</b></div>' +
+      '<div class="mu" style="margin:10px 0">🔒 فتح أكتر من شركة من نفس الأيقونة محتاج تصريح من إشراقة. كلّم إشراقة وهي تفعّله لحسابك.' + (window.COS_CT ? '<br>للتواصل: <b dir="ltr">' + cosEsc(window.COS_CT) + '</b>' : '') + '</div>' +
+      '<div style="text-align:left"><button onclick="document.getElementById(\'cosOv\').remove()">قفل</button></div></div>';
+    ov.addEventListener('click', function(e){ if (e.target === ov) ov.remove(); });
+    document.body.appendChild(ov); return;
+  }
   var rows = a.map(function(o, i){
     var k = o[kind] ? kind : (o.c ? 'c' : 'e');
     return '<div class="it' + (o.s === cur ? ' cur' : '') + '"><b>' + cosEsc(o.n || o.s) + (o.s === cur ? ' <span class="mu">(دي اللي مفتوحة)</span>' : '') + '</b>' +
@@ -1322,6 +1331,7 @@ function cosOpen(kind){
 }
 function cosDel(i, kind){ var a = cosGet(); a.splice(i, 1); cosSet(a); cosOpen(kind); }
 function cosAdd(){
+  if (!window.COS_OK) return cosOpen('c');
   var v = String(document.getElementById('cosIn').value || '').trim(), u = null;
   try { u = new URL(v, location.href); } catch (e) {}
   if (!u || u.origin !== location.origin || !/\/c\/[a-z0-9-]{1,40}\//.test(u.pathname)) { document.getElementById('cosEr').textContent = 'اللينك ده مش لينك شركة على إشراقة'; return; }

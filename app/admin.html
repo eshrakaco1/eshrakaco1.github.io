@@ -8,6 +8,7 @@
 <script src="config.js"></script>
 <script>
 function cosPend(k, n){ (window.COS_PEND = window.COS_PEND || []).push([k, n]); }   // 12/17: شركاتي بتتعرّف تحت
+function cosOk(c){ window.COS_OK = !!(c && c.multi); window.COS_CT = String((c && c.ct) || ''); }   // 12/19: «شركاتي» بتصريح من إشراقة بس
 /* إشراقة: إعدادات العميل من config.js (اللينك والاسم والألوان) — الصفحات نفسها واحدة لكل العملاء */
 var ISH = self.ISH || { slug: 'x', exec: '', name: 'شركتك', title: 'شركتك', colors: {} };
 var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين باسم العميل (كل العملاء على نفس الدومين)
@@ -1124,7 +1125,7 @@ if (/CLIENT_DEPLOYMENT_ID/.test(API) && !/[?&]demo=1/.test(location.search)) doc
 var S = null, ME = null, workers = [], current = null;
 
 /* الهوية: اسم الشركة من السيرفر (الافتراضي من config.js) — بيتحفظ علشان الصفحة تفتح بالاسم على طول */
-var CO = (function(){ try { var c = JSON.parse(localStorage.getItem(KP + 'co') || 'null'); if (c && c.name) return c; } catch (e) {} return { name: ISH.name || 'شركتك', title: ISH.title || ISH.name || 'شركتك', short: ISH.short || '' }; })();
+var CO = (function(){ try { var c = JSON.parse(localStorage.getItem(KP + 'co') || 'null'); if (c && c.name) { cosOk(c); return c; } } catch (e) {} return { name: ISH.name || 'شركتك', title: ISH.title || ISH.name || 'شركتك', short: ISH.short || '' }; })();
 function coApp(){ return 'حضور ' + CO.name; }
 function coApply(){
   document.title = 'المتحكم — ' + coApp();
@@ -1136,7 +1137,7 @@ function coApply(){
 function coLoad(){
   post({ action: 'co_info' }).then(function(r){
     if (!r || !r.ok || !r.name) return;
-    CO = { name: r.name, title: r.title || r.name, short: r.short || '' }; try { localStorage.setItem(KP + 'co', JSON.stringify(CO)); } catch (e) {}
+    CO = { name: r.name, title: r.title || r.name, short: r.short || '', multi: !!r.multi, ct: r.ct || '' }; cosOk(CO); try { localStorage.setItem(KP + 'co', JSON.stringify(CO)); } catch (e) {}
     coApply();
   }).catch(function(){});
 }
@@ -1466,7 +1467,7 @@ var DEF_RAD = 300, BOOT_BUSY = null, BOOT_SEEN = false;
 function applyBoot(r){
   if (!r) return;
   if (r.rad) DEF_RAD = Number(r.rad) || DEF_RAD;
-  if (r.co && r.co.name) { CO = { name: r.co.name, title: r.co.title || r.co.name, short: r.co.short || '' }; try { localStorage.setItem(KP + 'co', JSON.stringify(CO)); } catch (e) {} coApply(); (window.cosMark || cosPend)('c', CO.name); }
+  if (r.co && r.co.name) { CO = { name: r.co.name, title: r.co.title || r.co.name, short: r.co.short || '', multi: !!r.co.multi, ct: r.co.ct || '' }; cosOk(CO); try { localStorage.setItem(KP + 'co', JSON.stringify(CO)); } catch (e) {} coApply(); (window.cosMark || cosPend)('c', CO.name); }
   if (r.me && r.me.lic) licShow(r.me.lic);
   if (r.me && ME) { ME.owner = !!r.me.owner; ME.leave_on = !!r.me.leave_on; ME.pay_on = !!r.me.pay_on; if (r.me.digest !== undefined) ME.digest = r.me.digest; if (r.me.name) ME.name = r.me.name; if (r.me.email !== undefined) ME.email = r.me.email || ''; ME.appr_who = r.me.appr_who || ''; ME.appr_me = !!r.me.appr_me; ME.appr_n = Number(r.me.appr_n) || 0; saveMe(); showMe(); aprApply(); }
   // 12/19: الجزء اللي ماتغيرش مابيترسمش تاني
@@ -2972,6 +2973,13 @@ function setRender(){
   // 12/17: الاسم المختصر تحت الأيقونة
   h += '<div class="setsec"><h3>🏷️ اسم الشركة المختصر (تحت الأيقونة)</h3><div class="row" style="align-items:flex-end"><label>الاسم المختصر (20 حرف بالكتير)<input class="nm" id="stShort" data-nodirty maxlength="20" value="' + esc(CO.short || '') + '" placeholder="مثلاً: النور" oninput="shortHint()"></label>' +
     '<button class="btn pri" onclick="shortSend()">💾 حفظ الاسم المختصر</button></div><div class="muted" id="stShortH" style="margin-top:6px"></div><div class="msg" id="shortMsg"></div></div>';
+  // 12/19: تقييم إشراقة
+  h += '<div class="setsec" id="rateSec"><h3>⭐ قيّم إشراقة</h3><div class="muted">رأيك بيفرق معانا. ده تقييم واحد للشركة، وأي متحكم يقدر يعدّله بعدين.</div>' +
+    '<div class="rstars" id="rStars" role="radiogroup" aria-label="عدد النجوم">' + [1, 2, 3, 4, 5].map(function(i){ return '<button type="button" class="rst" data-v="' + i + '" onclick="rateSet(' + i + ')" aria-label="' + i + ' من 5">★</button>'; }).join('') + '<span class="rlbl" id="rLbl"></span></div>' +
+    '<label class="rtx">تعليقك (اختياري)<textarea id="rText" data-nodirty maxlength="500" rows="3" placeholder="إيه اللي عجبك؟ وإيه اللي محتاج يتحسن؟"></textarea></label>' +
+    '<label class="opt"><input type="checkbox" id="rNm" data-nodirty checked> لو تعليقنا اتعرض في صفحة إشراقة، يظهر باسم شركتنا</label>' +
+    '<div class="muted" style="margin-top:4px">إشراقة بتختار التعليقات اللي تظهر في صفحتها، ومفيش تعليق بيظهر من غير مراجعة.</div>' +
+    '<div class="row" style="margin-top:8px"><button class="btn pri" id="rBtn" onclick="rateSend()">⭐ أرسل التقييم</button><span class="muted" id="rWhen"></span></div><div class="msg" id="rateMsg"></div></div>';
   // 12/16: الإجازات الاعتيادية والعارضة
   h += '<div class="setsec"><h3>🏖️ الإجازات الاعتيادية والعارضة</h3><label class="opt"><input type="checkbox" id="stLv"' + (w.leave_on ? ' checked' : '') + '> شغّل نظام الإجازات (الموظف يطلب إجازة اعتيادية أو عارضة من تطبيقه)</label>' +
     '<div class="row" style="margin-top:8px"><label>رصيد الإجازة الاعتيادية في السنة (يوم)<input class="n2" inputmode="numeric" id="stLvA" value="' + esc(w.leave_annual == null ? 21 : w.leave_annual) + '"></label>' +
@@ -3023,7 +3031,7 @@ function setRender(){
     var L = r.limits[k];
     return '<label>' + esc(L[2]) + ' <span class="muted">(من ' + L[0] + ' لـ ' + L[1] + ')</span><input class="n2" inputmode="numeric" data-lim="' + k + '" value="' + esc(w[k]) + '"></label>';
   }).join('') + '</div></div>';
-  $('setBody').innerHTML = h; shortHint();
+  $('setBody').innerHTML = h; shortHint(); rateLoad();
 }
 /* بيقرا الصفحة كلها في SETW (قبل أي إضافة أو مسح أو إرسال) */
 function setCollect(){
@@ -3639,6 +3647,32 @@ function logoSend(reset){
   if (reset) uiConfirm('ترجّع لوجو إشراقة بدل لوجو الشركة؟', 'رجّع').then(function(y){ if (y) go(); }); else go();
 }
 
+/* ---- 12/19: تقييم إشراقة ---- */
+var RATE_S = 0, RATE_TXT = ['', 'ضعيف', 'مقبول', 'كويس', 'كويس جدًا', 'ممتاز'];
+function rateSet(v){
+  RATE_S = v;
+  [].forEach.call(document.querySelectorAll('#rStars .rst'), function(b){ var on = Number(b.dataset.v) <= v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  if ($('rLbl')) $('rLbl').textContent = v ? RATE_TXT[v] : '';
+}
+function rateLoad(){
+  if (!$('rStars')) return;
+  api({ action: 'admin_rate_get' }).then(function(r){
+    if (!r || !r.ok || !$('rStars')) return;
+    rateSet(r.s || 0); $('rText').value = r.t || ''; $('rNm').checked = r.nm !== false;
+    if (r.s) { $('rBtn').textContent = '⭐ عدّل التقييم'; $('rWhen').textContent = 'آخر تقييم ' + (r.at ? 'يوم ' + r.at : '') + (r.by ? ' — ' + r.by : ''); }
+  }).catch(function(){});
+}
+function rateSend(){
+  if (!RATE_S) { msg('rateMsg', 'اختار عدد النجوم الأول'); return; }
+  var t = String($('rText').value || '').replace(/\s+/g, ' ').trim();
+  if (t.length > 500) { msg('rateMsg', '500 حرف بالكتير'); return; }
+  msg('rateMsg', 'جاري الإرسال…', true);
+  api({ action: 'admin_rate', s: RATE_S, t: t, nm: !!$('rNm').checked }).then(function(r){
+    if (!r.ok) { msg('rateMsg', r.error); return; }
+    msg('rateMsg', r.msg || 'شكرًا ✔', true); $('rBtn').textContent = '⭐ عدّل التقييم';
+    $('rWhen').textContent = 'آخر تقييم يوم ' + r.at + (r.by ? ' — ' + r.by : '');
+  }).catch(function(){ msg('rateMsg', 'مفيش نت — جرّب تاني'); });
+}
 function shortHint(){
   var v = String(($('stShort') || {}).value || '').trim();
   if ($('stShortH')) $('stShortH').textContent = 'هيظهر تحت أيقونة الموظفين «حضور ' + (v || CO.name) + '» وتحت أيقونة المتحكم «متحكم ' + (v || CO.name) + '». الأيقونة اللي متثبتة قبل كده ممكن تحتاج تتشال وتتثبت تاني علشان الاسم يتغير.';
@@ -3905,6 +3939,16 @@ function impRun(){
 </script>
 <!-- 12/17: شركاتي — نفس الشخص يقدر يدخل أكتر من شركة من نفس الأيقونة (كل شركة دخولها محفوظ لوحده على الجهاز) -->
 <style>
+/* 12/19: نجوم التقييم */
+.rstars{display:flex;align-items:center;gap:6px;margin:10px 0 6px;flex-wrap:wrap}
+.rstars .rst{font-size:28px;line-height:1;width:46px;height:46px;border:1px solid #e5e7eb;border-radius:12px;background:#fff;color:#cbd2db;cursor:pointer;padding:0;transition:transform .12s,color .12s,background .12s}
+.rstars .rst:hover{transform:scale(1.06)}
+.rstars .rst:active{transform:scale(.9)}
+.rstars .rst.on{color:#f5a524;background:#fff8e6;border-color:#f5d28a}
+.rstars .rlbl{margin-inline-start:8px;font-weight:700;color:#12365a}
+.rtx{display:block}
+.rtx textarea{display:block;width:100%;box-sizing:border-box;font-family:inherit;font-size:15px;padding:10px;margin-top:4px;border:1px solid #c7ced8;border-radius:10px;resize:vertical}
+
 #cosOv{position:fixed;inset:0;z-index:100000;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px}
 #cosOv .bx{background:#fff;color:#1f2937;border-radius:16px;max-width:420px;width:100%;max-height:85vh;overflow:auto;padding:18px 16px;box-shadow:0 12px 40px rgba(0,0,0,.3);font-family:inherit;direction:rtl}
 #cosOv h3{margin:0 0 10px;font-size:18px;color:#12365a}
@@ -3934,6 +3978,13 @@ function cosEsc(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, functi
 function cosOpen(kind){
   var cur = cosSlug(), a = cosGet(), ov = document.getElementById('cosOv'); if (ov) ov.remove();
   ov = document.createElement('div'); ov.id = 'cosOv';
+  if (!window.COS_OK) {   // 12/19: من غير تصريح من إشراقة: الشركة دي بس
+    ov.innerHTML = '<div class="bx"><h3>🏢 شركاتي</h3><div class="it cur"><b>' + cosEsc((a.filter(function(o){ return o.s === cur; })[0] || {}).n || cur) + '</b></div>' +
+      '<div class="mu" style="margin:10px 0">🔒 فتح أكتر من شركة من نفس الأيقونة محتاج تصريح من إشراقة. كلّم إشراقة وهي تفعّله لحسابك.' + (window.COS_CT ? '<br>للتواصل: <b dir="ltr">' + cosEsc(window.COS_CT) + '</b>' : '') + '</div>' +
+      '<div style="text-align:left"><button onclick="document.getElementById(\'cosOv\').remove()">قفل</button></div></div>';
+    ov.addEventListener('click', function(e){ if (e.target === ov) ov.remove(); });
+    document.body.appendChild(ov); return;
+  }
   var rows = a.map(function(o, i){
     var k = o[kind] ? kind : (o.c ? 'c' : 'e');
     return '<div class="it' + (o.s === cur ? ' cur' : '') + '"><b>' + cosEsc(o.n || o.s) + (o.s === cur ? ' <span class="mu">(دي اللي مفتوحة)</span>' : '') + '</b>' +
@@ -3949,6 +4000,7 @@ function cosOpen(kind){
 }
 function cosDel(i, kind){ var a = cosGet(); a.splice(i, 1); cosSet(a); cosOpen(kind); }
 function cosAdd(){
+  if (!window.COS_OK) return cosOpen('c');
   var v = String(document.getElementById('cosIn').value || '').trim(), u = null;
   try { u = new URL(v, location.href); } catch (e) {}
   if (!u || u.origin !== location.origin || !/\/c\/[a-z0-9-]{1,40}\//.test(u.pathname)) { document.getElementById('cosEr').textContent = 'اللينك ده مش لينك شركة على إشراقة'; return; }
