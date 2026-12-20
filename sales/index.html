@@ -127,6 +127,11 @@ h2{font-size:clamp(26px,3.6vw,38px);line-height:1.35;margin:0 0 10px;color:var(-
 
 /* الخطوات */
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;counter-reset:s;position:relative}
+.step.plus{grid-column:1/-1;display:flex;align-items:center;gap:20px;text-align:start;background:linear-gradient(145deg,#b87400,#8a5600);color:#fff;border:0}
+.step.plus .ico{margin:0;flex:none;background:rgba(255,255,255,.18);color:#fff}
+.step.plus h3{color:#fff}.step.plus p{color:#fff1d6}
+.step.plus .lb{display:inline-block;background:rgba(255,255,255,.22);color:#fff;font-weight:800;font-size:13px;padding:3px 12px;border-radius:99px;margin-bottom:6px}
+@media(max-width:820px){.step.plus{flex-direction:column;text-align:center}}
 .step{padding:28px 24px 24px;position:relative;text-align:center;transition:transform .25s,box-shadow .25s}
 .step:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(19,41,75,.12)}
 .step .ico{width:72px;height:72px;margin:0 auto 14px;border-radius:22px;background:linear-gradient(145deg,#fff5e0,#ffe2a8);color:#a35f00;display:flex;align-items:center;justify-content:center}
@@ -231,6 +236,12 @@ table.cmp{width:100%;border-collapse:collapse;min-width:560px}
 .tier .p{font-size:52px;font-weight:800;color:var(--brand);line-height:1.2;margin:8px 0 0}
 .tier .p small{font-size:18px;font-weight:700;color:var(--mut)}
 .tier .u{color:var(--mut);font-size:15px}
+.tier .pp{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);color:var(--mut);font-size:14.5px}
+.tier .pp b{color:#8a5600}
+.bigoff{margin-top:18px;padding:22px 24px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:linear-gradient(145deg,var(--brand),var(--brand2));color:#fff;border:2px solid var(--sun)}
+.bigoff b{font-size:22px;color:var(--sun2)}.bigoff span{flex:1 1 260px;color:#dce6f5;font-size:16px}
+.cbig{margin-top:12px;padding:14px 16px;border-radius:14px;background:#fff4d6;border:2px solid var(--sun);color:#5a3a00;font-size:15.5px}
+.cbig b{display:block;font-size:18px;color:#8a5600}
 .tier.mid{border:2px solid var(--sun);box-shadow:0 14px 34px rgba(245,166,35,.18)}
 .tier .bdg{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:var(--sun);color:#241600;font-weight:800;font-size:13px;padding:3px 14px;border-radius:99px;white-space:nowrap}
 .hownote{text-align:center;color:var(--mut);margin:18px auto 0;max-width:760px;font-size:16px}
@@ -339,9 +350,9 @@ footer a:hover{text-decoration:underline}
 /* ===== بيانات التواصل والأسعار — أي تعديل هنا بيظهر في الصفحة كلها =====
    phone: رقم واتساب بالصيغة الدولية من غير + ولا مسافات
    tiers: الشرايح — [لحد كام موظف، السعر للموظف في الشهر]. كل شريحة بسعرها (الموظفين اللي فوق الشريحة بيتحسبوا بالسعر اللي بعدها)
-   min: الحد الأدنى في الشهر للحضور والانصراف · pay: موديول المرتبات للموظف في الشهر · erp: ربط ERPNext مرة واحدة · yearPay: السنة بتدفع فيها كام شهر */
+   min: الحد الأدنى في الشهر للحضور والانصراف · pay: موديول المرتبات = النسبة دي من سعر شريحة الحضور (0.4 = 40%) · big: من كام موظف وطالع «عرض خاص» · erp: ربط ERPNext مرة واحدة · yearPay: السنة بتدفع فيها كام شهر */
 var SALES = { phone: '201515743774', phoneTxt: '01515743774', email: 'eshraka.co1@gmail.com',
-  tiers: [[50, 50], [100, 40], [Infinity, 35]], min: 500, pay: 15, erp: 5000, yearPay: 10 };
+  tiers: [[50, 50], [100, 40], [Infinity, 35]], min: 500, pay: 0.4, big: 150, erp: 5000, yearPay: 10 };
 var PANEL = 'https://script.google.com/macros/s/AKfycby9zjVdciHbzKEpDuQGtSZGJdIfQZzgK4PGBZ8eXN7vjmVf7TkU2nS1X42c1gq-l4qu/exec';
 </script>
 
@@ -448,6 +459,7 @@ var PANEL = 'https://script.google.com/macros/s/AKfycby9zjVdciHbzKEpDuQGtSZGJdIf
         <div class="step card rv"><div class="ico"><svg><use href="#i-users"/></svg></div><h3>سجّل شركتك وموظفينك</h3><p>تطلب التجربة، ونجهز لك حسابك. تضيف الموظفين بإيدك أو من ملف Excel، وتحدد مواقع الشغل على الخريطة.</p></div>
         <div class="step card rv"><div class="ico"><svg><use href="#i-fp"/></svg></div><h3>الموظف بيبصم من موبايله</h3><p>كل موظف بيفتح الرابط ويثبّت الأيقونة باسم شركتك، ويبصم حضور وانصراف بدوسة والموقع بيتسجل معاه.</p></div>
         <div class="step card rv"><div class="ico"><svg><use href="#i-chart"/></svg></div><h3>انت بتتابع والتقارير جاهزة</h3><p>بتشوف مين حاضر وفين لحظة بلحظة، بتوافق على التصاريح، وآخر الشهر السركي والتقرير الشهري جاهزين.</p></div>
+        <div class="step card plus rv"><div class="ico"><svg><use href="#i-money"/></svg></div><div><span class="lb">إضافة اختيارية</span><h3>وكمان: المرتبات وربط ERPNext</h3><p>لو عايز، كشف المرتبات بيطلع لوحده من الحضور آخر الشهر، والربط مع ERPNext بيتعمل مرة واحدة والأرقام بتروح للمحاسب من غير ما حد يكتبها.</p></div></div>
       </div>
     </div>
   </section>
@@ -586,6 +598,7 @@ var PANEL = 'https://script.google.com/macros/s/AKfycby9zjVdciHbzKEpDuQGtSZGJdIf
     <div class="wrap">
       <div class="head rv"><span class="kick">الأسعار</span><h2>كل ما موظفينك يزيدوا، سعر الموظف يقل</h2><p>اشتراك شهري للموظف بالجنيه المصري، وكل شريحة بسعرها.</p></div>
       <div class="tiers" id="tiers"></div>
+      <div class="bigoff card rv" id="bigOff"><b id="bigT">أكتر من 150 موظف؟</b><span>كلّمنا ونعملك عرض خاص على قد شركتك.</span><a class="btn sun js-wa" data-msg="big" href="#contact" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>كلّمنا على العرض</a></div>
       <p class="hownote rv" id="howNote"></p>
       <div class="perks">
         <div class="perk card rv"><i><svg><use href="#i-gift"/></svg></i><div><b id="pSmallT">شركتك 5 موظفين أو أقل؟</b><span id="pSmall">ليك شهرين مجانًا.</span></div></div>
@@ -615,6 +628,7 @@ var PANEL = 'https://script.google.com/macros/s/AKfycby9zjVdciHbzKEpDuQGtSZGJdIf
           <div class="yr"><div class="lbl" id="oYL">لو دفعت سنة كاملة</div><div class="big"><span class="num" id="oY">0</span> <small>جنيه في السنة</small></div><span class="save hide" id="oS"></span></div>
           <ul class="brk" id="oB"></ul>
           <div class="note" id="oN"></div>
+          <div class="cbig hide" id="oBig"><b>عندك أكتر من 150 موظف؟</b>كلّمنا ونعملك عرض خاص. الأرقام اللي فوق بالسعر العادي.</div>
           <div class="spacer"></div>
           <a class="btn wa js-wa" data-msg="calc" href="#contact" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>ابعت لنا الحسبة على واتساب</a>
         </div>
@@ -673,7 +687,7 @@ var PANEL = 'https://script.google.com/macros/s/AKfycby9zjVdciHbzKEpDuQGtSZGJdIf
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
   // واتساب + تليفون + إيميل
-  var MSG = { def: 'السلام عليكم، عايز أعرف أكتر عن نظام إشراقة للحضور والانصراف', erp: 'السلام عليكم، عايز أعرف أكتر عن ربط إشراقة بـ ERPNext' };
+  var MSG = { def: 'السلام عليكم، عايز أعرف أكتر عن نظام إشراقة للحضور والانصراف', big: 'السلام عليكم، شركتنا فيها أكتر من 150 موظف وعايزين عرض خاص من إشراقة', erp: 'السلام عليكم، عايز أعرف أكتر عن ربط إشراقة بـ ERPNext' };
   function waUrl(t) { return 'https://wa.me/' + String(S.phone).replace(/\D/g, '') + '?text=' + encodeURIComponent(t); }
   function setWa() { document.querySelectorAll('.js-wa').forEach(function (a) { a.href = waUrl(a.dataset.msg === 'calc' ? calcMsg() : MSG[a.dataset.msg] || MSG.def); }); }
   $('fTel').href = 'tel:+' + S.phone; $('fTel').querySelector('span').textContent = S.phoneTxt;
@@ -681,20 +695,25 @@ var PANEL = 'https://script.google.com/macros/s/AKfycby9zjVdciHbzKEpDuQGtSZGJdIf
 
   // الشرايح
   function cost(n) { var t = 0, from = 0; S.tiers.forEach(function (x) { var k = Math.max(0, Math.min(n, x[0]) - from); t += k * x[1]; from = x[0]; }); return t; }
+  function payOf(x) { return Math.round(x * S.pay); }   // 12/20: المرتبات = 40% من سعر شريحة الحضور
+  function payCost(n) { var t = 0, from = 0; S.tiers.forEach(function (x) { var k = Math.max(0, Math.min(n, x[0]) - from); t += k * payOf(x[1]); from = x[0]; }); return t; }
   function tierLines(n) { var L = [], from = 0; S.tiers.forEach(function (x) { var k = Math.max(0, Math.min(n, x[0]) - from); if (k) L.push([k, x[1]]); from = x[0]; }); return L; }
   var T = S.tiers;
   $('tiers').innerHTML = T.map(function (x, i) {
     var a = i ? T[i - 1][0] + 1 : 1, rng = x[0] === Infinity ? 'من ' + a + ' موظف وطالع' : (i ? 'من ' + a + ' لـ ' + x[0] + ' موظف' : 'أول ' + x[0] + ' موظف');
     return '<div class="tier card rv' + (i === 1 ? ' mid' : '') + '">' + (i === 1 ? '<span class="bdg">الشريحة التانية</span>' : '') +
-      '<div class="rng">' + rng + '</div><div class="p"><span class="num">' + x[1] + '</span> <small>جنيه</small></div><div class="u">للموظف في الشهر</div></div>';
+      '<div class="rng">' + rng + '</div><div class="p"><span class="num">' + x[1] + '</span> <small>جنيه</small></div><div class="u">للموظف في الشهر</div>' +
+      '<div class="pp">+ المرتبات (اختياري): <b class="num">' + payOf(x[1]) + '</b> جنيه للموظف</div></div>';
   }).join('');
   var ex = 60;
   $('howNote').innerHTML = 'كل شريحة بسعرها. مثلًا شركة فيها <b>' + ex + '</b> موظف: أول 50 بـ 50 جنيه، والـ 10 الباقيين بـ 40، يعني <b class="num">' + fmt(cost(ex)) + '</b> جنيه في الشهر.';
   $('fq').textContent = 'كل شريحة بسعرها: أول 50 موظف بـ 50 جنيه، والـ 50 اللي بعدهم بـ 40، والـ 20 الباقيين بـ 35. يعني ' + fmt(cost(120)) + ' جنيه في الشهر. جرّب الحاسبة فوق.';
   $('pMin').textContent = 'أقل اشتراك ' + fmt(S.min) + ' جنيه في الشهر.';
   $('pYear').textContent = 'بتدفع ' + S.yearPay + ' شهور بس عن السنة كلها، والخصم على المرتبات كمان.';
-  $('payPill').textContent = $('cPayT').textContent = '+' + S.pay + ' جنيه للموظف';
-  $('cPayT').textContent += ' في الشهر';
+  var PP = T.map(function (x) { return payOf(x[1]); });
+  $('payPill').textContent = Math.round(S.pay * 100) + '% من سعر الشريحة';
+  $('cPayT').textContent = PP.join(' / ') + ' جنيه للموظف في الشهر حسب الشريحة';
+  $('bigT').textContent = 'أكتر من ' + S.big + ' موظف؟';
   $('erpPill').textContent = $('cErpT').textContent = fmt(S.erp) + ' جنيه مرة واحدة';
   $('erpPrice').textContent = fmt(S.erp);
 
@@ -715,10 +734,11 @@ var PANEL = 'https://script.google.com/macros/s/AKfycby9zjVdciHbzKEpDuQGtSZGJdIf
   function N() { var n = Math.floor(Number(cN.value)); return isFinite(n) && n > 0 ? Math.min(n, 5000) : 0; }
   function calc() {
     var n = N(), pay = $('cPay').checked, yr = $('cYear').checked, erp = $('cErp').checked;
-    var base = cost(n), att = n ? Math.max(S.min, base) : 0, p = pay ? n * S.pay : 0, m = att + p, y = m * S.yearPay, full = m * 12;
+    var base = cost(n), att = n ? Math.max(S.min, base) : 0, p = pay ? payCost(n) : 0, m = att + p, y = m * S.yearPay, full = m * 12;
     var B = tierLines(n).map(function (x) { return '<li><span><span class="num">' + x[0] + '</span> موظف × <span class="num">' + x[1] + '</span></span><span class="num">' + fmt(x[0] * x[1]) + '</span></li>'; });
     if (n && base < S.min) B.push('<li><span>الحد الأدنى للاشتراك</span><span class="num">' + fmt(S.min) + '</span></li>');
-    if (pay) B.push('<li><span>المرتبات <span class="num">' + n + '</span> × <span class="num">' + S.pay + '</span></span><span class="num">' + fmt(p) + '</span></li>');
+    if (pay) tierLines(n).forEach(function (x) { B.push('<li><span>المرتبات <span class="num">' + x[0] + '</span> × <span class="num">' + payOf(x[1]) + '</span></span><span class="num">' + fmt(x[0] * payOf(x[1])) + '</span></li>'); });
+    $('oBig').classList.toggle('hide', !(n > S.big));
     if (erp) B.push('<li><span>ربط ERPNext (مرة واحدة)</span><span class="num">' + fmt(S.erp) + '</span></li>');
     $('oB').innerHTML = B.join('');
     $('oM').textContent = fmt(m);
@@ -736,6 +756,7 @@ var PANEL = 'https://script.google.com/macros/s/AKfycby9zjVdciHbzKEpDuQGtSZGJdIf
   }
   function calcMsg() {
     var n = N(); if (!n) return MSG.def;
+    if (n > S.big) return MSG.big + ' (عددنا ' + n + ' موظف' + ($('cPay').checked ? ' + موديول المرتبات' : '') + ($('cErp').checked ? ' + ربط ERPNext' : '') + ').';
     return 'السلام عليكم، عايز أشترك في إشراقة: ' + n + ' موظف' + ($('cPay').checked ? ' + موديول المرتبات' : '') + ($('cErp').checked ? ' + ربط ERPNext' : '') +
       ($('cYear').checked ? '، دفع سنوي' : '، دفع شهري') + '. الحاسبة بتقول ' + $('oM').textContent + ' جنيه في الشهر.';
   }
