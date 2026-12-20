@@ -1367,7 +1367,7 @@ function cosMark(kind, name){   // kind: c = متحكم، e = موظف
   if (name) x.n = String(name).slice(0, 60); x[kind] = 1; cosSet(a); cosBtns();
 }
 function cosUrl(s, kind){ return location.pathname.replace(/\/c\/[a-z0-9-]{1,40}\/.*$/, '/c/' + s + '/') + (kind === 'c' ? 'ctl/admin.html' : 'emp/index.html'); }   // 12/20: كل صفحة في فولدر لوحدها
-function cosBtns(){ var n = cosGet().length; ['cosBtn', 'cosBtn2'].forEach(function(id){ var b = document.getElementById(id); if (b) b.classList.toggle('hide', !cosSlug()); }); }
+function cosBtns(){ ['cosBtn', 'cosBtn2'].forEach(function(id){ var b = document.getElementById(id); if (b) b.classList.add('hide'); }); }   // 12/20: زرار الشركات للمتحكم بس
 function cosEsc(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function cosOpen(kind){
   var cur = cosSlug(), a = cosGet(), ov = document.getElementById('cosOv'); if (ov) ov.remove();
