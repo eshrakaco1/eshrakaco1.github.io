@@ -34,6 +34,8 @@
   button.p { background: var(--brand); color: #fff; } button.g { background: var(--ok); color: #fff; } button.r { background: #fde8e8; color: var(--bad); }
   a.l { color: #1d5fa8; font-size: 13px; margin-left: 10px; }
   .box { background: #f7f9fc; border: 1px dashed #b9c6d6; border-radius: 10px; padding: 10px; margin-top: 8px; }
+  .setx { float: left; width: 34px; height: 34px; border: 0; border-radius: 50%; background: #eef4fb; color: var(--brand); font-size: 18px; cursor: pointer; font-family: inherit; }   /* 12/20: ✕ يقفل الإعدادات */
+  .setx:hover { background: #dbe7f5; } .setx:active { transform: scale(.9); background: #c9daef; }
   .box label { display: inline-block; margin: 4px 0 4px 12px; }
   input, textarea { font-family: inherit; font-size: 14px; padding: 6px 8px; border: 1px solid #c5cfdb; border-radius: 8px; }
   textarea { width: 100%; direction: ltr; font-family: Consolas, monospace; font-size: 12px; }
@@ -136,7 +138,7 @@ function call(req, done, fail) {
 function showSettings() {
   var f = [['PUBLIC_URL', 'لينك نشر اللوحة (آخره /exec)', CFG.public], ['MASTER_SCRIPT_ID', 'رقم مشروع النسخة الأم (Script ID)', CFG.master],
     ['PAGES_BASE', 'لينك صفحات GitHub', CFG.pages], ['CONTACT', 'رقم التواصل اللي بيظهر للعملاء', CFG.contact]];
-  $('set').innerHTML = '<div class="box"><b>⚙️ إعدادات اللوحة</b><br>' + f.map(function (x) {
+  $('set').innerHTML = '<div class="box"><button class="setx" onclick="setClose()" title="قفل" aria-label="قفل">✕</button><b>⚙️ إعدادات اللوحة</b><br>' + f.map(function (x) {
     return '<label>' + x[1] + ':<br><input id="sf_' + x[0] + '" value="' + esc(x[2]) + '" dir="ltr" style="width:min(520px,80vw)"></label>'; }).join('<br>') +
     '<br><label>توكن GitHub ' + (CFG.gh ? '<b style="color:#1f9d55">✅ متسجل</b> (اكتب واحد جديد بس لو عايز تغيّره)' : '<b style="color:#d64545">لسه</b>') +
     ':<br><input id="sf_GH_TOKEN" type="password" autocomplete="off" dir="ltr" style="width:min(520px,80vw)" placeholder="github_pat_…"></label>' +
