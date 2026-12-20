@@ -33,6 +33,16 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
   * { box-sizing: border-box; }
   .licbar { max-width: 1400px; margin: 12px auto 0; padding: 10px 16px; border-radius: 12px; background: #eef6ff; color: #12365a; font-size: 14px; line-height: 1.8; }
   .licbar.bad { background: #fdecec; color: #9b1c1c; font-weight: bold; }
+  .licbar.warn { background: #fff4d6; color: #7a4b00; }
+  .licbt { margin-top: 6px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .hidb { background: #fff4d6; color: #7a4b00; }
+  #trptOv { position: fixed; inset: 0; z-index: 100000; background: rgba(15,23,42,.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  #trptOv .bx { background: #fff; color: #1f2937; border-radius: 16px; max-width: 560px; width: 100%; max-height: 88vh; overflow: auto; padding: 18px 16px; box-shadow: 0 12px 40px rgba(0,0,0,.3); }
+  #trptOv h3 { margin: 0 0 6px; color: #12365a; }
+  #trptOv .tg { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin: 12px 0; }
+  #trptOv .tb { background: #eef6ff; border-radius: 12px; padding: 10px; text-align: center; }
+  #trptOv .tb b { display: block; font-size: 24px; color: #12365a; }
+  #trptOv .tb span { font-size: 13px; color: #374151; }
   body { margin: 0; font-family: Tahoma, "Segoe UI", Arial, sans-serif; background: var(--bg); color: var(--ink); font-size: 15px; }
   header { background: var(--brand); color: #fff; padding: 14px 20px; display: flex; align-items: center; gap: 14px; }
   header img { width: 38px; height: 38px; border-radius: 8px; }
@@ -1208,7 +1218,29 @@ function licShow(l){
   else if (l.mode === 'expired') { t = '⏳ الاشتراك انتهى يوم ' + licDmy(l.end) + '. البصمات لسه بتتسجل عادي، بس السجلات بعد التاريخ ده مستخبية لحد التجديد.' + ct; cls += ' bad'; }
   else if (l.mode === 'ok' && l.small) { t = '🎁 فترة مجانية للشركات الصغيرة لحد ' + licDmy(l.end) + (l.limit ? ' — الموظفين ' + (l.used >= 0 ? l.used : '') + ' من ' + l.limit : '') + '. بعدها الاشتراك بالشهر.' + ct; }   // 12/18
   else if (l.mode === 'ok' && l.trial) { t = '🎁 نسخة تجريبية لحد ' + licDmy(l.end) + (l.limit ? ' — الموظفين ' + (l.used >= 0 ? l.used : '') + ' من ' + l.limit : '') + '.' + ct; }
-  b.textContent = t; b.className = cls + (t ? '' : ' hide');
+  var h = esc(t), wa = String(l.contact || '').replace(/\D/g, '');   // 12/20: حد التجربة + تقرير التجربة
+  if (l.hid > 0) { h += (h ? '<br>' : '') + '⏸ عندك ' + l.hid + ' موظف فوق حد التجربة (' + (l.limit || '') + ' موظف). بصماتهم بتتسجل عادي، بس مش هتظهر في التقارير غير بعد الاشتراك.'; if (!/bad/.test(cls)) cls += ' warn'; }
+  if (l.hid > 0 || l.trpt) h += '<div class="licbt">' + (l.trpt ? '<button class="btn sm" onclick="trptOpen()">📊 إشراقة عملت إيه في فترة التجربة</button> ' : '') +
+    (wa ? '<a class="btn wa sm" target="_blank" rel="noopener" href="https://wa.me/2' + esc(wa) + '?text=' + encodeURIComponent('عايز أشترك في إشراقة') + '">💬 اشترك دلوقتي</a>' : '') + '</div>';
+  b.innerHTML = h; b.className = cls + (h ? '' : ' hide');
+}
+/* 12/20: تقرير نهاية التجربة */
+function trptOpen(){
+  api({ action: 'admin_trial_rpt' }).then(function(r){
+    if (!r || !r.ok) { toast((r && r.error) || 'التقرير مش جاهز', 'bad'); return; }
+    var x = r.r || {}, wa = String(r.contact || '').replace(/\D/g, ''), ov = $('trptOv'); if (ov) ov.remove();
+    var box = function(n, t){ return '<div class="tb"><b>' + esc(n == null ? 0 : n) + '</b><span>' + esc(t) + '</span></div>'; };
+    ov = document.createElement('div'); ov.id = 'trptOv';
+    ov.innerHTML = '<div class="bx"><h3>📊 إشراقة عملت إيه لشركتك في فترة التجربة</h3><div class="muted">من ' + esc(licDmy(x.from)) + ' لحد ' + esc(licDmy(x.to)) + '</div><div class="tg">' +
+      box(x.punchers, 'موظف بصم') + box(x.days, 'يوم حضور اتسجل') + box(x.punches, 'بصمة') + box(x.late_n, 'مرة تأخير') + box(x.late_min, 'دقيقة تأخير اتحسبت') +
+      box(x.reqs, 'طلب تصريح') + box(x.req_ok, 'تصريح اتوافق عليه') + box(x.sites, 'موقع شغل') + box(x.ot, 'ساعة إضافي') + box(x.unk, 'بصمة من مكان مش متسجل') + '</div>' +
+      (x.hid ? '<div class="muted">⏸ و' + esc(x.hid) + ' موظف كمان بصماتهم متسجلة ومستنية الاشتراك.</div>' : '') +
+      '<div class="muted" style="margin-top:8px">كل ده اتعمل لوحده من غير كشوف ولا ورق. اشترك دلوقتي وكمّل من غير ما تخسر أي بيانات.</div>' +
+      '<div class="row" style="margin-top:14px;gap:8px">' + (wa ? '<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/2' + esc(wa) + '?text=' + encodeURIComponent('عايز أشترك في إشراقة') + '">💬 اشترك دلوقتي</a>' : '') +
+      '<button class="btn sec" onclick="$(\'trptOv\').remove()">قفل</button></div></div>';
+    ov.addEventListener('click', function(e){ if (e.target === ov) ov.remove(); });
+    document.body.appendChild(ov);
+  });
 }
 function api(body){
   body.s = S;
@@ -1277,7 +1309,7 @@ function pkTest(){
   }
 }
 /* 12/17: بعد أي حفظ أو قرار ← الصفحة المفتوحة تتحدث، وباقي الصفحات والتقارير تتحسب من جديد أول ما تتفتح (من غير ريفرش) */
-var AS_READ = /^admin_(pk_hold|pk_test|archives|backups|boot|ctl_list|ctl_req|daily|dash|hols|leave_det|leave_sum|list|log_open|logview|me|punches|report|reqs|sarki|sites|unknown|cal\w*|login|join|forgot|owner_link|map_link|chpw|set_email|reset_req|restore_req|delbk_req|settings_req|logo|short|req_hide|req_hide_all|unk_hide|photo|digest|pay_\w+)$/;   // 12/18: المرتبات مالهاش دعوة بصفحات الحضور
+var AS_READ = /^admin_(pk_hold|pk_test|archives|backups|boot|ctl_list|ctl_req|daily|dash|hols|leave_det|leave_sum|list|log_open|logview|me|punches|report|reqs|sarki|sites|unknown|cal\w*|login|join|forgot|owner_link|map_link|chpw|set_email|reset_req|restore_req|delbk_req|settings_req|logo|short|req_hide|req_hide_all|unk_hide|photo|digest|trial_rpt|pay_\w+)$/;   // 12/18: المرتبات مالهاش دعوة بصفحات الحضور
 var AS_SELF = { workers: 1, reqs: 1, punches: 1, places: 1, hols: 1, company: 1, archctl: 1 };   // دول بيحدّثوا نفسهم بعد الحفظ
 var AS_T = null;
 function afterSave(){
@@ -1650,7 +1682,7 @@ function render(){
       '<td class="nw" style="direction:ltr;text-align:right">' + (w.phone ? esc(w.phone) : '<span class="muted">—</span>') +
         ' <button class="btn sec sm" onclick="editPhone(' + idx + ')">✏️</button></td>' +
       '<td class="nw">' + last + '</td>' +
-      '<td class="nw">' + (w.active ? '<span class="pill in">شغال</span>' : '<span class="pill off">متوقف</span>') + '</td>' +
+      '<td class="nw">' + (w.active ? '<span class="pill in">شغال</span>' : '<span class="pill off">متوقف</span>') + (w.hid ? ' <span class="pill hidb" title="بصماته بتتسجل، بس مش هتظهر غير بعد الاشتراك">⏸ فوق حد التجربة</span>' : '') + '</td>' +
       '<td class="nw" style="text-align:center"><input type="checkbox" class="chk" title="يقدر يوافق على التصاريح من تطبيقه"' + (w.approver ? ' checked' : '') + ' onchange="setAppr(' + idx + ', this)"></td>' +
       '<td class="nw"><select class="dsel" onchange="setDept(' + idx + ', this)"><option value="">—</option>' +
         (w.dept && DEPTS.indexOf(w.dept) < 0 ? '<option value="' + esc(w.dept) + '" selected>⚠️ ' + esc(w.dept) + ' (قديم — اختار الجديد)</option>' : '') +
