@@ -65,6 +65,11 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
           font-family: inherit; color: var(--brand); width: 100%; margin-top: 10px; }
   .install { background: var(--brand); color: #fff; border: 0; border-radius: 16px; padding: 18px; font-size: 20px;
              font-family: inherit; width: 100%; font-weight: bold; }
+  .install:active { transform: scale(.98); filter: brightness(1.15); }
+  .instrow { display: flex; gap: 8px; align-items: stretch; }   /* 12/20: زرار ✕ جنب «ثبّت» */
+  .instrow .install { flex: 1; width: auto; }
+  .instx { flex: 0 0 52px; border: 0; border-radius: 16px; background: #eef1f5; color: #5b6575; font-size: 22px; font-family: inherit; cursor: pointer; }
+  .instx:active { transform: scale(.92); background: #dfe5ec; }
   .help { font-size: 16px; line-height: 1.9; text-align: right; }
   .placeIn { width: 100%; font-family: inherit; font-size: 20px; padding: 14px; border: 2px solid var(--bad);
              border-radius: 14px; margin-top: 12px; resize: none; text-align: right; }
@@ -214,7 +219,7 @@ html,body{overscroll-behavior-y:contain}
 <main>
   <!-- تثبيت الأيقونة (بيظهر لو الصفحة مفتوحة في المتصفح مش كتطبيق) -->
   <div id="inst" class="card hide">
-    <button class="install" id="instBtn">📲 ثبّت تطبيق الحضور على موبايلك</button>
+    <div class="instrow"><button class="install" id="instBtn">📲 ثبّت تطبيق الحضور على موبايلك</button><button class="instx" id="instX" aria-label="إخفاء" title="إخفاء">✕</button></div>
     <div class="help hide" id="instHelp"></div>
   </div>
 
@@ -1014,8 +1019,10 @@ function refreshBoot(){
 function isInstalled(){
   return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 }
+var APPM = /[?&]app=1(&|$)/.test(location.search);   // 12/20: الاختصار متحفوظ بعلامة app=1 — الصفحة فاتحة من الأيقونة
 function setupInstall(){
-  if (isInstalled()) return;
+  if (isInstalled() || APPM || store(KP + 'noinst') === '1') return;
+  $('instX').onclick = function(){ store(KP + 'noinst', '1'); $('inst').classList.add('hide'); };   // 12/20: ✕ يخفي الزرار على الموبايل ده
   $('inst').classList.remove('hide');
   var ua = navigator.userAgent;
   var ios = /iPhone|iPad|iPod/i.test(ua);
@@ -1033,6 +1040,7 @@ function setupInstall(){
     } else if (inApp) {
       h.innerHTML = '١- دوس <b>⋮</b> فوق<br>٢- اختار <b>«فتح في Chrome»</b><br>٣- دوس الزرار ده تاني هناك';
     } else if (OLDAND) {   // 12/20: أندرويد قديم أو متصفح غير Chrome — اختصار مش تثبيت
+      if (token) history.replaceState(null, '', location.pathname + '?t=' + encodeURIComponent(token) + '&app=1');   // الاختصار يتحفظ بالعلامة
       h.innerHTML = 'لو عندك أيقونة قديمة بتفتح بيضا وتقفل، امسحها الأول (ضغطة طويلة عليها ← إلغاء التثبيت).<br>' + scSteps();
     } else {
       h.innerHTML = '١- دوس <b>⋮</b> فوق على الجنب<br>٢- اختار <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b><br>٣- دوس <b>«تثبيت»</b>';
@@ -1233,7 +1241,7 @@ function toast(t, kind, fix){
   var q = new URLSearchParams(location.search).get('t');
   if (q) { store(KEY, q); history.replaceState(null, '', location.pathname); }
   token = q || store(KEY);
-  if (token && (IOS || OLDAND) && !navigator.standalone) history.replaceState(null, '', location.pathname + '?t=' + encodeURIComponent(token));   // 12/20 آيفون: الكود يفضل في الرابط علشان الأيقونة تتحفظ بيه
+  if (token && (IOS || OLDAND) && !navigator.standalone) history.replaceState(null, '', location.pathname + '?t=' + encodeURIComponent(token) + (APPM ? '&app=1' : ''));   // 12/20 آيفون: الكود يفضل في الرابط علشان الأيقونة تتحفظ بيه
   if (!token) { $('nm').textContent = ''; show('bad'); return; }
 
   // الاسم من آخر مرة (علشان الصفحة تفتح بسرعة حتى لو النت بطيء)
