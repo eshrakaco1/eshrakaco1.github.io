@@ -801,9 +801,9 @@ function done(r){
   if (r && r.ok && r.pending) {
     $('placeIn').value = ''; $('reasonIn').value = '';
     $('resI').textContent = '⏳'; $('resI').className = 'huge pend';
-    $('resT').className = 'big pend'; $('resT').textContent = 'اتبعت طلب تصريح';
+    $('resT').className = 'big pend'; $('resT').textContent = r.dev ? 'الموبايل ده جديد — اتبعت طلب للإدارة' : 'اتبعت طلب تصريح';   // 12/21
     $('resD').innerHTML = (r.type === 'IN' ? 'حضور' : 'انصراف') + ' الساعة ' + escH(r.time) + ' (' + escH(r.kind) + ')<br>مستني موافقة المسؤول';
-    $('resW').textContent = 'لو اتقبل هيتسجل بالساعة دي. افتح التطبيق بعد شوية تشوف الرد.';
+    $('resW').textContent = r.dev ? 'لما الإدارة توافق على الموبايل ده، البصمة هتتسجل بالساعة دي.' : 'لو اتقبل هيتسجل بالساعة دي. افتح التطبيق بعد شوية تشوف الرد.';
     var q = { id: r.req_id, type: r.type, kind: r.kind, hm: r.time, status: 'مستني', reason: r.reason, perm_site: r.perm_site, to: r.to };
     $('resTo').innerHTML = toLine(q); $('resTo').classList.remove('hide');
     var wa = waReq(q);
@@ -870,9 +870,18 @@ function codeLine(){
   if (l && l.type === 'IN' && l.site && l.iso && (Date.now() - new Date(l.iso).getTime()) < BLOCK_HOURS * 3600000) here = l.site;
   $('cd').innerHTML = (c ? 'الكود <b>' + escH(c) + '</b>' : '') + (here ? (c ? ' · ' : '') + '📍 ' + escH(here) : '');
 }
+function devBar(){   // 12/21: الموبايل ده متوقف / مستني موافقة الإدارة
+  var el = $('devBar');
+  if (!el) { el = document.createElement('div'); el.id = 'devBar'; el.style.cssText = 'margin:8px 0;padding:10px 12px;border-radius:12px;font-weight:700;text-align:center;line-height:1.6';
+    var lc = $('last'); if (lc && lc.parentNode) lc.parentNode.insertBefore(el, lc); else return; }
+  var st = boot && boot.dev_stop, nw = boot && boot.dev_new;
+  el.style.display = st || nw ? '' : 'none';
+  el.style.background = st ? '#fde2e2' : '#fff4d6'; el.style.color = st ? '#a40000' : '#7a5200';
+  el.textContent = st ? '🚫 الموبايل ده متوقف — كلّم الإدارة' : nw ? '📱 الموبايل ده جديد — بصماتك منه بتتبعت للإدارة توافق عليها' : '';
+}
 function lastLine(){
   var l = boot && boot.last;
-  codeLine();
+  codeLine(); devBar();
   $('last').textContent = ''; todayCard();   // 1أ
   $('etC').classList.toggle('hide', !(boot && boot.ctl));   // 1ب: شاشة المتحكم من جوه التطبيق
   $('etY').classList.toggle('hide', !(boot && boot.pay));   // 12/18: كشف المرتب — بيظهر بس لما المتحكم يبعته
@@ -1136,7 +1145,7 @@ function refreshCur(done){
   if (PTR_BUSY) return; PTR_BUSY = true;
   var cur = ['month', 'reqs', 'present'].filter(function(x){ return !$(x).classList.contains('hide'); })[0];
   if (cur === 'month') openMonth(); else if (cur === 'reqs') openReqs(); else if (cur === 'present') openPresent();
-  api({ action: 'boot', t: token }).then(function(b){
+  api({ action: 'boot', t: token, dev: deviceId() }).then(function(b){
     if (b && b.ok) { boot = b; if (b.block_hours) BLOCK_HOURS = Number(b.block_hours) || 14; lastLine(); toast('اتحدّث ✔', 'ok'); }
     else toast((b && b.error) || 'حصلت مشكلة', 'err');
   }).catch(function(){ toast('مفيش نت — جرّب تاني', 'err'); }).then(function(){ PTR_BUSY = false; if (done) done(); });
@@ -1166,7 +1175,7 @@ function refreshCur(done){
   });
 })();
 function refreshBoot(){
-  api({ action: 'boot', t: token }).then(function(b){ if (b && b.ok) { boot = b; if (b.block_hours) BLOCK_HOURS = Number(b.block_hours) || 14; lastLine(); } }).catch(function(){});
+  api({ action: 'boot', t: token, dev: deviceId() }).then(function(b){ if (b && b.ok) { boot = b; if (b.block_hours) BLOCK_HOURS = Number(b.block_hours) || 14; lastLine(); } }).catch(function(){});
 }
 
 /* ---- 12/21 بند ٤٨: متصفح غير Chrome على أندرويد ---- */
@@ -1423,7 +1432,7 @@ function toast(t, kind, fix){
     lastLine(); show('pick'); setupInstall();
   } else if (cached) { $('nm').textContent = cached; boot = { last: null }; codeLine(); $('bIn').disabled = $('bOut').disabled = true; $('last').textContent = 'لحظة…'; show('pick'); }
 
-  api({ action: 'boot', t: token }).then(function(b){
+  api({ action: 'boot', t: token, dev: deviceId() }).then(function(b){
     if (!b || !b.ok) { BOOT_OLD = false; if (b && b.error && !/مش متسجل|متوقف/.test(b.error)) badShow('err', b.error); else badShow('stop'); return; }   // 12/21 بند ٤٥
     if (SENT1 && boot && boot.last && b.last && boot.last.iso > (b.last.iso || '')) b.last = boot.last;   // بصم قبل ما الرد يوصل ← آخر بصمة تفضل اللي عملها
     boot = b; BOOT_OLD = false; keep(KP + 'name', b.name); if (b.code) keep(KP + 'code', b.code); if (b.ctl_phone) keep(KP + 'ctl', b.ctl_phone);
