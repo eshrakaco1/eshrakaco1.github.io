@@ -661,6 +661,7 @@ input:disabled,select:disabled,textarea:disabled{color:#4b5563;background:#f3f4f
   <div class="card rcard">
     <div class="row" style="justify-content:space-between;margin-bottom:6px">
       <h2 style="margin:0">📋 طلبات التصاريح <span class="n hide" id="reqN"></span></h2>
+      <button class="btn sec sm" id="rjoB" onclick="rjoT()" title="البصمات اللي اترفضت لأن الموظف كان عايز يمشي بدري">✖ انصراف بدري مرفوض <span id="rjoN"></span></button>
     </div>
     <div class="row" style="margin-bottom:10px">
       <label>📱 موبايل المتحكم (الموظفين بيبعتوله تنبيه واتساب بطلباتهم)<input id="ctlPhone" placeholder="01xxxxxxxxx" inputmode="tel" style="direction:ltr;text-align:right;min-width:200px" onkeydown="if(event.key==='Enter')saveCtlPhone()"></label>
@@ -2231,13 +2232,21 @@ function loadReqs(pre){
     reqs = r.rows; renderReqs();
   }).catch(function(){ msg('reqMsg', 'مفيش نت — دوس تحديث'); return false; });
 }
+var RJO = false;   // 12/21: قايمة الانصراف البدري المرفوض
+function rjoK(q){ return q.type === 'OUT' && q.status === 'مرفوض' && String(q.kind || '').indexOf('انصراف بدري') >= 0 && q.log_id === ''; }
+function rjoT(){ RJO = !RJO; renderReqs(); }
 function renderReqs(){
   applySort('reqs');
+  var nrj = reqs.filter(rjoK).length;
+  if ($('rjoN')) $('rjoN').textContent = nrj ? '(' + nrj + ')' : '';
+  if ($('rjoB')) { $('rjoB').classList.toggle('on', RJO); $('rjoB').textContent = ''; $('rjoB').innerHTML = (RJO ? '↩ كل الطلبات' : '✖ انصراف بدري مرفوض') + ' <span id="rjoN">' + (nrj ? '(' + nrj + ')' : '') + '</span>'; }
+  if (RJO && !nrj) { $('reqs').innerHTML = '<tr><td colspan="8" class="muted">مفيش انصراف بدري مرفوض في آخر 30 يوم</td></tr>'; return; }
   var np = reqs.filter(function(q){ return q.status === 'مستني'; }).length;
   $('reqN').textContent = np; $('reqN').classList.toggle('hide', !np);
   if ($('tbReqs')) { $('tbReqs').textContent = np; $('tbReqs').classList.toggle('hide', !np); }   // المرحلة 9
   if (!reqs.length) { $('reqs').innerHTML = '<tr><td colspan="8" class="muted">مفيش طلبات 👍</td></tr>'; return; }
   $('reqs').innerHTML = reqs.map(function(q, i){
+    if (RJO && !rjoK(q)) return '';
     var where = q.place ? '<span class="wplace">' + esc(q.place) + '</span>' : (q.site ? esc(q.site) : '<span class="muted">—</span>');
     if (q.lat !== '' && q.lat != null) where += ' <a href="' + mapUrl(q.lat, q.lng) + '" target="_blank" rel="noopener noreferrer">🗺️</a>';
     var dec = q.status === 'مستني'
@@ -2273,7 +2282,8 @@ function decideA(i, d, v){
     uiConfirm('توافق على الموبايل الجديد لـ ' + q.name + '؟\nهيتربط بيه، وموبايله القديم هيقف، وكل بصماته المستنية من الموبايل ده هتتسجل بوقتها.').then(function(y){ if (y) decideA(i, d, ''); }); return;
   }
   if (d === 'reject') {
-    var hint = q.rej || (q.kind === 'حضور بدري' ? 'هيتسجل حضوره 8:00' : q.kind === 'تأخير' ? 'هيتسجل بوقته ومعاه «تأخير مرفوض»' : q.kind === 'انصراف متأخر' ? 'هيتسجل انصرافه 8:00 م' : 'مش هيتسجل');
+    var hint = (q.type === 'OUT' && String(q.kind || '').indexOf('انصراف بدري') >= 0) ? 'البصمة مش هتتسجل، وهيظهر للموظف إنه لازم يكمّل يومه ويبصم انصراف آخر اليوم'
+      : q.rej || (q.kind === 'حضور بدري' ? 'هيتسجل حضوره 8:00' : q.kind === 'تأخير' ? 'هيتسجل بوقته ومعاه «تأخير مرفوض»' : q.kind === 'انصراف متأخر' ? 'هيتسجل انصرافه 8:00 م' : 'مش هيتسجل');
     if (q.type === 'REST') hint = isLv(q.kind) ? 'أيام الإجازة مش هتتسجل' : 'أيام الراحة مش هتتسجل';
     if (v === undefined) { uiPrompt('✖ رفض طلب ' + q.name, '', { msg: (q.kind || '') + ' — ' + hint + ' — السبب اختياري', danger: true, ok: 'رفض',
       chips: ['مفيش سبب مقنع', 'كلّمني الأول', 'متكررة كتير'] }).then(function(t){ if (t !== null) decideA(i, d, t); }); return; }
