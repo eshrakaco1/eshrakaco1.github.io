@@ -1,7 +1,7 @@
 // إشراقة — إعدادات صفحات عميل وهمي للنقل (C-0003)
 self.ISH = {
   slug: "c-0003",
-  exec: "https://script.google.com/macros/s/AKfycbz8tI1IpkrcpKu87c3BlL5hKtNH-_4D643D41ZvZb12Lv-mPR0njlyGxjlrhiTqDFCr/exec",
+  exec: "https://script.google.com/macros/s/AKfycbw7wGxAVRjgbRo76ukkiKGEyDyScOoKcRwa1MNG5BvaO9H26peWgCgT94LZmNkrXagYEg/exec",
   name: "عميل وهمي للنقل",
   title: "عميل وهمي للنقل",
   short: "",
