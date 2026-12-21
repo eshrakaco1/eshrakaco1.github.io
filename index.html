@@ -39,7 +39,7 @@
 <header>
   <img src="logo-wide.png" alt="إشراقة — نظام تتبع الحضور والانصراف">
   <h1 class="sr">نظام إشراقة لتتبع الحضور والانصراف</h1>
-  <p id="offer">جرّبه أسبوع مجاناً — لحد 20 موظف<br><b>شركتك 5 موظفين أو أقل؟ ليك شهرين مجانًا</b></p>
+  <p id="offer">جرّبه أسبوع مجاناً — لحد 20 موظف<br><b>شركتك 5 موظفين أو أقل؟ مجاني على طول لحد 5 موظفين</b></p>
   <p><a href="sales/" style="color:inherit;font-weight:bold">📋 اعرف كل المميزات والأسعار</a></p>
 </header>
 <main>
@@ -74,7 +74,7 @@ function v(id) { return document.getElementById(id).value.trim(); }
 /* 12/18: أرقام العرض من اللوحة (بتتعدّل من هناك) + التحقق تحت كل خانة */
 function offerTxt(o) {
   var mo = Number(o.smallMonths), d = Number(o.trialDays);
-  return 'جرّبه ' + (d === 7 ? 'أسبوع' : d + ' أيام') + ' مجاناً — لحد ' + o.trialLimit + ' موظف<br><b>شركتك ' + o.smallLimit + ' موظفين أو أقل؟ ليك ' + (mo === 1 ? 'شهر' : mo === 2 ? 'شهرين' : mo + ' شهور') + ' مجانًا</b>';
+  return 'جرّبه ' + (d === 7 ? 'أسبوع' : d + ' أيام') + ' مجاناً — لحد ' + o.trialLimit + ' موظف<br><b>شركتك ' + o.smallLimit + ' موظفين أو أقل؟ مجاني على طول لحد ' + o.smallLimit + ' موظفين</b>';   // 12/21 بند ٥٣
 }
 fetch(PANEL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'offer' }) })
   .then(function (r) { return r.json(); }).then(function (o) { if (o && o.ok && o.trialDays) document.getElementById('offer').innerHTML = offerTxt(o); }).catch(function () {});
