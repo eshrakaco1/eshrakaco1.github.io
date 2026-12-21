@@ -5,14 +5,24 @@
   "lang": "ar",
   "dir": "rtl",
   "id": "./",
-  "start_url": "./index.html",
-  "scope": "./index.html",
+  "start_url": "./emp/index.html",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#f3f5f8",
   "theme_color": "#12365a",
   "icons": [
-    { "src": "app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "app-mask-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "app-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "app-mask-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
