@@ -693,7 +693,7 @@ input:disabled,select:disabled,textarea:disabled{color:#4b5563;background:#f3f4f
       <div><b id="rName"></b> — كود <b id="rCode"></b></div>
       <div class="lk" id="rLink"></div>
       <div class="acts">
-        <a class="btn wa" id="rWa" target="_blank" rel="noopener">📲 ابعت على واتساب</a>
+        <a class="btn wa" id="rWa" target="_blank" rel="noopener noreferrer">📲 ابعت على واتساب</a>
         <button class="btn sec" onclick="copyMsg(current)">📋 نسخ الرسالة</button>
       </div>
     </div>
@@ -1156,6 +1156,15 @@ input:disabled,select:disabled,textarea:disabled{color:#4b5563;background:#f3f4f
 var PRINT_TABS = null;   // 3ب: بيتملي تحت (طباعة التابات)
 
 var API = ISH.exec;   // إشراقة: لينك سيرفر العميل من config.js
+
+/* 12/21 بند ٥١: لو الشركة اتنقلت لحساب إشراقة الأساسي، السيرفر القديم بيرد بلينك الجديد ← نحوّل عليه (اللينك اللي في config.js بيتحدث كمان) */
+var MVRX = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
+try { var MV0 = String(localStorage.getItem(KP + 'mv') || '').split('|'); if (MV0[0] === ISH.exec && MVRX.test(MV0[1] || '')) API = MV0[1]; } catch (e) {}
+function mvSeen(r){
+  if (!(r && r.moved && MVRX.test(String(r.moved)) && r.moved !== API)) return false;
+  API = String(r.moved); try { localStorage.setItem(KP + 'mv', ISH.exec + '|' + API); } catch (e) {}
+  return true;
+}
 /* 12/17: الصفحة دي من غير ?demo=1 هي القالب العام لإشراقة ومش مربوطة بأي شركة، فبنقول كده بدل «مفيش نت» */
 var TPL_MSG = 'دي صفحة القالب العام لإشراقة، ومش مربوطة بأي شركة، فمفيش دخول منها. افتح لينك صفحة المتحكم بتاع شركتك.';
 if (/CLIENT_DEPLOYMENT_ID/.test(API) && !/[?&]demo=1/.test(location.search)) document.addEventListener('DOMContentLoaded', function(){ try { msg('loginMsg', TPL_MSG); } catch (e) {} });
@@ -1222,9 +1231,10 @@ function saveMe(){ try { var v = JSON.stringify(ME); sessionStorage.setItem(KP +
 function getMe(){ try { return JSON.parse(sessionStorage.getItem(KP + 'me') || localStorage.getItem(KP + 'me') || 'null'); } catch (e) { return null; } }
 
 function post(body){
-  return fetch(API, { method: 'POST', credentials: 'omit', redirect: 'follow',
+  var go = function(){ return fetch(API, { method: 'POST', credentials: 'omit', redirect: 'follow',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
-    .then(function(r){ return r.json(); })
+    .then(function(r){ return r.json(); }); };
+  return go().then(function(r){ return mvSeen(r) ? go() : r; })   // 12/21 بند ٥١
     .then(function(r){ if (r && r.lic) licShow(r.lic); return r; });
 }
 /* إشراقة: شريط حالة الاشتراك (تجربة / انتهى / متوقف) */
@@ -1235,12 +1245,12 @@ function licShow(l){
   var ct = l.contact ? ' للتواصل مع إشراقة: ' + l.contact : '';
   if (l.mode === 'locked') { t = '🔒 الاشتراك في نظام الحضور متوقف. البيانات محفوظة.' + ct; cls += ' bad'; }
   else if (l.mode === 'expired') { t = '⏳ الاشتراك انتهى يوم ' + licDmy(l.end) + '. البصمات لسه بتتسجل عادي، بس السجلات بعد التاريخ ده مستخبية لحد التجديد.' + ct; cls += ' bad'; }
-  else if (l.mode === 'ok' && l.small) { t = '🎁 فترة مجانية للشركات الصغيرة لحد ' + licDmy(l.end) + (l.limit ? ' — الموظفين ' + (l.used >= 0 ? l.used : '') + ' من ' + l.limit : '') + '. بعدها الاشتراك بالشهر.' + ct; }   // 12/18
+  else if (l.mode === 'ok' && l.small) { t = (String(l.end || '') >= '2099' ? '🎁 مجاني على طول لحد ' + (l.limit || '') + ' موظفين' : '🎁 فترة مجانية للشركات الصغيرة لحد ' + licDmy(l.end)) + (l.limit ? ' — الموظفين ' + (l.used >= 0 ? l.used : '') + ' من ' + l.limit : '') + (String(l.end || '') >= '2099' ? '.' : '. بعدها الاشتراك بالشهر.') + ct; }   // 12/21 بند ٥٣   // 12/18
   else if (l.mode === 'ok' && l.trial) { t = '🎁 نسخة تجريبية لحد ' + licDmy(l.end) + (l.limit ? ' — الموظفين ' + (l.used >= 0 ? l.used : '') + ' من ' + l.limit : '') + '.' + ct; }
   var h = esc(t), wa = String(l.contact || '').replace(/\D/g, '');   // 12/20: حد التجربة + تقرير التجربة
   if (l.hid > 0) { h += (h ? '<br>' : '') + '⏸ عندك ' + l.hid + ' موظف فوق حد التجربة (' + (l.limit || '') + ' موظف). بصماتهم بتتسجل عادي، بس مش هتظهر في التقارير غير بعد الاشتراك.'; if (!/bad/.test(cls)) cls += ' warn'; }
   if (l.hid > 0 || l.trpt) h += '<div class="licbt">' + (l.trpt ? '<button class="btn sm" onclick="trptOpen()">📊 إشراقة عملت إيه في فترة التجربة</button> ' : '') +
-    (wa ? '<a class="btn wa sm" target="_blank" rel="noopener" href="https://wa.me/2' + esc(wa) + '?text=' + encodeURIComponent('عايز أشترك في إشراقة') + '">💬 اشترك دلوقتي</a>' : '') + '</div>';
+    (wa ? '<a class="btn wa sm" target="_blank" rel="noopener noreferrer" href="https://wa.me/2' + esc(wa) + '?text=' + encodeURIComponent('عايز أشترك في إشراقة') + '">💬 اشترك دلوقتي</a>' : '') + '</div>';
   b.innerHTML = h; b.className = cls + (h ? '' : ' hide');
 }
 /* 12/20: تقرير نهاية التجربة */
@@ -1255,7 +1265,7 @@ function trptOpen(){
       box(x.reqs, 'طلب تصريح') + box(x.req_ok, 'تصريح اتوافق عليه') + box(x.sites, 'موقع شغل') + box(x.ot, 'ساعة إضافي') + box(x.unk, 'بصمة من مكان مش متسجل') + '</div>' +
       (x.hid ? '<div class="muted">⏸ و' + esc(x.hid) + ' موظف كمان بصماتهم متسجلة ومستنية الاشتراك.</div>' : '') +
       '<div class="muted" style="margin-top:8px">كل ده اتعمل لوحده من غير كشوف ولا ورق. اشترك دلوقتي وكمّل من غير ما تخسر أي بيانات.</div>' +
-      '<div class="row" style="margin-top:14px;gap:8px">' + (wa ? '<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/2' + esc(wa) + '?text=' + encodeURIComponent('عايز أشترك في إشراقة') + '">💬 اشترك دلوقتي</a>' : '') +
+      '<div class="row" style="margin-top:14px;gap:8px">' + (wa ? '<a class="btn wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/2' + esc(wa) + '?text=' + encodeURIComponent('عايز أشترك في إشراقة') + '">💬 اشترك دلوقتي</a>' : '') +
       '<button class="btn sec" onclick="$(\'trptOv\').remove()">قفل</button></div></div>';
     ov.addEventListener('click', function(e){ if (e.target === ov) ov.remove(); });
     document.body.appendChild(ov);
@@ -1799,7 +1809,7 @@ function render(){
       (lvc ? '<td class="nw"><input class="qin" inputmode="numeric" id="wqa_' + idx + '" value="' + esc(w.qa || '') + '" placeholder="' + esc(LVDEF.a) + '"> / <input class="qin" inputmode="numeric" id="wqc_' + idx + '" value="' + esc(w.qc || '') + '" placeholder="' + esc(LVDEF.c) + '"> <button class="btn sec sm" onclick="wQuota(' + idx + ')">حفظ</button></td>' : '') +
       (sfc ? '<td class="nw" style="text-align:center"><input type="checkbox" class="chk" title="لازم يتصور مع البصمة"' + (w.selfie ? ' checked' : '') + ' onchange="setSelfie(' + idx + ', this)"></td>' : '') +
       '<td class="nw"><div class="acts">' +
-        (w.active ? '<a class="btn wa sm" target="_blank" rel="noopener" href="' + esc(waUrl(w)) + '">📲 ابعت</a>' +
+        (w.active ? '<a class="btn wa sm" target="_blank" rel="noopener noreferrer" href="' + esc(waUrl(w)) + '">📲 ابعت</a>' +
                     '<button class="btn sec sm" onclick="copyMsg(workers[' + idx + '])">📋 نسخ</button>' : '') +
         (w.device ? '<button class="btn sec sm" onclick="resetDev(' + idx + ')" title="فك ربط الموبايل — لو الموظف غيّر موبايله">📵 فك الربط</button>' : '') +
         '<button class="btn sec sm" onclick="toggle(' + idx + ')">' + (w.active ? '⛔ إيقاف' : '✅ تشغيل') + '</button>' +
@@ -1896,7 +1906,10 @@ function editPhone(i, v){
 
 /* ---- المواقع ---- */
 var unknown = [], sites = [];
-function mapUrl(lat, lng){ return 'https://www.google.com/maps?q=' + lat + ',' + lng; }
+function mapUrl(lat, lng){   // 12/21 بند ١١: أرقام بس (مفيش نص يدخل اللينك)، ورابط جوجل مابس الرسمي
+  var a = Number(lat), b = Number(lng);
+  if (lat === '' || lat == null || !isFinite(a) || !isFinite(b) || Math.abs(a) > 90 || Math.abs(b) > 180) return '#';
+  return 'https://www.google.com/maps/search/?api=1&query=' + a + '%2C' + b; }
 function loadSites(){
   return Promise.all([
     api({ action: 'admin_unknown' }).then(function(r){ if (r.ok) { unknown = r.rows; renderUnknown(); } else { msg('siteMsg', r.error); return false; } }),
@@ -1912,7 +1925,7 @@ function renderUnknown(){
     return '<tr><td class="nw" data-l="الوقت">' + esc(u.time) + '</td><td class="nw" data-l="الموظف">' + esc(u.name) + ' <span class="muted">(' + esc(u.code) + ')</span>' +
         ' <span class="pill ' + (u.type === 'IN' ? 'in">حضور' : 'out">انصراف') + '</span></td>' +
       '<td data-l="المكان"><div>' + (u.nogps ? '<span class="muted">📵 من غير لوكيشن</span>'
-                        : '<a href="' + mapUrl(u.lat, u.lng) + '" target="_blank" rel="noopener">🗺️ افتح على الخريطة</a>' +
+                        : '<a href="' + mapUrl(u.lat, u.lng) + '" target="_blank" rel="noopener noreferrer">🗺️ افتح على الخريطة</a>' +
                           (u.site ? ' <span class="muted">— بعيد ' + esc(u.dist) + ' م عن ' + esc(u.site) + '</span>' : '')) +
         (u.place ? '<br><span class="wplace">الموظف كتب: ' + esc(u.place) + '</span>' : '') + '</div></td>' +
       '<td class="nw" data-l="الدقة">' + (u.acc ? esc(u.acc) + ' م' : '—') + (weak ? ' <span class="pill out">ضعيفة</span>' : '') + '</td>' +
@@ -1960,7 +1973,7 @@ function renderSites(){
         '<option value="">— المتحكم بس —</option>' + appr.map(function(w){ return '<option value="' + esc(w.code) + '"' + (s.approver === w.code ? ' selected' : '') + '>' + esc(w.name) + '</option>'; }).join('') +
         (s.approver && !appr.some(function(w){ return w.code === s.approver; }) ? '<option value="' + esc(s.approver) + '" selected>⚠️ ' + esc(s.approver) + ' (مبقاش مسؤول — الطلبات للمتحكم)</option>' : '') +
       '</select></td>' +
-      '<td class="nw"><a href="' + mapUrl(s.lat, s.lng) + '" target="_blank" rel="noopener">🗺️ افتح</a></td>' +
+      '<td class="nw"><a href="' + mapUrl(s.lat, s.lng) + '" target="_blank" rel="noopener noreferrer">🗺️ افتح</a></td>' +
       '<td class="nw"><div class="acts">' +
         '<button class="btn sec sm" onclick="toggleSite(' + i + ')">' + (s.active ? '🏁 إنهاء الموقع' : '✅ تشغيل') + '</button>' +
         '<button class="btn sec sm" onclick="delSite(' + i + ')" title="للمواقع اللي اتسجلت بالغلط بس">🗑️ حذف</button>' +
@@ -2039,7 +2052,7 @@ function newSiteGo(v){
     if (!r || !r.ok) { newSite(v, (r && r.error) || 'مقدرتش أقرا اللينك'); return; }
     var ll = r.lat + ',' + r.lng;
     ask({ title: '📍 تأكيد الموقع «' + v.name + '»', msg: 'الإحداثيات: ' + ll + '\nنصف القطر: ' + Math.round(rad) + ' متر — العلاوة: ' + (Number(v.allow) || 0) + '%\nافتح الخريطة واتأكد إن الدبوس على المكان الصح قبل الإضافة. («رجوع» بيرجّعك تعدّل)',
-          link: { href: 'https://www.google.com/maps?q=' + ll, text: '🗺️ افتح على الخريطة' }, ok: '✔ إضافة الموقع' }).then(function(y){
+          link: { href: mapUrl(r.lat, r.lng), text: '🗺️ افتح على الخريطة' }, ok: '✔ إضافة الموقع' }).then(function(y){
       if (!y) { newSite(v); return; }
       msg('sitesMsg', 'جاري الحفظ…', true);
       api({ action: 'admin_add_site', name: v.name.trim(), radius: Math.round(rad), allowance: v.allow, lat: r.lat, lng: r.lng }).then(function(q){
@@ -2124,7 +2137,7 @@ function renderPunches(){
     if (!cr) {
       if (p.place) where = '<span class="wplace">' + esc(p.place) + '</span>';
       else if (p.site) where = esc(p.site);
-      if (p.lat !== '' && p.lat != null) where += (where ? ' ' : '') + '<a href="' + mapUrl(p.lat, p.lng) + '" target="_blank" rel="noopener">🗺️</a>';
+      if (p.lat !== '' && p.lat != null) where += (where ? ' ' : '') + '<a href="' + mapUrl(p.lat, p.lng) + '" target="_blank" rel="noopener noreferrer">🗺️</a>';
       if (!where) where = '<span class="muted">—</span>';
     }
     var notes = cr ? '' : esc(String(p.notes).split('، ').filter(function(x){ return x && x !== 'يدوي'; }).join('، '));
@@ -2214,7 +2227,7 @@ function renderReqs(){
   if (!reqs.length) { $('reqs').innerHTML = '<tr><td colspan="8" class="muted">مفيش طلبات 👍</td></tr>'; return; }
   $('reqs').innerHTML = reqs.map(function(q, i){
     var where = q.place ? '<span class="wplace">' + esc(q.place) + '</span>' : (q.site ? esc(q.site) : '<span class="muted">—</span>');
-    if (q.lat !== '' && q.lat != null) where += ' <a href="' + mapUrl(q.lat, q.lng) + '" target="_blank" rel="noopener">🗺️</a>';
+    if (q.lat !== '' && q.lat != null) where += ' <a href="' + mapUrl(q.lat, q.lng) + '" target="_blank" rel="noopener noreferrer">🗺️</a>';
     var dec = q.status === 'مستني'
       ? '<div class="acts"><button class="btn sm yes" onclick="decideA(' + i + ',\'approve\')">✔ موافقة</button><button class="btn sm no" onclick="decideA(' + i + ',\'reject\')">✖ رفض</button></div>'
       : '<span class="pill ' + (q.status === 'موافق' ? 'in' : 'out') + '">' + esc(q.status) + '</span> <span class="muted">' + esc(q.by) + ' — ' + esc(q.decided) +
@@ -2397,7 +2410,7 @@ function loadArchives(){
       '<div class="tw"><table><thead><tr><th>الملف</th><th>بصمات</th><th>طلبات</th><th>اتعمل</th><th></th></tr></thead><tbody>' +
       r.rows.map(function(f){
         return '<tr><td>' + esc(f.name) + '</td><td class="nw">' + f.rows + '</td><td class="nw">' + f.reqs + '</td><td class="nw">' + esc(f.when) + '</td>' +
-          '<td class="nw"><a class="btn sec sm" target="_blank" rel="noopener" href="' + esc(f.url) + '">📂 افتح</a></td></tr>';
+          '<td class="nw"><a class="btn sec sm" target="_blank" rel="noopener noreferrer" href="' + esc(f.url) + '">📂 افتح</a></td></tr>';
       }).join('') + '</tbody></table></div>';
   }).catch(function(){ return false; });
 }
@@ -2793,7 +2806,7 @@ function ask(o){
       '<div class="mb"><button class="btn pri ok"></button><button class="btn sec cn">رجوع</button></div></div>';
     var q = function(c){ return w.querySelector(c); };
     q('h3').textContent = o.title || ''; q('.mm').textContent = o.msg || ''; if (!o.msg) q('.mm').classList.add('hide');
-    if (o.link) { var a = document.createElement('a'); a.href = o.link.href; a.target = '_blank'; a.rel = 'noopener'; a.textContent = o.link.text;
+    if (o.link) { var a = document.createElement('a'); a.href = o.link.href; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = o.link.text;
       a.style.cssText = 'display:block;margin-top:8px;font-weight:bold'; q('.mm').appendChild(a); q('.mm').classList.remove('hide'); }
     f.forEach(function(x){
       var l = document.createElement('label'); l.textContent = x.label || '';
@@ -3900,7 +3913,8 @@ var IMP_COLS = { 'الكود': 'code', 'الاسم': 'name', 'نشط': 'active',
 function xlsxLib(){
   if (window.XLSX) return Promise.resolve(window.XLSX);
   return new Promise(function(ok, bad){
-    var sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+    var sc = document.createElement('script'); sc.src = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';   // 12/21 بند ١١: آخر نسخة من موقع المكتبة الرسمي (0.18.5 فيها ثغرات في قراية الملفات)
+    sc.integrity = 'sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT'; sc.crossOrigin = 'anonymous';   // لو الملف اتغيّر المتصفح يرفضه
     sc.onload = function(){ ok(window.XLSX); }; sc.onerror = function(){ bad(); }; document.head.appendChild(sc);
   });
 }

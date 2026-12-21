@@ -217,6 +217,12 @@ html,body{overscroll-behavior-y:contain}
 </div>
 
 <main>
+  <!-- 12/21 بند ٤٨: أندرويد على متصفح غير Chrome ← افتح في Chrome الأول، والاختصار بس للي معندوش Chrome -->
+  <div id="chr" class="card hide">
+    <div class="instrow"><button type="button" class="install" id="chrBtn" onclick="chrOpen()">🌐 افتح التطبيق في Chrome</button><button type="button" class="instx" aria-label="إخفاء" title="إخفاء" onclick="chrX()">✕</button></div>
+    <div class="help">المتصفح ده ممكن يمسح الكود بتاعك. افتح اللينك في <b>Chrome</b> وثبّت التطبيق من هناك (رقم موبايلك بيتنقل معاك).<br>
+      <span style="color:#5b6575">لو مفيش Chrome على موبايلك: <span id="chrSc"></span></span></div>
+  </div>
   <!-- تثبيت الأيقونة (بيظهر لو الصفحة مفتوحة في المتصفح مش كتطبيق) -->
   <div id="inst" class="card hide">
     <div class="instrow"><button class="install" id="instBtn">📲 ثبّت تطبيق الحضور على موبايلك</button><button class="instx" id="instX" aria-label="إخفاء" title="إخفاء">✕</button></div>
@@ -377,7 +383,14 @@ html,body{overscroll-behavior-y:contain}
   <div id="bad" class="card hide">
     <div class="huge err">✖</div>
     <div class="big err" id="badT">اللينك ده مش شغال</div>
-    <div class="last">كلّم الإدارة علشان تبعتلك اللينك بتاعك</div>
+    <div class="last" id="badM">كلّم الإدارة علشان تبعتلك اللينك بتاعك</div>
+    <!-- 12/21 بند ٤٥: لو الكود ضاع من الموبايل ← يلصق اللينك هنا أو يطلبه على واتساب -->
+    <div id="badP" class="hide" style="margin-top:10px">
+      <textarea class="placeIn" id="badIn" rows="2" placeholder="الصق اللينك بتاعك هنا" dir="ltr"></textarea>
+      <div class="err hide" id="badE" style="margin-top:6px"></div>
+      <div class="pxBtns"><button type="button" class="in" id="badGo" onclick="badGo()">افتح باللينك ده</button></div>
+    </div>
+    <div class="pxBtns" id="badW"><button type="button" class="wa" id="badWa" onclick="badWa()">💬 اطلب اللينك من الإدارة على واتساب</button></div>
   </div>
 
   <!-- 1أ: نافذة جوه التطبيق بدل prompt/confirm -->
@@ -398,6 +411,15 @@ html,body{overscroll-behavior-y:contain}
 
 <script>
 var API = ISH.exec;   // إشراقة: لينك سيرفر العميل من config.js
+
+/* 12/21 بند ٥١: لو الشركة اتنقلت لحساب إشراقة الأساسي، السيرفر القديم بيرد بلينك الجديد ← نحوّل عليه (اللينك اللي في config.js بيتحدث كمان) */
+var MVRX = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
+try { var MV0 = String(localStorage.getItem(KP + 'mv') || '').split('|'); if (MV0[0] === ISH.exec && MVRX.test(MV0[1] || '')) API = MV0[1]; } catch (e) {}
+function mvSeen(r){
+  if (!(r && r.moved && MVRX.test(String(r.moved)) && r.moved !== API)) return false;
+  API = String(r.moved); try { localStorage.setItem(KP + 'mv', ISH.exec + '|' + API); } catch (e) {}
+  return true;
+}
 var KEY = KP + 'token';
 var token = null, boot = null, pending = null, deferredPrompt = null, lastCoords = null, lastPlace = '';
 
@@ -418,6 +440,55 @@ function coSet(c, save){
   if (save !== false) store(KP + 'co', JSON.stringify({ name: c.name, title: c.title || c.name, short: c.short || '', multi: !!c.multi, ct: c.ct || '' }));
 }
 function store(k, v){ try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+/* 12/21 بند ٤٥ (مشكلة أحمد): الكود ورقم الموبايل بيتحفظوا في ٤ أماكن على الموبايل (التخزين العادي + كوكي + IndexedDB + كاش).
+   لو Chrome مسح مكان (المساحة قليلة أو برنامج تنضيف) بيرجعوا من التاني. والكوكي مش بيتمسح مع تنضيف المساحة. */
+var KEEP_P = location.pathname.replace(/\/emp\/[^\/]*$/, '/').replace(/[^\/]*$/, ''), KEEP_C = 'ishkeep-' + ((window.ISH && ISH.slug) || 'x'), KEEP_DB = null;
+function ckGet(k){ try { var m = document.cookie.match(new RegExp('(?:^|; )' + k.replace(/[-.]/g, '\\$&') + '=([^;]*)')); return m ? decodeURIComponent(m[1]) : null; } catch (e) { return null; } }
+function ckSet(k, v){ try { document.cookie = k + '=' + encodeURIComponent(v) + '; path=' + KEEP_P + '; max-age=34560000; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : ''); } catch (e) {} }
+function kdb(){ return KEEP_DB || (KEEP_DB = new Promise(function(ok){ try { var r = indexedDB.open('ish-keep', 1);
+  r.onupgradeneeded = function(){ try { r.result.createObjectStore('kv'); r.result.createObjectStore('ph'); } catch (e) {} };
+  r.onsuccess = function(){ ok(r.result); }; r.onerror = r.onblocked = function(){ ok(null); }; } catch (e) { ok(null); } })); }
+function kIdb(st, k, v){ return kdb().then(function(db){ if (!db) return null; return new Promise(function(ok){ try {
+  var tx = db.transaction(st, v === undefined ? 'readonly' : 'readwrite'), o = tx.objectStore(st);
+  if (v === undefined) { var g = o.get(k); g.onsuccess = function(){ ok(g.result == null ? null : g.result); }; g.onerror = function(){ ok(null); }; }
+  else { if (v === null) o.delete(k); else o.put(v, k); tx.oncomplete = function(){ ok(true); }; tx.onerror = tx.onabort = function(){ ok(null); }; }
+} catch (e) { ok(null); } }); }); }
+function kCache(k, v){ try { if (!window.caches) return Promise.resolve(null); var u = KEEP_P + '__keep/' + encodeURIComponent(k);
+  return caches.open(KEEP_C).then(function(c){ return v === undefined ? c.match(u).then(function(r){ return r ? r.text() : null; }) : c.put(u, new Response(String(v))).then(function(){ return v; }); }).catch(function(){ return null; }); } catch (e) { return Promise.resolve(null); } }
+function keep(k, v){ if (!v) return; v = String(v); store(k, v); if (ckGet(k) !== v) ckSet(k, v); kIdb('kv', k, v); kCache(k, v); }
+function kGet(k){ var v = store(k) || ckGet(k); if (v) return Promise.resolve(v);
+  return kIdb('kv', k).then(function(x){ return x || kCache(k); }).then(function(x){ if (x) store(k, x); return x || null; }).catch(function(){ return null; }); }
+function persistAsk(){ try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(function(p){ if (!p) navigator.storage.persist(); }).catch(function(){}); } catch (e) {} }
+/* الشاشة الحمرا: lost = الكود مش على الموبايل ده · stop = السيرفر قال الكود متوقف · net = مفيش نت */
+function badShow(kind, msg){
+  var T = { lost: 'الكود مش محفوظ على الموبايل ده', stop: 'الكود بتاعك اتوقف', net: 'مفيش نت' };
+  var M = { lost: 'افتح اللينك اللي الإدارة بعتتهولك (من الواتساب مثلاً)، أو انسخه والصقه هنا:',
+            stop: 'كلّم الإدارة علشان تشغّله أو تبعتلك لينك جديد. لو معاك لينك جديد الصقه هنا:',
+            net: 'شغّل النت وافتح التطبيق تاني' };
+  $('badT').textContent = T[kind] || msg || 'اللينك ده مش شغال';
+  $('badM').textContent = (kind === 'err' && msg) ? 'كلّم الإدارة لو الرسالة دي فضلت تظهر' : (M[kind] || 'كلّم الإدارة علشان تبعتلك اللينك بتاعك');
+  $('badP').classList.toggle('hide', kind !== 'lost' && kind !== 'stop');
+  $('badW').classList.toggle('hide', kind === 'net');
+  $('nm').textContent = kind === 'lost' ? '' : $('nm').textContent; $('chr').classList.add('hide');
+  show('bad');
+}
+function badGo(){
+  var s = $('badIn').value.trim(), t = null, u = null;
+  $('badE').classList.add('hide');
+  try { u = new URL(s); } catch (e) { u = null; }
+  if (u) {
+    if (u.origin !== location.origin) u = null;
+    else { t = u.searchParams.get('t'); if (t && u.pathname.indexOf(KEEP_P) !== 0) { location.href = u.href; return; } }   // لينك شركة تانية على إشراقة
+  } else if (/^[0-9a-f]{16,64}$/i.test(s)) t = s;
+  if (!t) { $('badE').textContent = 'ده مش لينك الحضور بتاعك — انسخ اللينك كله من رسالة الإدارة والصقه هنا'; $('badE').classList.remove('hide'); return; }
+  keep(KEY, t); location.replace(location.pathname + '?t=' + encodeURIComponent(t));
+}
+function badWa(){
+  var ph = (boot && boot.ctl_phone) || store(KP + 'ctl') || ckGet(KP + 'ctl') || '';
+  var me = store(KP + 'name') || ckGet(KP + 'name') || '', c = store(KP + 'code') || ckGet(KP + 'code') || '';
+  var t = 'السلام عليكم\n' + (me ? 'أنا ' + me + (c ? ' (' + c + ')' : '') + ' — ' : '') + 'لينك تطبيق الحضور مش شغال على موبايلي. ممكن تبعتهولي تاني؟';
+  location.href = 'https://wa.me/' + String(ph).replace(/[^\d]/g, '') + '?text=' + encodeURIComponent(t);
+}
 
 function tick(){
   var d = new Date(), h = d.getHours(), m = d.getMinutes(), ap = h >= 12 ? 'م' : 'ص';
@@ -428,16 +499,18 @@ function tick(){
 }
 
 function deviceId(){
-  var v = store(KP + 'dev');
-  if (!v) { v = 'D' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); store(KP + 'dev', v); }
+  var v = store(KP + 'dev') || ckGet(KP + 'dev');   // 12/21 بند ٤٥: رقم الموبايل بيرجع من الكوكي لو التخزين العادي اتمسح
+  if (!v) v = 'D' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+  if (store(KP + 'dev') !== v) keep(KP + 'dev', v);
   return v || '';
 }
 
 /* ---- الاتصال بجوجل: من غير كوكيز علشان مشكلة الحسابات المتعددة ---- */
 function api(body){
-  var P = fetch(API, { method: 'POST', credentials: 'omit', redirect: 'follow',
+  var go = function(){ return fetch(API, { method: 'POST', credentials: 'omit', redirect: 'follow',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
-    .then(function(r){ return r.json(); });
+    .then(function(r){ return r.json(); }); };
+  var P = go().then(function(r){ return mvSeen(r) ? go() : r; });   // 12/21 بند ٥١
   if (window.UI) UI.track(P);   // 12/18: الزرار يتقفل بمؤشر تحميل لحد الرد
   return P;
 }
@@ -538,9 +611,9 @@ function weakLoc(c){
 
 function noLoc(why){ $('nolocWhy').textContent = why; beep(false); show('noloc'); }
 
-var LAST_REASON = '', LAST_ROK = false;
+var LAST_REASON = '', LAST_ROK = false, SENT1 = false, BOOT_OLD = false;
 function send(type, c, place, reason, rok){
-  pending = type; LAST_REASON = reason || ''; LAST_ROK = !!rok;
+  pending = type; SENT1 = true; LAST_REASON = reason || ''; LAST_ROK = !!rok;
   lastCoords = c ? { latitude: c.latitude, longitude: c.longitude, accuracy: c.accuracy } : null;
   lastPlace = place || '';
   $('busyT').textContent = 'جاري التسجيل…';
@@ -551,10 +624,10 @@ function send(type, c, place, reason, rok){
   if (rok) body.rok = 1;   // 12/19: اتسأل عن السبب — يتبعت حتى لو فاضي
   if (PH) { body.photo = PH.photo; body.thumb = PH.thumb; }
   var t0 = Date.now() + CLK;                       // 12/20: وقت ما الموظف داس — هو اللي بيتسجل لو البصمة اتأخرت
-  if (boot && boot.pk) body.oid = newOid();        // 12/20: مفتاح فريد للبصمة — لو اتبعتت مرتين بتتسجل مرة واحدة
+  body.oid = newOid();                              // 12/20: مفتاح فريد للبصمة (12/21 بند ١٣: دايماً، مش بس لما pk شغال)
   if (navigator.onLine === false) { offQueue(body, false, t0); return; }   // 12/18: من غير نت ← تتسجل على الموبايل
   api(body).then(function(r){
-    if (r && r.busy && body.oid) { offQueue(body, true, t0); return; }    // 12/20: السيستم مشغول ← الطابور بنفس الوقت
+    if (r && r.busy) { offQueue(body, true, t0); return; }    // 12/20: السيستم مشغول ← الطابور بنفس الوقت
     done(r);
   }).catch(function(){ offQueue(body, false, t0); });
 }
@@ -584,8 +657,13 @@ function offQueue(body, busy, t0, px){
   if (!it.oid) it.oid = 'O' + deviceId().slice(-8) + it.at.toString(36);   // 12/20: لو ليها مفتاح من الأول بنفس المفتاح (علشان ماتتسجلش مرتين)
   if (busy) { it.bq = 1; it.tr = 0; it.q0 = Date.now(); }
   if (px && pxWorker) it.px = pxWorker.name + ' (' + pxWorker.code + ')';   // 12/20: بصمة بالنيابة — بنفس الطابور
+  var ph = it.photo ? { photo: it.photo, thumb: it.thumb } : null;
+  if (ph) { delete it.photo; delete it.thumb; it.phk = 1; }   // 12/21 بند ١٠: الصورة في IndexedDB مش في التخزين العادي (الصور بتملاه)
   q.push(it);
-  if (!offSave(q)) {
+  var sv = offSave(q);
+  if (sv && ph) kIdb('ph', it.oid, ph).then(function(ok){ if (ok) return;   // IndexedDB مش شغال ← الصورة ترجع مع البصمة زي الأول
+    var q4 = offList(), x = q4.filter(function(y){ return y.oid === it.oid; })[0]; if (x) { x.photo = ph.photo; x.thumb = ph.thumb; delete x.phk; offSave(q4); } });
+  if (!sv) {
     if (px) { beep(false); $('pxMsg').innerHTML = '<span class="err">✖ البصمة ما اتسجلتش — مفيش مساحة على الموبايل. جرّب تاني</span>'; }
     else result(false, 'ما اتسجلش!', 'مفيش مساحة على الموبايل تكفي البصمة', 'شغّل النت وجرّب تاني');
     return false;
@@ -634,10 +712,11 @@ function offFlush(manual){
   var it = q[0];
   if ((it.wait || it.stuck || (it.nx && Date.now() < it.nx - 500)) && !manual) { offShow(); return; }
   OFF_BUSY = true; delete it.wait;
-  var b = JSON.parse(JSON.stringify(it)); delete b.px; delete b.tr; delete b.stuck; delete b.q0; delete b.nx;
-  fetch(API, { method: 'POST', credentials: 'omit', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(b) })
+  var b = JSON.parse(JSON.stringify(it)); delete b.px; delete b.tr; delete b.stuck; delete b.q0; delete b.nx; delete b.phk;
+  (it.phk ? kIdb('ph', it.oid) : Promise.resolve(null)).then(function(ph){ if (ph && ph.photo) { b.photo = ph.photo; b.thumb = ph.thumb; } return b; }).then(function(b){   // 12/21 بند ١٠: الصورة من IndexedDB
+  return fetch(API, { method: 'POST', credentials: 'omit', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(b) })
   .then(function(r){ return r.json(); }).then(function(r){
-    OFF_BUSY = false;
+    OFF_BUSY = false; mvSeen(r);   // 12/21: اتنقلت ← البصمة بتفضل في الطابور وبتتبعت للسيرفر الجديد
     var what = (it.type === 'IN' ? 'الحضور' : 'الانصراف') + ' ' + hmOf(it.at) + (it.px ? ' لـ ' + it.px : '');
     if (r && r.busy) {   // 12/20: لسه مشغول ← تفضل في الطابور: 5 محاولات كل 5–15 ثانية، وبعدها بفاصل بيزيد لحد ربع ساعة، وبعدها «ابعت تاني»
       var q3 = offList(), y = q3.filter(function(z){ return z.oid === it.oid; })[0], now = Date.now(), d = 0;
@@ -662,12 +741,12 @@ function offFlush(manual){
       });
       return;
     }
-    offSave(offList().filter(function(y){ return y.oid !== it.oid; }));
+    offSave(offList().filter(function(y){ return y.oid !== it.oid; })); if (it.phk) kIdb('ph', it.oid, null);   // 12/21: الصورة تتمسح مع البصمة
     if (r && r.stale) { var ls = offLost(); ls.push({ w: what, m: r.msg || 'قديمة أوي ومش هتتقبل — كلّم الإدارة تضيفها' }); try { localStorage.setItem(OFF_LOST, JSON.stringify(ls.slice(-20))); } catch (e) {} beep(false); offShow(); }   // 12/20
     if (r && r.ok) toast('اتبعتت بصمة ' + what + (it.bq ? '' : ' اللي اتسجلت من غير نت') + ' ✔' + (r.pending ? ' — مستنية الموافقة' : ''), 'ok');
     else toast('بصمة ' + what + ' ما اتقبلتش', 'err', (r && (r.msg || r.error)) || 'كلّم الإدارة تضيفها');
     refreshBoot(); setTimeout(offFlush, 400);
-  }).catch(function(){ OFF_BUSY = false; offShow(); });
+  }); }).catch(function(){ OFF_BUSY = false; offShow(); });
 }
 window.addEventListener('online', function(){ setTimeout(offFlush, 1500); });
 /* 12/20: أول ما الصفحة تتفتح (أو ترجعلها) ← نحاول نبعت فورًا من غير دوس، حتى اللي كانت واقفة بعد ربع ساعة */
@@ -975,10 +1054,10 @@ function pxSend(type, reason, rok){
   if (rok) pb.rok = 1;
   if (PXPH) { pb.photo = PXPH.photo; pb.thumb = PXPH.thumb; }
   var t0 = Date.now() + CLK;                                 // 12/20: وقت الدوسة — لو البصمة اتأخرت في الطابور بتتسجل بيه
-  if (boot && boot.pk) pb.oid = newOid();                    // 12/20: مفتاح فريد — لو اتبعتت مرتين بتتسجل مرة واحدة
-  if (navigator.onLine === false && pb.oid) { offQueue(pb, false, t0, true); return; }
+  pb.oid = newOid();                                         // 12/20: مفتاح فريد (12/21 بند ١٣: دايماً)
+  if (navigator.onLine === false) { offQueue(pb, false, t0, true); return; }
   api(pb).then(function(r){
-    if (r && r.busy && pb.oid) { offQueue(pb, true, t0, true); return; }   // 12/20: السيستم مشغول ← نفس الطابور بتاع البصمة العادية
+    if (r && r.busy) { offQueue(pb, true, t0, true); return; }   // 12/20: السيستم مشغول ← نفس الطابور بتاع البصمة العادية
     if (r && r.need_photo) { pxWorker.selfie = true; $('pxMsg').innerHTML = '<span class="err">📸 الموظف ده لازم يتصور — دوس الزرار تاني وصوّره</span>'; return; }
     if (r && r.need_reason) { ask({ title: 'محتاج تصريح', msg: r.msg || 'بره المواعيد', min: 0, placeholder: 'السبب (اختياري)', ok: 'ابعت الطلب', chips: ['زحمة الطريق', 'مأمورية', 'مشوار للشركة', 'شغل زيادة في الموقع'] }).then(function(rs){ if (rs !== null) pxSend(type, rs, true); else $('pxMsg').innerHTML = '<span class="err">ما اتسجلش — اتلغى</span>'; }); return; }
     if (!r || !r.ok) { beep(false); $('pxMsg').innerHTML = '<span class="err">✖ ' + escH((r && (r.msg || r.error)) || 'حصلت مشكلة') + '</span>'; return; }
@@ -1088,6 +1167,17 @@ function refreshCur(done){
 })();
 function refreshBoot(){
   api({ action: 'boot', t: token }).then(function(b){ if (b && b.ok) { boot = b; if (b.block_hours) BLOCK_HOURS = Number(b.block_hours) || 14; lastLine(); } }).catch(function(){});
+}
+
+/* ---- 12/21 بند ٤٨: متصفح غير Chrome على أندرويد ---- */
+function chrTip(){
+  if (!AND0 || CHR || !token || store(KP + 'nochr') === '1') return;
+  $('chrSc').innerHTML = scSteps(); $('chr').classList.remove('hide');
+}
+function chrX(){ store(KP + 'nochr', '1'); $('chr').classList.add('hide'); }
+function chrOpen(){
+  var u = location.host + location.pathname + '?t=' + encodeURIComponent(token) + '&d=' + encodeURIComponent(deviceId());
+  location.href = 'intent://' + u + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent('https://' + u) + ';end';
 }
 
 /* ---- التثبيت كأيقونة ---- */
@@ -1313,19 +1403,30 @@ function toast(t, kind, fix){
 } catch (e) {} }
 
   try { coSet(JSON.parse(store(KP + 'co') || 'null'), false); } catch (e) {}   // الهوية: آخر اسم اتحفظ
-  var q = new URLSearchParams(location.search).get('t');
-  if (q) { store(KEY, q); history.replaceState(null, '', location.pathname); }
-  token = q || store(KEY);
+  persistAsk();   // 12/21 بند ٤٥: نطلب من Chrome مايمسحش تخزين التطبيق لما المساحة تقل
+  var SP = new URLSearchParams(location.search), q = SP.get('t'), dq = SP.get('d');
+  if (q) { keep(KEY, q); history.replaceState(null, '', location.pathname); }
+  if (dq && /^D[a-z0-9]{6,30}$/.test(dq) && !store(KP + 'dev') && !ckGet(KP + 'dev')) store(KP + 'dev', dq);   // 12/21 بند ٤٨: جاي من «افتح في Chrome» بنفس رقم الموبايل
+  Promise.all([q ? Promise.resolve(q) : kGet(KEY), kGet(KP + 'dev'), kGet(KP + 'name'), kGet(KP + 'code'), kGet(KP + 'ctl')]).then(function(a){
+  token = a[0];
+  if (token) keep(KEY, token);
+  if (a[1]) keep(KP + 'dev', a[1]);
   if (token && (IOS || OLDAND) && !navigator.standalone) history.replaceState(null, '', location.pathname + '?t=' + encodeURIComponent(token) + (APPM ? '&app=1' : ''));   // 12/20 آيفون: الكود يفضل في الرابط علشان الأيقونة تتحفظ بيه
-  if (!token) { $('nm').textContent = ''; show('bad'); return; }
+  if (!token) { badShow('lost'); return; }   // 12/21 بند ٤٥: «الكود مش محفوظ على الموبايل ده» (مش «اتوقف»)
+  chrTip();
 
   // الاسم من آخر مرة (علشان الصفحة تفتح بسرعة حتى لو النت بطيء)
   var cached = store(KP + 'name');
-  if (cached) { $('nm').textContent = cached; boot = { last: null }; codeLine(); $('bIn').disabled = $('bOut').disabled = true; $('last').textContent = 'لحظة…'; show('pick'); }
+  var ob0 = null; try { ob0 = JSON.parse(store(KP + 'boot') || 'null'); } catch (e) {}
+  if (cached && ob0 && ob0.ok && ob0.name === cached) {   // 12/21 بند ٤٦: آخر بيانات اتحفظت تظهر على طول والزراير شغالة — والجديد بييجي من السيرفر في الخلفية
+    $('nm').textContent = cached; boot = ob0; BOOT_OLD = true; if (ob0.block_hours) BLOCK_HOURS = Number(ob0.block_hours) || 14;
+    lastLine(); show('pick'); setupInstall();
+  } else if (cached) { $('nm').textContent = cached; boot = { last: null }; codeLine(); $('bIn').disabled = $('bOut').disabled = true; $('last').textContent = 'لحظة…'; show('pick'); }
 
   api({ action: 'boot', t: token }).then(function(b){
-    if (!b || !b.ok) { if (!cached) show('bad'); else { $('badT').textContent = 'الكود بتاعك اتوقف'; show('bad'); } return; }
-    boot = b; store(KP + 'name', b.name); if (b.code) store(KP + 'code', b.code);
+    if (!b || !b.ok) { BOOT_OLD = false; if (b && b.error && !/مش متسجل|متوقف/.test(b.error)) badShow('err', b.error); else badShow('stop'); return; }   // 12/21 بند ٤٥
+    if (SENT1 && boot && boot.last && b.last && boot.last.iso > (b.last.iso || '')) b.last = boot.last;   // بصم قبل ما الرد يوصل ← آخر بصمة تفضل اللي عملها
+    boot = b; BOOT_OLD = false; keep(KP + 'name', b.name); if (b.code) keep(KP + 'code', b.code); if (b.ctl_phone) keep(KP + 'ctl', b.ctl_phone);
     if (b.srv) { CLK = Number(b.srv) - Date.now(); store(KP + 'clk', String(CLK)); }   // 12/18: فرق ساعة الموبايل عن السيرفر
     try { store(KP + 'boot', JSON.stringify(b)); } catch (e) {}
     setTimeout(offOpen, 800);   // 12/20: أول ما الصفحة تتفتح ← اللي في الطابور يتبعت لوحده (حتى اللي كانت واقفة)
@@ -1336,7 +1437,7 @@ function toast(t, kind, fix){
     if (!$('pick').classList.contains('hide') || !cached) show('pick');
     setupInstall();
   }).catch(function(){
-    if (!cached) { $('badT').textContent = 'مفيش نت'; show('bad'); }
+    if (!cached) badShow('net');
     else {
       var ob = null; try { ob = JSON.parse(store(KP + 'boot') || 'null'); } catch (e) {}
       if (ob && ob.ok) { boot = ob; lastLine(); }   // 12/18: من غير نت — البصمة شغالة وبتتسجل على الموبايل
@@ -1344,6 +1445,7 @@ function toast(t, kind, fix){
       setupInstall();
     }
   });
+  });   // 12/21: Promise.all بتاع استرجاع الكود
 })();
 </script>
 <!-- 12/16: كل زرار بيهتز لما يتداس (قاعدة: مفيش زرار من غير مؤثر) -->
