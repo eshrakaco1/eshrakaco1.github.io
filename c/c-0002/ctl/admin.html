@@ -470,6 +470,7 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
   body.rzing, body.rzing * { cursor: col-resize !important; user-select: none !important; }
   /* 12/16: الإجازات */
   .pill.lv { background: #efe6fb; color: #5b2a96; }
+  .pill.pre { background: #e7f6ec; color: #1d6b3a; }
   .lvsel { outline: 2px solid var(--head); outline-offset: -2px; }
   .navarr { display: inline-flex; gap: 4px; }
   .navarr .btn { padding: 6px 10px; }
@@ -661,6 +662,7 @@ input:disabled,select:disabled,textarea:disabled{color:#4b5563;background:#f3f4f
   <div class="card rcard">
     <div class="row" style="justify-content:space-between;margin-bottom:6px">
       <h2 style="margin:0">📋 طلبات التصاريح <span class="n hide" id="reqN"></span></h2>
+      <button class="btn sec sm" id="rjoB" onclick="rjoT()" title="البصمات اللي اترفضت لأن الموظف كان عايز يمشي بدري">✖ انصراف بدري مرفوض <span id="rjoN"></span></button>
     </div>
     <div class="row" style="margin-bottom:10px">
       <label>📱 موبايل المتحكم (الموظفين بيبعتوله تنبيه واتساب بطلباتهم)<input id="ctlPhone" placeholder="01xxxxxxxxx" inputmode="tel" style="direction:ltr;text-align:right;min-width:200px" onkeydown="if(event.key==='Enter')saveCtlPhone()"></label>
@@ -1800,7 +1802,7 @@ function render(){
       '<td class="nw" style="direction:ltr;text-align:right">' + (w.phone ? esc(w.phone) : '<span class="muted">—</span>') +
         ' <button class="btn sec sm" onclick="editPhone(' + idx + ')">✏️</button></td>' +
       '<td class="nw">' + last + '</td>' +
-      '<td class="nw">' + (w.active ? '<span class="pill in">شغال</span>' : '<span class="pill off">متوقف</span>') + (w.hid ? ' <span class="pill hidb" title="بصماته بتتسجل، بس مش هتظهر غير بعد الاشتراك">⏸ فوق حد التجربة</span>' : '') + '</td>' +
+      '<td class="nw">' + (w.active ? '<span class="pill in">شغال</span>' : '<span class="pill off">متوقف</span>') + (w.dcur_stop ? ' <span class="pill off" title="بصماته من الموبايل ده بتترفض">📵 موبايله متوقف</span>' : '') + (w.hid ? ' <span class="pill hidb" title="بصماته بتتسجل، بس مش هتظهر غير بعد الاشتراك">⏸ فوق حد التجربة</span>' : '') + '</td>' +
       '<td class="nw" style="text-align:center"><input type="checkbox" class="chk" title="يقدر يوافق على التصاريح من تطبيقه"' + (w.approver ? ' checked' : '') + ' onchange="setAppr(' + idx + ', this)"></td>' +
       '<td class="nw"><select class="dsel" onchange="setDept(' + idx + ', this)"><option value="">—</option>' +
         (w.dept && DEPTS.indexOf(w.dept) < 0 ? '<option value="' + esc(w.dept) + '" selected>⚠️ ' + esc(w.dept) + ' (قديم — اختار الجديد)</option>' : '') +
@@ -1812,6 +1814,8 @@ function render(){
         (w.active ? '<a class="btn wa sm" target="_blank" rel="noopener noreferrer" href="' + esc(waUrl(w)) + '">📲 ابعت</a>' +
                     '<button class="btn sec sm" onclick="copyMsg(workers[' + idx + '])">📋 نسخ</button>' : '') +
         (w.device ? '<button class="btn sec sm" onclick="resetDev(' + idx + ')" title="فك ربط الموبايل — لو الموظف غيّر موبايله">📵 فك الربط</button>' : '') +
+        (w.device && w.dstop && !w.dcur_stop ? '<button class="btn sec sm" onclick="devStop(' + idx + ')" title="لو الموبايل ضاع أو اتسرق: أي بصمة منه هتترفض فورًا">🚫 وقّف الموبايل ده</button>' : '') +
+        (w.dstop && w.dstop.length ? '<button class="btn sec sm" onclick="devBack(' + idx + ')" title="يرجّع آخر موبايل اتوقف للموظف ده">↩ رجّع الموبايل ده</button>' : '') +
         '<button class="btn sec sm" onclick="toggle(' + idx + ')">' + (w.active ? '⛔ إيقاف' : '✅ تشغيل') + '</button>' +
         (w.last ? '' : '<button class="btn sec sm" onclick="delWorker(' + idx + ')" title="مسح نهائي (للي ملهوش بصمات بس)">🗑️ مسح</button>') +
       '</div></td></tr>';
@@ -1872,6 +1876,16 @@ function fitSoon(){ clearTimeout(FIT_T); FIT_T = setTimeout(fitBoxes, 60); }
 try { new MutationObserver(fitSoon).observe(document.getElementById('app'), { childList: true, subtree: true }); } catch (e) {}
 window.addEventListener('resize', function(){ fitSoon(); });
 
+function devStop(i, ok){   // 12/21
+  var w = workers[i];
+  if (ok !== true) { uiConfirm('وقّف موبايل ' + w.name + '؟\nأي بصمة أو طلب من الموبايل ده هيترفض فورًا (حتى اللي مستنية على الموبايل).\nيرجع يبصم من موبايل جديد بعد موافقتك، أو بـ «↩ رجّع الموبايل ده».').then(function(y){ if (y) devStop(i, true); }); return; }
+  api({ action: 'admin_dev_stop', code: w.code }).then(function(r){ if (r.ok) { alertOk('موبايل ' + w.name + ' وقف ✔'); load(); } else msg('listMsg', r.error); });
+}
+function devBack(i, ok){   // 12/21
+  var w = workers[i], x = w.dstop[w.dstop.length - 1];
+  if (ok !== true) { uiConfirm('رجّع موبايل ' + w.name + ' اللي اتوقف ' + x.at + (x.why ? ' (' + x.why + ')' : '') + '؟').then(function(y){ if (y) devBack(i, true); }); return; }
+  api({ action: 'admin_dev_back', code: w.code, n: x.n }).then(function(r){ if (r.ok) { alertOk(r.bound ? 'الموبايل رجع يبصم ✔' : 'الموبايل رجع ✔ — لو بصم منه هيبقى طلب موبايل جديد'); load(); } else msg('listMsg', r.error); });
+}
 function resetDev(i, ok){
   var w = workers[i];
   if (ok !== true) { uiConfirm('فك ربط موبايل ' + w.name + '؟\nأول موبايل يسجل بعد كده هيتربط بيه.').then(function(y){ if (y) resetDev(i, true); }); return; }
@@ -2219,44 +2233,63 @@ function loadReqs(pre){
     reqs = r.rows; renderReqs();
   }).catch(function(){ msg('reqMsg', 'مفيش نت — دوس تحديث'); return false; });
 }
+var RJO = false;   // 12/21: قايمة الانصراف البدري المرفوض
+function rjoK(q){ return q.type === 'OUT' && q.status === 'مرفوض' && String(q.kind || '').indexOf('انصراف بدري') >= 0 && q.log_id === ''; }
+function rjoT(){ RJO = !RJO; renderReqs(); }
 function renderReqs(){
   applySort('reqs');
+  var nrj = reqs.filter(rjoK).length;
+  if ($('rjoN')) $('rjoN').textContent = nrj ? '(' + nrj + ')' : '';
+  if ($('rjoB')) { $('rjoB').classList.toggle('on', RJO); $('rjoB').textContent = ''; $('rjoB').innerHTML = (RJO ? '↩ كل الطلبات' : '✖ انصراف بدري مرفوض') + ' <span id="rjoN">' + (nrj ? '(' + nrj + ')' : '') + '</span>'; }
+  if (RJO && !nrj) { $('reqs').innerHTML = '<tr><td colspan="8" class="muted">مفيش انصراف بدري مرفوض في آخر 30 يوم</td></tr>'; return; }
   var np = reqs.filter(function(q){ return q.status === 'مستني'; }).length;
   $('reqN').textContent = np; $('reqN').classList.toggle('hide', !np);
   if ($('tbReqs')) { $('tbReqs').textContent = np; $('tbReqs').classList.toggle('hide', !np); }   // المرحلة 9
   if (!reqs.length) { $('reqs').innerHTML = '<tr><td colspan="8" class="muted">مفيش طلبات 👍</td></tr>'; return; }
   $('reqs').innerHTML = reqs.map(function(q, i){
-    var where = q.place ? '<span class="wplace">' + esc(q.place) + '</span>' : (q.site ? esc(q.site) : '<span class="muted">—</span>');
+    if (RJO && !rjoK(q)) return '';
+    var where = q.type === 'PRE' ? (q.perm_site ? esc(q.perm_site) : '<span class="muted">—</span>') : q.place ? '<span class="wplace">' + esc(q.place) + '</span>' : (q.site ? esc(q.site) : '<span class="muted">—</span>');
     if (q.lat !== '' && q.lat != null) where += ' <a href="' + mapUrl(q.lat, q.lng) + '" target="_blank" rel="noopener noreferrer">🗺️</a>';
     var dec = q.status === 'مستني'
       ? '<div class="acts"><button class="btn sm yes" onclick="decideA(' + i + ',\'approve\')">✔ موافقة</button><button class="btn sm no" onclick="decideA(' + i + ',\'reject\')">✖ رفض</button></div>'
       : '<span class="pill ' + (q.status === 'موافق' ? 'in' : 'out') + '">' + esc(q.status) + '</span> <span class="muted">' + esc(q.by) + ' — ' + esc(q.decided) +
-        (q.note ? ' — ' + esc(q.note) : '') + (q.log_id !== '' ? ' — سطر ' + esc(q.log_id) : ' — متسجلش') + '</span>';
+        (q.note ? ' — ' + esc(q.note) : '') + (q.type === 'PRE' ? '' : q.log_id !== '' ? ' — سطر ' + esc(q.log_id) : ' — متسجلش') + '</span>';
     var hid = q.status === 'مستني' ? '' : '<button class="btn sec sm" onclick="reqHide(' + i + ')" title="يشيله من الشاشة بس — بيفضل في الشيت">✖ إخفاء</button>';
     return '<tr' + (q.status === 'مستني' ? '' : ' class="stopped"') + '><td class="nw">' + esc(q.id) + '</td><td class="nw">' + esc(q.time) + '</td>' +
       '<td class="nw">' + esc(q.name) + ' <span class="muted">(' + esc(q.code) + ')</span></td>' +
-      '<td class="nw">' + (q.type === 'REST'
+      '<td class="nw">' + (q.type === 'PRE' ? '<span class="pill pre">🕘 إذن مسبق</span> <span class="kind">' + esc(q.kind) + ' ' + esc(preWhenA(q)) + '</span>'
+          : q.type === 'REST'
           ? (isLv(q.kind) ? '<span class="pill lv">🏖️ ' + esc(q.kind) + '</span>' : '<span class="pill rest">🌴 راحة</span>') + ' <span class="kind">' + esc(restRange(q)) + '</span>'
           : '<span class="pill ' + (q.type === 'IN' ? 'in">حضور' : 'out">انصراف') + '</span> <span class="kind">' + esc(q.kind) + '</span>') +
+        (devK(q.kind) ? '<div style="margin-top:4px"><span class="pill out">📱 طلب موبايل جديد</span>' + (/موبايل اتوقف/.test(q.notes || '') ? ' <span class="pill off">⚠️ ' + esc((q.notes.split('، ').filter(function(z){ return /موبايل اتوقف/.test(z); })[0]) || '') + '</span>' : '') + '</div>' : '') +
         phThumb(q, 'R') +
         (q.proxy ? '<div class="muted" style="margin-top:4px">بصمة بواسطة ' + esc(nameOf(q.proxy)) + '</div>' : '') +
         (q.status === 'مستني' ? '<div class="muted" style="margin-top:4px">رايح لـ: ' + (q.to ? esc(q.to.name) : 'المتحكم بس') + '</div>' : '') + '</td>' +
       '<td><span class="why">' + (q.reason ? esc(q.reason) : '<span class="muted">من غير سبب</span>') + '</span></td><td>' + where + '</td><td>' + dec + '</td><td class="hidec">' + hid + '</td></tr>';
   }).join('');
 }
+function hm12A(s){ var m = /^'?(\d{1,2}):(\d{2})/.exec(String(s || '')); if (!m) return String(s || ''); var h = +m[1]; return (h % 12 || 12) + ':' + m[2] + ' ' + (h < 12 ? 'ص' : 'م'); }
+function preWhenA(q){ var d = q.from || ''; return 'يوم ' + (d ? d.slice(8, 10) + '/' + d.slice(5, 7) : '') + (/انصراف/.test(q.kind) ? ' من ' : ' لحد ') + hm12A(q.lim !== undefined && q.lim !== '' ? q.lim : q.place); }   // 12/21: الإذن المسبق
 function restRange(q){
   var dm = function(y){ return y ? y.slice(8, 10) + '/' + y.slice(5, 7) : ''; };
   var n = q.from && q.to_day ? Math.round((new Date(q.to_day) - new Date(q.from)) / 86400000) + 1 : 1;
   return (q.from === q.to_day ? dm(q.from) : 'من ' + dm(q.from) + ' لـ ' + dm(q.to_day)) + ' (' + n + ' يوم)';
 }
 function nameOf(code){ var w = workers.find(function(x){ return x.code === code; }); return w ? w.name : code; }
+function devSrv(){ return (typeof workers !== 'undefined' && workers || []).some(function(w){ return w.dstop !== undefined; }); }   // 12/21: السيرفر الجديد
+function devK(k){ return String(k || '').indexOf('موبايل جديد') >= 0; }   // 12/21
 function decideA(i, d, v){
   var q = reqs[i];
   var by = needBy('reqMsg'); if (!by) return;
   var note = '';
+  if (d === 'approve' && devK(q.kind) && v === undefined) {   // 12/21: موافقة على الموبايل الجديد ← مرة واحدة للموبايل وكل بصماته
+    uiConfirm('توافق على الموبايل الجديد لـ ' + q.name + '؟\nهيتربط بيه، وموبايله القديم هيقف، وكل بصماته المستنية من الموبايل ده هتتسجل بوقتها.').then(function(y){ if (y) decideA(i, d, ''); }); return;
+  }
   if (d === 'reject') {
-    var hint = q.rej || (q.kind === 'حضور بدري' ? 'هيتسجل حضوره 8:00' : q.kind === 'تأخير' ? 'هيتسجل بوقته ومعاه «تأخير مرفوض»' : q.kind === 'انصراف متأخر' ? 'هيتسجل انصرافه 8:00 م' : 'مش هيتسجل');
+    var hint = (q.type === 'OUT' && String(q.kind || '').indexOf('انصراف بدري') >= 0) ? 'البصمة مش هتتسجل، وهيظهر للموظف إنه لازم يكمّل يومه ويبصم انصراف آخر اليوم'
+      : q.rej || (q.kind === 'حضور بدري' ? 'هيتسجل حضوره 8:00' : q.kind === 'تأخير' ? 'هيتسجل بوقته ومعاه «تأخير مرفوض»' : q.kind === 'انصراف متأخر' ? 'هيتسجل انصرافه 8:00 م' : 'مش هيتسجل');
     if (q.type === 'REST') hint = isLv(q.kind) ? 'أيام الإجازة مش هتتسجل' : 'أيام الراحة مش هتتسجل';
+    if (q.type === 'PRE') hint = q.rej || 'الإذن مش هيتعمل';
     if (v === undefined) { uiPrompt('✖ رفض طلب ' + q.name, '', { msg: (q.kind || '') + ' — ' + hint + ' — السبب اختياري', danger: true, ok: 'رفض',
       chips: ['مفيش سبب مقنع', 'كلّمني الأول', 'متكررة كتير'] }).then(function(t){ if (t !== null) decideA(i, d, t); }); return; }
     note = v;
@@ -2264,7 +2297,10 @@ function decideA(i, d, v){
   }
   api({ action: 'admin_req_decide', by: by, id: q.id, decision: d, note: note }).then(function(r){
     if (!r.ok) { msg('reqMsg', r.error); loadReqs(); return; }
-    msg('reqMsg', 'طلب ' + q.name + ': ' + r.status + (r.recorded ? ' ✔ — اتسجل ' + (q.type === 'REST' ? '' : 'الساعة ') + r.recorded : ' — متسجلش'), true);
+    if (r.dev) msg('reqMsg', r.status === 'موافق' ? 'موبايل ' + q.name + ' الجديد اتربط ✔ والقديم وقف — اتسجل ' + r.recorded_n + ' بصمة بوقتها' + (r.left_n ? '، و' + r.left_n + ' لسه محتاجة تصريح' : '')
+        : 'موبايل ' + q.name + ' الجديد اترفض ووقف — اتشال ' + r.removed_n + ' بصمة', true);   // 12/21
+    else if (q.type === 'PRE') msg('reqMsg', 'طلب ' + q.name + ': ' + r.status + (r.recorded ? ' ✔ — ' + r.recorded + ' (بصمته جوه الحدود دي هتتسجل «بتصريح مسبق»)' : ''), true);   // 12/21
+    else msg('reqMsg', 'طلب ' + q.name + ': ' + r.status + (r.recorded ? ' ✔ — اتسجل ' + (q.type === 'REST' ? '' : 'الساعة ') + r.recorded : ' — متسجلش'), true);
     loadReqs(r.reqs && r.reqs.ok ? r.reqs : undefined); if (TAB_LOADED.punches) loadPunches(); load(r.list && r.list.ok ? r.list : undefined);   // 12/16: في نفس الرد
   }).catch(function(){ msg('reqMsg', 'مفيش نت — جرّب تاني'); });
 }
@@ -2508,7 +2544,7 @@ var SORT = {
   reqs: { data: function(){ return reqs; }, k: {
     id: function(q){ return q.id; }, time: function(q){ return q.iso; }, who: function(q){ return q.name; },
     kind: function(q){ return q.type === 'REST' ? (isLv(q.kind) ? q.kind : 'راحة') : q.kind; }, why: function(q){ return q.reason; },
-    place: function(q){ return q.place || q.site || ''; }, st: function(q){ return q.status; } } },
+    place: function(q){ return q.type === 'PRE' ? (q.perm_site || '') : q.place || q.site || ''; }, st: function(q){ return q.status; } } },
   workers: { data: function(){ return workers; }, k: {
     code: function(w){ return codeNum(w.code); }, name: function(w){ return w.name; }, phone: function(w){ return w.phone || ''; },
     last: function(w){ return w.last && w.last.iso ? w.last.iso : ''; }, st: function(w){ return w.active ? 1 : 0; },
@@ -3209,7 +3245,7 @@ function setRender(){
     '<div class="muted" style="margin-top:6px">لما تشغّلها، بيظهر عمود «📸» في جدول الموظفين تعلّم فيه مين لازم يتصور. الموظف بيتصور بالكاميرا الأمامية مع كل بصمة، ولو مدير الموقع بيبصم عنه بيصوّره هو. الصورة بتتحفظ صغيرة في فولدر الشركة على Drive وبتظهر مصغرة جنب البصمة.</div></div>';
   // الأمان: ربط الموبايل
   h += '<div class="setsec"><h3>🔒 الأمان</h3><label class="opt"><input type="checkbox" id="stDev"' + (w.strict_device ? ' checked' : '') + '> ارفض البصمة من موبايل غير الموبايل المربوط بالموظف</label>' +
-    '<div class="muted" style="margin-top:6px">كل موظف بيتربط بأول موبايل يبصم منه. لو الاختيار ده شغال: أي بصمة أو طلب راحة من موبايل تاني بيترفض، والموظف لازم يكلّمك تفك ربط موبايله من «👥 الموظفين» (📵 فك الربط) وبعدين يبصم من الموبايل الجديد. لو مقفول (زي دلوقتي): البصمة من موبايل تاني بتتسجل وبيتكتب عليها «جهاز مختلف».</div></div>';
+    '<div class="muted" style="margin-top:6px">كل موظف بيتربط بأول موبايل يبصم منه. ' + (devSrv() ? 'البصمة من موبايل تاني بتبقى «طلب موبايل جديد» بوقتها، وانت توافق (يتربط والقديم يقف) أو ترفض. لو الاختيار ده شغال كمان: طلب الراحة من موبايل غير المربوط بيترفض.' : 'لو الاختيار ده شغال: أي بصمة أو طلب راحة من موبايل تاني بيترفض، والموظف لازم يكلّمك تفك ربط موبايله من «👥 الموظفين» (📵 فك الربط) وبعدين يبصم من الموبايل الجديد. لو مقفول (زي دلوقتي): البصمة من موبايل تاني بتتسجل وبيتكتب عليها «جهاز مختلف».') + '</div></div>';
   // الورديات
   h += '<div class="setsec"><h3>⏰ الورديات</h3><div class="muted" style="margin-bottom:8px">أول وردية هي الأساسية: أي موظف ملهوش وردية ولا قسمه ليه وردية بياخدها. وردية موظف معيّن بتتختار من جدول «👥 الموظفين» (بتظهر هناك لما يبقى فيه أكتر من وردية).</div>';
   w.shifts.forEach(function(t, i){
@@ -3546,7 +3582,7 @@ function renderSarki(){
   var ps = r.perms || [];
   $('skP').innerHTML = !ps.length ? '<tr><td colspan="6" class="muted">مفيش تصاريح في الشهر ده</td></tr>' : ps.map(function(p){
     var st = String(p.status || ''), c = /موافق|اتوافق|مقبول/.test(st) ? 'in' : /مرفوض|رفض/.test(st) ? 'out' : 'off';
-    return '<tr><td class="nw">' + esc(p.time || '') + '</td><td class="nw">' + esc([p.type, p.kind].filter(Boolean).join(' — ')) + (p.from ? '<span class="tg">' + esc(p.from + (p.to ? ' ← ' + p.to : '')) + '</span>' : '') + '</td>' +
+    return '<tr><td class="nw">' + esc(p.time || '') + '</td><td class="nw">' + esc([p.type === 'PRE' ? 'إذن مسبق' : p.type, p.kind].filter(Boolean).join(' — ')) + (p.type === 'PRE' ? '<span class="tg">' + esc(preWhenA(p)) + '</span>' : p.from ? '<span class="tg">' + esc(p.from + (p.to ? ' ← ' + p.to : '')) + '</span>' : '') + '</td>' +
       '<td>' + esc(p.reason || '') + (p.note ? '<span class="tg">' + esc(p.note) + '</span>' : '') + '</td><td class="nw"><span class="pill ' + c + '">' + esc(st) + '</span></td>' +
       '<td class="nw">' + esc(p.by || '') + '</td><td class="nw">' + esc(p.decided || '') + '</td></tr>';
   }).join('');
