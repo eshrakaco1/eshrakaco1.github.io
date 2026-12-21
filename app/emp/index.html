@@ -874,10 +874,23 @@ function devBar(){   // 12/21: الموبايل ده متوقف / مستني م�
   var el = $('devBar');
   if (!el) { el = document.createElement('div'); el.id = 'devBar'; el.style.cssText = 'margin:8px 0;padding:10px 12px;border-radius:12px;font-weight:700;text-align:center;line-height:1.6';
     var lc = $('last'); if (lc && lc.parentNode) lc.parentNode.insertBefore(el, lc); else return; }
-  var st = boot && boot.dev_stop, nw = boot && boot.dev_new;
-  el.style.display = st || nw ? '' : 'none';
-  el.style.background = st ? '#fde2e2' : '#fff4d6'; el.style.color = st ? '#a40000' : '#7a5200';
-  el.textContent = st ? '🚫 الموبايل ده متوقف — كلّم الإدارة' : nw ? '📱 الموبايل ده جديد — بصماتك منه بتتبعت للإدارة توافق عليها' : '';
+  var st = boot && boot.dev_stop, nw = boot && boot.dev_new, rj = st ? null : rjOut();
+  el.style.display = st || nw || rj ? '' : 'none';
+  el.style.background = st || rj ? '#fde2e2' : '#fff4d6'; el.style.color = st || rj ? '#a40000' : '#7a5200';
+  el.textContent = st ? '🚫 الموبايل ده متوقف — كلّم الإدارة'
+    : rj ? '✖ طلب انصرافك البدري الساعة ' + String(rj.time).split(' ').slice(1).join(' ') + ' اترفض' + (rj.note ? ' (' + rj.note + ')' : '') + ' — كمّل يومك، وابصم انصراف مع زمايلك آخر اليوم'
+    : nw ? '📱 الموبايل ده جديد — بصماتك منه بتتبعت للإدارة توافق عليها' : '';
+}
+function rjOut(){   // 12/21: انصراف بدري اترفض النهارده (آخر 14 ساعة) ولسه مابصمش انصراف بعده
+  var L = (boot && boot.mine) || [], l = boot && boot.last, now = Date.now(), r = null;
+  L.forEach(function(q){
+    if (q.type !== 'OUT' || q.status !== 'مرفوض' || String(q.kind || '').indexOf('انصراف بدري') < 0 || q.log_id !== '') return;
+    var t = new Date(q.iso).getTime();
+    if (!(t > now - 14 * 3600000) || (r && new Date(r.iso).getTime() > t)) return;
+    r = q;
+  });
+  if (r && l && l.type === 'OUT' && !l.pending && new Date(l.iso).getTime() > new Date(r.iso).getTime()) r = null;
+  return r;
 }
 function lastLine(){
   var l = boot && boot.last;
