@@ -20,6 +20,7 @@
     .tabs { position: sticky; top: var(--ph, 52px); z-index: 25; background: var(--bg); padding-bottom: 8px; }
   }
   .tab { border: 0; border-radius: 10px 10px 0 0; padding: 8px 12px; background: #dde5ee; cursor: pointer; font-family: inherit; font-size: 14px; }
+  .tl { width: 100%; border-collapse: collapse; font-size: 14px; } .tl th, .tl td { padding: 6px 8px; border-bottom: 1px solid #e3e8ef; text-align: right; vertical-align: middle; } .tl th { background: #eef2f7; position: sticky; top: 0; } .tl .a { margin: 2px; }
   .tab.on { background: #fff; font-weight: bold; color: var(--brand); }
   main { background: #fff; margin: 0 14px 14px; padding: 12px; border-radius: 0 10px 10px 10px; min-height: 300px; }
   .card { border: 1px solid #dde3ea; border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
@@ -80,7 +81,7 @@
 
 <script>
 var ROWS = [], CFG = {}, TAB = 'all', RATES = [];
-var TABS = [['all', 'الكل'], ['طلب جديد', 'طلبات جديدة'], ['تجربة', 'تجربة'], ['مفعّل', 'مفعّل'], ['over', 'خلصت مدتهم'], ['ملغي', 'ملغي'], ['rates', '⭐ التقييمات'], ['log', '📜 سجل التحديثات']];
+var TABS = [['all', 'الكل'], ['طلب جديد', 'طلبات جديدة'], ['تجربة', '🧪 التجارب والمجاني'], ['مفعّل', 'مفعّل'], ['over', 'خلصت مدتهم'], ['ملغي', 'ملغي'], ['rates', '⭐ التقييمات'], ['log', '📜 سجل التحديثات']];
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 /* 12/18: نوافذ التأكيد من المكتبة المشتركة (بدل نوافذ المتصفح). لو المكتبة ماحملتش لأي سبب نرجع للقديم علشان اللوحة ماتقفش */
 function dlg(o) {
@@ -143,21 +144,69 @@ function showSettings() {
     '<br><label>توكن GitHub ' + (CFG.gh ? '<b style="color:#1f9d55">✅ متسجل</b> (اكتب واحد جديد بس لو عايز تغيّره)' : '<b style="color:#d64545">لسه</b>') +
     ':<br><input id="sf_GH_TOKEN" type="password" autocomplete="off" dir="ltr" style="width:min(520px,80vw)" placeholder="github_pat_…"></label>' +
     '<hr><b>🎁 عرض التجربة والشركات الصغيرة</b> <span class="muted">(بيظهر في صفحة التجربة وصفحة البيع، وبيتطبق على أي تفعيل جديد)</span><br>' +
-    [['SMALL_LIMIT', 'الشركة الصغيرة: لحد كام موظف', CFG.smallLimit, 50], ['SMALL_MONTHS', 'مدتها المجانية (شهور)', CFG.smallMonths, 12],
+    [['SMALL_LIMIT', 'الشركة الصغيرة (مجاني على طول): لحد كام موظف', CFG.smallLimit, 50],
      ['TRIAL_DAYS_P', 'التجربة العادية (أيام)', CFG.trialDays, 60], ['TRIAL_LIMIT_P', 'التجربة العادية: لحد كام موظف', CFG.trialLimit, 500]].map(function (x) {
       return '<label style="display:inline-block;margin:4px 10px 4px 0">' + x[1] + ': <input id="sf_' + x[0] + '" type="number" min="1" max="' + x[3] + '" step="1" value="' + esc(x[2]) + '" dir="ltr" style="width:80px"></label>'; }).join('') +
     '<br><button class="a p" onclick="saveSettings()">حفظ</button> <button class="a" onclick="ghTest()">🔌 جرّب الاتصال بـ GitHub</button>' +
+    '<hr><b>☁️ الحساب التاني (التجارب والمجاني)</b><br>' + (CFG.h2 && CFG.h2.on ? '<b style="color:#1f9d55">✅ مربوط</b> <span dir="ltr">' + esc(CFG.h2.email) + '</span> ' : '<b style="color:#d64545">لسه مش مربوط</b> ') +
+    '<button class="a" onclick="pair2()">🔗 اربط الحساب التاني</button><div class="muted">الربط بيقرا ملف بيعمله «مساعد لوحة إشراقة» على الحساب التاني (pair). محدش بيكتب أي مفتاح بإيده.</div>' +
     '<hr><b>🔑 تغيير كلمة سر اللوحة</b><br><label>القديمة: <input id="pwO" type="password" autocomplete="current-password" dir="ltr"></label>' +
     '<label>الجديدة: <input id="pwN" type="password" autocomplete="new-password" dir="ltr"></label>' +
     '<label>تاني: <input id="pwN2" type="password" autocomplete="new-password" dir="ltr"></label> <button class="a p" onclick="savePw()">تغيير</button>' +
     '<br><button class="a" onclick="setClose()">قفل</button></div>';
-  if (window.UI) { UI.dirty($('set')); ['SMALL_LIMIT', 'SMALL_MONTHS', 'TRIAL_DAYS_P', 'TRIAL_LIMIT_P'].forEach(function (k) {
+  if (window.UI) { UI.dirty($('set')); ['SMALL_LIMIT', 'TRIAL_DAYS_P', 'TRIAL_LIMIT_P'].forEach(function (k) {
     var i = $('sf_' + k); UI.check(i, function (v) { var n = Number(v); return v === '' || (n >= 1 && n <= Number(i.max) && Math.floor(n) === n) ? '' : 'رقم صحيح من 1 لـ ' + i.max; }); }); }
 }
+/* 12/21: ربط الحساب التاني + مد التجربة + نقل عميل للحساب الأساسي */
+function pair2() {
+  say('جاري الربط…');
+  call({ action: 'pair2' }, function (r) { CFG = Object.assign(CFG, r.cfg); showSettings(); say('الحساب التاني اتربط ✅ ' + (r.email || '')); });
+}
+function textAsk(id) {
+  var v = row(id);
+  dlg({ title: 'مدّ تجربة ' + v.company, ok: '⏩ مدّ', msg: 'آخر يوم دلوقتي: ' + v.end + '. الحالة هتفضل «تجربة».',
+    fields: [{ k: 'd', label: 'كام يوم زيادة', value: '7', type: 'number', min: 1 }] }).then(function (x) {
+    if (!x) return;
+    call({ action: 'text', id: id, days: Number(x.d) }, function (r) { upd(r); say('التجربة اتمدت لحد ' + r.row.end + ' ✅' + (r.ping ? '' : ' (هتوصل للعميل خلال يوم)')); });
+  });
+}
+function moveAsk(id) {
+  var v = row(id);
+  dlg({ title: 'تنقل «' + v.company + '» للحساب الأساسي؟', ok: '🔁 انقله', msg: 'هتتعمل نسخة سيرفر جديدة على الحساب الأساسي، والشيت والصور والنسخ هتتنسخ ليها. ' +
+    'لينكات الموظفين والمتحكمين مش هتتغير. البصمات اللي هتيجي في الدقايق دي بتستنى على الموبايل وبتتبعت لوحدها. ' +
+    'بعد النقل لازم تفتح النسخة الجديدة وتشغّل setup وتدوس Allow. النسخة القديمة بتفضل لحد ما تمسحها إنت بعد ما الجديدة تشتغل.' }).then(function (y) {
+    if (!y) return;
+    say('جاري النقل… ممكن ياخد دقيقة أو اتنين');
+    call({ action: 'move', id: id }, function (r) { upd(r);
+      box(id, '<b>✅ اتنقل للحساب الأساسي.</b>' + ghTxt(r.gh) + '<br>دلوقتي افتح النسخة الجديدة وشغّل <b>setup</b> ودوس Allow: <a target="_blank" rel="noopener" href="' + esc(r.run) + '">⚙️ افتح النسخة الجديدة</a>' +
+        '<br><button class="a" onclick="box(\'' + esc(id) + '\')">قفل</button>');
+      say('اتنقل ✅ باقي تشغيل setup على النسخة الجديدة'); });
+  });
+}
+function mvClean(id) {
+  dlg({ title: 'تمسح النسخة القديمة من الحساب التاني؟', ok: '🧹 امسحها', danger: true, msg: 'الفولدر والشيت والسيرفر القدام على الحساب التاني هيروحوا السلة. اعملها بعد ما تتأكد إن النسخة الجديدة شغالة.' }).then(function (y) {
+    if (!y) return;
+    call({ action: 'mvclean', id: id }, function (r) { upd(r); say('النسخة القديمة راحت السلة ✅'); });
+  });
+}
+function trialsHtml() {
+  var t = CFG.today, vs = ROWS.filter(function (v) { return v.status === 'تجربة'; });
+  if (!vs.length) return '';
+  return '<div class="card"><h3>🧪 التجارب والمجاني (' + vs.length + ')</h3><div class="tw"><table class="tl"><thead><tr><th>الشركة</th><th>فاضل</th><th>الموظفين</th><th>الحساب</th><th></th></tr></thead><tbody>' +
+    vs.map(function (v) {
+      var id = esc(v.id), d = v.free ? null : daysTo(t, v.end);
+      var left = v.free ? '🎁 مجاني على طول' : d == null ? '—' : d < 0 ? '<b style="color:#d64545">خلصت من ' + (-d) + ' يوم</b>' : d === 0 ? '<b style="color:#d64545">آخر يوم</b>' : d + ' يوم';
+      return '<tr><td><a href="#c_' + id + '">' + esc(v.company) + '</a></td><td>' + left + '</td><td>' + esc((v.used || 0) + ' من ' + (v.limit || '—')) + '</td><td>' + (v.acct === 'co2' ? '☁️ التاني' : 'الأساسي') + '</td><td style="white-space:nowrap">' +
+        (v.free ? '' : '<button class="a" onclick="textAsk(\'' + id + '\')">⏩ مدّ</button>') +
+        '<button class="a p" onclick="toRenew(\'' + id + '\')">💳 حوّله اشتراك</button>' +
+        '<button class="a r" onclick="cancelC(\'' + id + '\')">⛔ إلغاء</button></td></tr>';
+    }).join('') + '</tbody></table></div></div>';
+}
+function toRenew(id) { showRenew(id); var c = $('c_' + id); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 function setClose() { var go = function () { $('set').innerHTML = ''; }; if (window.UI) UI.leave($('set')).then(function (y) { if (y) go(); }); else go(); }
 function saveSettings() {
   if (window.UI && !UI.valid($('set'))) return;
-  var f = {}; ['PUBLIC_URL', 'MASTER_SCRIPT_ID', 'PAGES_BASE', 'CONTACT', 'GH_TOKEN', 'SMALL_LIMIT', 'SMALL_MONTHS', 'TRIAL_DAYS_P', 'TRIAL_LIMIT_P'].forEach(function (k) { f[k] = $('sf_' + k).value; });
+  var f = {}; ['PUBLIC_URL', 'MASTER_SCRIPT_ID', 'PAGES_BASE', 'CONTACT', 'GH_TOKEN', 'SMALL_LIMIT', 'TRIAL_DAYS_P', 'TRIAL_LIMIT_P'].forEach(function (k) { f[k] = $('sf_' + k).value; });
   call({ action: 'setcfg', f: f }, function (r) { if (window.UI) UI.clean($('set')); CFG = Object.assign(CFG, r.cfg); drawCfg(); $('set').innerHTML = ''; say('اتحفظ ✅'); });
 }
 function ghTest() {
@@ -371,21 +420,21 @@ function draw() {
     if (TAB === 'over' ? !v.over : (TAB !== 'all' && v.status !== TAB)) return false;
     return !q || [v.company, v.name, v.phone, v.email, v.id].join(' ').indexOf(q) >= 0;
   });
-  document.getElementById('list').innerHTML = vs.length ? vs.map(card).join('') : '<p class="muted">مفيش عملاء هنا.</p>';
+  document.getElementById('list').innerHTML = (TAB === 'تجربة' ? trialsHtml() : '') + (vs.length ? vs.map(card).join('') : '<p class="muted">مفيش عملاء هنا.</p>');
 }
 function card(v) {
   var L = v.links, id = esc(v.id);
-  var st = v.open ? 'مفتوح ♾️' : v.over ? 'المدة خلصت (' + esc(v.end) + ')' : v.status;
+  var st = v.free ? 'مجاني على طول 🎁' : v.open ? 'مفتوح ♾️' : v.over ? 'المدة خلصت (' + esc(v.end) + ')' : v.status;
   var h = '<div class="card" id="c_' + id + '"><h3>' + esc(v.company) + ' <span class="badge ' + cls(v) + '">' + esc(st) + '</span>' +
-    (v.soon ? '<span class="badge b-new">قربت تخلص</span>' : '') + (v.logo ? '<span class="badge">🖼️ لوجو خاص</span>' : '') + (modOn(v, 'payroll') ? '<span class="badge b-act">💰 المرتبات</span>' : '') + (v.hold ? '<span class="badge b-end">⚠️ طلب شركة تانية لنفس الشخص</span>' : '') + (modOn(v, 'multi') ? '<span class="badge b-act">🏢 أكتر من شركة</span>' : '') + (behind(v) ? '<span class="badge b-end">⚠️ متأخر عن آخر تحديث</span>' : '') + '<span class="muted">' + id + '</span></h3>' +
+    (v.soon ? '<span class="badge b-new">قربت تخلص</span>' : '') + (v.acct === 'co2' ? '<span class="badge b-trial">☁️ الحساب التاني</span>' : '') + (v.logo ? '<span class="badge">🖼️ لوجو خاص</span>' : '') + (modOn(v, 'payroll') ? '<span class="badge b-act">💰 المرتبات</span>' : '') + (v.hold ? '<span class="badge b-end">⚠️ طلب شركة تانية لنفس الشخص</span>' : '') + (modOn(v, 'multi') ? '<span class="badge b-act">🏢 أكتر من شركة</span>' : '') + (behind(v) ? '<span class="badge b-end">⚠️ متأخر عن آخر تحديث</span>' : '') + '<span class="muted">' + id + '</span></h3>' +
     '<div class="grid"><div><span>الاسم: </span>' + esc(v.name) + '</div><div><span>الموبايل: </span>' + esc(v.phone) + '</div>' +
     '<div><span>الإيميل: </span>' + esc(v.email) + '</div><div><span>الطلب: </span>' + esc(v.asked) + '</div>' +
-    '<div><span>من: </span>' + esc(v.start || '—') + '</div><div><span>لحد: </span>' + esc(v.open ? 'مفتوح' : (v.end || '—')) + '</div>' +
+    '<div><span>من: </span>' + esc(v.start || '—') + '</div><div><span>لحد: </span>' + esc(v.open || v.free ? 'مفتوح' : (v.end || '—')) + '</div>' +
     '<div><span>الموظفين: </span>' + esc((v.used || '—') + ' من ' + (v.open ? 'غير محدود' : (v.limit || '—'))) + '</div><div><span>السعر: </span>' + esc(v.price || '—') + '</div>' +
     '<div><span>آخر اتصال: </span>' + esc(v.seen || 'لسه') + '</div><div><span>آخر تحديث وصله: </span>' + esc(lastUpd(v) || '—') + (behind(v) ? ' <b style="color:#d64545">(الأحدث ' + esc(CFG.build) + ')</b>' : (lastUpd(v) && CFG && CFG.build ? ' ✅' : '')) + '</div><div><span>فولدر الصفحات: </span>' + esc(v.slug || '—') + '</div>' +
     '<div style="grid-column:span 2"><span>لينك السيرفر: </span>' + (v.exec ? '✅ متسجل' : '<b style="color:#d64545">لسه</b>') + '</div></div>';
   if (v.note) h += '<div class="muted">ملاحظات: ' + esc(v.note) + '</div>';
-  if (v.plan === 'small' && v.status === 'تجربة') h += '<div class="muted">🎁 فترة مجانية للشركات الصغيرة</div>';
+  if (v.plan === 'small' && v.status === 'تجربة') h += '<div class="muted">🎁 ' + (v.free ? 'مجاني على طول للشركات الصغيرة' : 'فترة مجانية للشركات الصغيرة') + '</div>';
   if (L.admin && v.exec && (v.status === 'تجربة' || v.status === 'مفعّل')) h += '<div class="row" style="align-items:center"><span>🔑 لينك صفحة المتحكم: </span>' +
     '<a dir="ltr" target="_blank" rel="noopener" style="flex:1;min-width:220px;word-break:break-all" href="' + esc(L.admin) + '">' + esc(L.admin) + '</a>' +
     '<button class="a" onclick="copyTxt(\'' + esc(L.admin) + '\')">📋 نسخ</button>' +
@@ -398,6 +447,9 @@ function card(v) {
   h += '<button class="a p" onclick="showRenew(\'' + id + '\')">📅 تمديد / تجديد</button>' +
     '<button class="a" onclick="showEdit(\'' + id + '\')">✏️ تعديل البيانات</button>' +
     '<button class="a" onclick="showLogo(\'' + id + '\')">🖼️ لوجو العميل</button>' +
+    (v.status === 'تجربة' && !v.free ? '<button class="a" onclick="textAsk(\'' + id + '\')">⏩ مدّ التجربة</button>' : '') +   // 12/21 بند ٤٢
+    (v.acct === 'co2' && v.exec && v.status !== 'ملغي' ? '<button class="a" onclick="moveAsk(\'' + id + '\')">🔁 انقله للحساب الأساسي</button>' : '') +   // 12/21 بند ٥١
+    (v.moved ? '<button class="a" onclick="mvClean(\'' + id + '\')">🧹 امسح النسخة القديمة (الحساب التاني)</button>' : '') +
     (v.status === 'تجربة' ? '<button class="a" onclick="tlimAsk(\'' + id + '\')">👥 حد التجربة: ' + esc(v.limit || '—') + ' موظف</button>' : '') +   // 12/20
     (v.status === 'تجربة' || v.status === 'مفعّل' || modOn(v, 'payroll') ? '<button class="a' + (modOn(v, 'payroll') ? ' g' : '') + '" onclick="modAsk(\'' + id + '\',\'payroll\')">💰 موديول المرتبات: ' + (modOn(v, 'payroll') ? 'مفعّل' : 'مقفول') + '</button>' : '') +
     (v.status === 'تجربة' || v.status === 'مفعّل' || modOn(v, 'ownerok') ? '<button class="a' + (modOn(v, 'ownerok') ? ' g' : '') + '" onclick="modAsk(\'' + id + '\',\'ownerok\')">✅ الموافقات: ' + (modOn(v, 'ownerok') ? 'من صاحب الحساب' : 'من إيميل الشركة') + '</button>' : '') +
@@ -458,7 +510,7 @@ function tlimAsk(id) {
 function upd(r) { if (r && r.row) { ROWS = ROWS.map(function (v) { return v.id === r.row.id ? r.row : v; }); draw(); } }
 function provTxt(p) { if (!p) return ''; return (p.made.length ? ' اتعمل: ' + p.made.join('، ') + '.' : '') + (p.scriptMsg ? ' ⚠️ ' + p.scriptMsg : ''); }
 function nextStep(p) {
-  return p && p.exec ? ' ✅ السيرفر اتنشر ولينكه اتسجل لوحده. فاضل خطوة واحدة: افتح «⚙️ السيرفر» ← اختار setup ← Run ← Allow.'
+  return p && p.exec ? ' ✅ السيرفر اتنشر ولينكه اتسجل لوحده. فاضل خطوة واحدة: افتح «⚙️ السيرفر»' + (p.acct === 'co2' ? ' (بيفتح على الحساب التاني)' : '') + ' ← اختار setup ← Run ← Allow.'
     : ' الخطوة الجاية: افتح «⚙️ السيرفر» وشغّل setup، وبعدين انشره.';
 }
 function lastUpd(v) { return v.upd || v.ver || ''; }
@@ -499,14 +551,16 @@ function act(a, id) {
 /* 12/18: تفعيل تجربة عادية أو فترة مجانية للشركة الصغيرة — الأرقام من «⚙️ إعدادات اللوحة» */
 function trialAsk(id) {
   var v = row(id), m = /عدد الموظفين:\s*(\d+)/.exec(v.note || ''), emp = m ? Number(m[1]) : 0;
-  var sm = Number(CFG.smallLimit) || 5, mo = Number(CFG.smallMonths) || 2, d = Number(CFG.trialDays) || 7, n = Number(CFG.trialLimit) || 20;
+  var sm = Number(CFG.smallLimit) || 5, d = Number(CFG.trialDays) || 7, n = Number(CFG.trialLimit) || 20, h2 = CFG.h2 && CFG.h2.on;
+  var fs = [{ k: 'plan', label: 'نوع التفعيل', value: emp && emp <= sm ? 'small' : 'trial',
+      opts: [{ v: 'trial', t: 'تجربة ' + (d === 7 ? 'أسبوع' : d + ' أيام') + ' لحد ' + n + ' موظف' }, { v: 'small', t: 'شركة صغيرة: مجاني على طول لحد ' + sm + ' موظفين' }] }];
+  if (!v.links.script) fs.push({ k: 'acct', label: 'الحساب اللي هتتعمل عليه النسخة', value: h2 ? 'co2' : 'main',   // 12/21 بند ٥٤
+    opts: [{ v: 'co2', t: '☁️ الحساب التاني (التجارب والمجاني)' + (h2 ? '' : ' — لسه مش مربوط') }, { v: 'main', t: 'الحساب الأساسي' }] });
   dlg({ title: 'تفعيل حساب ' + v.company, ok: '▶️ تفعيل', msg: 'هيتعمل للعميل فولدر وشيت ونسخة سيرفر.',
-    facts: emp ? [['عدد الموظفين اللي كتبه', emp]] : null,
-    fields: [{ k: 'plan', label: 'نوع التفعيل', value: emp && emp <= sm ? 'small' : 'trial',
-      opts: [{ v: 'trial', t: 'تجربة ' + (d === 7 ? 'أسبوع' : d + ' أيام') + ' لحد ' + n + ' موظف' }, { v: 'small', t: 'شركة صغيرة: ' + mo + ' ' + (mo > 2 ? 'شهور' : mo === 2 ? 'شهرين' : 'شهر') + ' مجانًا لحد ' + sm + ' موظفين' }] }] }).then(function (x) {
+    facts: emp ? [['عدد الموظفين اللي كتبه', emp]] : null, fields: fs }).then(function (x) {
     if (!x) return;
     say('جاري التنفيذ…');
-    call({ action: 'trial', id: id, plan: x.plan }, function (r) { upd(r); say('تمام ✅' + provTxt(r.prov) + ghTxt(r.gh) + nextStep(r.prov)); });
+    call({ action: 'trial', id: id, plan: x.plan, acct: x.acct || '' }, function (r) { upd(r); say('تمام ✅' + provTxt(r.prov) + ghTxt(r.gh) + nextStep(r.prov)); });
   });
 }
 function showRenew(id) {
@@ -544,7 +598,7 @@ function inviteTxt() {
   var d = Number(CFG.trialDays) || 7, n = Number(CFG.trialLimit) || 20;
   return 'أهلاً، ده نظام إشراقة لتتبع الحضور والانصراف للشركات والمواقع. الموظف بيسجل حضوره من الموبايل بالموقع، وانت بتتابع التقارير وتطبعها. ' +
     'تقدر تجربه ' + (d === 7 ? 'أسبوع' : d + ' أيام') + ' مجاناً لحد ' + n + ' موظف' +
-    (CFG.smallLimit ? '، ولو شركتك ' + CFG.smallLimit + ' موظفين أو أقل ليك ' + (Number(CFG.smallMonths) === 2 ? 'شهرين' : CFG.smallMonths + ' شهور') + ' مجانًا' : '') + '، من هنا: ' + (CFG.pages || 'https://eshrakaco1.github.io/') +
+    (CFG.smallLimit ? '، ولو شركتك ' + CFG.smallLimit + ' موظفين أو أقل هو مجاني على طول' : '') + '، من هنا: ' + (CFG.pages || 'https://eshrakaco1.github.io/') +
     (CFG.contact ? '\nلأي سؤال: ' + CFG.contact : '');
 }
 function showInvite() {
