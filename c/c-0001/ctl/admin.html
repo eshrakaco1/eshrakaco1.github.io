@@ -470,6 +470,7 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
   body.rzing, body.rzing * { cursor: col-resize !important; user-select: none !important; }
   /* 12/16: الإجازات */
   .pill.lv { background: #efe6fb; color: #5b2a96; }
+  .pill.pre { background: #e7f6ec; color: #1d6b3a; }
   .lvsel { outline: 2px solid var(--head); outline-offset: -2px; }
   .navarr { display: inline-flex; gap: 4px; }
   .navarr .btn { padding: 6px 10px; }
@@ -2247,16 +2248,17 @@ function renderReqs(){
   if (!reqs.length) { $('reqs').innerHTML = '<tr><td colspan="8" class="muted">مفيش طلبات 👍</td></tr>'; return; }
   $('reqs').innerHTML = reqs.map(function(q, i){
     if (RJO && !rjoK(q)) return '';
-    var where = q.place ? '<span class="wplace">' + esc(q.place) + '</span>' : (q.site ? esc(q.site) : '<span class="muted">—</span>');
+    var where = q.type === 'PRE' ? (q.perm_site ? esc(q.perm_site) : '<span class="muted">—</span>') : q.place ? '<span class="wplace">' + esc(q.place) + '</span>' : (q.site ? esc(q.site) : '<span class="muted">—</span>');
     if (q.lat !== '' && q.lat != null) where += ' <a href="' + mapUrl(q.lat, q.lng) + '" target="_blank" rel="noopener noreferrer">🗺️</a>';
     var dec = q.status === 'مستني'
       ? '<div class="acts"><button class="btn sm yes" onclick="decideA(' + i + ',\'approve\')">✔ موافقة</button><button class="btn sm no" onclick="decideA(' + i + ',\'reject\')">✖ رفض</button></div>'
       : '<span class="pill ' + (q.status === 'موافق' ? 'in' : 'out') + '">' + esc(q.status) + '</span> <span class="muted">' + esc(q.by) + ' — ' + esc(q.decided) +
-        (q.note ? ' — ' + esc(q.note) : '') + (q.log_id !== '' ? ' — سطر ' + esc(q.log_id) : ' — متسجلش') + '</span>';
+        (q.note ? ' — ' + esc(q.note) : '') + (q.type === 'PRE' ? '' : q.log_id !== '' ? ' — سطر ' + esc(q.log_id) : ' — متسجلش') + '</span>';
     var hid = q.status === 'مستني' ? '' : '<button class="btn sec sm" onclick="reqHide(' + i + ')" title="يشيله من الشاشة بس — بيفضل في الشيت">✖ إخفاء</button>';
     return '<tr' + (q.status === 'مستني' ? '' : ' class="stopped"') + '><td class="nw">' + esc(q.id) + '</td><td class="nw">' + esc(q.time) + '</td>' +
       '<td class="nw">' + esc(q.name) + ' <span class="muted">(' + esc(q.code) + ')</span></td>' +
-      '<td class="nw">' + (q.type === 'REST'
+      '<td class="nw">' + (q.type === 'PRE' ? '<span class="pill pre">🕘 إذن مسبق</span> <span class="kind">' + esc(q.kind) + ' ' + esc(preWhenA(q)) + '</span>'
+          : q.type === 'REST'
           ? (isLv(q.kind) ? '<span class="pill lv">🏖️ ' + esc(q.kind) + '</span>' : '<span class="pill rest">🌴 راحة</span>') + ' <span class="kind">' + esc(restRange(q)) + '</span>'
           : '<span class="pill ' + (q.type === 'IN' ? 'in">حضور' : 'out">انصراف') + '</span> <span class="kind">' + esc(q.kind) + '</span>') +
         (devK(q.kind) ? '<div style="margin-top:4px"><span class="pill out">📱 طلب موبايل جديد</span>' + (/موبايل اتوقف/.test(q.notes || '') ? ' <span class="pill off">⚠️ ' + esc((q.notes.split('، ').filter(function(z){ return /موبايل اتوقف/.test(z); })[0]) || '') + '</span>' : '') + '</div>' : '') +
@@ -2266,6 +2268,8 @@ function renderReqs(){
       '<td><span class="why">' + (q.reason ? esc(q.reason) : '<span class="muted">من غير سبب</span>') + '</span></td><td>' + where + '</td><td>' + dec + '</td><td class="hidec">' + hid + '</td></tr>';
   }).join('');
 }
+function hm12A(s){ var m = /^'?(\d{1,2}):(\d{2})/.exec(String(s || '')); if (!m) return String(s || ''); var h = +m[1]; return (h % 12 || 12) + ':' + m[2] + ' ' + (h < 12 ? 'ص' : 'م'); }
+function preWhenA(q){ var d = q.from || ''; return 'يوم ' + (d ? d.slice(8, 10) + '/' + d.slice(5, 7) : '') + (/انصراف/.test(q.kind) ? ' من ' : ' لحد ') + hm12A(q.lim !== undefined && q.lim !== '' ? q.lim : q.place); }   // 12/21: الإذن المسبق
 function restRange(q){
   var dm = function(y){ return y ? y.slice(8, 10) + '/' + y.slice(5, 7) : ''; };
   var n = q.from && q.to_day ? Math.round((new Date(q.to_day) - new Date(q.from)) / 86400000) + 1 : 1;
@@ -2285,6 +2289,7 @@ function decideA(i, d, v){
     var hint = (q.type === 'OUT' && String(q.kind || '').indexOf('انصراف بدري') >= 0) ? 'البصمة مش هتتسجل، وهيظهر للموظف إنه لازم يكمّل يومه ويبصم انصراف آخر اليوم'
       : q.rej || (q.kind === 'حضور بدري' ? 'هيتسجل حضوره 8:00' : q.kind === 'تأخير' ? 'هيتسجل بوقته ومعاه «تأخير مرفوض»' : q.kind === 'انصراف متأخر' ? 'هيتسجل انصرافه 8:00 م' : 'مش هيتسجل');
     if (q.type === 'REST') hint = isLv(q.kind) ? 'أيام الإجازة مش هتتسجل' : 'أيام الراحة مش هتتسجل';
+    if (q.type === 'PRE') hint = q.rej || 'الإذن مش هيتعمل';
     if (v === undefined) { uiPrompt('✖ رفض طلب ' + q.name, '', { msg: (q.kind || '') + ' — ' + hint + ' — السبب اختياري', danger: true, ok: 'رفض',
       chips: ['مفيش سبب مقنع', 'كلّمني الأول', 'متكررة كتير'] }).then(function(t){ if (t !== null) decideA(i, d, t); }); return; }
     note = v;
@@ -2294,6 +2299,7 @@ function decideA(i, d, v){
     if (!r.ok) { msg('reqMsg', r.error); loadReqs(); return; }
     if (r.dev) msg('reqMsg', r.status === 'موافق' ? 'موبايل ' + q.name + ' الجديد اتربط ✔ والقديم وقف — اتسجل ' + r.recorded_n + ' بصمة بوقتها' + (r.left_n ? '، و' + r.left_n + ' لسه محتاجة تصريح' : '')
         : 'موبايل ' + q.name + ' الجديد اترفض ووقف — اتشال ' + r.removed_n + ' بصمة', true);   // 12/21
+    else if (q.type === 'PRE') msg('reqMsg', 'طلب ' + q.name + ': ' + r.status + (r.recorded ? ' ✔ — ' + r.recorded + ' (بصمته جوه الحدود دي هتتسجل «بتصريح مسبق»)' : ''), true);   // 12/21
     else msg('reqMsg', 'طلب ' + q.name + ': ' + r.status + (r.recorded ? ' ✔ — اتسجل ' + (q.type === 'REST' ? '' : 'الساعة ') + r.recorded : ' — متسجلش'), true);
     loadReqs(r.reqs && r.reqs.ok ? r.reqs : undefined); if (TAB_LOADED.punches) loadPunches(); load(r.list && r.list.ok ? r.list : undefined);   // 12/16: في نفس الرد
   }).catch(function(){ msg('reqMsg', 'مفيش نت — جرّب تاني'); });
@@ -2538,7 +2544,7 @@ var SORT = {
   reqs: { data: function(){ return reqs; }, k: {
     id: function(q){ return q.id; }, time: function(q){ return q.iso; }, who: function(q){ return q.name; },
     kind: function(q){ return q.type === 'REST' ? (isLv(q.kind) ? q.kind : 'راحة') : q.kind; }, why: function(q){ return q.reason; },
-    place: function(q){ return q.place || q.site || ''; }, st: function(q){ return q.status; } } },
+    place: function(q){ return q.type === 'PRE' ? (q.perm_site || '') : q.place || q.site || ''; }, st: function(q){ return q.status; } } },
   workers: { data: function(){ return workers; }, k: {
     code: function(w){ return codeNum(w.code); }, name: function(w){ return w.name; }, phone: function(w){ return w.phone || ''; },
     last: function(w){ return w.last && w.last.iso ? w.last.iso : ''; }, st: function(w){ return w.active ? 1 : 0; },
@@ -3576,7 +3582,7 @@ function renderSarki(){
   var ps = r.perms || [];
   $('skP').innerHTML = !ps.length ? '<tr><td colspan="6" class="muted">مفيش تصاريح في الشهر ده</td></tr>' : ps.map(function(p){
     var st = String(p.status || ''), c = /موافق|اتوافق|مقبول/.test(st) ? 'in' : /مرفوض|رفض/.test(st) ? 'out' : 'off';
-    return '<tr><td class="nw">' + esc(p.time || '') + '</td><td class="nw">' + esc([p.type, p.kind].filter(Boolean).join(' — ')) + (p.from ? '<span class="tg">' + esc(p.from + (p.to ? ' ← ' + p.to : '')) + '</span>' : '') + '</td>' +
+    return '<tr><td class="nw">' + esc(p.time || '') + '</td><td class="nw">' + esc([p.type === 'PRE' ? 'إذن مسبق' : p.type, p.kind].filter(Boolean).join(' — ')) + (p.type === 'PRE' ? '<span class="tg">' + esc(preWhenA(p)) + '</span>' : p.from ? '<span class="tg">' + esc(p.from + (p.to ? ' ← ' + p.to : '')) + '</span>' : '') + '</td>' +
       '<td>' + esc(p.reason || '') + (p.note ? '<span class="tg">' + esc(p.note) + '</span>' : '') + '</td><td class="nw"><span class="pill ' + c + '">' + esc(st) + '</span></td>' +
       '<td class="nw">' + esc(p.by || '') + '</td><td class="nw">' + esc(p.decided || '') + '</td></tr>';
   }).join('');

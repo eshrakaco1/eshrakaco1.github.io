@@ -138,6 +138,8 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
 .mtog{display:flex;gap:8px;margin-bottom:10px}
 .mtog button{flex:1;border:1px solid #c7ced8;background:#fff;color:var(--brand);border-radius:12px;padding:10px 6px;font-size:15px;font-family:inherit;font-weight:bold}
 .mtog button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.mtog button:active{transform:scale(.97)}
+.preLine{text-align:center;font-size:15px;font-weight:bold;color:var(--ok);background:#e9f7ef;border:1px solid #b7e1c6;border-radius:12px;padding:8px 10px;margin-top:10px}
 .mzoom{overflow:auto;-webkit-overflow-scrolling:touch;background:#fff;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.08);touch-action:pan-x pan-y}
 .mt{width:100%;border-collapse:collapse;font-size:15px}
 .mt th{background:var(--head);color:#fff;font-weight:bold;padding:9px 6px;position:sticky;top:0;text-align:center;white-space:nowrap}
@@ -234,11 +236,12 @@ html,body{overscroll-behavior-y:contain}
     <div class="last" id="last"></div>
     <div class="last hide" id="offLine" style="color:#9a5b00"></div>
     <div class="mine" id="mine"></div>
+    <div class="preLine hide" id="preLine"></div>
     <div class="btns" style="margin-top:12px">
       <button class="btn in"  id="bIn"  onclick="go('IN')"><span class="ar">➜</span><span class="t">حضور<span class="sub" id="sIn"></span></span></button>
       <button class="btn out" id="bOut" onclick="go('OUT')"><span class="t">انصراف<span class="sub" id="sOut"></span></span><span class="ar">➜</span></button>
     </div>
-    <button class="restBtn" id="bRest" onclick="openRest()">🌴 راحة</button>
+    <button class="restBtn" id="bRest" onclick="openRest()">🌴 راحة / إذن</button>
   </div>
 
   <!-- 1أ: تاب المصرح -->
@@ -324,6 +327,19 @@ html,body{overscroll-behavior-y:contain}
 
   <!-- المرحلة 5: طلب راحة -->
   <div id="rest" class="card hide">
+    <div class="mtog" style="margin-top:4px"><button id="rtR" class="on" onclick="rTab(false)">🌴 يوم راحة</button><button id="rtP" onclick="rTab(true)">🕘 إذن مسبق</button></div>
+    <div id="rPreF" class="hide">
+      <div class="huge">🕘</div>
+      <div class="big">طلب إذن مسبق</div>
+      <div class="last">لو عارف إنك هتتأخر أو هتمشي بدري يوم معيّن — اطلب الإذن قبلها، ولما يتوافق عليه بصمتك جوه حدوده تتسجل «بتصريح مسبق» من غير طلب جديد</div>
+      <div class="mtog" style="margin-top:10px"><button id="pkIn" class="on" onclick="pK('IN')">تأخير في الحضور</button><button id="pkOut" onclick="pK('OUT')">انصراف بدري</button></div>
+      <label class="fld">اليوم<input type="date" id="pDay"></label>
+      <label class="fld" id="pLimL">هتحضر لحد الساعة<input type="time" id="pLim"></label>
+      <textarea class="placeIn reasonIn" id="pReason" rows="2" maxlength="200" placeholder="السبب (لازم) — مثلاً: ميعاد دكتور"></textarea>
+      <div class="err hide" id="pErr" style="margin-top:8px"></div>
+      <button class="go" onclick="sendPre()">ابعت طلب الإذن</button>
+    </div>
+    <div id="rRestF">
     <div class="huge">🌴</div>
     <div class="big" id="rTitle">طلب راحة</div>
     <div class="last" id="rNote">الطلب بيروح للإدارة (المتحكم)</div>
@@ -336,6 +352,7 @@ html,body{overscroll-behavior-y:contain}
     <textarea class="placeIn reasonIn" id="rReason" rows="2" maxlength="200" placeholder="السبب (اختياري) — مثلاً: ظرف عائلي"></textarea>
     <div class="err hide" id="rErr" style="margin-top:8px"></div>
     <button class="go" id="rGo" onclick="sendRest()">ابعت طلب الراحة</button>
+    </div>
     <button class="link" onclick="home()">إلغاء</button>
   </div>
 
@@ -820,7 +837,7 @@ function done(r){
   $('placeIn').value = ''; $('reasonIn').value = '';
   var where = r.place ? r.place : r.site;
   result(true, r.type === 'IN' ? 'تم تسجيل الحضور' : 'تم تسجيل الانصراف',
-         'الساعة ' + r.time + (where ? '<br>' + escH(where) : ''), (r.notes || []).join('، '));
+         'الساعة ' + r.time + (where ? '<br>' + escH(where) : '') + (r.pre ? '<br><b style="color:var(--ok)">✔ بتصريح مسبق</b>' : ''), (r.notes || []).join('، '));
   boot.last = { type: r.type, time: r.time, iso: new Date().toISOString(), site: r.place || r.site || '' };
   lastLine();
 }
@@ -841,7 +858,8 @@ function waReq(q){
   var tg = waTarget(q);
   var me = (boot && boot.name) || store(KP + 'name') || '';
   var code = (boot && boot.code) ? ' (' + boot.code + ')' : '';
-  var what = q.type === 'REST' ? 'طلبت ' + rName(q) + ' ' + restDays(q)
+  var what = q.type === 'PRE' ? 'طلبت ' + preName(q)
+           : q.type === 'REST' ? 'طلبت ' + rName(q) + ' ' + restDays(q)
            : 'طلبت تصريح ' + (q.type === 'IN' ? 'حضور' : 'انصراف') + ' الساعة ' + q.hm + ' (' + q.kind + ')' + (q.perm_site ? ' في ' + q.perm_site : '');
   var t = 'السلام عليكم' + (tg.name ? ' يا ' + String(tg.name).split(' ')[0] : '') + '\n' +
           'أنا ' + me + code + ' — ' + what + '.\n' +
@@ -911,11 +929,11 @@ function lastLine(){
   var pend = '';
   mine.filter(function(q){ return q.status === 'مستني'; }).slice(0, 3).forEach(function(q){
     var wl = waReq(q);
-    pend += '<div class="p">⏳ ' + (q.type === 'REST' ? 'طلب ' + rName(q) + ' (' + restDays(q) + ') مستني ' + (isLvQ(q) ? 'الموافقة' : 'المتحكم')
+    pend += '<div class="p">⏳ ' + (q.type === 'PRE' ? escH(preName(q)) + ' مستني الموافقة' : q.type === 'REST' ? 'طلب ' + rName(q) + ' (' + restDays(q) + ') مستني ' + (isLvQ(q) ? 'الموافقة' : 'المتحكم')
                                    : 'طلب ' + (q.type === 'IN' ? 'حضور' : 'انصراف') + ' ' + escH(q.hm) + ' — ' + toLine(q)) + '</div>' +
             (wl ? '<a class="wa sm" target="_blank" rel="noopener" href="' + escH(wl) + '">📲 فكّره على واتساب</a>' : '');
   });
-  var what = dec ? (dec.type === 'REST' ? rName(dec) + ' (' + restDays(dec) + ')' : (dec.type === 'IN' ? 'الحضور' : 'الانصراف') + ' (' + escH(dec.hm) + ')') : '';
+  var what = dec ? (dec.type === 'PRE' ? escH(preName(dec)) : dec.type === 'REST' ? rName(dec) + ' (' + restDays(dec) + ')' : (dec.type === 'IN' ? 'الحضور' : 'الانصراف') + ' (' + escH(dec.hm) + ')') : '';
   $('mine').innerHTML = pend + (dec ? ('<span class="' + (dec.status === 'موافق' ? 'y">✔ ' : 'n">✖ ') + 'طلب ' + what + ' ' +
     (dec.status === 'موافق' ? 'اتقبل' : 'اترفض') + (dec.note ? ' — ' + escH(dec.note) : '') + '</span>') : '');
   if (boot && boot.approver) {
@@ -925,7 +943,8 @@ function lastLine(){
     $('presN').textContent = boot.present_count || 0;
     $('presentBtn').classList.toggle('hide', !(boot.my_sites && boot.my_sites.length));
   }
-  $('bRest').textContent = (boot && boot.leave) ? '🌴 راحة / إجازة' : '🌴 راحة';
+  $('bRest').textContent = (boot && boot.leave) ? '🌴 راحة / إجازة / إذن' : '🌴 راحة / إذن';
+  preShow();
   offShow();
   var box = $('bIn').parentNode;   // الزرار المفتوح يبقى فوق
   if (lockIn) box.insertBefore($('bOut'), $('bIn')); else box.insertBefore($('bIn'), $('bOut'));
@@ -960,7 +979,9 @@ function openRest(){
   var t = todayYmd(), lv = boot && boot.leave;
   $('rFrom').value = t; $('rTo').value = t; $('rReason').value = '';
   $('lvBox').classList.toggle('hide', !lv); $('rKind').value = ''; $('lvBal').innerHTML = lvBalHtml(lv); rKindCh();
-  $('rErr').classList.add('hide'); show('rest');
+  $('rErr').classList.add('hide');
+  var tm = new Date(Date.now() + 86400000); $('pDay').value = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(tm);
+  $('pReason').value = ''; $('pErr').classList.add('hide'); pK('IN'); rTab(false); show('rest');
 }
 function sendRest(){
   var f = $('rFrom').value, to = $('rTo').value || f, why = $('rReason').value.trim().replace(/\s+/g, ' ');
@@ -978,6 +999,42 @@ function sendRest(){
     $('resI').textContent = '🌴'; $('resI').className = 'huge pend'; $('resT').className = 'big pend';
     boot.mine = [q].concat(boot.mine || []); lastLine();
   }).catch(function(){ $('rErr').textContent = 'مفيش نت — جرّب تاني'; $('rErr').classList.remove('hide'); show('rest'); });
+}
+
+/* ---- 12/21: الإذن المسبق (تأخير أو انصراف بدري) ---- */
+function hm12(s){ var m = /^'?(\d{1,2}):(\d{2})/.exec(String(s || '')); if (!m) return String(s || ''); var h = +m[1]; return (h % 12 || 12) + ':' + m[2] + ' ' + (h < 12 ? 'ص' : 'م'); }
+function preWhen(q){ return 'يوم ' + dmy(q.from) + (/انصراف/.test(q.kind) ? ' من ' : ' لحد ') + hm12(q.place); }
+function preName(q){ return (q.kind || 'إذن') + ' ' + preWhen(q); }
+var P_K = 'IN';
+function pK(k){
+  P_K = k; $('pkIn').classList.toggle('on', k === 'IN'); $('pkOut').classList.toggle('on', k === 'OUT');
+  $('pLimL').firstChild.textContent = k === 'IN' ? 'هتحضر لحد الساعة' : 'هتمشي من الساعة';
+  $('pLim').value = k === 'IN' ? '10:00' : '15:00';
+}
+function rTab(pre){
+  $('rtR').classList.toggle('on', !pre); $('rtP').classList.toggle('on', pre);
+  $('rRestF').classList.toggle('hide', pre); $('rPreF').classList.toggle('hide', !pre);
+}
+function preShow(){
+  var a = (boot && boot.pre) || [], el = $('preLine'); if (!el) return;
+  if (!a.length) { el.classList.add('hide'); return; }
+  el.innerHTML = a.map(function(x){ return '✔ عندك ' + (x.k === 'IN' ? 'إذن تأخير النهارده لحد ' : 'إذن انصراف بدري النهارده من ') + escH(x.txt); }).join('<br>');
+  el.classList.remove('hide');
+}
+function sendPre(){
+  var d = $('pDay').value, lim = $('pLim').value, why = $('pReason').value.trim().replace(/\s+/g, ' ');
+  var err = !d ? 'اختار اليوم' : !lim ? 'اختار الساعة' : why.length < 3 ? 'اكتب السبب' : '';
+  if (err) { $('pErr').textContent = err; $('pErr').classList.remove('hide'); return; }
+  $('busyT').textContent = 'جاري الإرسال…'; show('busy');
+  api({ action: 'pre', t: token, k: P_K, day: d, lim: lim, reason: why, dev: deviceId() }).then(function(r){
+    if (!r || !r.ok) { $('pErr').textContent = (r && r.error) || 'حصلت مشكلة'; $('pErr').classList.remove('hide'); beep(false); show('rest'); return; }
+    var q = { id: r.req_id, type: 'PRE', status: 'مستني', kind: r.kind, from: r.from, to_day: r.to, place: r.lim, reason: r.reason, perm_site: r.perm_site, to: r.to_whom || null };
+    result(true, 'اتبعت طلب ' + escH(r.kind), escH(preWhen(q)), '');
+    $('resI').textContent = '🕘'; $('resI').className = 'huge pend'; $('resT').className = 'big pend';
+    $('resTo').innerHTML = toLine(q); $('resTo').classList.remove('hide');
+    var wa = waReq(q); if (wa) { $('resWa').href = wa; $('resWa').textContent = waLabel(q); $('resWa').classList.remove('hide'); }
+    boot.mine = [q].concat(boot.mine || []); lastLine();
+  }).catch(function(){ $('pErr').textContent = 'مفيش نت — جرّب تاني'; $('pErr').classList.remove('hide'); show('rest'); });
 }
 
 /* ---- المرحلة 5: الحاضرين النهارده (المصرح) ---- */
@@ -1110,9 +1167,10 @@ function openReqs(){
       var where = q.place ? escH(q.place) : (q.site ? escH(q.site) + (q.notes.indexOf('بره نطاق الموقع') >= 0 ? ' (بعيد ' + escH(q.dist) + ' م)' : '') : 'من غير مكان');
       var map = (q.lat !== '' && q.lat != null) ? ' <a href="https://www.google.com/maps?q=' + q.lat + ',' + q.lng + '" target="_blank" rel="noopener">🗺️</a>' : '';
       return '<div class="rq"><div class="who">' + escH(q.name) + '</div>' +
-        '<div class="what"><b>' + (q.type === 'IN' ? 'حضور' : 'انصراف') + '</b> الساعة ' + escH(q.time) + ' <span class="tag">' + escH(q.kind) + '</span></div>' +
+        (q.type === 'PRE' ? '<div class="what"><b>🕘 إذن مسبق</b> <span class="tag">' + escH(q.kind) + '</span> ' + escH(preWhen(q)) + '</div>'
+          : '<div class="what"><b>' + (q.type === 'IN' ? 'حضور' : 'انصراف') + '</b> الساعة ' + escH(q.time) + ' <span class="tag">' + escH(q.kind) + '</span></div>') +
         '<div class="why">' + escH(q.reason) + '</div>' +
-        '<div class="sm">📍 ' + where + map + '</div>' +
+        (q.type === 'PRE' ? (q.perm_site ? '<div class="sm">🏗️ ' + escH(q.perm_site) + '</div>' : '') : '<div class="sm">📍 ' + where + map + '</div>') +
         (boot.general ? '<div class="sm">👤 ' + (q.proxy && q.to && q.to.code === boot.code ? 'بصمة انت عملتها' : q.to ? 'رايح لـ ' + escH(q.to.name) : 'رايح للمتحكم') + '</div>' : '') +
         '<div class="acts"><button class="yes" onclick="decide(' + i + ',\'approve\')">✔ موافقة</button>' +
         '<button class="no" onclick="decide(' + i + ',\'reject\')">✖ رفض</button></div>' +
@@ -1266,10 +1324,10 @@ function myReqs(){
     if (!r || !r.ok) { $('myReqs').innerHTML = '<div class="last">' + escH((r && r.error) || 'حصلت مشكلة') + '</div>'; return; }
     if (!r.rows.length) { $('myReqs').innerHTML = '<div class="card last">مفيش طلبات في آخر أسبوع</div>'; return; }
     $('myReqs').innerHTML = r.rows.map(function(q){
-      var what = q.type === 'REST' ? '🌴 ' + rName(q) + ' ' + restDays(q) : (q.type === 'IN' ? 'حضور' : 'انصراف') + ' ' + escH(q.time);
+      var what = q.type === 'PRE' ? '🕘 ' + escH(preName(q)) : q.type === 'REST' ? '🌴 ' + rName(q) + ' ' + restDays(q) : (q.type === 'IN' ? 'حضور' : 'انصراف') + ' ' + escH(q.time);
       var st = q.status === 'مستني' ? '<span class="st p">⏳ مستني</span>' : q.status === 'موافق' ? '<span class="st y">✔ اتقبل</span>' : '<span class="st n">✖ اترفض</span>';
       var wl = q.status === 'مستني' ? waReq(q) : '';
-      return '<div class="rq"><div class="what"><b>' + what + '</b> ' + (q.type === 'REST' ? '' : '<span class="tag">' + escH(q.kind) + '</span> ') + st + '</div>' +
+      return '<div class="rq"><div class="what"><b>' + what + '</b> ' + (q.type === 'REST' || q.type === 'PRE' ? '' : '<span class="tag">' + escH(q.kind) + '</span> ') + st + '</div>' +
         (q.reason ? '<div class="why">' + escH(q.reason) + '</div>' : '') +
         (q.status !== 'مستني' ? '<div class="sm">' + escH(q.by || '') + (q.decided ? ' — ' + escH(q.decided) : '') + (q.note ? ' — ' + escH(q.note) : '') + '</div>' : '<div class="sm">' + toLine(q) + '</div>') +
         (wl ? '<a class="wa sm" target="_blank" rel="noopener" href="' + escH(wl) + '">📲 فكّره على واتساب</a>' : '') + '</div>';
