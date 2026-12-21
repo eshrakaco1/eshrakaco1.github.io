@@ -601,7 +601,7 @@ var PANEL = 'https://script.google.com/macros/s/AKfycby9zjVdciHbzKEpDuQGtSZGJdIf
       <div class="bigoff card rv" id="bigOff"><b id="bigT">أكتر من 150 موظف؟</b><span>كلّمنا ونعملك عرض خاص على قد شركتك.</span><a class="btn sun js-wa" data-msg="big" href="#contact" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>كلّمنا على العرض</a></div>
       <p class="hownote rv" id="howNote"></p>
       <div class="perks">
-        <div class="perk card rv"><i><svg><use href="#i-gift"/></svg></i><div><b id="pSmallT">شركتك 5 موظفين أو أقل؟</b><span id="pSmall">ليك شهرين مجانًا.</span></div></div>
+        <div class="perk card rv"><i><svg><use href="#i-gift"/></svg></i><div><b id="pSmallT">شركتك 5 موظفين أو أقل؟</b><span id="pSmall">مجاني على طول لحد 5 موظفين.</span></div></div>
         <div class="perk card rv"><i><svg><use href="#i-rocket"/></svg></i><div><b>جرّب قبل ما تدفع</b><span id="pTrial">تجربة أسبوع مجانًا لحد 20 موظف.</span></div></div>
         <div class="perk card rv"><i><svg><use href="#i-cal"/></svg></i><div><b>ادفع سنة، وخد شهرين هدية</b><span id="pYear">بتدفع 10 شهور بس عن السنة كلها، والخصم على المرتبات كمان.</span></div></div>
         <div class="perk card rv"><i><svg><use href="#i-money"/></svg></i><div><b>حد أدنى بسيط</b><span id="pMin">أقل اشتراك 500 جنيه في الشهر.</span></div></div>
@@ -725,7 +725,7 @@ var PANEL = 'https://script.google.com/macros/s/AKfycby9zjVdciHbzKEpDuQGtSZGJdIf
     $('tTrial').textContent = 'تجربة ' + days(O.trialDays) + ' مجانًا';
     $('pTrial').textContent = 'تجربة ' + days(O.trialDays) + ' مجانًا لحد ' + O.trialLimit + ' موظف.';
     $('pSmallT').textContent = 'شركتك ' + O.smallLimit + ' موظفين أو أقل؟';
-    $('pSmall').textContent = 'ليك ' + months(O.smallMonths) + ' مجانًا، وبعدها تشترك.';
+    $('pSmall').textContent = 'مجاني على طول لحد ' + O.smallLimit + ' موظفين.';   // 12/21 بند ٥٣
     calc();
   }
 
@@ -734,9 +734,9 @@ var PANEL = 'https://script.google.com/macros/s/AKfycby9zjVdciHbzKEpDuQGtSZGJdIf
   function N() { var n = Math.floor(Number(cN.value)); return isFinite(n) && n > 0 ? Math.min(n, 5000) : 0; }
   function calc() {
     var n = N(), pay = $('cPay').checked, yr = $('cYear').checked, erp = $('cErp').checked;
-    var base = cost(n), att = n ? Math.max(S.min, base) : 0, p = pay ? payCost(n) : 0, m = att + p, y = m * S.yearPay, full = m * 12;
-    var B = tierLines(n).map(function (x) { return '<li><span><span class="num">' + x[0] + '</span> موظف × <span class="num">' + x[1] + '</span></span><span class="num">' + fmt(x[0] * x[1]) + '</span></li>'; });
-    if (n && base < S.min) B.push('<li><span>الحد الأدنى للاشتراك</span><span class="num">' + fmt(S.min) + '</span></li>');
+    var small = n && n <= O.smallLimit, base = small ? 0 : cost(n), att = n && !small ? Math.max(S.min, base) : 0,   /* 12/21 بند ٥٣: لحد 5 موظفين الحضور مجاني */ p = pay ? payCost(n) : 0, m = att + p, y = m * S.yearPay, full = m * 12;
+    var B = small ? ['<li><span>الحضور والانصراف</span><span>مجاني على طول</span></li>'] : tierLines(n).map(function (x) { return '<li><span><span class="num">' + x[0] + '</span> موظف × <span class="num">' + x[1] + '</span></span><span class="num">' + fmt(x[0] * x[1]) + '</span></li>'; });
+    if (n && !small && base < S.min) B.push('<li><span>الحد الأدنى للاشتراك</span><span class="num">' + fmt(S.min) + '</span></li>');
     if (pay) tierLines(n).forEach(function (x) { B.push('<li><span>المرتبات <span class="num">' + x[0] + '</span> × <span class="num">' + payOf(x[1]) + '</span></span><span class="num">' + fmt(x[0] * payOf(x[1])) + '</span></li>'); });
     $('oBig').classList.toggle('hide', !(n > S.big));
     if (erp) B.push('<li><span>ربط ERPNext (مرة واحدة)</span><span class="num">' + fmt(S.erp) + '</span></li>');
@@ -747,7 +747,7 @@ var PANEL = 'https://script.google.com/macros/s/AKfycby9zjVdciHbzKEpDuQGtSZGJdIf
     $('oS').classList.toggle('hide', !yr || !n);
     $('oS').textContent = 'وفّرت ' + fmt(full - y) + ' جنيه';
     var nt = [];
-    if (n && n <= O.smallLimit) nt.push('شركتك ' + n + (n > 1 ? ' موظفين' : ' موظف') + '؟ ليك ' + months(O.smallMonths) + ' مجانًا الأول.');
+    if (n && n <= O.smallLimit) nt.push('شركتك ' + n + (n > 1 ? ' موظفين' : ' موظف') + '؟ مجاني على طول لحد ' + O.smallLimit + ' موظفين.');
     else if (n) nt.push('ابدأ بتجربة ' + days(O.trialDays) + ' مجانًا.');
     if (erp) nt.push('ربط ERPNext بيتدفع مرة واحدة بس، ومش داخل في الشهري.');
     $('oN').textContent = nt.join(' ');
