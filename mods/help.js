@@ -8,6 +8,7 @@ var CSS = '' +
 '.hlp .hbox:focus-within{border-color:#0b5cad;box-shadow:0 0 0 3px rgba(11,92,173,.15)}' +
 '.hlp .hbox svg{width:20px;height:20px;flex:none;stroke:#5f6b7a;fill:none;stroke-width:2;stroke-linecap:round}' +
 '.hlp .hbox input{flex:1;min-width:0!important;width:auto!important;border:0!important;outline:0;box-shadow:none!important;background:transparent!important;font:inherit;font-size:16px;padding:2px 0!important;margin:0!important;color:#111}' +
+'.hlp .hbox input::-webkit-search-cancel-button{display:none}' +
 '.hlp .hx{border:0;background:#eef1f5;border-radius:50%;width:28px;height:28px;font-size:15px;cursor:pointer;color:#374151;flex:none}' +
 '.hlp .hx:active{transform:scale(.9);background:#dfe5ec}' +
 '.hlp .hchips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}' +
@@ -69,7 +70,7 @@ var CTL = [
     'دوس «إضافة وعمل اللينك».',
     'دوس «📲 ابعت على واتساب» أو «📋 نسخ الرسالة» وابعتها للموظف.',
     'الموظف يفتح اللينك من موبايله هو، ويثبّت التطبيق.'],
-    t: 'اللينك بيترّبط بأول موبايل يفتحه، فخلّي الموظف يفتحه من موبايله بنفسه.', k: 'عامل جديد تسجيل لينك واتساب', img: 'emp-add' },
+    t: 'اللينك بيترّبط بأول موبايل يفتحه، فخلّي الموظف يفتحه من موبايله بنفسه.', k: 'عامل جديد تسجيل لينك واتساب' },
   { q: 'عندي موظفين كتير، أضيفهم مرة واحدة', s: [
     'في «بيان الموظفين» عند الإضافة، استخدم «📥 ارفع ملف إكسيل بالموظفين».',
     'الملف بنفس أعمدة تاب «الموظفين» (الكود، الاسم، نشط، الموبايل، …).',
@@ -106,7 +107,7 @@ var CTL = [
     'دوس ✔ للموافقة أو ✖ للرفض قدّام كل طلب.',
     'الموافقة بتسجّل البصمة بوقت الطلب، واسمك بيتسجل مع القرار.',
     '«🙈 إخفاء الكل» بيخبّي اللي اتحسم من قدّامك.'],
-    t: 'لو اترفض تصريح الحضور، الانصراف بتاع نفس اليوم بيتشال كمان.', k: 'موافقة رفض قبول طلب', img: 'ctl-reqs' },
+    t: 'لو اترفض تصريح الحضور، الانصراف بتاع نفس اليوم بيتشال كمان.', k: 'موافقة رفض قبول طلب' },
   { q: 'إيه هو الإذن المسبق؟', s: [
     'الموظف لو عارف إنه هيتأخر أو هيمشي بدري يوم معيّن، بيطلب «إذن مسبق» من تطبيقه قبلها.',
     'بيكتب اليوم والساعة والسبب، والطلب بيظهرلك في «طلبات التصاريح».',
@@ -240,7 +241,7 @@ var EMP = [
     'افتح تطبيق الحضور.',
     'دوس «حضور» أول ما توصل، و«انصراف» وانت ماشي.',
     'لو سألك على الموقع (Location) دوس «سماح».',
-    'هيظهرلك إن البصمة اتسجلت والوقت.'], k: 'حضور انصراف', img: 'emp-punch' },
+    'هيظهرلك إن البصمة اتسجلت والوقت.'], k: 'حضور انصراف' },
   { q: 'بيقولي «مكانك مش دقيق»', s: [
     'شغّل «الموقع الدقيق» من إعدادات الموبايل (الخطوات ظاهرة في نفس الشاشة).',
     'لو انت جوه مبنى، قرّب من شباك.',
@@ -268,7 +269,7 @@ var EMP = [
     'دوس «راحة / إذن» واختار «إذن مسبق».',
     'اختار «تأخير في الحضور» أو «انصراف بدري»، واليوم، والساعة.',
     'اكتب السبب ودوس «ابعت طلب الإذن».',
-    'لما يتوافق عليه، بصمتك في اليوم ده جوه الإذن بتتسجل «بتصريح مسبق» من غير طلب تاني.'], k: 'اذن مسبق تأخير بدري', img: 'emp-pre' },
+    'لما يتوافق عليه، بصمتك في اليوم ده جوه الإذن بتتسجل «بتصريح مسبق» من غير طلب تاني.'], k: 'اذن مسبق تأخير بدري' },
   { q: 'إزاي أطلب إجازة اعتيادية أو عارضة؟', need: 'leave', s: [
     'دوس «راحة / إجازة / إذن».',
     'من «نوع الطلب» اختار «إجازة اعتيادية» أو «إجازة عارضة»، ورصيدك ظاهر تحتها.',
@@ -356,7 +357,7 @@ function open(host, mode, f){
   var secs = ST.data.filter(function(s){ return ok(s, ST.f); });
   host.innerHTML = '<div class="hlp">' +
     (mode === 'emp' ? '' : '<div class="hhead">اكتب كلمة في البحث، أو اختار موضوع من تحت.</div>') +
-    '<div class="hsrch"><div class="hbox">' + sv(ICO.search) + '<input type="search" id="hlpQ" placeholder="ابحث… مثلاً: تصريح، موقع، إجازة" autocomplete="off" enterkeyhint="search"><button type="button" class="hx" id="hlpX" aria-label="امسح">✕</button></div>' +
+    '<div class="hsrch"><div class="hbox">' + sv(ICO.search) + '<input type="text" inputmode="search" id="hlpQ" placeholder="ابحث… مثلاً: تصريح، موقع، إجازة" autocomplete="off" enterkeyhint="search"><button type="button" class="hx" id="hlpX" aria-label="امسح">✕</button></div>' +
     '<div class="hchips" id="hlpC"><button type="button" class="hchip on" data-s="null">الكل</button>' + secs.map(function(s, i){ return '<button type="button" class="hchip" data-s="' + i + '">' + esc(s.s) + '</button>'; }).join('') + '</div></div>' +
     '<div id="hlpL"></div></div>';
   ST.inp = host.querySelector('#hlpQ'); ST.x = host.querySelector('#hlpX'); ST.list = host.querySelector('#hlpL'); ST.chips = host.querySelector('#hlpC');
