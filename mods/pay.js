@@ -38,6 +38,9 @@
     '.pyst.w{background:#fff4dc;color:#9a6200}.pyst.x{background:#fdecec;color:#b42318}',
     '.pyld{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.pyld span{border:1px solid #e3e8ef;border-radius:8px;padding:3px 8px;font-size:13px;display:inline-flex;gap:6px;align-items:center}',
     '.pyld span.w{background:#eefaf2;border-color:#b9e3c8}',
+    /* 12/22 بند ٢٣: اختيارات شغل الموقع في الراحة/الإجازة — كل اختيار تحته سطر المعادلة */
+    '.pyfs .pyrg{display:grid;gap:6px;width:100%}.pyfs .pyrg label.ck{background:#fff;padding:7px 10px;align-items:flex-start}.pyfs .pyrg label.ck input{margin-top:4px}',
+    '.pyrg .fx{display:block;font-weight:400;font-size:13px;color:#475467;margin-top:2px}.pyrg .fx b{color:#111827}',
     '@media print{.pydet{display:none}.pydet.on{display:table-row}.pyk div{border-color:#999}}'
   ].join('\n');
   document.head.appendChild(css);
@@ -113,6 +116,7 @@
   function grab() {   // اللي في الخطوة المفتوحة ← C
     var h = host('paycfg');
     [].forEach.call(h.querySelectorAll('[data-k]'), function (i) { C[i.getAttribute('data-k')] = i.type === 'checkbox' ? i.checked : i.value; });
+    [].forEach.call(h.querySelectorAll('[data-r]:checked'), function (i) { C[i.getAttribute('data-r')] = i.value; });   // 12/22 بند ٢٣
     var dts = h.querySelectorAll('[data-dt]');
     if (dts.length) { var DT = {}; [].forEach.call(dts, function (i) { DT[i.getAttribute('data-dt')] = i.value; }); C.dept_type = DT; }
     var tb = h.querySelector('#pyTr');
@@ -127,6 +131,30 @@
     }
   }
   var S3 = [['both', 'الاتنين: علاوة الموقع + أجر اليوم'], ['site', 'علاوة الموقع بس'], ['rate', 'أجر اليوم بس (من غير علاوة الموقع)']];
+  /* 12/22 بند ٢٣ (اتعدّل): 4 اختيارات، كل واحد تحته المعادلة ومثال (يومية 200 وعلاوة 50%) بالمعامل المكتوب فوق. «site» القديم يظهر بس للي محفوظ عنده */
+  var S4 = [['day', 'علاوة الموقع بس', 'اليومية + علاوة الموقع', function (f) { return 300; }],
+    ['both', 'معامل العطلة على الأساسي + علاوة الموقع', 'اليومية × المعامل + علاوة الموقع', function (f) { return 200 * f + 100; }],
+    ['mult', 'معامل العطلة على اليومية بعلاوتها', '(اليومية + علاوة الموقع) × المعامل', function (f) { return 300 * f; }],
+    ['rate', 'أجر الراحة بس', 'اليومية × المعامل، من غير علاوة الموقع', function (f) { return 200 * f; }]];
+  var S4old = ['site', 'القديم: علاوة الموقع بس من غير أجر اليوم', 'علاوة الموقع بس', function () { return 100; }];
+  var S4t = { day: 'علاوة الموقع بس', both: 'معامل العطلة على الأساسي + علاوة الموقع', mult: 'معامل العطلة على اليومية بعلاوتها', rate: 'أجر الراحة بس', site: 'القديم: علاوة الموقع بس من غير أجر اليوم' };
+  function siteSel(k, fk, label, hint) {
+    if (!(C && C.site_v >= 2)) return sel(k, label, hint, S3);   // سيرفر لسه ماتحدّثش ← الاختيارات القديمة زي ما هي
+    var cur = String(f(k) || 'both'), L = S4.slice(); if (cur === 'site') L.push(S4old);
+    return '<div class="pyrg" data-fk="' + fk + '"><span class="lt" style="font-weight:600">' + label + help(hint) + '</span>' + L.map(function (o) {
+      return '<label class="ck"><input type="radio" name="pyr_' + k + '" data-r="' + k + '" value="' + o[0] + '"' + (cur === o[0] ? ' checked' : '') + '><span>' + esc(o[1]) +
+        '<span class="fx">' + esc(o[2]) + ' — مثال: <b data-ex="' + o[0] + '">' + n2(o[3](Number(f(fk)) || 0)) + '</b></span></span></label>';
+    }).join('') + '</div>';
+  }
+  function siteEx() {   // المثال بيتغيّر لو المعامل اتغيّر في نفس الخطوة
+    var h = host('paycfg'); if (!h) return;
+    [].forEach.call(h.querySelectorAll('.pyrg[data-fk]'), function (g) {
+      var fv = Number(cv(g.getAttribute('data-fk'))) || 0;
+      [].forEach.call(g.querySelectorAll('[data-ex]'), function (b) {
+        var o = S4.concat([S4old]).filter(function (x) { return x[0] === b.getAttribute('data-ex'); })[0]; if (o) b.textContent = n2(o[3](fv));
+      });
+    });
+  }
   /* 12/22 بند ٢١: نوع المرتب لكل قسم — الموظف بيورثه لو نوعه «حسب القسم» */
   function deptList() {
     var L = (window.DEPTS || []).slice();
@@ -193,8 +221,8 @@
       ck('site_on', 'ادفع علاوة المواقع', 'نسبة العلاوة اللي في كل موقع (من «الأماكن والمواقع») × أجر اليوم، لكل يوم اشتغله الموظف هناك. لو شلت العلامة: العلاوة مش بتتدفع.') +
       dep('site_on', '<div class="pysub">' +
         ck('site_no_ot', 'في أيام علاوة الموقع مايتدفعش إضافي', 'فيه شركات علاوة الموقع (الغربة) عندها بتغني عن الإضافي. باقي الأيام بتتحسب عادي.') +
-        sel('site_wk', 'الشغل في الراحة الأسبوعية في موقع بعلاوة', 'لو الموظف اشتغل يوم راحته في موقع عليه علاوة: يا ياخد الاتنين، يا علاوة الموقع بس، يا أجر يوم الراحة بس.', S3) +
-        sel('site_hol', 'الشغل في الإجازة الرسمية في موقع بعلاوة', 'لو الموظف اشتغل يوم إجازة رسمية في موقع عليه علاوة: يا ياخد الاتنين، يا علاوة الموقع بس، يا أجر يوم الإجازة بس.', S3) + '</div>') +
+        siteSel('site_wk', 'wk_rate', 'الشغل في الراحة الأسبوعية في موقع بعلاوة', 'إزاي يتحسب يوم الراحة الأسبوعية لو الموظف اشتغله في موقع عليه علاوة. المعامل هو «يوم الشغل في الراحة الأسبوعية بكام يوم» اللي فوق. المثال: يومية 200 وعلاوة الموقع 50%.') +
+        siteSel('site_hol', 'hol_rate', 'الشغل في الإجازة الرسمية في موقع بعلاوة', 'إزاي يتحسب يوم الإجازة الرسمية لو الموظف اشتغله في موقع عليه علاوة. المعامل هو «يوم الشغل في الإجازة الرسمية بكام يوم» اللي فوق. المثال: يومية 200 وعلاوة الموقع 50%.') + '</div>') +
       tiersBox() + '</div>';
     if (STEP === 3) return '<div class="pyfs">' +
       ck('ins_on', 'احسب التأمينات الاجتماعية', 'نصيب الموظف بيتخصم من «أجر التأمينات» (الأجر التأميني) اللي بتكتبه لكل موظف في الخطوة الجاية — مش من المرتب كله. الموظف اللي أجر تأميناته فاضي يعني مش متأمن عليه ومابيتخصملوش.') +
@@ -264,7 +292,7 @@
   function reviewBox() {
     var lab = { '30': '30 يوم', month: 'عدد أيام الشهر', work: 'أيام الشغل في الشهر', fixed: C.div_n + ' يوم ثابت' };
     var tx = { none: 'مفيش', fixed: 'مبلغ ثابت لكل موظف', pct: C.tax_pct + '% من وعاء الضريبة' };
-    var S3t = { both: 'الاتنين', site: 'علاوة الموقع بس', rate: 'أجر اليوم بس' };
+    var S3t = C.site_v >= 2 ? S4t : { both: 'الاتنين', site: 'علاوة الموقع بس', rate: 'أجر اليوم بس' };
     var nx = [C.site_no_ot ? 'مفيش إضافي في أيامها' : '', 'الراحة في موقع بعلاوة: ' + (S3t[C.site_wk] || S3t.both), 'الإجازة الرسمية في موقع بعلاوة: ' + (S3t[C.site_hol] || S3t.both)].filter(function (x) { return x; });
     var T = C.att_tiers || [], tt = T.map(function (t) { return (t.d ? 'من ' + t.d + ' يوم' : 'الشهر كامل') + ' = ' + n2(t.a); }).join('، ');
     var DT = C.dept_type || {}, dl = deptList().map(function (d) { return esc(d) + ' ' + (DT[d] === 'daily' ? 'يومي' : 'شهري'); }).join('، ');
@@ -293,7 +321,7 @@
     if (window.UI) { UI.steps($('pySteps'), STEPS, STEP); UI.dirty(h); }
     [].forEach.call(h.querySelectorAll('#pySteps li'), function (li, i) { li.style.cursor = 'pointer'; li.onclick = function () { grab(); STEP = i; renderCfg(); }; });
     wire(h);
-    if (!h._pyDep) { h._pyDep = 1; h.addEventListener('change', function (e) { if (e.target && e.target.getAttribute('data-k')) deps(); }); h.addEventListener('input', function (e) { if (e.target && e.target.getAttribute('data-k') === 'ot_min_h') deps(); }); }
+    if (!h._pyDep) { h._pyDep = 1; h.addEventListener('change', function (e) { if (e.target && e.target.getAttribute('data-k')) deps(); }); h.addEventListener('input', function (e) { var k = e.target && e.target.getAttribute('data-k'); if (k === 'ot_min_h') deps(); if (k === 'wk_rate' || k === 'hol_rate') siteEx(); }); }
     deps();
   }
   P.step = function (d) {
