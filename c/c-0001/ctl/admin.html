@@ -1223,6 +1223,7 @@ input:disabled,select:disabled,textarea:disabled{color:#4b5563;background:#f3f4f
   <section class="tabp" data-tab="payadv"></section>
   <section class="tabp" data-tab="paylog"></section>
   <section class="tabp" data-tab="paycfg"></section>
+  <section class="tabp" data-tab="help"><div id="helpBox"></div></section>
 </main>
 </div>
 
@@ -3054,7 +3055,8 @@ var ICON = {
   users: '<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"/><path d="M16 4.5a3.5 3.5 0 010 7M22 20c0-3-2-5.2-5-5.8"/>',
   chart: '<path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/>',
   gear: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
-  chev: '<path d="M15 6l-6 6 6 6"/>'
+  chev: '<path d="M15 6l-6 6 6 6"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 014.9.6c0 1.8-2.5 2.2-2.5 4"/><path d="M12 17.2v.3"/>'
 };
 function svg(n){ return '<svg class="ic" viewBox="0 0 24 24">' + (ICON[n] || '') + '</svg>'; }
 var NAV = [
@@ -3071,14 +3073,17 @@ var NAV = [
     { id: 'payadv', t: 'السلف', pay: 1 }, { id: 'paylog', t: 'سجل المرتبات', pay: 1 } ] },
   { g: 'set', t: 'الإعدادات', i: 'gear', items: [
     { id: 'hols', t: 'الأجازات الرسمية' }, { id: 'company', t: 'إعدادات الشركة' },
-    { id: 'archctl', t: 'الأرشفة والتحكم' }, { id: 'cal', t: 'تقويم السنة' }, { id: 'paycfg', t: 'ضبط المرتبات', pay: 1 } ] }
+    { id: 'archctl', t: 'الأرشفة والتحكم' }, { id: 'cal', t: 'تقويم السنة' }, { id: 'paycfg', t: 'ضبط المرتبات', pay: 1 } ] },
+  { id: 'help', t: 'مساعدة', i: 'help' }   // 12/22: آخر اختيار تحت
 ];
 var TABS = []; NAV.forEach(function(n){ (n.items || [n]).forEach(function(x){ TABS.push(x); }); });
 var CUR_TAB = null, TAB_LOADED = {};
-function navShut(g){ try { return localStorage.getItem(KP + 'nav_' + g) === '0'; } catch (e) { return false; } }
+/* 12/22: «الإعدادات» بتفتح مقفولة مع كل فتحة للصفحة، ولو اتفتحت تفضل مفتوحة لحد ما الصفحة تتقفل */
+var NAV_INIT = false;
+function navShut(g){ try { if (g === 'set') return sessionStorage.getItem(KP + 'nav_set') !== '1'; return localStorage.getItem(KP + 'nav_' + g) === '0'; } catch (e) { return g === 'set'; } }
 function navToggle(g){
   var el = document.querySelector('.ng[data-g="' + g + '"]'); if (!el) return;
-  el.classList.toggle('shut'); try { localStorage.setItem(KP + 'nav_' + g, el.classList.contains('shut') ? '0' : '1'); } catch (e) {}
+  el.classList.toggle('shut'); try { (g === 'set' ? sessionStorage : localStorage).setItem(KP + 'nav_' + g, el.classList.contains('shut') ? '0' : '1'); } catch (e) {}
 }
 function renderTabs(){
   var it = function(x, ic){ return '<button type="button" class="ni' + (x.pay && !payOn() ? ' hide' : '') + '" data-id="' + x.id + '" onclick="showTab(\'' + x.id + '\')">' + (ic ? svg(ic) : '') +
@@ -3096,7 +3101,7 @@ function initTabs(){
   if (last === 'settings') last = 'company';
   CUR_TAB = TABS.some(function(t){ return t.id === last; }) ? last : 'dash';
   $('sideBtn').classList.remove('hide');
-  renderTabs(); showTab(CUR_TAB);
+  renderTabs(); NAV_INIT = true; showTab(CUR_TAB); NAV_INIT = false;
 }
 function sideOpen(v){ document.body.classList.toggle('sideon', v === undefined ? !document.body.classList.contains('sideon') : !!v); }
 function showTab(id, sure){
@@ -3115,13 +3120,13 @@ function showTab(id, sure){
   CUR_TAB = id; try { localStorage.setItem(KP + 'tab', id); } catch (e) {}
   document.querySelectorAll('.tabp').forEach(function(s){ s.classList.toggle('on', s.getAttribute('data-tab') === id); });
   document.querySelectorAll('#nav .ni').forEach(function(el){ el.classList.toggle('on', el.getAttribute('data-id') === id); });
-  var g = document.querySelector('#nav .ni.on'); g = g && g.closest('.ng'); if (g) g.classList.remove('shut');
+  var g = document.querySelector('#nav .ni.on'); g = g && g.closest('.ng'); if (g && !(NAV_INIT && g.getAttribute('data-g') === 'set')) g.classList.remove('shut');
   var t = TABS.find(function(x){ return x.id === id; }); $('pgT').textContent = t ? t.t : '';
   sideOpen(false);
   setTimeout(fitBoxes, 0);
   if (!TAB_LOADED[id]) {
     TAB_LOADED[id] = true;
-    var L = { daily: loadDaily, hols: loadHols, logv: loadLogv, dash: loadDash, report: loadReport, company: function(){ if (ME && ME.owner && !ctlLoaded) { ctlLoaded = true; ctlLoad(); } return loadSet(); }, cal: loadCal, sarki: loadSarki, punches: loadPunches, archctl: loadArchives, lvsum: loadLvSum, lvdet: loadLvDet }[id];
+    var L = { daily: loadDaily, hols: loadHols, logv: loadLogv, dash: loadDash, report: loadReport, company: function(){ if (ME && ME.owner && !ctlLoaded) { ctlLoaded = true; ctlLoad(); } return loadSet(); }, cal: loadCal, sarki: loadSarki, punches: loadPunches, archctl: loadArchives, lvsum: loadLvSum, lvdet: loadLvDet, help: loadHelp }[id];
     if (PAY_TABS[id]) L = function(){ payOpen(id); };
     if (L) L();
   }
@@ -3866,6 +3871,20 @@ function payOpen(id){
   });
 }
 Object.keys(PAY_TABS).forEach(function(id){ TAB_LOADERS[id] = function(){ return [payOpen(id)]; }; });   // زرار «تحديث» فوق
+TAB_LOADERS.help = function(){ return []; };   // 12/22: المساعدة مابتتحدّثش لوحدها (علشان البحث مايتمسحش)
+/* 12/22: «مساعدة» — المحتوى في ملف واحد لكل العملاء (/mods/help.js) وبيتحمّل بس لما تفتحها */
+var HELP_JS = null;
+function loadHelp(){
+  var box = $('helpBox'), f = { pay: payOn(), leave: !!(ME && ME.leave_on), selfie: true, owner: !!(ME && ME.owner) };
+  if (window.HELP) return HELP.open(box, 'ctl', f);
+  box.innerHTML = '<div class="card"><span class="muted">جاري تحميل المساعدة…</span></div>';
+  if (!HELP_JS) HELP_JS = new Promise(function(ok, bad){
+    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=1'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
+  });
+  HELP_JS.then(function(){ HELP.open(box, 'ctl', f); }).catch(function(){
+    TAB_LOADED.help = false; box.innerHTML = '<div class="card"><div class="msg err">المساعدة محتاجة نت. اتأكد من النت وافتحها تاني</div></div>';
+  });
+}
 function lvYear(id){ var el = $(id); if (!el.value) el.value = cairo(new Date()).slice(0, 4); return el.value; }
 function loadLvSum(){
   var y = lvYear('lsY');

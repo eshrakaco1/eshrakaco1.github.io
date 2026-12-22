@@ -130,6 +130,9 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
 .etabs button{flex:1;border:0;border-radius:14px 14px 0 0;padding:12px 6px;font-family:inherit;font-size:16px;font-weight:bold;background:#dfe5ec;color:var(--brand)}
 .etabs button.on{background:var(--brand);color:#fff}
 @media(max-width:420px){.etabs button{font-size:14px;padding:10px 3px}}
+.etabs button.eth{flex:0 0 auto;padding-inline:12px}
+@media(max-width:420px){.etabs button.eth{padding-inline:8px}}
+#hlp .hlp .hsrch{background:var(--bg)}
 .ynet{display:flex;justify-content:space-between;align-items:center;font-size:17px}.ynet b{font-size:24px;color:var(--brand)}
 .ysec{padding:10px 14px}.yh{font-weight:bold;margin-bottom:6px}.yl{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed #e3e8ef;font-size:15px}
 .yl small{color:#475467;font-size:12px}.yl b{white-space:nowrap}.yl.yt{border-bottom:0;border-top:2px solid #c9d2de;font-weight:bold;margin-top:4px}
@@ -269,6 +272,7 @@ html,body{overscroll-behavior-y:contain}
   <button id="etY" class="hide" onclick="openPay()"><i data-ic="wallet"></i>مرتبي</button>
   <button id="etA" class="hide" onclick="openAppr()"><i data-ic="shield"></i>المصرح<span class="n hide" id="etAn"></span></button>
   <button id="etC" class="hide" onclick="location.href='../ctl/admin.html?from=app'"><i data-ic="monitor"></i>المتحكم</button>
+  <button id="etH" class="eth" onclick="openHelp()" aria-label="مساعدة"><i data-ic="help"></i><span>مساعدة</span></button>
 </div>
 
 <main>
@@ -410,6 +414,9 @@ html,body{overscroll-behavior-y:contain}
     <button class="link" onclick="home()">إلغاء</button>
   </div>
 
+  <!-- 12/22: مساعدة مختصرة (المحتوى من /mods/help.js وبيتحمّل بس لما يفتحها) -->
+  <div id="hlp" class="hide"><div id="hlpBox"></div></div>
+
   <!-- المصرح: الحاضرين النهارده -->
   <div id="present" class="hide">
     <div class="big" style="text-align:center">الحاضرين النهارده</div>
@@ -522,7 +529,8 @@ var ICP = {
   off: '<path d="M2 8.5a15 15 0 0 1 20 0M5.5 12a10 10 0 0 1 13 0M9 15.5a5 5 0 0 1 6 0"/><path d="M3 3l18 18"/>',
   star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
   hand: '<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11M11 10V4.5a1.5 1.5 0 0 1 3 0V11M14 10.5V6a1.5 1.5 0 0 1 3 0v7c0 4-2.5 7-6 7-2.5 0-4-1.2-5.5-3.5L3.8 13a1.5 1.5 0 0 1 2.5-1.6L8 13"/>',
-  flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'
+  flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 014.9.6c0 1.8-2.5 2.2-2.5 4"/><path d="M12 17.2v.3"/>'
 };
 function IC(n){ return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICP[n] || '') + '</svg>'; }
 function icFill(r){ [].forEach.call((r || document).querySelectorAll('i[data-ic]'), function(el){ el.outerHTML = IC(el.getAttribute('data-ic')); }); }
@@ -541,12 +549,23 @@ function durTxt(mins){ mins = Math.max(0, Math.round(mins || 0));
   var h = Math.floor(mins / 60), m = mins % 60, mt = m ? w(m, 'دقيقة', 'دقيقتين', 'دقايق', 'دقيقة') : '';
   if (!h) return mt; return w(h, 'ساعة', 'ساعتين', 'ساعات', 'ساعة') + (m ? ' و' + mt : ''); }
 function dHint(el){ var sp = el && el.nextElementSibling; if (!sp || !sp.classList.contains('dHint')) return; var v = el.value || ''; sp.textContent = /^\d{4}-\d{2}-\d{2}$/.test(v) ? v.slice(8, 10) + '/' + v.slice(5, 7) + '/' + v.slice(0, 4) : ''; }
-function show(id){ ['pick','busy','res','noloc','weak','place','reason','reqs','rest','present','proxy','month','pay','appr','bad','load'].forEach(function(x){ $(x).classList.toggle('hide', x !== id); });
+function show(id){ ['pick','busy','res','noloc','weak','place','reason','reqs','rest','present','proxy','month','pay','appr','bad','load','hlp'].forEach(function(x){ $(x).classList.toggle('hide', x !== id); });
   var ap = ['appr', 'reqs', 'present', 'proxy'].indexOf(id) >= 0;   // 1أ: تاب المصرح
-  var et = id === 'pick' || id === 'month' || id === 'pay' || ap;
+  var et = id === 'pick' || id === 'month' || id === 'pay' || id === 'hlp' || ap; $('etH').classList.toggle('on', id === 'hlp');
   $('etabs').classList.toggle('hide', !et); $('etP').classList.toggle('on', id === 'pick'); $('etM').classList.toggle('on', id === 'month'); $('etY').classList.toggle('on', id === 'pay'); $('etA').classList.toggle('on', ap);
   $('inst').style.display = id === 'pick' ? '' : 'none'; }
 function openAppr(){ show('appr'); }
+/* 12/22: مساعدة مختصرة للعامل */
+var HELP_JS = null;
+function openHelp(){
+  show('hlp'); var box = $('hlpBox'), f = { leave: !!(boot && boot.leave), pay: !!(boot && boot.pay), appr: !!(boot && boot.approver), selfie: !!(boot && boot.selfie) };
+  if (window.HELP) return HELP.open(box, 'emp', f);
+  box.innerHTML = '<div class="card last">جاري تحميل المساعدة…</div>';
+  if (!HELP_JS) HELP_JS = new Promise(function(ok, bad){
+    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=1'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
+  });
+  HELP_JS.then(function(){ HELP.open(box, 'emp', f); }).catch(function(){ box.innerHTML = '<div class="card last">المساعدة محتاجة نت. اتأكد من النت ودوس «مساعدة» تاني</div>'; });
+}
 /* الهوية: اسم الشركة من السيرفر (وأول ما الصفحة تفتح من config.js) */
 function coSet(c, save){
   if (!c || !c.name) return;
