@@ -26,7 +26,7 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
 <meta name="apple-mobile-web-app-title" content="الحضور">
 <style>
   /* الألوان الافتراضية — ألوان كل عميل بتيجي من config.js */
-  :root { --brand: #12365a; --ok: #1f9d55; --bad: #d64545; --bg: #f3f5f8; --ink: #1d2430; --head: #3b97d3; }
+  :root { --brand: #12365a; --ok: #1f9d55; --bad: #d64545; --bg: #f3f5f8; --ink: #0f1620; --head: #3b97d3; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; }
   body { font-family: Tahoma, "Segoe UI", Arial, sans-serif; background: var(--bg); color: var(--ink);
@@ -39,7 +39,7 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
   header .clock { font-size: 34px; font-weight: bold; margin-top: 6px; }
   header .dt { font-size: 13px; opacity: .8; }
   main { flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
-  .last { text-align: center; font-size: 15px; color: #5b6575; }
+  .last { text-align: center; font-size: 15px; color: #3a4352; }
   .btns { display: flex; flex-direction: column; gap: 16px; }
   .btn { border: 0; border-radius: 22px; color: #fff; font-size: 34px; font-weight: bold; padding: 26px 10px;
          box-shadow: 0 4px 12px rgba(0,0,0,.18); font-family: inherit; display: flex; align-items: center;
@@ -68,7 +68,7 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
   .install:active { transform: scale(.98); filter: brightness(1.15); }
   .instrow { display: flex; gap: 8px; align-items: stretch; }   /* 12/20: زرار ✕ جنب «ثبّت» */
   .instrow .install { flex: 1; width: auto; }
-  .instx { flex: 0 0 52px; border: 0; border-radius: 16px; background: #eef1f5; color: #5b6575; font-size: 22px; font-family: inherit; cursor: pointer; }
+  .instx { flex: 0 0 52px; border: 0; border-radius: 16px; background: #eef1f5; color: #3a4352; font-size: 22px; font-family: inherit; cursor: pointer; }
   .instx:active { transform: scale(.92); background: #dfe5ec; }
   .help { font-size: 16px; line-height: 1.9; text-align: right; }
   .placeIn { width: 100%; font-family: inherit; font-size: 20px; padding: 14px; border: 2px solid var(--bad);
@@ -89,14 +89,14 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
   .rq .what { margin-top: 6px; font-size: 16px; }
   .rq .tag { display: inline-block; background: #fff4e5; color: #9a5b00; border-radius: 20px; padding: 2px 10px; font-size: 14px; }
   .rq .why { margin-top: 8px; font-size: 17px; background: #f6f8fa; border-radius: 10px; padding: 8px 10px; }
-  .rq .sm { font-size: 14px; color: #5b6575; margin-top: 6px; }
+  .rq .sm { font-size: 14px; color: #3a4352; margin-top: 6px; }
   .rq .acts { display: flex; gap: 10px; margin-top: 12px; }
   .rq .acts button { flex: 1; border: 0; border-radius: 12px; padding: 14px; font-size: 20px; font-weight: bold; font-family: inherit; color: #fff; }
   .rq .yes { background: var(--ok); } .rq .no { background: var(--bad); }
   .wa { display: block; background: var(--ok); color: #fff; text-decoration: none; border-radius: 14px; padding: 14px; font-size: 19px;
         font-weight: bold; margin-top: 12px; text-align: center; }
   .wa.sm { display: inline-block; font-size: 15px; padding: 8px 14px; margin-top: 6px; }
-  .to { font-size: 15px; color: #5b6575; margin-top: 8px; }
+  .to { font-size: 15px; color: #3a4352; margin-top: 8px; }
   /* المرحلة 5: راحة + أدوات المصرح */
   .restBtn { border: 0; border-radius: 18px; background: #2b6cb0; color: #fff; font-size: 24px; font-weight: bold;
              padding: 16px 10px; font-family: inherit; box-shadow: 0 4px 12px rgba(0,0,0,.15); width: 100%; margin-top: 16px; }
@@ -105,14 +105,14 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
   .tools .appr { margin-top: 0; }
   .tool2 { background: #eef4fb; color: var(--brand); border: 2px solid #b9d0ea; border-radius: 16px; padding: 14px; font-size: 19px;
            font-family: inherit; width: 100%; font-weight: bold; }
-  .fld { display: flex; flex-direction: column; gap: 6px; text-align: right; margin-top: 12px; font-size: 16px; color: #5b6575; }
+  .fld { display: flex; flex-direction: column; gap: 6px; text-align: right; margin-top: 12px; font-size: 16px; color: #3a4352; }
   .fld input { font-family: inherit; font-size: 20px; padding: 12px; border: 2px solid #c7ced8; border-radius: 12px; }
   .sitehd { font-size: 20px; font-weight: bold; color: var(--brand); margin: 14px 4px 8px; text-align: right; }
   .pr { background: #fff; border-radius: 14px; padding: 12px 14px; box-shadow: 0 2px 8px rgba(0,0,0,.08); margin-bottom: 10px; text-align: right; }
   .pr .nm2 { font-size: 19px; font-weight: bold; }
   .pr .tm { font-size: 16px; margin-top: 4px; }
   .pr .tm .o { color: #b42318; } .pr .tm .i { color: #146c3c; }
-  .pr .by { font-size: 13px; color: #6b7280; margin-top: 3px; }
+  .pr .by { font-size: 13px; color: #4b5563; margin-top: 3px; }
   .pr button { margin-top: 8px; border: 0; border-radius: 10px; background: #fdecec; color: #b42318; padding: 10px 14px; font-size: 16px;
                font-weight: bold; font-family: inherit; }
   .pxName { font-size: 24px; font-weight: bold; margin-top: 12px; }
@@ -132,8 +132,8 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
 @media(max-width:420px){.etabs button{font-size:14px;padding:10px 3px}}
 .ynet{display:flex;justify-content:space-between;align-items:center;font-size:17px}.ynet b{font-size:24px;color:var(--brand)}
 .ysec{padding:10px 14px}.yh{font-weight:bold;margin-bottom:6px}.yl{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed #e3e8ef;font-size:15px}
-.yl small{color:#667085;font-size:12px}.yl b{white-space:nowrap}.yl.yt{border-bottom:0;border-top:2px solid #c9d2de;font-weight:bold;margin-top:4px}
-.mhead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px;color:#5b6575;margin-bottom:8px}
+.yl small{color:#475467;font-size:12px}.yl b{white-space:nowrap}.yl.yt{border-bottom:0;border-top:2px solid #c9d2de;font-weight:bold;margin-top:4px}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px;color:#3a4352;margin-bottom:8px}
 .mhead b{color:var(--brand);font-size:17px}
 .mtog{display:flex;gap:8px;margin-bottom:10px}
 .mtog button{flex:1;border:1px solid #c7ced8;background:#fff;color:var(--brand);border-radius:12px;padding:10px 6px;font-size:15px;font-family:inherit;font-weight:bold}
@@ -155,19 +155,19 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
 .mleg{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:14px;margin:10px 2px;color:var(--ink)}
 .mleg span{display:inline-flex;align-items:center;gap:6px}
 .mleg i{width:18px;height:18px;border-radius:5px;border:1px solid #c7ced8;display:inline-block}
-.mzb{display:flex;gap:8px;align-items:center;font-size:13px;color:#5b6575}
+.mzb{display:flex;gap:8px;align-items:center;font-size:13px;color:#3a4352}
 .mzb button{border:1px solid #c7ced8;background:#fff;border-radius:10px;width:38px;height:34px;font-size:18px;font-family:inherit;color:var(--brand)}
 /* 1أ (13/12): النهارده + السركي المضغوط + طلباتي + تاب المصرح + النوافذ */
 .today{background:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 2px 8px rgba(0,0,0,.08);display:flex;gap:12px;align-items:center}
 .today .ic{font-size:34px;line-height:1}
 .today .t1{font-size:19px;font-weight:bold}
-.today .t2{font-size:14px;color:#5b6575;margin-top:2px}
+.today .t2{font-size:14px;color:#3a4352;margin-top:2px}
 .today .du{margin-inline-start:auto;text-align:center;background:#e7f6ee;color:#146c3c;border-radius:12px;padding:6px 10px;font-weight:bold;font-size:18px;white-space:nowrap}
 .today .du small{display:block;font-size:11px;font-weight:normal}
 .today.in{border-right:5px solid var(--ok)}.today.out{border-right:5px solid var(--bad)}.today.pend{border-right:5px solid #b7791f}
 .mstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 8px}
 .mstats div{background:#fff;border-radius:12px;padding:8px 4px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.06)}
-.mstats span{display:block;font-size:12px;color:#5b6575}.mstats b{font-size:22px;color:var(--brand)}
+.mstats span{display:block;font-size:12px;color:#3a4352}.mstats b{font-size:22px;color:var(--brand)}
 .mlist{display:flex;flex-direction:column;gap:6px;font-size:15px}
 .dr{display:flex;gap:10px;align-items:center;background:#fff;border-radius:12px;padding:8px 10px;box-shadow:0 1px 4px rgba(0,0,0,.06);border-right:5px solid #dfe5ec}
 .dr .dd{min-width:44px;text-align:center}.dr .dd b{display:block;font-size:1.45em;line-height:1.1}.dr .dd span{font-size:.75em;opacity:.8}
@@ -198,6 +198,59 @@ html,body{overscroll-behavior-y:contain}
 .etabs button .n{background:var(--bad);color:#fff;border-radius:20px;padding:0 7px;font-size:13px;margin-right:4px}
   /* 8: اسم شركة طويل من غير مسافات ما يوسّعش الصفحة */
   header .co, header .nm, h1, h2, h3 { overflow-wrap: anywhere; }
+
+  /* ===== 12/22 بند ١٣: شكل صفحة الموظف (شكل بس، مفيش تغيير في حساب الحضور) ===== */
+  button, input, select, textarea { font-family: inherit; }
+  svg.ic { width: 1.15em; height: 1.15em; vertical-align: -0.2em; flex: 0 0 auto; }
+  .etabs button { display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .etabs button svg.ic { width: 18px; height: 18px; }
+  .restBtn, .install, .appr, .tool2, .go, .link { display: flex; align-items: center; justify-content: center; gap: 8px; }
+  /* ٣) تباين أوضح للنص الصغير */
+  header .co, header .dt { opacity: 1; color: #fff; }
+  header .cd { opacity: 1; }
+  .btn[disabled] { color: #2b3340; }
+  .mt .dy, .mt .tg, .dr .dd span, .dr .l2 { opacity: 1; }
+  .dr .l2 { color: inherit; }
+  .mstats span, .mzb, .mhead, .to, .last, .fld { color: #2f3846; }
+  .ishby { color: #4b5563 !important; }
+  /* ٥) لوجو الشركة أو دايرة بأول حرف */
+  .lgc { width: 64px; height: 64px; border-radius: 50%; background: var(--brand); color: #fff; font-size: 30px; font-weight: bold;
+         display: flex; align-items: center; justify-content: center; margin: 0 auto 6px; overflow: hidden; }
+  .lgc img { width: 100%; height: 100%; object-fit: cover; }
+  /* ١) شاشة «الكود مش محفوظ» هادية */
+  #bad .big { color: var(--brand); }
+  #bad .bco { font-size: 15px; color: #2f3846; margin-bottom: 4px; }
+  /* ٤) كارت البصمة بدل الزرار الرمادي */
+  .pcard { border-radius: 20px; padding: 16px 14px; text-align: center; border: 2px solid; }
+  .pcard .p1 { font-size: 24px; font-weight: bold; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .pcard .p1 svg.ic { width: 26px; height: 26px; }
+  .pcard .p2 { font-size: 16px; margin-top: 4px; }
+  .pcard .p3 { display: inline-block; margin-top: 8px; font-size: 15px; font-weight: bold; border-radius: 12px; padding: 4px 12px; background: #ffffffaa; }
+  .pcard.ok { background: #e7f6ee; border-color: #8fd3ab; color: #0f5c32; }
+  .pcard.wt { background: #fff6e0; border-color: #f0c86a; color: #7a5200; }
+  .pcard.rj { background: #fdecec; border-color: #f2a5a5; color: #9b1c1c; }
+  /* ٧) سجل الشهر سطر لكل يوم */
+  .dr .l1 { white-space: normal; }
+  .dr .l1 .k { font-weight: normal; opacity: 1; }
+  /* ٩) الكمبيوتر: عمود واحد بعرض 560 */
+  @media (min-width: 600px) { main, .etabs { width: 100%; max-width: 560px; margin-inline: auto; } header { padding-inline: max(16px, calc(50% - 280px)); } }
+  header .co { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; }
+  .hlg { width: 22px; height: 22px; border-radius: 50%; background: #ffffff; color: var(--brand); font-weight: bold; font-size: 13px;
+         display: inline-flex; align-items: center; justify-content: center; overflow: hidden; flex: 0 0 auto; }
+  .hlg img { width: 100%; height: 100%; object-fit: cover; }
+  .today .ic svg.ic { width: 34px; height: 34px; color: var(--brand); }
+  .wa svg.ic { width: 18px; height: 18px; }
+  #resI svg.ic, #noloc .huge svg.ic { width: 96px; height: 96px; }
+  /* ١٠) فورم الراحة/الإذن */
+  .fico { width: 44px; height: 44px; border-radius: 50%; background: #eef4fb; color: var(--brand); display: flex; align-items: center; justify-content: center; margin: 6px auto 0; }
+  .fico svg.ic { width: 24px; height: 24px; }
+  .reasonIn, .placeIn.calm { border-color: #c7ced8; }
+  .placeIn.need { border-color: #d97706 !important; }
+  .dHint { font-size: 14px; color: #2f3846; }
+  /* ١١) أدوات المصرح: شبكة واحدة بأيقونات ثابتة */
+  .tools { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .tools > button { display: grid; grid-template-columns: 30px 1fr; align-items: center; gap: 10px; text-align: right; }
+  .tools > button svg.ic { width: 26px; height: 26px; }
 </style>
 </head>
 <body>
@@ -211,23 +264,23 @@ html,body{overscroll-behavior-y:contain}
 </header>
 
 <div class="etabs hide" id="etabs">
-  <button id="etP" class="on" onclick="home()">🖐️ البصمة</button>
-  <button id="etM" onclick="openMonth()">📅 سجل الشهر</button>
-  <button id="etY" class="hide" onclick="openPay()">💰 مرتبي</button>
-  <button id="etA" class="hide" onclick="openAppr()">🛡️ المصرح<span class="n hide" id="etAn"></span></button>
-  <button id="etC" class="hide" onclick="location.href='../ctl/admin.html?from=app'">🖥️ المتحكم</button>
+  <button id="etP" class="on" onclick="home()"><i data-ic="fp"></i>البصمة</button>
+  <button id="etM" onclick="openMonth()"><i data-ic="cal"></i>سجل الشهر</button>
+  <button id="etY" class="hide" onclick="openPay()"><i data-ic="wallet"></i>مرتبي</button>
+  <button id="etA" class="hide" onclick="openAppr()"><i data-ic="shield"></i>المصرح<span class="n hide" id="etAn"></span></button>
+  <button id="etC" class="hide" onclick="location.href='../ctl/admin.html?from=app'"><i data-ic="monitor"></i>المتحكم</button>
 </div>
 
 <main>
   <!-- 12/21 بند ٤٨: أندرويد على متصفح غير Chrome ← افتح في Chrome الأول، والاختصار بس للي معندوش Chrome -->
   <div id="chr" class="card hide">
-    <div class="instrow"><button type="button" class="install" id="chrBtn" onclick="chrOpen()">🌐 افتح التطبيق في Chrome</button><button type="button" class="instx" aria-label="إخفاء" title="إخفاء" onclick="chrX()">✕</button></div>
+    <div class="instrow"><button type="button" class="install" id="chrBtn" onclick="chrOpen()"><i data-ic="globe"></i>افتح التطبيق في Chrome</button><button type="button" class="instx" aria-label="إخفاء" title="إخفاء" onclick="chrX()">✕</button></div>
     <div class="help">المتصفح ده ممكن يمسح الكود بتاعك. افتح اللينك في <b>Chrome</b> وثبّت التطبيق من هناك (رقم موبايلك بيتنقل معاك).<br>
-      <span style="color:#5b6575">لو مفيش Chrome على موبايلك: <span id="chrSc"></span></span></div>
+      <span style="color:#3a4352">لو مفيش Chrome على موبايلك: <span id="chrSc"></span></span></div>
   </div>
   <!-- تثبيت الأيقونة (بيظهر لو الصفحة مفتوحة في المتصفح مش كتطبيق) -->
   <div id="inst" class="card hide">
-    <div class="instrow"><button class="install" id="instBtn">📲 ثبّت تطبيق الحضور على موبايلك</button><button class="instx" id="instX" aria-label="إخفاء" title="إخفاء">✕</button></div>
+    <div class="instrow"><button class="install" id="instBtn"><i data-ic="dl"></i>ثبّت تطبيق الحضور على موبايلك</button><button class="instx" id="instX" aria-label="إخفاء" title="إخفاء">✕</button></div>
     <div class="help hide" id="instHelp"></div>
   </div>
 
@@ -237,20 +290,21 @@ html,body{overscroll-behavior-y:contain}
     <div class="last hide" id="offLine" style="color:#9a5b00"></div>
     <div class="mine" id="mine"></div>
     <div class="preLine hide" id="preLine"></div>
+    <div class="pcard hide" id="pCard"></div>
     <div class="btns" style="margin-top:12px">
       <button class="btn in"  id="bIn"  onclick="go('IN')"><span class="ar">➜</span><span class="t">حضور<span class="sub" id="sIn"></span></span></button>
       <button class="btn out" id="bOut" onclick="go('OUT')"><span class="t">انصراف<span class="sub" id="sOut"></span></span><span class="ar">➜</span></button>
     </div>
-    <button class="restBtn" id="bRest" onclick="openRest()">🌴 راحة / إذن</button>
+    <button class="restBtn" id="bRest" onclick="openRest()"><i data-ic="rest"></i><span id="bRestT">راحة / إذن</span></button>
   </div>
 
   <!-- 1أ: تاب المصرح -->
   <div id="appr" class="hide">
-    <div class="big" style="text-align:center">🛡️ أدوات المصرح</div>
+    <div class="big" style="text-align:center">أدوات المصرح</div>
     <div class="tools hide" id="tools">
-      <button class="appr" id="apprBtn" onclick="openReqs()">📋 طلبات التصاريح <span id="apprC">(<span id="apprN">0</span>)</span><span id="apprAll" class="hide">— كل المواقع</span></button>
-      <button class="tool2 hide" id="presentBtn" onclick="openPresent()">👷 الحاضرين النهارده <span id="presC">(<span id="presN">0</span>)</span></button>
-      <button class="tool2" onclick="openProxy()">📝 بصمة لموظف بكوده</button>
+      <button class="appr" id="apprBtn" onclick="openReqs()"><i data-ic="list"></i><span>طلبات التصاريح <span id="apprC">(<span id="apprN">0</span>)</span><span id="apprAll" class="hide"> — كل المواقع</span></span></button>
+      <button class="tool2 hide" id="presentBtn" onclick="openPresent()"><i data-ic="users"></i><span>الحاضرين النهارده <span id="presC">(<span id="presN">0</span>)</span></span></button>
+      <button class="tool2" onclick="openProxy()"><i data-ic="userpen"></i><span>بصمة لموظف بكوده</span></button>
     </div>
   </div>
 
@@ -266,12 +320,12 @@ html,body{overscroll-behavior-y:contain}
     <div id="resD" style="font-size:18px"></div>
     <div class="warn" id="resW"></div>
     <div class="to hide" id="resTo"></div>
-    <a class="wa hide" id="resWa" target="_blank" rel="noopener">📲 ابعت على واتساب</a>
+    <a class="wa hide" id="resWa" target="_blank" rel="noopener">ابعت على واتساب</a>
     <button class="link" onclick="home()">رجوع</button>
   </div>
 
   <div id="noloc" class="card hide">
-    <div class="huge err">📍</div>
+    <div class="huge err"><i data-ic="pin"></i></div>
     <div class="big err">مش قادر أحدد مكانك</div>
     <div class="last" id="nolocWhy"></div>
     <button class="link" onclick="go(pending)">حاول تاني</button>
@@ -319,7 +373,7 @@ html,body{overscroll-behavior-y:contain}
 
   <!-- المسؤول: الطلبات المستنية -->
   <div id="reqs" class="hide">
-    <div class="big" style="text-align:center">📋 طلبات التصاريح</div>
+    <div class="big" style="text-align:center">طلبات التصاريح</div>
     <div class="bulk hide" id="bulk"><button class="yes" onclick="decideMany()">✔ موافقة على المختار (<span id="bulkN">0</span>)</button><button class="all" onclick="selAll()">اختار الكل</button></div>
     <div id="reqList"></div>
     <button class="link" onclick="openAppr(); refreshBoot()">رجوع</button>
@@ -327,28 +381,28 @@ html,body{overscroll-behavior-y:contain}
 
   <!-- المرحلة 5: طلب راحة -->
   <div id="rest" class="card hide">
-    <div class="mtog" style="margin-top:4px"><button id="rtR" class="on" onclick="rTab(false)">🌴 يوم راحة</button><button id="rtP" onclick="rTab(true)">🕘 إذن مسبق</button></div>
+    <div class="mtog" style="margin-top:4px"><button id="rtR" class="on" onclick="rTab(false)">يوم راحة</button><button id="rtP" onclick="rTab(true)">إذن مسبق</button></div>
     <div id="rPreF" class="hide">
-      <div class="huge">🕘</div>
+      <div class="fico"><i data-ic="clock"></i></div>
       <div class="big">طلب إذن مسبق</div>
       <div class="last">لو عارف إنك هتتأخر أو هتمشي بدري يوم معيّن — اطلب الإذن قبلها، ولما يتوافق عليه بصمتك جوه حدوده تتسجل «بتصريح مسبق» من غير طلب جديد</div>
       <div class="mtog" style="margin-top:10px"><button id="pkIn" class="on" onclick="pK('IN')">تأخير في الحضور</button><button id="pkOut" onclick="pK('OUT')">انصراف بدري</button></div>
-      <label class="fld">اليوم<input type="date" id="pDay"></label>
+      <label class="fld">اليوم<input type="date" id="pDay" oninput="dHint(this)"><span class="dHint"></span></label>
       <label class="fld" id="pLimL">هتحضر لحد الساعة<input type="time" id="pLim"></label>
-      <textarea class="placeIn reasonIn" id="pReason" rows="2" maxlength="200" placeholder="السبب (لازم) — مثلاً: ميعاد دكتور"></textarea>
+      <textarea class="placeIn reasonIn" id="pReason" oninput="this.classList.remove('need')" rows="2" maxlength="200" placeholder="السبب (لازم) — مثلاً: ميعاد دكتور"></textarea>
       <div class="err hide" id="pErr" style="margin-top:8px"></div>
       <button class="go" onclick="sendPre()">ابعت طلب الإذن</button>
     </div>
     <div id="rRestF">
-    <div class="huge">🌴</div>
+    <div class="fico"><i data-ic="rest"></i></div>
     <div class="big" id="rTitle">طلب راحة</div>
     <div class="last" id="rNote">الطلب بيروح للإدارة (المتحكم)</div>
     <div id="lvBox" class="hide">
       <label class="fld">نوع الطلب<select id="rKind" onchange="rKindCh()"><option value="">راحة عمل</option><option value="annual">إجازة اعتيادية</option><option value="casual">إجازة عارضة</option></select></label>
       <div id="lvBal" class="last" style="margin:6px 0"></div>
     </div>
-    <label class="fld">من يوم<input type="date" id="rFrom"></label>
-    <label class="fld">لحد يوم<input type="date" id="rTo"></label>
+    <label class="fld">من يوم<input type="date" id="rFrom" oninput="dHint(this)"><span class="dHint"></span></label>
+    <label class="fld">لحد يوم<input type="date" id="rTo" oninput="dHint(this)"><span class="dHint"></span></label>
     <textarea class="placeIn reasonIn" id="rReason" rows="2" maxlength="200" placeholder="السبب (اختياري) — مثلاً: ظرف عائلي"></textarea>
     <div class="err hide" id="rErr" style="margin-top:8px"></div>
     <button class="go" id="rGo" onclick="sendRest()">ابعت طلب الراحة</button>
@@ -358,18 +412,18 @@ html,body{overscroll-behavior-y:contain}
 
   <!-- المصرح: الحاضرين النهارده -->
   <div id="present" class="hide">
-    <div class="big" style="text-align:center">👷 الحاضرين النهارده</div>
+    <div class="big" style="text-align:center">الحاضرين النهارده</div>
     <div id="presentList"></div>
     <button class="link" onclick="openAppr(); refreshBoot()">رجوع</button>
   </div>
 
   <!-- المصرح: بصمة لموظف بكوده -->
   <div id="proxy" class="card hide">
-    <div class="big">📝 بصمة لموظف</div>
+    <div class="big">بصمة لموظف</div>
     <div class="last">اختار الموقع واكتب كود الموظف (مثلاً 5 أو E-005). البصمة بتتسجل في الموقع اللي اخترته بوقت جوجل، وبيتكتب جنبها اسمك.</div>
     <label class="fld">الموقع<select id="pxSite"></select></label>
     <label class="fld">كود الموظف<input id="pxCode" inputmode="numeric" placeholder="مثلاً 5" style="direction:ltr;text-align:center" onkeydown="if(event.key==='Enter')pxLookup()"></label>
-    <button class="go" onclick="pxLookup()">🔍 دوّر</button>
+    <button class="go" onclick="pxLookup()"><i data-ic="search"></i>دوّر</button>
     <div id="pxFound" class="hide">
       <div class="pxName" id="pxName"></div>
       <div class="last" id="pxLast"></div>
@@ -398,16 +452,17 @@ html,body{overscroll-behavior-y:contain}
   </div>
 
   <div id="bad" class="card hide">
-    <div class="huge err">✖</div>
-    <div class="big err" id="badT">اللينك ده مش شغال</div>
-    <div class="last" id="badM">كلّم الإدارة علشان تبعتلك اللينك بتاعك</div>
+    <div class="lgc" id="badLg"></div>
+    <div class="bco" id="badCo"></div>
+    <div class="big" id="badT">افتح اللينك اللي الإدارة بعتتهولك</div>
+    <div class="last" id="badM">كلّم المتحكم علشان يبعتلك اللينك بتاعك</div>
     <!-- 12/21 بند ٤٥: لو الكود ضاع من الموبايل ← يلصق اللينك هنا أو يطلبه على واتساب -->
     <div id="badP" class="hide" style="margin-top:10px">
       <textarea class="placeIn" id="badIn" rows="2" placeholder="الصق اللينك بتاعك هنا" dir="ltr"></textarea>
       <div class="err hide" id="badE" style="margin-top:6px"></div>
-      <div class="pxBtns"><button type="button" class="in" id="badGo" onclick="badGo()">افتح باللينك ده</button></div>
+      <div class="pxBtns"><button type="button" class="in" id="badGo" onclick="badGo()"><i data-ic="link"></i> افتح باللينك ده</button></div>
     </div>
-    <div class="pxBtns" id="badW"><button type="button" class="wa" id="badWa" onclick="badWa()">💬 اطلب اللينك من الإدارة على واتساب</button></div>
+    <div class="pxBtns" id="badW"><button type="button" class="wa" id="badWa" onclick="badWa()"><i data-ic="chat"></i> اطلب اللينك من المتحكم على واتساب</button></div>
   </div>
 
   <!-- 1أ: نافذة جوه التطبيق بدل prompt/confirm -->
@@ -424,7 +479,7 @@ html,body{overscroll-behavior-y:contain}
     <div class="last">لحظة…</div>
   </div>
 </main>
-<div class="ishby" style="text-align:center;font-size:11px;color:#9aa3af;padding:8px 0 12px">بواسطة إشراقة</div>
+<div class="ishby" style="text-align:center;font-size:11px;color:#5f6b7a;padding:8px 0 12px">بواسطة إشراقة</div>
 
 <script>
 var API = ISH.exec;   // إشراقة: لينك سيرفر العميل من config.js
@@ -442,6 +497,50 @@ var token = null, boot = null, pending = null, deferredPrompt = null, lastCoords
 
 function $(i){ return document.getElementById(i); }
 function escH(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
+/* 12/22 بند ١٣: أيقونات SVG ثابتة بدل الإيموجي (بتظهر بنفس الشكل على كل الموبايلات) */
+var ICP = {
+  fp: '<path d="M12 11c0 3-1 6-3 8"/><path d="M8 7.5A5 5 0 0 1 17 11c0 2.5-.4 4.8-1.3 7"/><path d="M5 9.5A8 8 0 0 1 19.6 8"/><path d="M12 15c0 2-.5 4-1.5 5.5"/><path d="M20 12c0 2.6-.3 5-1 7"/>',
+  cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  wallet: '<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/>',
+  shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  monitor: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+  rest: '<path d="M4 15a8 8 0 0 0 16 0z"/><path d="M12 15V4M12 4c-3 0-5 2-6 4M12 4c3 0 5 2 6 4"/>',
+  list: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6 6 0 0 1 3.5 5.5"/>',
+  userpen: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 10-5.5"/><path d="M18.5 13.5l2 2-5 5h-2v-2z"/>',
+  dl: '<path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9z"/>',
+  chat: '<path d="M4 20l1.5-4A8 8 0 1 1 9 19.3z"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+  camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  pin: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+  link: '<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/>',
+  check: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 10"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  x: '<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>',
+  wait: '<path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/>',
+  off: '<path d="M2 8.5a15 15 0 0 1 20 0M5.5 12a10 10 0 0 1 13 0M9 15.5a5 5 0 0 1 6 0"/><path d="M3 3l18 18"/>',
+  star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+  hand: '<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11M11 10V4.5a1.5 1.5 0 0 1 3 0V11M14 10.5V6a1.5 1.5 0 0 1 3 0v7c0 4-2.5 7-6 7-2.5 0-4-1.2-5.5-3.5L3.8 13a1.5 1.5 0 0 1 2.5-1.6L8 13"/>',
+  flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'
+};
+function IC(n){ return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICP[n] || '') + '</svg>'; }
+function icFill(r){ [].forEach.call((r || document).querySelectorAll('i[data-ic]'), function(el){ el.outerHTML = IC(el.getAttribute('data-ic')); }); }
+/* 12/22 بند ١٣: اسم الشركة — المختصر ← الاسم ← «شركة»، وممنوع يظهر المفتاح الخام (زي ELBORAKFOR…) */
+function rawKey(v){ return /^[A-Z0-9_.\-]{6,}$/.test(String(v || '').trim()); }
+function coNice(c){ c = c || {}; var a = [c.short, c.title, c.name]; for (var k = 0; k < a.length; k++) { var v = String(a[k] || '').trim(); if (v && !rawKey(v)) return v; } return 'شركة'; }
+function lgHtml(nm){ var ch = String(nm || 'ش').trim().charAt(0) || 'ش';
+  return '<img src="../logo.png" alt="" onerror="this.parentNode.textContent=\'' + escH(ch).replace(/'/g, '') + '\'">'; }
+/* 12/22 بند ١٣: الوقت بأرقام إنجليزي ومن غير صفر في الأول — «22/12 07:26 م» ← «7:26 م» */
+function digW(v){ return String(v == null ? '' : v).replace(/[٠-٩]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }); }
+function tClean(v){ v = digW(v); var m = /(\d{1,2}):(\d{2})(?::\d{2})?\s*([صم]|AM|PM|am|pm)?\s*$/.exec(v.trim()); if (!m) return v;
+  var ap = m[3] ? (/^[صAa]/.test(m[3]) ? 'ص' : 'م') : ''; return (+m[1]) + ':' + m[2] + (ap ? ' ' + ap : ''); }
+function durTxt(mins){ mins = Math.max(0, Math.round(mins || 0));
+  var w = function(n, one, two, few, many){ return n === 1 ? one : n === 2 ? two : n <= 10 ? n + ' ' + few : n + ' ' + many; };
+  if (mins < 1) return 'أقل من دقيقة';
+  var h = Math.floor(mins / 60), m = mins % 60, mt = m ? w(m, 'دقيقة', 'دقيقتين', 'دقايق', 'دقيقة') : '';
+  if (!h) return mt; return w(h, 'ساعة', 'ساعتين', 'ساعات', 'ساعة') + (m ? ' و' + mt : ''); }
+function dHint(el){ var sp = el && el.nextElementSibling; if (!sp || !sp.classList.contains('dHint')) return; var v = el.value || ''; sp.textContent = /^\d{4}-\d{2}-\d{2}$/.test(v) ? v.slice(8, 10) + '/' + v.slice(5, 7) + '/' + v.slice(0, 4) : ''; }
 function show(id){ ['pick','busy','res','noloc','weak','place','reason','reqs','rest','present','proxy','month','pay','appr','bad','load'].forEach(function(x){ $(x).classList.toggle('hide', x !== id); });
   var ap = ['appr', 'reqs', 'present', 'proxy'].indexOf(id) >= 0;   // 1أ: تاب المصرح
   var et = id === 'pick' || id === 'month' || id === 'pay' || ap;
@@ -451,8 +550,9 @@ function openAppr(){ show('appr'); }
 /* الهوية: اسم الشركة من السيرفر (وأول ما الصفحة تفتح من config.js) */
 function coSet(c, save){
   if (!c || !c.name) return;
-  $('co').textContent = c.title || c.name; document.title = 'حضور ' + c.name;
-  var m = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (m) m.setAttribute('content', 'حضور ' + (c.short || c.name));   // 12/17: الاسم المختصر
+  var nn = coNice(c);   // 12/22 بند ١٣: ممنوع المفتاح الخام
+  $('co').innerHTML = '<span class="hlg">' + lgHtml(nn) + '</span><span>' + escH(nn) + '</span>'; document.title = 'حضور ' + nn;
+  var m = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (m) m.setAttribute('content', 'حضور ' + nn);   // 12/17: الاسم المختصر
   cosOk(c);
   if (save !== false) store(KP + 'co', JSON.stringify({ name: c.name, title: c.title || c.name, short: c.short || '', multi: !!c.multi, ct: c.ct || '' }));
 }
@@ -478,12 +578,15 @@ function kGet(k){ var v = store(k) || ckGet(k); if (v) return Promise.resolve(v)
 function persistAsk(){ try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(function(p){ if (!p) navigator.storage.persist(); }).catch(function(){}); } catch (e) {} }
 /* الشاشة الحمرا: lost = الكود مش على الموبايل ده · stop = السيرفر قال الكود متوقف · net = مفيش نت */
 function badShow(kind, msg){
-  var T = { lost: 'الكود مش محفوظ على الموبايل ده', stop: 'الكود بتاعك اتوقف', net: 'مفيش نت' };
-  var M = { lost: 'افتح اللينك اللي الإدارة بعتتهولك (من الواتساب مثلاً)، أو انسخه والصقه هنا:',
-            stop: 'كلّم الإدارة علشان تشغّله أو تبعتلك لينك جديد. لو معاك لينك جديد الصقه هنا:',
+  // 12/22 بند ١٣: شاشة هادية (من غير ✖ ولا أحمر) — لوجو الشركة أو أول حرف، وعنوان بيقول يعمل إيه
+  var T = { lost: 'افتح اللينك اللي الإدارة بعتتهولك', stop: 'الكود بتاعك اتوقف', net: 'مفيش نت' };
+  var M = { lost: 'الكود مش محفوظ على الموبايل ده. افتح اللينك من رسالة الواتساب، أو انسخه والصقه هنا:',
+            stop: 'كلّم المتحكم علشان يشغّله أو يبعتلك لينك جديد. لو معاك لينك جديد الصقه هنا:',
             net: 'شغّل النت وافتح التطبيق تاني' };
+  var cc = null; try { cc = JSON.parse(store(KP + 'co') || 'null'); } catch (e) {}
+  var cn = coNice(cc || ISH); $('badLg').innerHTML = lgHtml(cn); $('badCo').textContent = cn === 'شركة' ? '' : cn;
   $('badT').textContent = T[kind] || msg || 'اللينك ده مش شغال';
-  $('badM').textContent = (kind === 'err' && msg) ? 'كلّم الإدارة لو الرسالة دي فضلت تظهر' : (M[kind] || 'كلّم الإدارة علشان تبعتلك اللينك بتاعك');
+  $('badM').textContent = (kind === 'err' && msg) ? 'كلّم المتحكم لو الرسالة دي فضلت تظهر' : (M[kind] || 'كلّم المتحكم علشان يبعتلك اللينك بتاعك');
   $('badP').classList.toggle('hide', kind !== 'lost' && kind !== 'stop');
   $('badW').classList.toggle('hide', kind === 'net');
   $('nm').textContent = kind === 'lost' ? '' : $('nm').textContent; $('chr').classList.add('hide');
@@ -512,7 +615,7 @@ function tick(){
   h = h % 12 || 12;
   $('clock').textContent = h + ':' + (m < 10 ? '0' : '') + m + ' ' + ap;
   if (typeof todayCard === 'function' && boot) todayCard();
-  $('dt').textContent = d.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' });
+  $('dt').textContent = d.toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' });   // 12/22: «الثلاثاء، 22 ديسمبر»
 }
 
 function deviceId(){
@@ -580,9 +683,18 @@ function snap(){
 }
 function go(type){
   PH = null;
+  if (!store(KP + 'intro') && !ckGet(KP + 'intro')) {   // 12/22 بند ١٣: شرح قبل الكاميرا والمكان — مرة واحدة لكل موبايل
+    var sf = !!(boot && boot.selfie);
+    ask({ title: 'قبل أول بصمة', noInput: true,
+      msg: (sf ? 'هنبصم صورتك ومكانك عشان الحضور.' : 'هنبصم مكانك عشان الحضور.') + '\nلما الموبايل يسألك، دوس «سماح» (Allow).',
+      ok: sf ? 'الخطوة ١: افتح الكاميرا' : 'الخطوة ١: حدّد مكاني' }).then(function(v){
+      if (v == null) return; keep(KP + 'intro', '1'); go(type);
+    });
+    return;
+  }
   if (boot && boot.selfie) {   // الشركة طالبة صورة للموظف ده: الكاميرا الأول (لازم من دوسة الزرار نفسها)
     snap().then(function(p){
-      if (!p) { toast('ما اتسجلش — لازم تتصور مع البصمة', 'err', 'دوس الزرار تاني وصوّر وشّك بالكاميرا الأمامية'); return; }
+      if (!p) { toast('ما اتسجلش — لازم تتصور مع البصمة', 'err', 'دوس الزرار تاني وصوّر وشّك بالكاميرا الأمامية. لو الكاميرا مقفولة: الإعدادات ← التطبيقات ← Chrome ← الأذونات ← الكاميرا ← سماح'); return; }
       PH = p; locate(type);
     });
     return;
@@ -598,7 +710,7 @@ function locate(type){
     if (!(p.coords.accuracy > GOOD_ACC)) { send(type, p.coords); return; }
     improveLoc(type, p.coords);                              // الدقة ضعيفة: نستنى الـ GPS شوية
   }, function(err){
-    noLoc(err.code === 1 ? 'إذن الموقع مقفول — افتحه من إعدادات الموبايل'
+    noLoc(err.code === 1 ? 'إذن الموقع مقفول. افتحه كده: ١) دوس على القفل جنب اللينك فوق، أو الإعدادات ← التطبيقات ← Chrome ← الأذونات ٢) الموقع ← سماح ٣) ارجع ودوس «حاول تاني»'
         : err.code === 3 ? 'تحديد المكان أخد وقت طويل' : 'الموقع (GPS) مقفول أو مفيش إشارة');
   }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
 }
@@ -654,7 +766,7 @@ function newOid(){ return 'K' + deviceId().replace(/[^\w]/g, '').slice(-8) + Dat
 var CLK = Number(store(KP + 'clk')) || 0, OFF_K = KP + 'offq', OFF_BUSY = false;
 function offList(){ try { return JSON.parse(localStorage.getItem(OFF_K) || '[]') || []; } catch (e) { return []; } }
 function offSave(q){ try { localStorage.setItem(OFF_K, JSON.stringify(q)); return true; } catch (e) { return false; } }
-function hmOf(ms){ return new Date(ms).toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit', timeZone: 'Africa/Cairo' }); }
+function hmOf(ms){ return new Date(ms).toLocaleTimeString('ar-EG-u-nu-latn', { hour: 'numeric', minute: '2-digit', timeZone: 'Africa/Cairo' }); }
 var Q_MAX = 20, Q_TRIES = 5, Q_LONG = 15 * 60000;   // 12/20: الطابور 20 بصمة؛ أول 5 محاولات كل 5–15 ثانية، وبعدها بفاصل بيزيد لحد ربع ساعة
 function qWait(){ return (5 + Math.floor(Math.random() * 11)) * 1000; }   // 12/20: 5–15 ثانية عشوائي (مش كل الموبايلات في نفس اللحظة)
 function qBack(tr){ return Math.min(240000, 20000 * Math.pow(2, Math.max(0, tr - Q_TRIES))) + Math.floor(Math.random() * 10000); }   // 12/20: بعد الـ5: 20ث، 40ث، 80ث، 160ث، وبعدين كل 4 دقايق (+ عشوائي)
@@ -695,7 +807,7 @@ function offQueue(body, busy, t0, px){
     PH = null; $('placeIn').value = ''; $('reasonIn').value = '';
     if (boot) { boot.last = { type: it.type, time: hmOf(it.at), iso: new Date(it.at).toISOString(), off: true }; try { store(KP + 'boot', JSON.stringify(boot)); } catch (e) {} }
     $('resTo').classList.add('hide'); $('resWa').classList.add('hide');
-    $('resI').textContent = busy ? '⏳' : '📴'; $('resI').className = 'huge pend';
+    $('resI').innerHTML = IC(busy ? 'wait' : 'off'); $('resI').className = 'huge pend';
     $('resT').className = 'big pend'; $('resT').textContent = 'اتسجلت على الموبايل';
     $('resD').innerHTML = what + ' الساعة ' + escH(hmOf(it.at)) + '<br>' + (busy ? 'السيستم مشغول ثواني' : 'مفيش نت دلوقتي');
     $('resW').textContent = busy ? 'هتتبعت للشركة لوحدها بعد ثواني بنفس الوقت ده — مش محتاج تبصم تاني.'
@@ -817,7 +929,7 @@ function done(r){
   PH = null;
   if (r && r.ok && r.pending) {
     $('placeIn').value = ''; $('reasonIn').value = '';
-    $('resI').textContent = '⏳'; $('resI').className = 'huge pend';
+    $('resI').innerHTML = IC('wait'); $('resI').className = 'huge pend';
     $('resT').className = 'big pend'; $('resT').textContent = r.dev ? 'الموبايل ده جديد — اتبعت طلب للإدارة' : 'اتبعت طلب تصريح';   // 12/21
     $('resD').innerHTML = (r.type === 'IN' ? 'حضور' : 'انصراف') + ' الساعة ' + escH(r.time) + ' (' + escH(r.kind) + ')<br>مستني موافقة المسؤول';
     $('resW').textContent = r.dev ? 'لما الإدارة توافق على الموبايل ده، البصمة هتتسجل بالساعة دي.' : 'لو اتقبل هيتسجل بالساعة دي. افتح التطبيق بعد شوية تشوف الرد.';
@@ -850,8 +962,8 @@ function waTarget(q){
 }
 function waLabel(q){
   var t = waTarget(q);
-  if (!t.phone) return '📲 ابعت على واتساب (اختار ' + (t.ctl ? 'المتحكم' : 'المسؤول') + ')';
-  return t.ctl ? '📲 ابعت للمتحكم على واتساب' : '📲 ابعت لـ ' + String(t.name).split(' ')[0] + ' على واتساب';
+  if (!t.phone) return 'ابعت على واتساب (اختار ' + (t.ctl ? 'المتحكم' : 'المسؤول') + ')';
+  return t.ctl ? 'ابعت للمتحكم على واتساب' : 'ابعت لـ ' + String(t.name).split(' ')[0] + ' على واتساب';
 }
 function waReq(q){
   if (!q) return '';
@@ -873,7 +985,7 @@ function toLine(q){
 
 function result(ok, t, d, w){
   $('resTo').classList.add('hide'); $('resWa').classList.add('hide');
-  $('resI').textContent = ok ? '✔' : '✖';
+  $('resI').innerHTML = IC(ok ? 'check' : 'x');
   $('resI').className = 'huge ' + (ok ? 'ok' : 'err');
   $('resT').className = 'big ' + (ok ? 'ok' : 'err');
   $('resT').textContent = t; $('resD').innerHTML = d; $('resW').textContent = w;
@@ -886,7 +998,7 @@ function codeLine(){
   var l = boot && boot.last, here = '';
   // الموقع اللي هو فيه = مكان آخر حضور (لو لسه منصرفش، وفي آخر 14 ساعة)
   if (l && l.type === 'IN' && l.site && l.iso && (Date.now() - new Date(l.iso).getTime()) < BLOCK_HOURS * 3600000) here = l.site;
-  $('cd').innerHTML = (c ? 'الكود <b>' + escH(c) + '</b>' : '') + (here ? (c ? ' · ' : '') + '📍 ' + escH(here) : '');
+  $('cd').innerHTML = (c ? 'الكود <b>' + escH(c) + '</b>' : '') + (here ? (c ? ' · ' : '') + IC('pin') + ' ' + escH(here) : '');
 }
 function devBar(){   // 12/21: الموبايل ده متوقف / مستني موافقة الإدارة
   var el = $('devBar');
@@ -924,6 +1036,8 @@ function lastLine(){
   var tag = l && l.off ? '📴 اتسجل على الموبايل ' : l && l.pending ? '⏳ مستني موافقة ' : '✔ اتسجل ';
   $('bIn').disabled = lockIn;   $('sIn').textContent  = lockIn  ? tag + l.time : '';
   $('bOut').disabled = lockOut; $('sOut').textContent = (lockOut && l) ? tag + l.time : '';
+  // 12/22 بند ١٣: الزرار اللي اتقفل بعد البصمة بيستخبى، ومكانه كارت البصمة (todayCard) — الزرار المفتوح يفضل تحته
+  $('bIn').classList.toggle('hide', lockIn); $('bOut').classList.toggle('hide', !!(lockOut && l));
   var mine = (boot && boot.mine) || [];
   var dec = mine.filter(function(q){ return q.status !== 'مستني'; })[0];
   var pend = '';
@@ -931,7 +1045,7 @@ function lastLine(){
     var wl = waReq(q);
     pend += '<div class="p">⏳ ' + (q.type === 'PRE' ? escH(preName(q)) + ' مستني الموافقة' : q.type === 'REST' ? 'طلب ' + rName(q) + ' (' + restDays(q) + ') مستني ' + (isLvQ(q) ? 'الموافقة' : 'المتحكم')
                                    : 'طلب ' + (q.type === 'IN' ? 'حضور' : 'انصراف') + ' ' + escH(q.hm) + ' — ' + toLine(q)) + '</div>' +
-            (wl ? '<a class="wa sm" target="_blank" rel="noopener" href="' + escH(wl) + '">📲 فكّره على واتساب</a>' : '');
+            (wl ? '<a class="wa sm" target="_blank" rel="noopener" href="' + escH(wl) + '">' + IC('chat') + ' فكّره على واتساب</a>' : '');
   });
   var what = dec ? (dec.type === 'PRE' ? escH(preName(dec)) : dec.type === 'REST' ? rName(dec) + ' (' + restDays(dec) + ')' : (dec.type === 'IN' ? 'الحضور' : 'الانصراف') + ' (' + escH(dec.hm) + ')') : '';
   $('mine').innerHTML = pend + (dec ? ('<span class="' + (dec.status === 'موافق' ? 'y">✔ ' : 'n">✖ ') + 'طلب ' + what + ' ' +
@@ -943,7 +1057,7 @@ function lastLine(){
     $('presN').textContent = boot.present_count || 0;
     $('presentBtn').classList.toggle('hide', !(boot.my_sites && boot.my_sites.length));
   }
-  $('bRest').textContent = (boot && boot.leave) ? '🌴 راحة / إجازة / إذن' : '🌴 راحة / إذن';
+  $('bRestT').textContent = (boot && boot.leave) ? 'راحة / إجازة / إذن' : 'راحة / إذن';
   preShow();
   offShow();
   var box = $('bIn').parentNode;   // الزرار المفتوح يبقى فوق
@@ -981,7 +1095,9 @@ function openRest(){
   $('lvBox').classList.toggle('hide', !lv); $('rKind').value = ''; $('lvBal').innerHTML = lvBalHtml(lv); rKindCh();
   $('rErr').classList.add('hide');
   var tm = new Date(Date.now() + 86400000); $('pDay').value = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(tm);
-  $('pReason').value = ''; $('pErr').classList.add('hide'); pK('IN'); rTab(false); show('rest');
+  $('pReason').value = ''; $('pErr').classList.add('hide'); $('pReason').classList.remove('need'); pK('IN'); rTab(false);
+  ['rFrom', 'rTo', 'pDay'].forEach(function(k){ dHint($(k)); });   // 12/22 بند ١٣: التاريخ مكتوب 22/12/2026
+  show('rest');
 }
 function sendRest(){
   var f = $('rFrom').value, to = $('rTo').value || f, why = $('rReason').value.trim().replace(/\s+/g, ' ');
@@ -996,7 +1112,7 @@ function sendRest(){
     var q = { id: r.req_id, type: 'REST', status: 'مستني', from: r.from, to_day: r.to, reason: r.reason, kind: r.kind || '', to_whom: r.to_whom || null };
     if (r.bal) { boot.leave = r.bal; msLvShow(); }
     result(true, 'اتبعت طلب ' + rName(q), restDays(q) + ' (' + r.days + ' يوم)<br>مستني ' + (isLvQ(q) ? 'الموافقة' : 'موافقة المتحكم'), '');
-    $('resI').textContent = '🌴'; $('resI').className = 'huge pend'; $('resT').className = 'big pend';
+    $('resI').innerHTML = IC('rest'); $('resI').className = 'huge pend'; $('resT').className = 'big pend';
     boot.mine = [q].concat(boot.mine || []); lastLine();
   }).catch(function(){ $('rErr').textContent = 'مفيش نت — جرّب تاني'; $('rErr').classList.remove('hide'); show('rest'); });
 }
@@ -1024,13 +1140,14 @@ function preShow(){
 function sendPre(){
   var d = $('pDay').value, lim = $('pLim').value, why = $('pReason').value.trim().replace(/\s+/g, ' ');
   var err = !d ? 'اختار اليوم' : !lim ? 'اختار الساعة' : why.length < 3 ? 'اكتب السبب' : '';
+  $('pReason').classList.toggle('need', why.length < 3);   // 12/22 بند ١٣: البرواز البرتقالي بس بعد إرسال ناقص
   if (err) { $('pErr').textContent = err; $('pErr').classList.remove('hide'); return; }
   $('busyT').textContent = 'جاري الإرسال…'; show('busy');
   api({ action: 'pre', t: token, k: P_K, day: d, lim: lim, reason: why, dev: deviceId() }).then(function(r){
     if (!r || !r.ok) { $('pErr').textContent = (r && r.error) || 'حصلت مشكلة'; $('pErr').classList.remove('hide'); beep(false); show('rest'); return; }
     var q = { id: r.req_id, type: 'PRE', status: 'مستني', kind: r.kind, from: r.from, to_day: r.to, place: r.lim, reason: r.reason, perm_site: r.perm_site, to: r.to_whom || null };
     result(true, 'اتبعت طلب ' + escH(r.kind), escH(preWhen(q)), '');
-    $('resI').textContent = '🕘'; $('resI').className = 'huge pend'; $('resT').className = 'big pend';
+    $('resI').innerHTML = IC('clock'); $('resI').className = 'huge pend'; $('resT').className = 'big pend';
     $('resTo').innerHTML = toLine(q); $('resTo').classList.remove('hide');
     var wa = waReq(q); if (wa) { $('resWa').href = wa; $('resWa').textContent = waLabel(q); $('resWa').classList.remove('hide'); }
     boot.mine = [q].concat(boot.mine || []); lastLine();
@@ -1299,7 +1416,7 @@ window.addEventListener('appinstalled', function(){ $('inst').classList.add('hid
 var mScale = Number(store(KP + 'mzoom')) || 1;
 function mApply(){ $('mList').style.fontSize = Math.round(15 * mScale) + 'px'; }
 function mZoom(d){ mScale = Math.max(0.7, Math.min(2.6, Math.round((mScale + d) * 100) / 100)); mApply(); store(KP + 'mzoom', String(mScale)); }
-var M_ICON = { red: '📍 ', yellow: '⏳ ', black: '🎉 ', blue: '🌴 ' };
+var M_ICON = { red: 'pin', yellow: 'wait', black: 'star', blue: 'rest' };   // 12/22 بند ١٣: أيقونات SVG
 function fmtH(h){ h = Number(h) || 0; if (!h) return '0'; var hh = Math.floor(h), mm = Math.round((h - hh) * 60); return hh + (mm ? ':' + (mm < 10 ? '0' : '') + mm : '') ; }
 function mRender(r){
   $('mTitle').textContent = 'سجل حضورك لشهر ' + (r.month_name || '');
@@ -1308,13 +1425,17 @@ function mRender(r){
   var rows = r.rows || [];
   if (!rows.length) { $('mList').innerHTML = '<div class="card last">' + (r.prev ? 'مفيش بصمات في الشهر ده' : 'لسه مفيش بصمات الشهر ده') + '</div>'; return; }
   $('mList').innerHTML = rows.map(function(x){
-    var t = function(tm, tg){ return tm ? escH(tm) + (tg ? ' ⏳' : '') : '—'; };
+    var t = function(tm, tg){ return tm ? escH(tClean(tm)) + (tg ? ' ' + IC('wait') : '') : '—'; };
+    // 12/22 بند ١٣: سطر واحد لكل يوم «دخول 8:02 / خروج 5:11 / المجموع 8 ساعات»
+    var hrs = Number(x.hrs) || 0, l1 = '<span class="k">دخول</span> ' + t(x.in_time, x.in_tag) + ' / ' +
+      (x.out_time ? '<span class="k">خروج</span> ' + t(x.out_time, x.out_tag) : 'لسه ما سجلش خروج') +
+      (hrs && x.out_time ? ' / <span class="k">المجموع</span> ' + durTxt(hrs * 60) : '');
     var tags = [x.in_tag, x.out_tag].filter(function(v){ return v; });
     var l2 = [x.site, x.site_out ? 'انصراف: ' + x.site_out : '', x.hol ? x.hol : '', x.leave ? '🌴 ' + x.leave : '', tags.length ? tags[0] : ''].filter(function(v){ return v; }).map(escH).join(' · ');
     var side = (x.ot ? '<span class="bd">+' + fmtH(x.ot) + ' س</span>' : '') + (x.late ? '<span class="bd lt">متأخر</span>' : '') + (x.brk ? '<span class="bd">☕ الراحة</span>' : '');
     return '<div class="dr' + (x.color ? ' c-' + x.color : '') + '"' + (x.why && x.why.length ? ' title="' + escH(x.why.join(' — ')) + '"' : '') + '>' +
       '<div class="dd"><b>' + escH(x.dn || x.dm) + '</b><span>' + escH(x.day) + '</span></div>' +
-      '<div class="mn"><div class="l1">' + (x.absent ? '❌ ' + escH(x.absent) : (M_ICON[x.color] || '') + t(x.in_time, x.in_tag) + ' ← ' + t(x.out_time, x.out_tag)) + '</div>' +
+      '<div class="mn"><div class="l1">' + (x.absent ? '❌ ' + escH(x.absent) : (M_ICON[x.color] ? IC(M_ICON[x.color]) + ' ' : '') + l1) + '</div>' +
       (l2 ? '<div class="l2">' + l2 + '</div>' : '') + '</div>' +
       (side ? '<div class="sd">' + side + '</div>' : '') + '</div>';
   }).join('');
@@ -1330,7 +1451,7 @@ function myReqs(){
       return '<div class="rq"><div class="what"><b>' + what + '</b> ' + (q.type === 'REST' || q.type === 'PRE' ? '' : '<span class="tag">' + escH(q.kind) + '</span> ') + st + '</div>' +
         (q.reason ? '<div class="why">' + escH(q.reason) + '</div>' : '') +
         (q.status !== 'مستني' ? '<div class="sm">' + escH(q.by || '') + (q.decided ? ' — ' + escH(q.decided) : '') + (q.note ? ' — ' + escH(q.note) : '') + '</div>' : '<div class="sm">' + toLine(q) + '</div>') +
-        (wl ? '<a class="wa sm" target="_blank" rel="noopener" href="' + escH(wl) + '">📲 فكّره على واتساب</a>' : '') + '</div>';
+        (wl ? '<a class="wa sm" target="_blank" rel="noopener" href="' + escH(wl) + '">' + IC('chat') + ' فكّره على واتساب</a>' : '') + '</div>';
     }).join('');
   }).catch(function(){ $('myReqs').innerHTML = '<div class="last">مفيش نت</div>'; });
 }
@@ -1400,29 +1521,48 @@ function openPay(){
 
 /* ---- 1أ: كارت النهارده ---- */
 function todayCard(){
-  var el = $('today'); if (!el) return;
+  var el = $('today'), pc = $('pCard'); if (!el) return;
   var l = boot && boot.last;
-  var age = l && l.iso ? Date.now() - new Date(l.iso).getTime() : Infinity;
-  if (!l || age > BLOCK_HOURS * 3600000) {
-    el.className = 'today';
-    el.innerHTML = '<div class="ic">👋</div><div><div class="t1">لسه مبصمتش النهارده</div><div class="t2">دوس «حضور» أول ما توصل الموقع</div></div>';
+  var age = l && l.iso ? Date.now() - new Date(l.iso).getTime() : Infinity, recent = l && age <= BLOCK_HOURS * 3600000;
+  var rj = punchRj(l);
+  if (!recent && !rj) {
+    el.className = 'today'; pc && pc.classList.add('hide');
+    el.innerHTML = '<div class="ic">' + IC('hand') + '</div><div><div class="t1">لسه مبصمتش النهارده</div><div class="t2">دوس «حضور» أول ما توصل الموقع</div></div>';
     return;
   }
-  var where = l.site ? ' — ' + escH(l.site) : '';
-  if (l.pending) {
-    el.className = 'today pend';
-    el.innerHTML = '<div class="ic">⏳</div><div><div class="t1">طلب ' + (l.type === 'IN' ? 'حضور' : 'انصراف') + ' ' + escH(l.time) + '</div><div class="t2">مستني موافقة المصرح' + where + '</div></div>';
-    return;
+  el.className = 'today hide'; if (!pc) return;
+  // 12/22 بند ١٣: كارت البصمة — ٣ أشكال: اتسجل (أخضر) / مستني (أصفر) / مرفوض (أحمر)
+  var h = '', cls = 'ok', wd = l && l.type === 'IN' ? 'حضورك' : 'انصرافك', tm = l ? tClean(l.time) : '', site = l && l.site ? escH(l.site) : '';
+  if (rj) {
+    cls = 'rj';
+    h = '<div class="p1">' + IC('x') + 'طلب ' + (rj.type === 'IN' ? 'حضورك' : 'انصرافك') + ' ' + escH(tClean(rj.time || rj.hm)) + ' اترفض</div>' +
+        '<div class="p2">' + (rj.note ? escH(rj.note) : 'البصمة دي ما اتحسبتش') + '</div>';
+  } else if (l.off) {
+    cls = 'wt';
+    h = '<div class="p1">' + IC('off') + wd + ' متسجل على الموبايل ' + escH(tm) + '</div>' +
+        '<div class="p2">هيتبعت لوحده أول ما النت يرجع (خلال 48 ساعة)</div>';
+  } else if (l.pending) {
+    cls = 'wt';
+    h = '<div class="p1">' + IC('wait') + 'طلب ' + wd + ' ' + escH(tm) + '</div>' +
+        '<div class="p2">مستني موافقة المصرح' + (site ? ' — ' + site : '') + '</div>';
+  } else if (l.type === 'IN') {
+    h = '<div class="p1">' + IC('check') + 'اتسجل حضورك ' + escH(tm) + '</div>' + (site ? '<div class="p2">' + IC('pin') + ' ' + site + '</div>' : '') +
+        '<div class="p3">حاضر بقالك ' + durTxt(age / 60000) + '</div>';
+  } else {
+    h = '<div class="p1">' + IC('flag') + 'اتسجل انصرافك ' + escH(tm) + '</div>' + (site ? '<div class="p2">' + IC('pin') + ' ' + site + '</div>' : '') +
+        '<div class="p2">يومك خلص — تتعب</div>';
   }
-  if (l.type === 'IN') {
-    var mins = Math.max(0, Math.floor(age / 60000)), hh = Math.floor(mins / 60), mm = mins % 60;
-    el.className = 'today in';
-    el.innerHTML = '<div class="ic">✅</div><div><div class="t1">حاضر من ' + escH(l.time) + '</div><div class="t2">' + (escH(l.site) || 'متسجل') + '</div></div>' +
-      '<div class="du">' + hh + ':' + (mm < 10 ? '0' : '') + mm + '<small>بقالك</small></div>';
-    return;
-  }
-  el.className = 'today out';
-  el.innerHTML = '<div class="ic">🏁</div><div><div class="t1">انصرفت ' + escH(l.time) + '</div><div class="t2">يومك خلص' + where + ' — تتعب</div></div>';
+  pc.className = 'pcard ' + cls; pc.innerHTML = h;
+}
+function punchRj(l){   // 12/22: بصمة حضور/انصراف اترفضت في آخر 14 ساعة وأحدث من آخر بصمة (الانصراف البدري المرفوض ليه شريط لوحده)
+  var L = (boot && boot.mine) || [], now = Date.now(), r = null, li = l && l.iso ? new Date(l.iso).getTime() : 0;
+  L.forEach(function(q){
+    if ((q.type !== 'IN' && q.type !== 'OUT') || q.status !== 'مرفوض' || String(q.kind || '').indexOf('انصراف بدري') >= 0) return;
+    var t = new Date(q.iso).getTime();
+    if (!(t > now - 14 * 3600000) || t <= li || (r && new Date(r.iso).getTime() > t)) return;
+    r = q;
+  });
+  return r;
 }
 
 /* ---- 1أ: نافذة جوه التطبيق (بدل prompt/confirm) + رسالة صغيرة (بدل alert) ---- */
@@ -1465,7 +1605,7 @@ function toast(t, kind, fix){
 
 /* ---- البداية ---- */
 (function init(){
-  tick(); setInterval(tick, 10000);
+  icFill(); tick(); setInterval(tick, 10000);
   if ('serviceWorker' in navigator) { try {   // إشراقة: أي تحديث بيوصل لوحده — الصفحة بتعمل ريفرش لما نسخة جديدة تنزل
   var SW_HAD = !!navigator.serviceWorker.controller, SW_GO = false;
   navigator.serviceWorker.register('../sw.js', { scope: '../' }).then(function (reg) {
@@ -1482,7 +1622,7 @@ function toast(t, kind, fix){
   navigator.serviceWorker.addEventListener('controllerchange', function () { if (SW_HAD && !SW_GO) { SW_GO = true; swReload(); } });
 } catch (e) {} }
 
-  try { coSet(JSON.parse(store(KP + 'co') || 'null'), false); } catch (e) {}   // الهوية: آخر اسم اتحفظ
+  try { coSet(JSON.parse(store(KP + 'co') || 'null') || ISH, false); } catch (e) {}   // الهوية: آخر اسم اتحفظ (أو config.js)
   persistAsk();   // 12/21 بند ٤٥: نطلب من Chrome مايمسحش تخزين التطبيق لما المساحة تقل
   var SP = new URLSearchParams(location.search), q = SP.get('t'), dq = SP.get('d');
   if (q) { keep(KEY, q); history.replaceState(null, '', location.pathname); }
@@ -1558,7 +1698,7 @@ function toast(t, kind, fix){
 #cosOv button{font-family:inherit;font-size:15px;border:0;border-radius:10px;padding:9px 12px;cursor:pointer;background:#e8eef5;color:#12365a}
 #cosOv button.p{background:#12365a;color:#fff}
 #cosOv input{font-family:inherit;font-size:15px;width:100%;box-sizing:border-box;padding:10px;border:1px solid #c7ced8;border-radius:10px;direction:ltr;margin:6px 0}
-#cosOv .mu{color:#6b7280;font-size:13px;line-height:1.7}
+#cosOv .mu{color:#4b5563;font-size:13px;line-height:1.7}
 #cosOv .er{color:#b42318;font-size:13px;min-height:16px}
 </style>
 <script>
