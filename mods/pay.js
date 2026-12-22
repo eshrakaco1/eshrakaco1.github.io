@@ -40,7 +40,9 @@
     '.pyld span.w{background:#eefaf2;border-color:#b9e3c8}',
     /* 12/22 بند ٢٣: اختيارات شغل الموقع في الراحة/الإجازة — كل اختيار تحته سطر المعادلة */
     '.pyfs .pyrg{display:grid;gap:6px;width:100%}.pyfs .pyrg label.ck{background:#fff;padding:7px 10px;align-items:flex-start}.pyfs .pyrg label.ck input{margin-top:4px}',
-    '.pyrg .fx{display:block;font-weight:400;font-size:13px;color:#475467;margin-top:2px}.pyrg .fx b{color:#111827}',
+    '.pyrg .fx{display:block;font-weight:500;font-size:14px;color:#1f2937;margin-top:3px;direction:rtl}.pyrg .fx b{color:#0b5cad;font-size:15px}',
+    '.pyrg .pyex{background:#eef4fb;border:1px solid #cfe0f3;border-radius:8px;padding:6px 10px;font-size:14px;color:#1f2937}.pyrg .pyex b{color:#0b5cad}',
+    '.pyrg .pywarn{background:#fff4dc;border:1px solid #f3d08a;border-radius:8px;padding:6px 10px;font-size:14px;color:#7a4b00;font-weight:600}.pyrg .pywarn[hidden]{display:none}',
     '@media print{.pydet{display:none}.pydet.on{display:table-row}.pyk div{border-color:#999}}'
   ].join('\n');
   document.head.appendChild(css);
@@ -131,27 +133,34 @@
     }
   }
   var S3 = [['both', 'الاتنين: علاوة الموقع + أجر اليوم'], ['site', 'علاوة الموقع بس'], ['rate', 'أجر اليوم بس (من غير علاوة الموقع)']];
-  /* 12/22 بند ٢٣ (اتعدّل): 4 اختيارات، كل واحد تحته المعادلة ومثال (يومية 200 وعلاوة 50%) بالمعامل المكتوب فوق. «site» القديم يظهر بس للي محفوظ عنده */
-  var S4 = [['day', 'علاوة الموقع بس', 'اليومية + علاوة الموقع', function (f) { return 300; }],
-    ['both', 'معامل العطلة على الأساسي + علاوة الموقع', 'اليومية × المعامل + علاوة الموقع', function (f) { return 200 * f + 100; }],
-    ['mult', 'معامل العطلة على اليومية بعلاوتها', '(اليومية + علاوة الموقع) × المعامل', function (f) { return 300 * f; }],
-    ['rate', 'أجر الراحة بس', 'اليومية × المعامل، من غير علاوة الموقع', function (f) { return 200 * f; }]];
-  var S4old = ['site', 'القديم: علاوة الموقع بس من غير أجر اليوم', 'علاوة الموقع بس', function () { return 100; }];
+  /* 12/22 بند ٢٣ (اتعدّل): 4 اختيارات، وجوه كل مربع الحسبة بالأرقام (يومية 200 وعلاوة 50% = 100، والمعامل اللي مكتوب فوق). «site» القديم يظهر بس للي محفوظ عنده */
+  function fx(v) { return n2(v); }
+  var S4 = [['day', 'علاوة الموقع بس', function (f) { return ['200 + 100', 300]; }],
+    ['both', 'معامل العطلة على الأساسي + علاوة الموقع', function (f) { return ['200 × ' + fx(f) + ' + 100', 200 * f + 100]; }],
+    ['mult', 'معامل العطلة على اليومية بعلاوتها', function (f) { return ['(200 + 100) × ' + fx(f), 300 * f]; }],
+    ['rate', 'أجر الراحة بس', function (f) { return ['200 × ' + fx(f), 200 * f, 'من غير علاوة الموقع']; }]];
+  var S4old = ['site', 'القديم: علاوة الموقع بس من غير أجر اليوم', function () { return ['', 100, 'من غير أجر اليوم']; }];
   var S4t = { day: 'علاوة الموقع بس', both: 'معامل العطلة على الأساسي + علاوة الموقع', mult: 'معامل العطلة على اليومية بعلاوتها', rate: 'أجر الراحة بس', site: 'القديم: علاوة الموقع بس من غير أجر اليوم' };
+  function siteRow(o, fv) { var r = o[2](fv); if (!r[0]) return 'العلاوة بس = <b>' + n2(r[1]) + '</b>، ' + esc(r[2]); return '<bdi dir="ltr">' + esc(r[0]) + ' = <b>' + n2(r[1]) + '</b></bdi>' + (r[2] ? '، ' + esc(r[2]) : ''); }
+  function siteHead(fv) { return 'المثال: يومية <b>200</b>، علاوة الموقع 50% = <b>100</b>، المعامل = <b>' + fx(fv) + '</b> (الرقم اللي مكتوب فوق)'; }
+  function siteWarn(fk) { return fk === 'hol_rate' ? 'المعامل مكتوب 0، يعني يوم الإجازة الرسمية مش هياخد أجر يومه. لو مش مقصود اكتب 2 في «يوم الشغل في الإجازة الرسمية بكام يوم».'
+    : 'المعامل مكتوب 0، يعني يوم الراحة الأسبوعية مش هياخد أجر يومه. لو مش مقصود اكتب الرقم في «يوم الشغل في الراحة الأسبوعية بكام يوم».'; }
   function siteSel(k, fk, label, hint) {
     if (!(C && C.site_v >= 2)) return sel(k, label, hint, S3);   // سيرفر لسه ماتحدّثش ← الاختيارات القديمة زي ما هي
-    var cur = String(f(k) || 'both'), L = S4.slice(); if (cur === 'site') L.push(S4old);
-    return '<div class="pyrg" data-fk="' + fk + '"><span class="lt" style="font-weight:600">' + label + help(hint) + '</span>' + L.map(function (o) {
+    var cur = String(f(k) || 'both'), L = S4.slice(), fv = Number(f(fk)) || 0; if (cur === 'site') L.push(S4old);
+    return '<div class="pyrg" data-fk="' + fk + '"><span class="lt" style="font-weight:600">' + label + help(hint) + '</span>' +
+      '<div class="pyex" data-exh="1">' + siteHead(fv) + '</div>' + L.map(function (o) {
       return '<label class="ck"><input type="radio" name="pyr_' + k + '" data-r="' + k + '" value="' + o[0] + '"' + (cur === o[0] ? ' checked' : '') + '><span>' + esc(o[1]) +
-        '<span class="fx">' + esc(o[2]) + ' — مثال: <b data-ex="' + o[0] + '">' + n2(o[3](Number(f(fk)) || 0)) + '</b></span></span></label>';
-    }).join('') + '</div>';
+        '<span class="fx" data-ex="' + o[0] + '">' + siteRow(o, fv) + '</span></span></label>';
+    }).join('') + '<div class="pywarn" data-exw="1"' + (fv ? ' hidden' : '') + '>⚠️ ' + esc(siteWarn(fk)) + '</div></div>';
   }
-  function siteEx() {   // المثال بيتغيّر لو المعامل اتغيّر في نفس الخطوة
+  function siteEx() {   // الأرقام بتتغيّر لو المعامل اتغيّر في نفس الخطوة
     var h = host('paycfg'); if (!h) return;
     [].forEach.call(h.querySelectorAll('.pyrg[data-fk]'), function (g) {
-      var fv = Number(cv(g.getAttribute('data-fk'))) || 0;
+      var fv = Number(cv(g.getAttribute('data-fk'))) || 0, hd = g.querySelector('[data-exh]'), w = g.querySelector('[data-exw]');
+      if (hd) hd.innerHTML = siteHead(fv); if (w) w.hidden = !!fv;
       [].forEach.call(g.querySelectorAll('[data-ex]'), function (b) {
-        var o = S4.concat([S4old]).filter(function (x) { return x[0] === b.getAttribute('data-ex'); })[0]; if (o) b.textContent = n2(o[3](fv));
+        var o = S4.concat([S4old]).filter(function (x) { return x[0] === b.getAttribute('data-ex'); })[0]; if (o) b.innerHTML = siteRow(o, fv);
       });
     });
   }
