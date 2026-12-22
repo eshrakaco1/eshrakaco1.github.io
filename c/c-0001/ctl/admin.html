@@ -590,14 +590,23 @@ input:disabled,select:disabled,textarea:disabled{color:#4b5563;background:#f3f4f
   header h1 { overflow-wrap: normal; word-break: normal; }
   .coAppS { display: none; }
   @media (max-width: 760px) { header .hlong, header .coApp { display: none; } header .coAppS { display: inline; } #menuBtn svg { display: block; } }
-  /* 12/22 بند ٢٢: صناديق مجموعات العلاوة فوق أعمدة التقرير الشهري */
-  #rpHead tr.grp th { background: #eaf2fb; color: #12365a; font-weight: 800; text-align: center; border-bottom: 2px solid #c9dcf0; }
-  #rpHead tr.grp th.gbox { border-inline: 2px solid #fff; }
-  #app .scrollbox #rpHead tr.grp th, #app .scrollbox.fitm #rpHead tr.grp th { position: static !important; }
-  #rpHead th.gcol { background: #f3f8fd; color: #12365a; }
+  /* 12/22 بند ٢٢ + تصليح ٢٦: صندوق عنوان فوق كل مجموعة علاوة، ولون هادي لكل مجموعة، وخط تقيل بين المجموعات، والإجماليات بلون لوحدها */
+  #rpHead tr.grp th { font-weight: 800; text-align: center; font-size: 14px; text-shadow: none; border-bottom: 1px solid rgba(0,0,0,.12); }
+  #app .scrollbox #rpHead tr.grp th, #app .scrollbox.fitm #rpHead tr.grp th { position: sticky !important; top: 0; z-index: 3; }
+  #app .scrollbox #rpHead tr.cl th, #app .scrollbox.fitm #rpHead tr.cl th { top: var(--grh, 38px) !important; }
+  #rpHead tr.grp th.g0 { background: #fff; color: #374151; }
+  #rpHead th.gk0, #rep td.gk0 { background: #eef1f5; }  #rpHead tr.grp th.gk0 { background: #dde2ea; }
+  #rpHead th.gk1, #rep td.gk1 { background: #e8f1fd; }  #rpHead tr.grp th.gk1 { background: #c9def9; }
+  #rpHead th.gk2, #rep td.gk2 { background: #e6f6ec; }  #rpHead tr.grp th.gk2 { background: #c4eacf; }
+  #rpHead th.gk3, #rep td.gk3 { background: #f1ebfc; }  #rpHead tr.grp th.gk3 { background: #ddd0f6; }
+  #rpHead th.gk4, #rep td.gk4 { background: #fdeedd; }  #rpHead tr.grp th.gk4 { background: #f8d9b5; }
+  #rpHead th.gkt, #rep td.gkt { background: #f8f1e3; }  #rpHead tr.grp th.gkt { background: #ecdcba; }
+  #app #rpHead th[class*="gk"] { color: #1f2937; text-shadow: none; border-bottom-color: rgba(0,0,0,.12); }
+  #rpHead th.gst, #rep td.gst { border-inline-start: 3px solid #7b8798 !important; }
+  #rep tr:hover td[class*="gk"] { filter: brightness(.96); }
   .gpx { display: none; }
-  @media print { #rpHead tr.grp th { background: #eaf2fb !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
-  table.mc thead tr.grp { display: none !important; }
+  @media print { #rpHead th, #rep td { -webkit-print-color-adjust: exact; print-color-adjust: exact; } #app .scrollbox #rpHead tr th { position: static !important; } }
+  @media (max-width: 760px) { table.mc thead tr.grp { display: none !important; } }
   /* 12/22 بند ١٣ جزء ١٢: رأس صفحة الدخول */
   .lgHead { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; margin-bottom: 8px; }
   .lgHead img { width: 72px; height: 72px; border-radius: 16px; object-fit: contain; background: #f3f5f8; }
@@ -3699,10 +3708,11 @@ function rpCols(){
     c('o' + L, 'الإضافي', function(x){ return lvv(x, L, 'ot'); }, 'h', gp);
     c('l' + L, 'ساعات التأخير', function(x){ return lvv(x, L, 'lm') / 60; }, 'h', gp);
   });
-  c('absent', 'أيام الغياب', function(x){ return x.absent || 0; });
-  if ((ME && ME.leave_on) || report.some(function(x){ return x.leave; })) c('leave', 'أيام الإجازة', function(x){ return x.leave || 0; });   // 12/16
-  c('days', 'إجمالي أيام الحضور', function(x){ return x.days || 0; }); c('ot', 'إجمالي الإضافي', function(x){ return x.ot || 0; }, 'h');
-  c('late_hm', 'إجمالي ساعات التأخير', function(x){ return (x.late_min || 0) / 60; }, 'h');
+  var TG = 'الإجماليات';
+  c('absent', 'أيام الغياب', function(x){ return x.absent || 0; }, '', TG);
+  if ((ME && ME.leave_on) || report.some(function(x){ return x.leave; })) c('leave', 'أيام الإجازة', function(x){ return x.leave || 0; }, '', TG);   // 12/16
+  c('days', 'إجمالي أيام الحضور', function(x){ return x.days || 0; }, '', TG); c('ot', 'إجمالي الإضافي', function(x){ return x.ot || 0; }, 'h', TG);
+  c('late_hm', 'إجمالي ساعات التأخير', function(x){ return (x.late_min || 0) / 60; }, 'h', TG);
   if (full) {
     c('rest', 'راحة بتصريح', function(x){ return x.rest || 0; }); c('late_n', 'مرات التأخير', function(x){ return x.late_n || 0; });
     c('late_min', 'دقايق التأخير', function(x){ return x.late_min || 0; }); c('late_perm', 'منها بتصريح', function(x){ return x.late_perm || 0; });
@@ -3710,15 +3720,22 @@ function rpCols(){
     c('brk', 'ساعة الراحة', function(x){ return x.brk || 0; }); c('alw', 'إجمالي العلاوة', function(x){ return x.alw || 0; });
   }
   cols.forEach(function(o){ SORT.report.k[o.k] = function(x){ var v = o.g(x); return o.k === 'code' ? codeNum(x.code) : v; }; });
+  /* 12/22 تصليح ٢٦: لون كل مجموعة (gk) وأول عمود فيها (gst) عشان الخط التقيل */
+  var gi = -1, prev = null;
+  cols.forEach(function(o){
+    if (o.gp !== prev) { prev = o.gp; if (o.gp && o.gp !== TG) gi++; o.gst = !!o.gp; } else o.gst = false;
+    o.gk = !o.gp ? '' : (o.gp === TG ? 'gkt' : 'gk' + Math.min(gi, 4));
+    if (o.gk) o.gc = ' ' + o.gk + (o.gst ? ' gst' : ''); else o.gc = '';
+  });
   return cols;
 }
 function rpHeadHtml(cols){
   var g = '', i = 0;
   while (i < cols.length) {
     var gp = cols[i].gp, n = 0; while (i + n < cols.length && cols[i + n].gp === gp) n++;
-    g += '<th colspan="' + n + '"' + (gp ? ' class="gbox">تقرير شهري ' + esc(gp) : '>') + '</th>'; i += n;
+    g += '<th colspan="' + n + '" class="' + (gp ? 'gbox' + cols[i].gc : 'g0') + '">' + (gp ? esc(gp === 'الإجماليات' ? gp : 'تقرير شهري ' + gp) : '') + '</th>'; i += n;
   }
-  return '<tr class="grp">' + g + '</tr><tr>' + cols.map(function(o){ return '<th class="srt' + (o.gp ? ' gcol' : '') + '" onclick="sortBy(\'report\',\'' + o.k + '\')">' + (o.gp ? '<span class="gpx">' + esc(o.gp) + ' — </span>' : '') + esc(o.t) + '<span class="ar" data-t="report" data-k="' + o.k + '">⇅</span></th>'; }).join('') + '</tr>';
+  return '<tr class="grp">' + g + '</tr><tr class="cl">' + cols.map(function(o){ return '<th class="srt' + (o.gp ? ' gcol' : '') + o.gc + '" onclick="sortBy(\'report\',\'' + o.k + '\')">' + (o.gp ? '<span class="gpx">' + esc(o.gp) + ' — </span>' : '') + esc(o.t) + '<span class="ar" data-t="report" data-k="' + o.k + '">⇅</span></th>'; }).join('') + '</tr>';
 }
 function renderReport(){
   var r = reportInfo; if (!r) return;
@@ -3729,12 +3746,13 @@ function renderReport(){
     '<br><span class="muted">الغياب بيتحسب من أول بصمة للموظف. البصمات اللي اتأرشفت مش داخلة.</span>';
   var cols = rpCols();
   $('rpHead').innerHTML = rpHeadHtml(cols);
+  var grr = $('rpHead').querySelector('tr.grp'); if (grr) setTimeout(function(){ var h = grr.getBoundingClientRect().height; if (h) $('rpHead').style.setProperty('--grh', Math.round(h) + 'px'); }, 0);
   applySort('report'); var RL = dpF('df_report', report);
   if (!RL.length) { $('rep').innerHTML = '<tr><td colspan="' + cols.length + '" class="muted">مفيش بيانات للشهر ده</td></tr>'; return; }
   $('rep').innerHTML = RL.map(function(x){
     return '<tr class="' + (x.active ? '' : 'stopped') + '">' + cols.map(function(o, i){
       var v = o.g(x); return i < 3 || o.k === 'shift' ? '<td class="nw">' + esc(v) + '</td>' :
-        '<td class="num"' + (o.k === 'absent' && v ? ' style="color:#b42318;font-weight:bold"' : '') + '>' + (o.f === 'h' ? (v ? fmtHM(v) : '0') : v) + '</td>';
+        '<td class="num' + (o.gc || '') + '"' + (o.k === 'absent' && v ? ' style="color:#b42318;font-weight:bold"' : '') + '>' + (o.f === 'h' ? (v ? fmtHM(v) : '0') : v) + '</td>';
     }).join('') + '</tr>';
   }).join('');
 }
@@ -3749,7 +3767,9 @@ function tableCsv(tbodyId, name){
   var head = [].slice.call(tbl.querySelectorAll('thead tr:last-child th')).filter(function(th){ return !th.classList.contains('hide'); }).map(txt);
   var rows = [].slice.call(tb.rows).filter(function(tr){ return tr.cells.length > 1; }).map(function(tr){ return [].map.call(tr.cells, function(td){ return q(txt(td)); }).join(','); });
   if (!rows.length) return;
-  var blob = new Blob(['﻿' + [head.map(q).join(',')].concat(rows).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  var grp = tbl.querySelector('thead tr.grp'), top = [];   /* 12/22 تصليح ٢٦: سطر عناوين المجموعات فوق الأعمدة في الإكسل */
+  if (grp) { [].forEach.call(grp.cells, function(th){ var n = th.colSpan || 1; top.push(q(txt(th))); for (var k = 1; k < n; k++) top.push(''); }); top = [top.join(',')]; }
+  var blob = new Blob(['﻿' + top.concat([head.map(q).join(',')]).concat(rows).join('\r\n')], { type: 'text/csv;charset=utf-8' });
   var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = coApp() + ' — ' + name + '.csv';
   document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 }
