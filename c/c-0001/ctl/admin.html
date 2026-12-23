@@ -3133,7 +3133,7 @@ function navToggle(g){
   el.classList.toggle('shut'); try { (g === 'set' ? sessionStorage : localStorage).setItem(KP + 'nav_' + g, el.classList.contains('shut') ? '0' : '1'); } catch (e) {}
 }
 function renderTabs(){
-  var it = function(x, ic){ return '<button type="button" class="ni' + ((x.pay && !payOn()) || (x.lg && !logOn()) ? ' hide' : '') + '" data-id="' + x.id + '" onclick="showTab(\'' + x.id + '\')">' + (ic ? svg(ic) : '') +
+  var it = function(x, ic){ return '<button type="button" class="ni' + ((x.pay && !payOn()) || x.lg ? ' hide' : '') + '" data-id="' + x.id + '" onclick="showTab(\'' + x.id + '\')">' + (ic ? svg(ic) : '') +
     '<span>' + esc(x.t) + '</span>' + (x.id === 'reqs' ? '<span class="tb hide" id="tbReqs"></span>' : '') + '</button>'; };
   $('nav').innerHTML = NAV.map(function(n){
     if (!n.items) return it(n, n.i);
@@ -3162,7 +3162,7 @@ function showTab(id, sure){
   }
   if (!TABS.some(function(t){ return t.id === id; })) id = 'dash';
   if (PAY_TABS[id] && !payOn()) id = 'dash';
-  if (id === 'logv' && !logOn()) id = 'dash';     // 12/23: تاب «السجل» مخفي إلا لو إشراقة فعّلته للعميل     // 12/18: موديول المرتبات مش مفعّل للشركة
+  if (id === 'logv') id = 'dash';     // 12/23: تاب «السجل» اتشال عند كل العملاء (الكود موجود بس مفيش طريقة يظهر)     // 12/18: موديول المرتبات مش مفعّل للشركة
   if ($('hideAll')) $('hideAll').classList.toggle('hide', id !== 'reqs');
   if ($('prtBtn')) $('prtBtn').classList.toggle('hide', !(PRINT_TABS && PRINT_TABS[id]));
   CUR_TAB = id; try { localStorage.setItem(KP + 'tab', id); } catch (e) {}
@@ -4044,9 +4044,9 @@ function payOn(){ return !!(ME && ME.pay_on); }
 function logOn(){ return !!(ME && ME.log_on); }
 function logNav(){
   var on = logOn(), el = document.querySelector('#nav .ni[data-id="logv"]');
-  if (el) el.classList.toggle('hide', !on);
+  if (el) el.classList.add('hide');   // تاب «السجل» مخفي دايمًا؛ المفتاح بيتحكم في الشيت بس
   ['logBtn2', 'logCard'].forEach(function(i){ var x = $(i); if (x) x.classList.toggle('hide', !on || (i === 'logBtn2' && !ME)); });
-  if (!on && CUR_TAB === 'logv') showTab('dash');
+  if (CUR_TAB === 'logv') showTab('dash');
 }
 function payNav(){
   var on = payOn();
