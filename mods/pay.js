@@ -14,8 +14,8 @@
   css.textContent = [
     '.pyst{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}',
     '.pyst.d{background:#eef1f5;color:#475467}.pyst.r{background:#e3f1ff;color:#1d5fa8}.pyst.s{background:#e0f5e9;color:#18794e}',
-    '.pyk{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.pyk div{background:var(--card,#fff);border:1px solid #e3e8ef;border-radius:10px;padding:8px 12px;min-width:110px}',
-    '.pyk b{display:block;font-size:18px}.pyk span{font-size:12px;color:#475467}',
+    '.pyk{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.pyk div{background:var(--card,#fff);border:1px solid #e3e8ef;border-radius:9px;padding:4px 10px;display:flex;align-items:baseline;gap:6px}',
+    '.pyk b{font-size:15px}.pyk span{font-size:12px;color:#475467}',
     '.pywarn{background:#fff7e6;border:1px solid #f5d08a;border-radius:10px;padding:8px 12px;margin:6px 0;font-size:14px}',
     '.pybad{color:#d64545;font-weight:700}.pyneg td{background:#fdecec}',
     '.pydet td{background:#fafbfc}.pydet .in{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:6px}',
@@ -487,10 +487,11 @@
       L.map(function (d) { return '<option' + (d === DPF ? ' selected' : '') + '>' + esc(d) + '</option>'; }).join('') + '</select></label>';
   }
   P.dept = function (v) { DPF = v || ''; if (CUR_TAB === 'paybank') renderBank(); else renderRun(); };
+  var RFB = '<button class="btn sec rfb noprint" onclick="refreshTab(this)" title="تحديث">🔄</button>';   // 14 بند (١–٤): زرار التحديث جوه الكارت بدل اللي فوق
   function runHead(title, extra) {
     var L = RUN.locked;
     return '<div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">' + title + ' <span class="muted">' + ymTxt(RUN.month) + '</span>' +
-      (L ? ' <span class="pyst s">🔒 معتمد</span>' : '') + '</h2><div class="row noprint">' + monthPicker('pyMonth', RUN.month, 'PAY.month()') + dpSel() + (extra || '') + '</div></div>';
+      (L ? ' <span class="pyst s">🔒 معتمد</span>' : '') + '</h2><div class="row noprint">' + monthPicker('pyMonth', RUN.month, 'PAY.month()') + dpSel() + (extra || '') + RFB + '</div></div>';
   }
   function renderRun() {
     var h = host('payrun'), c = counts(), L = RUN.locked, cur = RUN.month === ymNow();
@@ -731,7 +732,7 @@
     h.innerHTML = '<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">توزيع المرتبات <span class="muted">' + ymTxt(D.month) + '</span>' + (D.locked ? ' <span class="pyst s">🔒 معتمد</span>' : '') + '</h2>' +
       '<div class="row noprint">' + monthPicker('pdMonth', D.month, 'PAY.distMonth()') +
       '<label>حسب<select onchange="PAY.distBy(this.value)" style="min-width:0"><option value="dept"' + (site ? '' : ' selected') + '>القسم</option><option value="site"' + (site ? ' selected' : '') + '>الموقع</option></select></label>' +
-      '<button class="btn sec" onclick="PAY.distXls()">Excel</button><button class="btn sec" onclick="printTab()">طباعة / PDF</button></div></div>' +
+      '<button class="btn sec" onclick="PAY.distXls()">Excel</button><button class="btn sec" onclick="printTab()">طباعة / PDF</button>' + RFB + '</div></div>' +
       (D.has ? '' : '<div class="pywarn">مفيش كشف مرتبات محسوب للشهر ده — افتح «كشف المرتبات» للشهر ده الأول.</div>') +
       (site ? '<div class="muted">موقع اليوم = موقع بصمة الانصراف. علاوة الموقع وإضافي اليوم بيروحوا للموقع بتاعهم بالكامل، والباقي بيتقسم بنسبة الأيام.</div>' : '') +
       '<div class="pyk"><div><b>' + money(tot.cost) + '</b><span>تكلفة الشركة</span></div><div><b>' + money(tot.net) + '</b><span>إجمالي الصافي</span></div><div><b>' + D.rows.length + '</b><span>' + (site ? 'موقع' : 'قسم') + '</span></div></div>' +
@@ -767,18 +768,21 @@
     var codes = Object.keys(ADV.bal).filter(function (c) { return ADV.bal[c].adv > 0; });
     var open = codes.filter(function (c) { return ADV.bal[c].bal > 0; });
     h.innerHTML = '<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">السلف</h2><div class="row noprint">' +
-      '<button class="btn pri" onclick="PAY.advAdd()">➕ سلفة جديدة</button><button class="btn sec" onclick="printTab()">طباعة / PDF</button></div></div>' +
+      '<button class="btn pri" onclick="PAY.advAdd()">➕ سلفة جديدة</button><button class="btn sec" onclick="printTab()">طباعة / PDF</button>' + RFB + '</div></div>' +
       '<div class="muted">السلفة بتفضل ظاهرة لحد ما تخلص. كل شهر بتكتب هتخصم كام منها من «كشف المرتبات» ← تفاصيل الموظف ← «خصم من السلفة».</div>' +
-      '<div class="msg" id="paMsg"></div><h3>الأرصدة (' + open.length + ' موظف عليهم سلف)</h3>' +
+      '<div class="msg" id="paMsg"></div><div class="accs">' +
+      '<div class="acc' + (ADVO === 0 ? ' open' : '') + '"><button type="button" class="acch" onclick="PAY.advAcc(this,0)">الأرصدة (' + open.length + ' موظف عليهم سلف)</button><div class="accb">' +
       '<div class="tw scrollbox"><table><thead><tr><th>الكود</th><th>الاسم</th><th>إجمالي السلف</th><th>اتخصم</th><th>الباقي</th></tr></thead><tbody>' +
       (codes.length ? codes.map(function (c) { var b = ADV.bal[c]; return '<tr><td>' + esc(c) + '</td><td>' + esc(nm[c] || c) + '</td><td>' + n2(b.adv) + '</td><td>' + n2(b.paid) + '</td><td><b' + (b.bal > 0 ? '' : ' class="muted"') + '>' + n2(b.bal) + '</b></td></tr>'; }).join('')
-        : '<tr><td colspan="5" class="ui-empty">مفيش سلف متسجلة</td></tr>') + '</tbody></table></div>' +
-      '<h3>الحركات</h3><div class="tw scrollbox"><table><thead><tr><th>التاريخ أو الشهر</th><th>النوع</th><th>الموظف</th><th>المبلغ</th><th>السبب</th><th>بواسطة</th><th>إجراءات</th></tr></thead><tbody>' +
+        : '<tr><td colspan="5" class="ui-empty">مفيش سلف متسجلة</td></tr>') + '</tbody></table></div></div></div>' +
+      '<div class="acc' + (ADVO === 1 ? ' open' : '') + '"><button type="button" class="acch" onclick="PAY.advAcc(this,1)">الحركات (' + ADV.rows.length + ')</button><div class="accb"><div class="tw scrollbox"><table><thead><tr><th>التاريخ أو الشهر</th><th>النوع</th><th>الموظف</th><th>المبلغ</th><th>السبب</th><th>بواسطة</th><th>إجراءات</th></tr></thead><tbody>' +
       (ADV.rows.length ? ADV.rows.map(function (r) {
         return '<tr' + (r.status === 'ملغية' ? ' style="opacity:.5;text-decoration:line-through"' : '') + '><td>' + esc(r.when) + '</td><td>' + esc(r.kind) + '</td><td>' + esc(r.name) + ' <span class="muted">' + esc(r.code) + '</span></td><td>' + n2(r.amt) + '</td><td>' + esc(r.why) + '</td><td>' + esc(r.by) + '</td>' +
           '<td>' + (r.kind === 'سلفة' && r.status !== 'ملغية' ? '<button class="btn sec sm" onclick="PAY.advCancel(\'' + esc(r.id) + '\')">إلغاء</button>' : '') + '</td></tr>';
-      }).join('') : '<tr><td colspan="7" class="ui-empty">مفيش حركات</td></tr>') + '</tbody></table></div></div>';
+      }).join('') : '<tr><td colspan="7" class="ui-empty">مفيش حركات</td></tr>') + '</tbody></table></div></div></div></div></div>';
   }
+  var ADVO = 0;   // 14 بند (٥): أنهي جدول مفتوح في السلف (واحد بس)
+  P.advAcc = function (b, i) { accTog(b); ADVO = b.parentNode.classList.contains('open') ? i : -1; };
   P.advAdd = function () {
     UI.ask({ title: 'سلفة جديدة', ok: '➕ تسجيل السلفة', fields: [
       { k: 'code', label: 'الموظف', opts: ADV.emps.map(function (e) { return { v: e.code, t: e.code + ' — ' + e.name }; }), req: true },
@@ -810,7 +814,7 @@
     var h = host('paylog');
     h.innerHTML = '<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">سجل المرتبات</h2><div class="row noprint">' +
       '<label>الشهر<input type="month" id="plMonth" value="' + esc(ym) + '" onchange="PAY.log()" style="min-width:0"></label>' +
-      '<button class="btn sec" onclick="tableCsv(\'plB\',\'سجل المرتبات\')">Excel</button><button class="btn sec" onclick="printTab()">طباعة / PDF</button></div></div>' +
+      '<button class="btn sec" onclick="tableCsv(\'plB\',\'سجل المرتبات\')">Excel</button><button class="btn sec" onclick="printTab()">طباعة / PDF</button>' + RFB + '</div></div>' +
       '<div class="muted">كل حاجة اتعملت في المرتبات: مين راجع، مين بعت، وإمتى. فاضي = كل الشهور.</div>' +
       '<div class="tw scrollbox"><table><thead><tr><th>الوقت</th><th>المستخدم</th><th>العملية</th><th>الشهر</th><th>الكود</th><th>التفاصيل</th></tr></thead><tbody id="plB">' +
       (LOGS.length ? LOGS.map(function (r) { return '<tr><td>' + esc(r.at) + '</td><td>' + esc(r.by) + '</td><td>' + esc(r.act) + '</td><td>' + esc(r.ym) + '</td><td>' + esc(r.code) + '</td><td>' + esc(r.det) + '</td></tr>'; }).join('')
