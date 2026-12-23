@@ -986,7 +986,7 @@ input:disabled,select:disabled,textarea:disabled{color:#4b5563;background:#f3f4f
     <div class="msg" id="pktOut" style="line-height:1.9"></div>
   </div>
   <!-- المرحلة 8: شيت السجل + الأرشيف + مصرح الإدارة -->
-  <div class="card">
+  <div class="card hide" id="logCard">
     <h2>📊 شيت السجل</h2>
     <div class="muted">بيفتح شيت السجل في تاب جديد: تاب لكل شهر، و«ملخص السنة»، وفلاتر على كل عمود. للعرض والتنزيل بس — مش للتعديل. بيتفتح بإيميل جوجل اللي في حسابك.</div>
     <div class="msg" id="logMsg"></div>
@@ -1593,7 +1593,7 @@ function meRefresh(){
 function showMe(){
   $('who').textContent = '👤 ' + (ME ? ME.name : '');
   $('chpwBtn').classList.toggle('hide', !ME);
-  $('logBtn2').classList.toggle('hide', !ME);
+  $('logBtn2').classList.toggle('hide', !ME || !logOn());
   $('myEmRow').classList.toggle('hide', !ME);
   if (ME && document.activeElement !== $('myEmail')) $('myEmail').value = ME.email || '';
   if ($('dgRow')) { $('dgRow').classList.toggle('hide', !ME); if (ME) digestShow(ME.digest); }
@@ -1798,7 +1798,7 @@ function applyBoot(r){
   if (r.co && r.co.name) { CO = { name: r.co.name, title: r.co.title || r.co.name, short: r.co.short || '', multi: !!r.co.multi, ct: r.co.ct || '' }; cosOk(CO); try { localStorage.setItem(KP + 'co', JSON.stringify(CO)); } catch (e) {} coApply(); (window.cosMark || cosPend)('c', CO.name); }
   if (r.me && r.me.lic) licShow(r.me.lic);
   if (r.me && 'nb' in r.me) nbShow(r.me.nb);   // 12/20: النسخة الليلية
-  if (r.me && ME) { ME.erp_on = !!r.me.erp_on; ME.owner = !!r.me.owner; ME.leave_on = !!r.me.leave_on; ME.pay_on = !!r.me.pay_on; if (r.me.digest !== undefined) ME.digest = r.me.digest; if (r.me.name) ME.name = r.me.name; if (r.me.email !== undefined) ME.email = r.me.email || ''; ME.appr_who = r.me.appr_who || ''; ME.appr_me = !!r.me.appr_me; ME.appr_n = Number(r.me.appr_n) || 0; saveMe(); showMe(); aprApply(); }
+  if (r.me && ME) { ME.erp_on = !!r.me.erp_on; ME.log_on = !!r.me.log_on; ME.owner = !!r.me.owner; ME.leave_on = !!r.me.leave_on; ME.pay_on = !!r.me.pay_on; if (r.me.digest !== undefined) ME.digest = r.me.digest; if (r.me.name) ME.name = r.me.name; if (r.me.email !== undefined) ME.email = r.me.email || ''; ME.appr_who = r.me.appr_who || ''; ME.appr_me = !!r.me.appr_me; ME.appr_n = Number(r.me.appr_n) || 0; saveMe(); showMe(); aprApply(); }
   // 12/19: الجزء اللي ماتغيرش مابيترسمش تاني
   if (r.list && r.list.ok && !bootSame('list', r.list)) load(r.list);
   if (r.unknown && r.unknown.ok && !bootSame('unk', r.unknown)) { unknown = r.unknown.rows; renderUnknown(); }
@@ -1806,7 +1806,7 @@ function applyBoot(r){
   if (r.reqs && r.reqs.ok && !bootSame('reqs', r.reqs)) loadReqs(r.reqs);
   if (r.dash && r.dash.ok && !bootSame('dash', r.dash)) loadDash(r.dash);
   if (typeof lvNav === 'function') lvNav();
-  payNav();
+  payNav(); logNav();
 }
 function bootLoad(){
   if (BOOT_BUSY) return BOOT_BUSY;
@@ -3114,7 +3114,7 @@ var NAV = [
   { id: 'workers', t: 'بيان الموظفين', i: 'users' },
   { g: 'rep', t: 'التقارير', i: 'chart', items: [
     { id: 'daily', t: 'الحضور والغياب اليومي' }, { id: 'sarki', t: 'سركي الموظف' },
-    { id: 'report', t: 'التقرير الشهري' }, { id: 'logv', t: 'السجل' },
+    { id: 'report', t: 'التقرير الشهري' }, { id: 'logv', t: 'السجل', lg: 1 },
     { id: 'lvsum', t: 'موقف الإجازات الإجمالي' }, { id: 'lvdet', t: 'تفصيلي الإجازات' },
     { id: 'payrun', t: 'كشف المرتبات', pay: 1 }, { id: 'paybank', t: 'كشف الصرف والتحويل', pay: 1 }, { id: 'paydist', t: 'توزيع المرتبات', pay: 1 },
     { id: 'payadv', t: 'السلف', pay: 1 }, { id: 'paylog', t: 'سجل المرتبات', pay: 1 } ] },
@@ -3133,7 +3133,7 @@ function navToggle(g){
   el.classList.toggle('shut'); try { (g === 'set' ? sessionStorage : localStorage).setItem(KP + 'nav_' + g, el.classList.contains('shut') ? '0' : '1'); } catch (e) {}
 }
 function renderTabs(){
-  var it = function(x, ic){ return '<button type="button" class="ni' + (x.pay && !payOn() ? ' hide' : '') + '" data-id="' + x.id + '" onclick="showTab(\'' + x.id + '\')">' + (ic ? svg(ic) : '') +
+  var it = function(x, ic){ return '<button type="button" class="ni' + ((x.pay && !payOn()) || (x.lg && !logOn()) ? ' hide' : '') + '" data-id="' + x.id + '" onclick="showTab(\'' + x.id + '\')">' + (ic ? svg(ic) : '') +
     '<span>' + esc(x.t) + '</span>' + (x.id === 'reqs' ? '<span class="tb hide" id="tbReqs"></span>' : '') + '</button>'; };
   $('nav').innerHTML = NAV.map(function(n){
     if (!n.items) return it(n, n.i);
@@ -3161,7 +3161,8 @@ function showTab(id, sure){
     UI.leave(pcf).then(function(y){ if (y) showTab(id, true); }); return;
   }
   if (!TABS.some(function(t){ return t.id === id; })) id = 'dash';
-  if (PAY_TABS[id] && !payOn()) id = 'dash';     // 12/18: موديول المرتبات مش مفعّل للشركة
+  if (PAY_TABS[id] && !payOn()) id = 'dash';
+  if (id === 'logv' && !logOn()) id = 'dash';     // 12/23: تاب «السجل» مخفي إلا لو إشراقة فعّلته للعميل     // 12/18: موديول المرتبات مش مفعّل للشركة
   if ($('hideAll')) $('hideAll').classList.toggle('hide', id !== 'reqs');
   if ($('prtBtn')) $('prtBtn').classList.toggle('hide', !(PRINT_TABS && PRINT_TABS[id]));
   CUR_TAB = id; try { localStorage.setItem(KP + 'tab', id); } catch (e) {}
@@ -4039,6 +4040,14 @@ function lvNav(){
 }
 /* ---- 12/18: موديول المرتبات (بالتعاقد) — التابات مستخبية لو مش مفعّل، والكود بتاعه بيتحمّل بس لما تفتح تاب منه ---- */
 function payOn(){ return !!(ME && ME.pay_on); }
+/* 12/23: تاب «السجل» وفتح شيت السجل — مقفولين إلا لو إشراقة فعّلتهم للعميل من اللوحة */
+function logOn(){ return !!(ME && ME.log_on); }
+function logNav(){
+  var on = logOn(), el = document.querySelector('#nav .ni[data-id="logv"]');
+  if (el) el.classList.toggle('hide', !on);
+  ['logBtn2', 'logCard'].forEach(function(i){ var x = $(i); if (x) x.classList.toggle('hide', !on || (i === 'logBtn2' && !ME)); });
+  if (!on && CUR_TAB === 'logv') showTab('dash');
+}
 function payNav(){
   var on = payOn();
   Object.keys(PAY_TABS).forEach(function(id){ var el = document.querySelector('#nav .ni[data-id="' + id + '"]'); if (el) el.classList.toggle('hide', !on); });
@@ -4060,7 +4069,7 @@ TAB_LOADERS.help = function(){ return []; };   // 12/22: المساعدة ماب
 /* 12/22: «مساعدة» — المحتوى في ملف واحد لكل العملاء (/mods/help.js) وبيتحمّل بس لما تفتحها */
 var HELP_JS = null;
 function loadHelp(){
-  var box = $('helpBox'), f = { pay: payOn(), leave: !!(ME && ME.leave_on), selfie: true, owner: !!(ME && ME.owner), erp: !!(ME && ME.erp_on) };
+  var box = $('helpBox'), f = { pay: payOn(), leave: !!(ME && ME.leave_on), selfie: true, owner: !!(ME && ME.owner), erp: !!(ME && ME.erp_on), log: logOn() };
   if (window.HELP) return HELP.open(box, 'ctl', f);
   box.innerHTML = '<div class="card"><span class="muted">جاري تحميل المساعدة…</span></div>';
   if (!HELP_JS) HELP_JS = new Promise(function(ok, bad){
