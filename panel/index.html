@@ -77,8 +77,18 @@
   <input type="text" name="username" value="eshraka-panel" autocomplete="username" class="hide" readonly>
   <label>كلمة السر<input id="lgPw" type="password" dir="ltr"></label>
   <div id="lgFirst2" class="hide"><label>اكتبها تاني<input id="lgPw2" type="password" dir="ltr" autocomplete="new-password"></label></div>
+  <label id="lgRemL" style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="lgRem" style="width:auto;margin:0"> تذكرني على الكمبيوتر ده (30 يوم)</label>
+  <div class="muted" id="lgRemN" style="font-size:12px;margin-bottom:8px">على كمبيوترك انت بس، مش على جهاز حد تاني.</div>
   <button class="a p" type="submit" id="lgBtn">دخول</button>
 </form>
+<div id="pwAsk" class="hide" style="position:fixed;inset:0;background:rgba(10,25,45,.45);z-index:9999;display:flex;align-items:center;justify-content:center">
+  <form class="box" style="background:#fff;max-width:420px;width:90vw" onsubmit="event.preventDefault();pwAskDone(true)">
+    <b id="pwAskT">الأمر ده محتاج كلمة سر اللوحة</b><div class="muted" id="pwAskM" style="margin:6px 0"></div>
+    <input type="text" name="username" value="eshraka-panel" autocomplete="username" class="hide" readonly>
+    <input id="pwAskI" type="password" autocomplete="current-password" dir="ltr" style="width:100%">
+    <div style="margin-top:10px"><button class="a p" type="submit">تأكيد</button> <button class="a" type="button" onclick="pwAskDone(false)">إلغاء</button></div>
+  </form>
+</div>
 <div id="app" class="hide"><div class="tabs" id="tabs"></div>
 <main><div class="msg" id="msg"></div><div id="cfg"></div><div id="set"></div><div id="addBox"></div><div id="list">جاري التحميل…</div></main></div>
 
@@ -97,7 +107,23 @@ function dlg(o) {
 }
 function say(t, bad) { if (window.UI && bad) UI.toast(t, 'err'); var m = document.getElementById('msg'); m.className = 'msg ' + (bad ? 'err' : 'ok'); m.textContent = t; if (!bad) setTimeout(function () { m.className = 'msg'; }, 6000); }
 var PANEL = 'https://script.google.com/macros/s/AKfycby9zjVdciHbzKEpDuQGtSZGJdIfQZzgK4PGBZ8eXN7vjmVf7TkU2nS1X42c1gq-l4qu/exec';   // لينك نشر اللوحة (آخره /exec)
-var SK = 'ish_panel_s', FIRST = false;
+var SK = 'ish_panel_s', FIRST = false, RTK = 'ish_panel_rt', REMK = 'ish_panel_rem';
+/* 14 بند (١٤): «تذكرني على الكمبيوتر ده» — توكن الجهاز في التخزين المحلي، والسيرفر عنده بصمته بس */
+function lsG(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsS(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+function devName() {
+  var u = navigator.userAgent || '', os = /Windows/.test(u) ? 'Windows' : /Android/.test(u) ? 'Android' : /iPhone|iPad/.test(u) ? 'iPhone/iPad' : /Mac/.test(u) ? 'Mac' : /Linux/.test(u) ? 'Linux' : 'جهاز';
+  var br = /Edg\//.test(u) ? 'Edge' : /OPR\//.test(u) ? 'Opera' : /Chrome\//.test(u) ? 'Chrome' : /Firefox\//.test(u) ? 'Firefox' : /Safari\//.test(u) ? 'Safari' : '';
+  return os + (br ? ' · ' + br : '');
+}
+var PWA_CB = null;
+function askPw(title, m) {
+  return new Promise(function (res) {
+    PWA_CB = res; $('pwAskT').textContent = title || 'الأمر ده محتاج كلمة سر اللوحة'; $('pwAskM').textContent = m || 'انت داخل بجهاز متذكَّر، فالأوامر الخطيرة بتطلب كلمة السر تاني.';
+    $('pwAskI').value = ''; $('pwAsk').classList.remove('hide'); setTimeout(function () { $('pwAskI').focus(); }, 50);
+  });
+}
+function pwAskDone(ok) { var v = $('pwAskI').value; $('pwAskI').value = ''; $('pwAsk').classList.add('hide'); var f = PWA_CB; PWA_CB = null; if (f) f(ok && v ? v : null); }
 function $(i) { return document.getElementById(i); }
 function post(o) {
   return fetch(PANEL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(o) })
@@ -109,6 +135,7 @@ function showLogin(first, why) {
   $('lgFirst').classList.toggle('hide', !FIRST); $('lgFirst2').classList.toggle('hide', !FIRST);
   $('lgT').textContent = FIRST ? 'أول دخول للوحة' : 'دخول اللوحة'; $('lgBtn').textContent = FIRST ? 'حفظ كلمة السر والدخول' : 'دخول';
   $('lgPw').setAttribute('autocomplete', FIRST ? 'new-password' : 'current-password');
+  $('lgRem').checked = lsG(REMK) === '1';
   if (why) lgSay(why, true); else $('lgMsg').className = 'msg';
   $(FIRST ? 'lgCode' : 'lgPw').focus();
 }
@@ -119,22 +146,39 @@ function doLogin() {
     if (pw !== $('lgPw2').value) return lgSay('كلمة السر مش زي بعض في الخانتين', true);
   }
   lgSay('لحظة…'); $('lgBtn').disabled = true;
-  post(FIRST ? { action: 'pinit', code: $('lgCode').value, pw: pw } : { action: 'plogin', pw: pw }).then(function (r) {
+  var rem = $('lgRem').checked;
+  post(FIRST ? { action: 'pinit', code: $('lgCode').value, pw: pw } : { action: 'plogin', pw: pw, rem: rem ? 1 : 0, dev: devName(), rt: lsG(RTK) || '' }).then(function (r) {
     $('lgBtn').disabled = false;
     if (r.first) return showLogin(true);
     if (!r.ok) return lgSay(r.error || 'حصلت مشكلة', true);
     sessionStorage.setItem(SK, r.s); $('lgPw').value = ''; $('lgPw2').value = '';
+    lsS(REMK, rem ? '1' : null); if (r.rt) lsS(RTK, r.rt); else if (!rem) lsS(RTK, null);
     $('login').classList.add('hide'); $('app').classList.remove('hide'); $('tools').classList.remove('hide'); load();
   }).catch(function () { $('lgBtn').disabled = false; lgSay('مفيش اتصال، جرّب تاني', true); });
 }
-function logout() { var s = sessionStorage.getItem(SK); sessionStorage.removeItem(SK); if (s) post({ action: 'plogout', s: s }).catch(function () {}); showLogin(false); }
+function logout() { var s = sessionStorage.getItem(SK), rt = lsG(RTK); sessionStorage.removeItem(SK); lsS(RTK, null); if (s || rt) post({ action: 'plogout', s: s || '', rt: rt || '' }).catch(function () {}); showLogin(false); }
+function enterApp() { $('login').classList.add('hide'); $('app').classList.remove('hide'); $('tools').classList.remove('hide'); load(); }
+function tryRemember() {
+  var rt = lsG(RTK); if (!rt) return showLogin(false);
+  post({ action: 'prem', rt: rt }).then(function (r) {
+    if (r && r.ok) { sessionStorage.setItem(SK, r.s); return enterApp(); }
+    if (r && r.expired) { lsS(RTK, null); return showLogin(false, 'عدّى 30 يوم على تذكّر الجهاز ده — اكتب كلمة السر مرة وهيتجدد'); }
+    showLogin(false);
+  }).catch(function () { showLogin(false, 'مفيش اتصال، جرّب تاني'); });
+}
 function call(req, done, fail) {
   var s = sessionStorage.getItem(SK);
   if (!s) { fail && fail(); return showLogin(false); }
   var P = post({ action: 'panel', s: s, req: req });
   if (window.UI) UI.track(P);   // 12/18: الزرار يتقفل بمؤشر تحميل لحد الرد
   P.then(function (r) {
-    if (r.auth) { fail && fail(); sessionStorage.removeItem(SK); return showLogin(false, r.error); }
+    if (r.auth) { fail && fail(); sessionStorage.removeItem(SK); return lsG(RTK) ? tryRemember() : showLogin(false, r.error); }
+    if (r.needpw && !req._pw) {   // 14 بند (١٤): دخول بجهاز متذكَّر ← الأمر الخطير يطلب كلمة السر
+      return askPw().then(function (pw) {
+        if (!pw) { fail && fail(); return say('اتلغى — مفيش حاجة اتعملت'); }
+        call(Object.assign({}, req, { pw: pw, _pw: 1 }), done, fail);
+      });
+    }
     if (!r.ok) { fail && fail(); return say(r.error || 'حصلت مشكلة', true); }
     done && done(r);
   }).catch(function () { fail && fail(); say('مفيش اتصال باللوحة، جرّب تاني', true); });
@@ -156,9 +200,35 @@ function showSettings() {
     '<hr><b>🔑 تغيير كلمة سر اللوحة</b><br><label>القديمة: <input id="pwO" type="password" autocomplete="current-password" dir="ltr"></label>' +
     '<label>الجديدة: <input id="pwN" type="password" autocomplete="new-password" dir="ltr"></label>' +
     '<label>تاني: <input id="pwN2" type="password" autocomplete="new-password" dir="ltr"></label> <button class="a p" onclick="savePw()">تغيير</button>' +
+    '<hr><b>💻 الأجهزة المتذكَّرة</b> <span class="muted">(اللي اتعلّم عليها «تذكرني» — كل واحد صالح 30 يوم من آخر دخول بكلمة السر)</span><div id="devBox" class="muted">جاري التحميل…</div>' +
     '<br><button class="a" onclick="setClose()">قفل</button></div>';
+  devsLoad();
   if (window.UI) { UI.dirty($('set')); ['SMALL_LIMIT', 'TRIAL_DAYS_P', 'TRIAL_LIMIT_P'].forEach(function (k) {
     var i = $('sf_' + k); UI.check(i, function (v) { var n = Number(v); return v === '' || (n >= 1 && n <= Number(i.max) && Math.floor(n) === n) ? '' : 'رقم صحيح من 1 لـ ' + i.max; }); }); }
+}
+function devsDraw(r) {
+  var b = $('devBox'); if (!b) return;
+  if (!r.rows || !r.rows.length) { b.innerHTML = 'مفيش أجهزة متذكَّرة.'; return; }
+  b.innerHTML = '<table style="width:auto"><tr><th>الجهاز</th><th>اتسجل</th><th>آخر فتح</th><th>صالح لحد</th><th></th></tr>' + r.rows.map(function (d) {
+    return '<tr><td>' + esc(d.n) + (d.cur ? ' <b style="color:#1f9d55">(الجهاز ده)</b>' : '') + '</td><td dir="ltr">' + esc(d.at) + '</td><td dir="ltr">' + esc(d.last) + '</td><td dir="ltr">' + esc(d.exp) + '</td>' +
+      '<td><button class="a r" onclick="devDel(\'' + esc(d.id) + '\',' + (d.cur ? 1 : 0) + ')">⛔ إلغاء</button></td></tr>'; }).join('') + '</table>';
+}
+function devsLoad() { call({ action: 'devs' }, devsDraw, function () { var b = $('devBox'); if (b) b.textContent = 'ماقدرتش أجيب القايمة'; }); }
+function devDel(id, cur) {
+  dlg({ title: 'تلغي تذكّر الجهاز ده؟', ok: '⛔ إلغاء التذكّر', msg: cur ? 'ده الجهاز اللي انت فاتح منه — المرة الجاية هيطلب كلمة السر.' : 'الجهاز ده هيطلب كلمة السر المرة الجاية.' }).then(function (y) {
+    if (!y) return;
+    call({ action: 'devdel', id: id }, function (r) { if (cur) lsS(RTK, null); devsDraw(r); say('اتلغى تذكّر الجهاز ✅'); });
+  });
+}
+/* 14 بند (١١): تجربة «السيستم مشغول» على سيرفر العميل ده (اتنقلت هنا من صفحة المتحكم) */
+function pkTest(id) {
+  var v = row(id); if (!v) return;
+  box(id, '⏳ التجربة شغالة على سيرفر «' + esc(v.company) + '»… بتاخد من نص دقيقة لدقيقتين، سيب الصفحة مفتوحة.');
+  call({ action: 'pktest', id: id }, function (r) {
+    box(id, '<b>🧪 نتيجة تجربة «مشغول» — ' + esc(v.company) + '</b><div class="msg ' + (r.pass ? 'ok' : 'err') + '" style="display:block;margin-top:6px">' + (r.lines || []).map(esc).join('<br>') + '</div>' +
+      '<div class="muted">البصمة دي تجربة بس، اتكتبت في تاب «_تجربة مشغول» في شيت العميل، مش في «السجل».</div><button class="a" onclick="box(\'' + id + '\',\'\')">✕ قفل</button>');
+    say(r.pass ? 'التجربة نجحت ✅' : 'التجربة ما نجحتش — شوف السطور تحت العميل', !r.pass);
+  }, function () { box(id, ''); });
 }
 /* 12/21: ربط الحساب التاني + مد التجربة + نقل عميل للحساب الأساسي */
 function pair2() {
@@ -322,7 +392,7 @@ function showHelp() {
   document.body.appendChild(o); document.body.style.overflow = 'hidden';
   var go = function () { window.PHELP.open($('phHost')); var q = $('hlpQ'); if (q) q.focus(); };
   if (window.PHELP) return go();
-  var sc = document.createElement('script'); sc.src = 'help.js?v=1'; sc.onload = go;
+  var sc = document.createElement('script'); sc.src = 'help.js?v=2'; sc.onload = go;
   sc.onerror = function () { $('phHost').textContent = 'المساعدة مافتحتش. اتأكد من النت وجرّب تاني.'; };
   document.head.appendChild(sc);
 }
@@ -484,7 +554,8 @@ function card(v) {
     (v.status === 'تجربة' || v.status === 'مفعّل' || modOn(v, 'logtab') ? '<button class="a' + (modOn(v, 'logtab') ? ' g' : '') + '" onclick="modAsk(\'' + id + '\',\'logtab\')">📊 شيت السجل على جوجل: ' + (modOn(v, 'logtab') ? 'مفتوح' : 'مقفول') + '</button>' : '') +   // 12/23
     (modOn(v, 'erp') ? '<button class="a' + (v.erpk ? ' g' : '') + '" onclick="erpKey(\'' + id + '\')">🔑 مفتاح القراية: ' + (v.erpk ? 'موجود' : 'مفيش') + '</button>' : '');   // 12/23 بند ١٥
   if (L.folder) h += '<button class="a" onclick="updAll(\'' + id + '\')">🔄 حدّث العميل ده بس</button><button class="a" onclick="ghPush(\'' + id + '\')">🌐 رفع الصفحات على GitHub</button><button class="a" onclick="pages(\'' + id + '\')">📄 ملفات GitHub يدوي</button><button class="a" onclick="welcome(\'' + id + '\')">✉️ رسالة التسليم</button>' +
-    '<button class="a" onclick="boot(\'' + id + '\')">🎫 تذكرة تشغيل جديدة</button>';
+    '<button class="a" onclick="boot(\'' + id + '\')">🎫 تذكرة تشغيل جديدة</button>' +
+    (v.exec && v.status !== 'ملغي' ? '<button class="a" onclick="pkTest(\'' + id + '\')">🧪 جرّب «مشغول»</button>' : '');   // 14 بند (١١)
   if (v.status !== 'ملغي' && v.status !== 'طلب جديد') h += '<button class="a r" onclick="cancelC(\'' + id + '\')">⛔ إلغاء الحساب</button>';
   if (v.status === 'ملغي') h += '<button class="a r" onclick="wipe(\'' + id + '\')">🗑️ مسح نهائي</button>';
   return h + '</div><div id="x_' + id + '"></div></div>';
@@ -741,7 +812,7 @@ function boot(id) {
 }
 if (PANEL.indexOf('PANEL_' + 'DEPLOYMENT_ID') >= 0) { document.body.innerHTML = '<p style="padding:30px">الصفحة لسه ماتربطتش بلينك اللوحة.</p>'; }
 else if (sessionStorage.getItem(SK)) { $('app').classList.remove('hide'); $('tools').classList.remove('hide'); load(); }
-else showLogin(false);
+else tryRemember();
 </script>
 <script>
 /* 12/16: عين 👁 لإظهار كلمة السر — بتتضاف لوحدها لكل خانة كلمة سر (حتى اللي بتظهر بعدين في الشاشات) */
