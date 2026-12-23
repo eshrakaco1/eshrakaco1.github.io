@@ -453,7 +453,9 @@ function card(v) {
     (v.status === 'تجربة' ? '<button class="a" onclick="tlimAsk(\'' + id + '\')">👥 حد التجربة: ' + esc(v.limit || '—') + ' موظف</button>' : '') +   // 12/20
     (v.status === 'تجربة' || v.status === 'مفعّل' || modOn(v, 'payroll') ? '<button class="a' + (modOn(v, 'payroll') ? ' g' : '') + '" onclick="modAsk(\'' + id + '\',\'payroll\')">💰 موديول المرتبات: ' + (modOn(v, 'payroll') ? 'مفعّل' : 'مقفول') + '</button>' : '') +
     (v.status === 'تجربة' || v.status === 'مفعّل' || modOn(v, 'ownerok') ? '<button class="a' + (modOn(v, 'ownerok') ? ' g' : '') + '" onclick="modAsk(\'' + id + '\',\'ownerok\')">✅ الموافقات: ' + (modOn(v, 'ownerok') ? 'من صاحب الحساب' : 'من إيميل الشركة') + '</button>' : '') +
-    (v.status === 'تجربة' || v.status === 'مفعّل' || modOn(v, 'multi') ? '<button class="a' + (modOn(v, 'multi') ? ' g' : '') + '" onclick="modAsk(\'' + id + '\',\'multi\')">🏢 أكتر من شركة: ' + (modOn(v, 'multi') ? 'مسموح' : 'مقفول') + '</button>' : '');
+    (v.status === 'تجربة' || v.status === 'مفعّل' || modOn(v, 'multi') ? '<button class="a' + (modOn(v, 'multi') ? ' g' : '') + '" onclick="modAsk(\'' + id + '\',\'multi\')">🏢 أكتر من شركة: ' + (modOn(v, 'multi') ? 'مسموح' : 'مقفول') + '</button>' : '') +
+    (v.status === 'تجربة' || v.status === 'مفعّل' || modOn(v, 'erp') ? '<button class="a' + (modOn(v, 'erp') ? ' g' : '') + '" onclick="modAsk(\'' + id + '\',\'erp\')">🔗 الربط مع الـ ERP: ' + (modOn(v, 'erp') ? 'مفعّل' : 'مقفول') + '</button>' : '') +
+    (modOn(v, 'erp') ? '<button class="a' + (v.erpk ? ' g' : '') + '" onclick="erpKey(\'' + id + '\')">🔑 مفتاح القراية: ' + (v.erpk ? 'موجود' : 'مفيش') + '</button>' : '');   // 12/23 بند ١٥
   if (L.folder) h += '<button class="a" onclick="updAll(\'' + id + '\')">🔄 حدّث العميل ده بس</button><button class="a" onclick="ghPush(\'' + id + '\')">🌐 رفع الصفحات على GitHub</button><button class="a" onclick="pages(\'' + id + '\')">📄 ملفات GitHub يدوي</button><button class="a" onclick="welcome(\'' + id + '\')">✉️ رسالة التسليم</button>' +
     '<button class="a" onclick="boot(\'' + id + '\')">🎫 تذكرة تشغيل جديدة</button>';
   if (v.status !== 'ملغي' && v.status !== 'طلب جديد') h += '<button class="a r" onclick="cancelC(\'' + id + '\')">⛔ إلغاء الحساب</button>';
@@ -471,8 +473,30 @@ var MODT = {
     moff: 'الطلبات الجديدة هترجع تروح لإيميل الشركة زي الأول. الطلبات اللي كانت مستنية صاحب الحساب بتفضل لحد ما مدتها تخلص.' },
   multi: { name: 'أكتر من شركة من نفس الأيقونة', on: '✅ اسمح', off: '🔒 اقفلها',
     mon: 'متحكمين وموظفين الشركة دي هيقدروا يفتحوا شركات تانية من زرار «🏢 شركاتي» في نفس الأيقونة. علشان يتنقلوا بين شركتين، اسمح للشركتين الاتنين.',
-    moff: 'زرار «🏢 شركاتي» في الشركة دي هيقول إن فتح أكتر من شركة محتاج تصريح من إشراقة. الدخول على الشركة نفسها مش هيتأثر.' }
+    moff: 'زرار «🏢 شركاتي» في الشركة دي هيقول إن فتح أكتر من شركة محتاج تصريح من إشراقة. الدخول على الشركة نفسها مش هيتأثر.' },
+  erp: { name: 'الربط مع برنامج الحسابات (ERP)', on: '🔗 تفعيل الربط', off: '⛔ إلغاء الربط',   // 12/23 بند ١٥
+    mon: 'هيظهر للعميل ده: عمود «كود الموظف في الـ ERP» في بيان الموظفين، وزرار «تصدير لبرنامج الحسابات» في التقرير الشهري. وبعد ما تعمل «🔑 مفتاح القراية» برنامج الحسابات يقدر يسحب الحضور (قراية بس). لو موديول المرتبات شغال كمان، السحب فيه مرتبات الشهر المقفول.',
+    moff: 'السحب والتصدير هيقفوا وعمود الكود هيستخبى. الأكواد المكتوبة بتفضل محفوظة، والمفتاح بيفضل لحد ما تلغيه.' }
 };
+/* 12/23 بند ١٥: مفتاح القراية لبرنامج الحسابات — بيظهر مرة واحدة بس */
+function erpKey(id, op) {
+  var v = row(id); if (!v) return;
+  if (!op && v.erpk) {
+    box(id, '<b>🔑 فيه مفتاح شغال.</b> المفتاح الجديد بيبطّل القديم على طول.<br><button class="a" onclick="erpKey(\'' + id + '\',\'new\')">🔄 مفتاح جديد</button>' +
+      '<button class="a r" onclick="erpKey(\'' + id + '\',\'del\')">⛔ إلغاء المفتاح</button><button class="a" onclick="box(\'' + id + '\',\'\')">✕ قفل</button>');
+    return;
+  }
+  op = op || 'new';
+  say('جاري التنفيذ…');
+  call({ action: 'erpkey', id: id, op: op }, function (r) {
+    upd(r);
+    if (op === 'del') { box(id, ''); say('المفتاح اتلغى ✅ برنامج الحسابات مش هيقدر يسحب لحد ما تعمل مفتاح جديد.'); return; }
+    box(id, '<b>🔑 مفتاح القراية (بيظهر المرة دي بس — انسخه دلوقتي):</b><br><input readonly style="width:100%;direction:ltr" value="' + esc(r.key) + '" onclick="this.select()">' +
+      '<br><b>لينك السحب:</b><br><input readonly style="width:100%;direction:ltr" value="' + esc(r.exec) + '" onclick="this.select()">' +
+      '<br><small>برنامج الحسابات يبعت POST للينك ده فيه {"action":"erp_pull","key":"…","days":40}. لو المفتاح ضاع اعمل مفتاح جديد (القديم بيبطل).</small>');
+    say('اتعمل مفتاح جديد ✅');
+  });
+}
 /* 12/19: «✅ اسمح» لطلب تجربة من شخص عنده شركة قبل كده — بعدها التفعيل بيبقى عادي */
 function allow2(id) {
   var v = row(id);
@@ -484,13 +508,13 @@ function allow2(id) {
 }
 function modAsk(id, m) {
   var v = row(id), on = modOn(v, m), T = MODT[m];
-  dlg({ title: (m === 'payroll' ? (on ? 'إلغاء ' : 'تفعيل ') + T.name : m === 'multi' ? (on ? 'قفل ' : 'السماح بـ ') + T.name : (on ? 'رجوع الموافقات لإيميل الشركة' : 'الموافقات من صاحب الحساب')) + ' لـ ' + v.company + '؟', ok: on ? T.off : T.on, danger: on && m === 'payroll',
+  dlg({ title: (m === 'payroll' || m === 'erp' ? (on ? 'إلغاء ' : 'تفعيل ') + T.name : m === 'multi' ? (on ? 'قفل ' : 'السماح بـ ') + T.name : (on ? 'رجوع الموافقات لإيميل الشركة' : 'الموافقات من صاحب الحساب')) + ' لـ ' + v.company + '؟', ok: on ? T.off : T.on, danger: on && m === 'payroll',
     msg: on ? T.moff : T.mon,
     fields: [{ k: 'note', label: 'ملاحظة (اختياري — مثلاً رقم العقد)', value: '' }] }).then(function (x) {
     if (!x) return;
     say('جاري التنفيذ…');
     call({ action: 'mods', id: id, mod: m, on: !on, note: x.note }, function (r) {
-      upd(r); say(r.same ? 'هو كده من الأول ✅' : (m === 'payroll' ? (on ? 'اتقفل موديول المرتبات ✅' : 'اتفعّل موديول المرتبات ✅') : m === 'multi' ? (on ? 'اتقفل فتح أكتر من شركة ✅' : 'اتسمح بأكتر من شركة ✅') : (on ? 'الموافقات رجعت لإيميل الشركة ✅' : 'الموافقات بقت من صاحب الحساب ✅')) + (r.ping ? ' ووصل لنسخة العميل.' : ' هيوصل لنسخة العميل أول ما المتحكم يفتح صفحته، أو بالليل أوتوماتيك.'));
+      upd(r); say(r.same ? 'هو كده من الأول ✅' : m === 'erp' ? (on ? 'اتقفل الربط مع الـ ERP ✅' : 'اتفعّل الربط مع الـ ERP ✅ — اعمل «🔑 مفتاح القراية» لما يجهزوا برنامج الحسابات') : (m === 'payroll' ? (on ? 'اتقفل موديول المرتبات ✅' : 'اتفعّل موديول المرتبات ✅') : m === 'multi' ? (on ? 'اتقفل فتح أكتر من شركة ✅' : 'اتسمح بأكتر من شركة ✅') : (on ? 'الموافقات رجعت لإيميل الشركة ✅' : 'الموافقات بقت من صاحب الحساب ✅')) + (r.ping ? ' ووصل لنسخة العميل.' : ' هيوصل لنسخة العميل أول ما المتحكم يفتح صفحته، أو بالليل أوتوماتيك.'));
     });
   });
 }
