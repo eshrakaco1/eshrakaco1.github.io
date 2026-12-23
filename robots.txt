@@ -3,3 +3,5 @@ Disallow: /c/
 Disallow: /panel/
 Disallow: /app/
 Disallow: /logos/
+
+Sitemap: https://eshrakaco1.github.io/sitemap.xml
