@@ -68,7 +68,7 @@
 <header><b>لوحة إشراقة</b><span class="muted" style="color:#cfe0f2">نظام إشراقة لتتبع الحضور والانصراف</span>
   <span style="flex:1"></span><span id="tools" class="hide"><input id="search" placeholder="بحث بالاسم أو الموبايل" oninput="draw()">
   <button class="a" onclick="load()">↻ تحديث القايمة</button> <button class="a g" onclick="showAdd()">➕ عميل جديد</button> <button class="a g" onclick="showInvite()">📣 دعوة على واتساب</button> <button class="a p" onclick="updAll()">🔄 حدّث كل العملاء</button> <button class="a" onclick="showSettings()">⚙️ الإعدادات</button> <button class="a" onclick="showHelp()">❓ مساعدة</button>
-  <button class="a" onclick="sndTest()">🔊 جرّب صوت التنبيه</button> <button class="a" onclick="logout()">🚪 خروج</button></span></header>
+  <button class="a" id="sndBtn" onclick="sndToggle()">🔔 الصوت شغال</button> <button class="a" onclick="sndTest()">🔊 جرّب صوت التنبيه</button> <button class="a" onclick="logout()">🚪 خروج</button></span></header>
 <form id="login" class="hide" onsubmit="event.preventDefault();doLogin()">
   <h3 style="margin-top:0;color:#12365a" id="lgT">دخول اللوحة</h3>
   <div class="msg" id="lgMsg"></div>
@@ -340,6 +340,7 @@ function acx() {
 }
 /* 12/17: صوت أعلى وأوضح (موجة مربعة + ضاغط)، ويتكرر كل 8 ثواني لحد ما تقفل الشاشة (أقصاه دقيقة) */
 function beepOnce() {
+  if (!sndOn()) return;
   try {
     var c = acx(), cmp = c.createDynamicsCompressor(), vol = c.createGain();
     vol.gain.value = 1; vol.connect(cmp); cmp.connect(c.destination);
@@ -356,18 +357,26 @@ function beep() {
   clearInterval(BEEP_T); var n = 0; beepOnce(); sndBar();
   BEEP_T = setInterval(function () { if ((!document.getElementById('alNew') && !document.getElementById('alSub')) || ++n >= 7) { clearInterval(BEEP_T); return; } beepOnce(); }, 8000);
 }
-/* المتصفح بيمنع الصوت لحد ما تدوس على الصفحة مرة — شريط صغير بيفكّرك */
+/* 12/23: زرار ثابت فوق «🔔 الصوت شغال / 🔕 الصوت مقفول» — اختيارك بيتحفظ على الجهاز ده.
+   المتصفح بيمنع الصوت لحد أول ضغطة على الصفحة، فلو الصوت شغال ولسه ما اتفتحش الزرار بيقولك «دوس مرة». */
+function sndOn() { try { return localStorage.getItem('pnl_snd') !== 'off'; } catch (e) { return true; } }
 function sndBar() {
-  var on = ACX && ACX.state === 'running', b = document.getElementById('sndBar');
-  if (on) { if (b) b.remove(); return; }
-  if (b) return;
-  b = document.createElement('button'); b.id = 'sndBar'; b.className = 'a p';
-  b.textContent = '🔇 دوس هنا علشان تشغّل صوت التنبيهات';
-  b.style.cssText = 'position:fixed;bottom:14px;left:14px;z-index:100000;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.3)';
-  b.onclick = function () { acx(); setTimeout(function () { beepOnce(); sndBar(); }, 150); };
-  document.body.appendChild(b);
+  var b = document.getElementById('sndBtn'); if (!b) return;
+  var on = sndOn(), ready = ACX && ACX.state === 'running';
+  b.textContent = on ? (ready ? '🔔 الصوت شغال' : '🔔 الصوت شغال (دوس مرة)') : '🔕 الصوت مقفول';
+  b.classList.toggle('g', on && !!ready); b.classList.toggle('p', on && !ready);
+  b.title = on ? 'دوس علشان تقفل صوت التنبيهات' : 'دوس علشان تشغّل صوت التنبيهات';
 }
-function sndTest() { acx(); setTimeout(function () { beepOnce(); sndBar(); }, 150); }
+function sndToggle() {
+  var on = !sndOn();
+  try { localStorage.setItem('pnl_snd', on ? 'on' : 'off'); } catch (e) {}
+  if (on) { acx(); setTimeout(function () { beepOnce(); sndBar(); }, 150); }
+  else { clearInterval(BEEP_T); sndBar(); }
+}
+function sndTest() {
+  if (!sndOn()) { say('الصوت مقفول — دوس «🔕 الصوت مقفول» فوق علشان تشغّله', true); return; }
+  acx(); setTimeout(function () { beepOnce(); sndBar(); }, 150);
+}
 function daysTo(a, b) { var x = Date.parse(a + 'T00:00:00Z'), y = Date.parse(b + 'T00:00:00Z'); return isFinite(x) && isFinite(y) ? Math.round((y - x) / 864e5) : null; }
 function alOv(id, html) {
   var o = document.getElementById(id); if (o) o.remove();
