@@ -58,13 +58,16 @@
   .alrow { text-align: right; border: 1px solid #e3e8ef; border-radius: 12px; padding: 10px 12px; margin: 8px 0; line-height: 1.7; font-size: 16px; }
   .alred { color: #d64545; font-weight: bold; }
   .alx { position: absolute; top: 10px; left: 10px; border: 0; background: #eef2f7; border-radius: 10px; font-size: 18px; padding: 6px 11px; cursor: pointer; }
+  .phov { position: fixed; inset: 0; z-index: 99998; background: #f4f6f9; overflow: auto; padding: 12px 12px 40px; }
+  .phtop { position: sticky; top: 0; z-index: 6; display: flex; align-items: center; gap: 10px; background: #12365a; color: #fff; border-radius: 12px; padding: 10px 14px; margin: 0 auto 10px; max-width: 860px; }
+  .phtop b { flex: 1; font-size: 18px; }
   @keyframes alin { from { transform: scale(.9); opacity: 0; } to { transform: none; opacity: 1; } }
 </style>
 </head>
 <body>
 <header><b>لوحة إشراقة</b><span class="muted" style="color:#cfe0f2">نظام إشراقة لتتبع الحضور والانصراف</span>
   <span style="flex:1"></span><span id="tools" class="hide"><input id="search" placeholder="بحث بالاسم أو الموبايل" oninput="draw()">
-  <button class="a" onclick="load()">↻ تحديث القايمة</button> <button class="a g" onclick="showAdd()">➕ عميل جديد</button> <button class="a g" onclick="showInvite()">📣 دعوة على واتساب</button> <button class="a p" onclick="updAll()">🔄 حدّث كل العملاء</button> <button class="a" onclick="showSettings()">⚙️ الإعدادات</button>
+  <button class="a" onclick="load()">↻ تحديث القايمة</button> <button class="a g" onclick="showAdd()">➕ عميل جديد</button> <button class="a g" onclick="showInvite()">📣 دعوة على واتساب</button> <button class="a p" onclick="updAll()">🔄 حدّث كل العملاء</button> <button class="a" onclick="showSettings()">⚙️ الإعدادات</button> <button class="a" onclick="showHelp()">❓ مساعدة</button>
   <button class="a" onclick="sndTest()">🔊 جرّب صوت التنبيه</button> <button class="a" onclick="logout()">🚪 خروج</button></span></header>
 <form id="login" class="hide" onsubmit="event.preventDefault();doLogin()">
   <h3 style="margin-top:0;color:#12365a" id="lgT">دخول اللوحة</h3>
@@ -311,6 +314,20 @@ function savePw() {
   if ($('pwN').value !== $('pwN2').value) return say('كلمة السر الجديدة مش زي بعض', true);
   call({ action: 'passwd', old: $('pwO').value, nw: $('pwN').value }, function () { $('set').innerHTML = ''; say('كلمة السر اتغيرت ✅'); });
 }
+/* 12/23: مساعدة اللوحة — شرح كل زرار وخطوات التفعيل والتحديث */
+function showHelp() {
+  if ($('phOv')) return;
+  var o = document.createElement('div'); o.className = 'phov'; o.id = 'phOv';
+  o.innerHTML = '<div class="phtop"><b>❓ مساعدة لوحة إشراقة</b><button class="a" onclick="hideHelp()">✕ قفل</button></div><div id="phHost">جاري التحميل…</div>';
+  document.body.appendChild(o); document.body.style.overflow = 'hidden';
+  var go = function () { window.PHELP.open($('phHost')); var q = $('hlpQ'); if (q) q.focus(); };
+  if (window.PHELP) return go();
+  var sc = document.createElement('script'); sc.src = 'help.js?v=1'; sc.onload = go;
+  sc.onerror = function () { $('phHost').textContent = 'المساعدة مافتحتش. اتأكد من النت وجرّب تاني.'; };
+  document.head.appendChild(sc);
+}
+function hideHelp() { var o = $('phOv'); if (o) o.remove(); document.body.style.overflow = ''; }
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('phOv')) hideHelp(); });
 function load() { call({ action: 'list' }, function (r) { ROWS = r.rows; CFG = r.cfg; RATES = r.rates || []; drawCfg(); draw(); alerts(r.rows, r.cfg); setTimeout(sndBar, 1500); }); }
 /* 12/17: تنبيهات اللوحة — (1) طلب تجربة جديد: شاشة كبيرة + صوت (والإيميل بيوصل من السيرفر)
    (2) مرة كل يوم: شاشة واحدة بكل العملاء اللي فاضلهم أسبوع أو أقل أو اشتراكهم خلص، لحد ما يتجدد أو يتلغي */
