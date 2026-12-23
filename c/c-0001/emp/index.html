@@ -562,7 +562,7 @@ function openHelp(){
   if (window.HELP) return HELP.open(box, 'emp', f);
   box.innerHTML = '<div class="card last">جاري تحميل المساعدة…</div>';
   if (!HELP_JS) HELP_JS = new Promise(function(ok, bad){
-    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=1'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=2'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
   });
   HELP_JS.then(function(){ HELP.open(box, 'emp', f); }).catch(function(){ box.innerHTML = '<div class="card last">المساعدة محتاجة نت. اتأكد من النت ودوس «مساعدة» تاني</div>'; });
 }
@@ -645,10 +645,14 @@ function deviceId(){
 }
 
 /* ---- الاتصال بجوجل: من غير كوكيز علشان مشكلة الحسابات المتعددة ---- */
+var API_MS = 15000;   // 12/23 بند ١: البصمة مستنية رد السيرفر 15 ثانية بالكتير، وبعدها تروح طابور الموبايل (المفتاح بيمنع التكرار)
 function api(body){
-  var go = function(){ return fetch(API, { method: 'POST', credentials: 'omit', redirect: 'follow',
+  var lim = /^(punch|proxy_punch)$/.test(body && body.action) ? API_MS : 0;
+  var go = function(){
+    var ac = (lim && window.AbortController) ? new AbortController() : null, tm = ac ? setTimeout(function(){ try { ac.abort(); } catch (e) {} }, lim) : 0;
+    return fetch(API, { method: 'POST', credentials: 'omit', redirect: 'follow', signal: ac ? ac.signal : undefined,
     headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
-    .then(function(r){ return r.json(); }); };
+    .then(function(r){ return r.json(); }).then(function(j){ clearTimeout(tm); return j; }, function(e){ clearTimeout(tm); throw e; }); };
   var P = go().then(function(r){ return mvSeen(r) ? go() : r; });   // 12/21 بند ٥١
   if (window.UI) UI.track(P);   // 12/18: الزرار يتقفل بمؤشر تحميل لحد الرد
   return P;
@@ -1192,7 +1196,7 @@ function openPresent(){
           return '<div class="pr"><div class="nm2">' + escH(x.name) + ' <span class="last">(' + escH(x.code) + ')</span></div>' +
             '<div class="tm"><span class="i">حضر ' + escH(x.in_time) + '</span>' + (x.out_time ? ' — <span class="o">انصرف ' + escH(x.out_time) + '</span>' : ' — لسه موجود') + '</div>' +
             (x.by ? '<div class="by">بصمة بواسطة ' + escH(x.by) + '</div>' : x.manual ? '<div class="by">بصمة يدوي من المتحكم</div>' : '') +
-            '<label class="brk' + (x.brk ? ' on' : '') + '"><input type="checkbox"' + (x.brk ? ' checked' : '') + ' onchange="setBreak(' + i + ', this)"> اشتغل ساعة الراحة (+1 ساعة)</label>' +
+            (r.brk_allow === false && !x.brk ? '' : '<label class="brk' + (x.brk ? ' on' : '') + '"><input type="checkbox"' + (x.brk ? ' checked' : '') + ' onchange="setBreak(' + i + ', this)"> اشتغل ساعة الراحة</label>') +   // 12/23 بند ١٧
             '<button onclick="cancelPresent(' + i + ')">✖ إلغاء الحضور</button></div>';
         }).join('') : '<div class="card last">لسه محدش حضر</div>');
     }).join('');
@@ -1451,7 +1455,7 @@ function mRender(r){
       (hrs && x.out_time ? ' / <span class="k">المجموع</span> ' + durTxt(hrs * 60) : '');
     var tags = [x.in_tag, x.out_tag].filter(function(v){ return v; });
     var l2 = [x.site, x.site_out ? 'انصراف: ' + x.site_out : '', x.hol ? x.hol : '', x.leave ? '🌴 ' + x.leave : '', tags.length ? tags[0] : ''].filter(function(v){ return v; }).map(escH).join(' · ');
-    var side = (x.ot ? '<span class="bd">+' + fmtH(x.ot) + ' س</span>' : '') + (x.late ? '<span class="bd lt">متأخر</span>' : '') + (x.brk ? '<span class="bd">☕ الراحة</span>' : '');
+    var side = (x.ot ? '<span class="bd">+' + fmtH(x.ot) + ' س</span>' : '') + (x.late ? '<span class="bd lt">متأخر</span>' : '') + (x.brk ? '<span class="bd">☕ الراحة</span>' : '') + (x.short ? '<span class="bd lt">بالساعات (' + fmtH(x.tot_h) + ' س)</span>' : '');   // 12/23 بند ٧: أقل من الحد ← مايتحسبش يوم
     return '<div class="dr' + (x.color ? ' c-' + x.color : '') + '"' + (x.why && x.why.length ? ' title="' + escH(x.why.join(' — ')) + '"' : '') + '>' +
       '<div class="dd"><b>' + escH(x.dn || x.dm) + '</b><span>' + escH(x.day) + '</span></div>' +
       '<div class="mn"><div class="l1">' + (x.absent ? '❌ ' + escH(x.absent) : (M_ICON[x.color] ? IC(M_ICON[x.color]) + ' ' : '') + l1) + '</div>' +
