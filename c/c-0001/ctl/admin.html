@@ -246,6 +246,11 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
   .cm td button:hover { border-color: var(--head); }
   .cm td button.off { background: #dbeafe; color: #1e3a8a; }
   .cm td button.hol { background: #000; color: #fff; }
+  .cm td button.sug { background: #ede9fe; color: #4c1d95; outline: 2px dashed #7c3aed; outline-offset: -2px; }   /* 14 بند (١٣): أجازة مقترحة لسه ماتعتمدتش */
+  .cleg i.c-sug { background: #ede9fe; outline: 2px dashed #7c3aed; outline-offset: -2px; }
+  #holSug .sugt tr.sugr td { background: #f5f3ff; }
+  #holSug .sugt tr.sugr td:first-child { border-right: 4px solid #7c3aed; }
+  #holSug .chg { background: #fff7e6; border: 1px solid #f0c36d; border-radius: 10px; padding: 8px 10px; margin: 6px 0; }
   .cm td button.today { border: 2px solid var(--bad); font-weight: bold; }
   /* 3ب: قوايم النهارده بتتفتح وتتقفل بسهم */
   .dl { border-bottom: 1px solid #eef1f5; }
@@ -554,6 +559,20 @@ input[type=checkbox],input[type=radio]{min-width:0!important;width:auto;flex:0 0
 .setsec .row > label:not(.opt):not(.btn),.addmain .row > label:not(.opt):not(.btn){background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:8px 12px;gap:6px;font-size:14px;font-weight:600;color:#111827}
 .setsec .row > label:not(.opt):not(.btn) input,.setsec .row > label:not(.opt):not(.btn) select,.addmain .row > label:not(.opt):not(.btn) input{font-weight:400}
 input:disabled,select:disabled,textarea:disabled{color:#4b5563;background:#f3f4f6}
+  /* 14 بند (١–٤): هيدر واحد مضغوط لصفحات التقارير والمرتبات */
+  #main.reptab > .pghead #pgT, #main.reptab > .pghead .tabtools { display: none !important; }
+  #main.reptab > .pghead { position: static !important; padding: 0 !important; min-height: 0; }
+  #main.reptab > .pghead .swrind { position: fixed; top: calc(var(--hh, 56px) + 8px); left: 18px; z-index: 30; }
+  .rfb { min-width: 0 !important; padding-inline: 10px !important; }
+  .dsub { font-size: 15px; font-weight: 600; color: #374151; }
+  #main.reptab .card > .row:first-child h2 { font-size: 18px; }
+  #main.reptab .dtrow { justify-content: flex-start; margin: 2px 0 4px; }
+  #main.reptab .dtrow .legend { margin: 0; }
+  #main.reptab .kpis { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  #main.reptab .kpis > * { padding: 4px 10px !important; min-width: 0 !important; }
+  #main.reptab .pywarn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; padding: 5px 10px; margin: 4px 0; }
+  #main.reptab .pywarn.open { white-space: normal; }
+  @media print { #main.reptab .pywarn { white-space: normal !important; } }
   /* 12/22 بند ١٦: أكورديون السركي — السهم يمين، واحد مفتوح بس، والطباعة كله مفتوح */
   .acc { border: 1px solid #e3e8ef; border-radius: 12px; margin-top: 10px; background: #fff; }
   .acch { width: 100%; display: flex; align-items: center; gap: 10px; background: #f4f6fa; border: 0; padding: 10px 14px; font: inherit; font-weight: 800; font-size: 17px; color: #111827; cursor: pointer; border-radius: 12px; text-align: start; transition: filter .15s, transform .1s; }
@@ -866,31 +885,27 @@ input:disabled,select:disabled,textarea:disabled{color:#4b5563;background:#f3f4f
   </section>
 
   <section class="tabp" data-tab="places">
-  <!-- أماكن جديدة -->
+  <!-- 14 بند (٥): الجدولين في أكورديون — واحد مفتوح بس، والطباعة كله مفتوح -->
   <div class="card">
-    <div class="row" style="justify-content:space-between;margin-bottom:6px">
-      <h2 style="margin:0">📍 أماكن جديدة (بصمات مش جنب أي موقع متسجل)</h2>
-    </div>
+    <div class="accs">
+    <div class="acc open"><button type="button" class="acch" onclick="accTog(this)">📍 أماكن جديدة (بصمات مش جنب أي موقع متسجل)</button><div class="accb">
     <div class="muted" style="margin-bottom:10px">اختار بصمة اتعملت من موقع شغل حقيقي (يُفضّل من المشرف) ودوس «اعتبره موقع». أي حد يبصم جنبه بعد كده هيتعرف لوحده. «📌 ضمه لموقع» بيسجل البصمة دي على موقع متسجل (بعلاوته) — البصمة الأصلية بتتشطب وبيتضاف سطر بنفس الوقت. البصمات اللي الموظف كتب مكانها من غير لوكيشن بتظهر هنا كمان.</div>
     <div class="msg" id="siteMsg"></div>
     <div class="tw scrollbox"><table class="mc">
       <thead><tr><th class="srt" onclick="sortBy('unk','time')">الوقت<span class="ar" data-t="unk" data-k="time">⇅</span></th><th class="srt" onclick="sortBy('unk','who')">الموظف<span class="ar" data-t="unk" data-k="who">⇅</span></th><th class="srt" onclick="sortBy('unk','place')">المكان<span class="ar" data-t="unk" data-k="place">⇅</span></th><th class="srt" onclick="sortBy('unk','acc')">الدقة<span class="ar" data-t="unk" data-k="acc">⇅</span></th><th></th></tr></thead>
       <tbody id="unk"><tr><td colspan="5" class="muted">جاري التحميل…</td></tr></tbody>
     </table></div>
-  </div>
-
-  <!-- المواقع -->
-  <div class="card">
-    <div class="row" style="justify-content:space-between;margin-bottom:6px">
-      <h2 style="margin:0">🏗️ المواقع المتسجلة (<span id="siteCount">0</span>)</h2>
-      <button class="btn sec noprint" id="addSiteBtn" onclick="newSite()" title="إضافة موقع من لينك جوجل مابس أو إحداثيات">➕ موقع جديد</button>
-    </div>
+    </div></div>
+    <div class="acc"><button type="button" class="acch" onclick="accTog(this)">🏗️ المواقع المتسجلة (<span id="siteCount">0</span>)</button><div class="accb">
+    <div class="row noprint" style="justify-content:flex-end;margin-bottom:6px"><button class="btn sec" id="addSiteBtn" onclick="newSite()" title="إضافة موقع من لينك جوجل مابس أو إحداثيات">➕ موقع جديد</button></div>
     <div class="muted" style="margin-bottom:10px">العلاوة بتتسجل مع كل بصمة وقت ما تتعمل. لو غيّرت النسبة، البصمات القديمة بتفضل بنسبتها القديمة.</div>
     <div class="msg" id="sitesMsg"></div>
     <div class="tw scrollbox"><table>
       <thead><tr><th class="srt" onclick="sortBy('sites','name')">الموقع<span class="ar" data-t="sites" data-k="name">⇅</span></th><th class="srt" onclick="sortBy('sites','radius')">نصف القطر<span class="ar" data-t="sites" data-k="radius">⇅</span></th><th class="srt" onclick="sortBy('sites','allow')">علاوة على الأجر %<span class="ar" data-t="sites" data-k="allow">⇅</span></th><th class="srt" onclick="sortBy('sites','st')">الحالة<span class="ar" data-t="sites" data-k="st">⇅</span></th><th class="srt" onclick="sortBy('sites','appr')">مصرح الموقع<span class="ar" data-t="sites" data-k="appr">⇅</span></th><th>على الخريطة</th><th></th></tr></thead>
       <tbody id="sites"><tr><td colspan="7" class="muted">جاري التحميل…</td></tr></tbody>
     </table></div>
+    </div></div>
+    </div>
   </div>
 
   </section>
@@ -906,20 +921,17 @@ input:disabled,select:disabled,textarea:disabled{color:#4b5563;background:#f3f4f
     <div class="muted" id="setMeta" style="margin-top:6px"></div>
     <div id="setBody"><p class="muted">جاري التحميل…</p></div>
     <div class="row" style="margin-top:16px">
-      <button class="btn pri" id="setBtn" onclick="setSend()">📧 ابعت التعديل <span class="aprTo">لإيميل الشركة</span></button>
+      <button class="btn pri" id="setBtn" onclick="setSend()">💾 حفظ وطلب الإذن <span class="aprFrom">من إيميل الشركة</span></button>
       <button class="btn sec" onclick="setUndo()">↩️ رجّع اللي اتغير</button>
     </div>
     <div class="msg" id="setMsg"></div>
   </div>
 
-  <div class="card">
-    <h2>🏢 مصرح قسم الإدارة</h2>
-    <div class="muted">طلبات التصاريح لموظفين قسم «الإدارة» بتروح للمصرح ده بس أو للمتحكم — في أي موقع. لو اخترت «المتحكم بس»، محدش غيرك يوافق عليها.</div>
-    <div class="row" style="margin-top:10px">
-      <select id="admAppr" onchange="setAdmAppr(this)"></select>
-    </div>
+  <div id="admHold" class="hide"><div id="admBox">
+    <label>🏢 مصرح قسم الإدارة<select id="admAppr" onchange="setAdmAppr(this)"></select></label>
+    <div class="muted" style="font-size:12px">ده بيتحفظ على طول من غير إيميل.</div>
     <div class="msg" id="admMsg"></div>
-  </div>
+  </div></div>
 
   <div class="card">
     <h2>👥 حسابات المتحكمين</h2>
@@ -960,30 +972,22 @@ input:disabled,select:disabled,textarea:disabled{color:#4b5563;background:#f3f4f
     </div>
     <div class="msg" id="ivMsg"></div>
   </div>
-  <!-- 12/20: النسخة الاحتياطية الليلية -->
+  <!-- 12/20 + 14 بند (١٠، ١١، ١٢): كارت واحد لكل النسخ الاحتياطية (الليلية + اللي بتتاخد قبل التصفير والاسترجاع وغيرهم) -->
   <div class="card">
-    <h2>🗄️ النسخة الاحتياطية الليلية</h2>
-    <div class="muted">كل يوم الساعة ٢ الصبح السيستم بيعمل لوحده نسخة مضغوطة من «السجل» و«التصاريح» و«الموظفين» والإعدادات والمواقع ومفاتيح البصمة، في فولدر «نسخ احتياطية» على درايف الشركة، وبيحتفظ بآخر ٣٠ يوم. لو النسخة فشلت هيظهر سطر أحمر فوق، وإشراقة بتتبلغ بالإيميل. النسخة بتقرا البيانات بس ومابتغيرش فيها حاجة.</div>
+    <h2>🗄️ النسخ الاحتياطية</h2>
+    <div class="muted">كل يوم الساعة ٢ الصبح السيستم بيعمل لوحده نسخة مضغوطة من «السجل» و«التصاريح» و«الموظفين» والإعدادات والمواقع ومفاتيح البصمة، في فولدر «نسخ احتياطية» على درايف الشركة، وبيحتفظ بآخر ٣٠ يوم. لو النسخة فشلت هيظهر سطر أحمر فوق، وإشراقة بتتبلغ بالإيميل. النسخة بتقرا البيانات بس ومابتغيرش فيها حاجة. وغير كده السيستم بياخد نسخة كاملة لوحده قبل أي تصفير أو أرشفة أو استرجاع أو تعديل في الإعدادات.</div>
     <div class="msg" id="nbNow" style="line-height:1.9"></div>
     <div class="row" style="margin-top:10px">
       <button class="btn pri" id="nbBtn" onclick="nbRunNow()">📦 اعمل نسخة دلوقتي</button>
-      <button class="btn" onclick="nbLoad()">📋 آخر النسخ</button>
-      <button class="btn" id="nbFBtn" onclick="nbFiles()">🗂️ النسخ والاسترجاع</button>
+      <button class="btn" id="nbFBtn" onclick="nbFiles()">🗂️ عرض النسخ</button>
     </div>
     <div class="msg" id="nbOut" style="line-height:1.9"></div>
     <div id="nbFiles" class="hide" style="margin-top:10px">
-      <div class="muted">«👁️ معاينة» بتعرض اللي في النسخة هنا في الصفحة من غير ما تغيّر حاجة. «♻️ استرجع» بترجّع النسخة على البيانات الحالية بعد موافقة إيميل الشركة: قبلها بتتعمل نسخة أمان، والبصمات والطلبات اللي اتسجلت بعد النسخة بترجع من غير تكرار، والطلب اللي اتاخد فيه قرار بعد النسخة بيفضل بقراره.</div>
-      <div class="tw scrollbox" style="margin-top:8px"><table class="mc"><thead><tr><th>النسخة</th><th>النوع</th><th>الحجم</th><th></th></tr></thead><tbody id="nbFT"></tbody></table></div>
+      <div class="muted">في النسخ الليلية «♻️ استرجع» بيدمج النسخة مع الموجود (البصمات والطلبات اللي اتسجلت بعدها بتفضل). في نسخ «قبل …» «♻️ استعادة» بتشيل البيانات الحالية كلها وتحط النسخة مكانها. الاتنين محتاجين موافقة <span class="aprWho">صاحب إيميل الشركة</span>، وقبلهم بتتاخد نسخة أمان.</div>
+      <div class="tw scrollbox" style="margin-top:8px"><table class="mc"><thead><tr><th>الوقت</th><th>النوع</th><th>الحجم / طلبها</th><th></th></tr></thead><tbody id="nbFT"></tbody></table></div>
       <div class="msg" id="nbFMsg" style="line-height:1.9"></div>
       <div id="nbPeek" style="margin-top:8px"></div>
     </div>
-  </div>
-  <!-- 12/20: تجربة «السيستم مشغول» — زحمة حقيقية على القفل وبصمة تجربة في تاب «_تجربة مشغول» (مش في السجل) -->
-  <div class="card">
-    <h2>🧪 تجربة «السيستم مشغول»</h2>
-    <div class="muted">الزرار ده بيعمل زحمة حقيقية على السيستم لمدة ٤ ثواني ويبعت بصمة تجربة، علشان تتأكد إن المسار كله شغال: مشغول ← الطابور ← إعادة إرسال ← بصمة واحدة، والمكررة بتترفض بهدوء. بصمة التجربة بتتكتب في تاب «_تجربة مشغول» في الشيت (مش في السجل)، ومعاها مين داس وامتى. جرّبه قبل تشغيل أي عميل جديد. خلال الـ٤ ثواني دول أي بصمة حقيقية بتستنى في طابور الموبايل وتتبعت لوحدها.</div>
-    <div style="margin-top:12px"><button class="btn pri" id="pktBtn" onclick="pkTest()">🧪 جرّب «مشغول»</button></div>
-    <div class="msg" id="pktOut" style="line-height:1.9"></div>
   </div>
   <!-- المرحلة 8: شيت السجل + الأرشيف + مصرح الإدارة -->
   <div class="card hide" id="logCard">
@@ -1023,22 +1027,10 @@ input:disabled,select:disabled,textarea:disabled{color:#4b5563;background:#f3f4f
       <label class="opt"><input type="radio" name="rsn" value="restart"> يبدأ من 1 تاني</label>
     </div>
     <div id="rsNote" class="muted hide" style="margin-top:8px"></div>
-    <div style="margin-top:12px"><button class="btn danger" id="rsBtn" onclick="resetReq()">📧 ابعت طلب التصفير <span class="aprTo">لإيميل الشركة</span></button></div>
+    <div style="margin-top:12px"><button class="btn danger" id="rsBtn" onclick="resetReq()">📧 اطلب التصفير <span class="aprFrom">من إيميل الشركة</span></button></div>
     <div class="msg" id="rsMsg"></div>
   </div>
 
-  <div class="card">
-    <div class="row" style="justify-content:space-between;margin-bottom:6px">
-      <h2 style="margin:0">♻️ استعادة نسخة احتياطية</h2>
-      <button class="btn sec" onclick="refresh(this, loadBackups)">📂 عرض النسخ</button>
-    </div>
-    <div class="muted">النسخ دي بتتاخد لوحدها قبل أي تصفير أو استعادة (فولدر «نسخ احتياطية — <span class="coApp">الحضور</span>» في Google Drive). كل نسخة فيها الموظفين والمواقع والسجل والتصاريح وأرشيف السجل وأرشيف التصاريح. الاستعادة بتحط بيانات النسخة مكان البيانات الحالية (والأرشيف معاها)، وبتاخد نسخة من الوضع الحالي قبلها. الاستعادة ومسح أي نسخة محتاجين موافقة إيميل الشركة.</div>
-    <div class="tw scrollbox" style="margin-top:10px"><table>
-      <thead><tr><th>الوقت</th><th>النسخة</th><th>طلبها</th><th></th></tr></thead>
-      <tbody id="bks"><tr><td colspan="4" class="muted">دوس «عرض النسخ»</td></tr></tbody>
-    </table></div>
-    <div class="msg" id="bkMsg"></div>
-  </div>
 
   </section>
 
@@ -1062,7 +1054,7 @@ input:disabled,select:disabled,textarea:disabled{color:#4b5563;background:#f3f4f
   <section class="tabp" data-tab="report">
   <div class="card">
     <div class="row" style="justify-content:space-between;margin-bottom:6px">
-      <h2 style="margin:0">شهر <span id="rpM"></span><button type="button" class="qbtn noprint" onclick="rpHelp()" title="ملاحظات التقرير" aria-label="ملاحظات التقرير">؟</button></h2>
+      <h2 style="margin:0">التقرير الشهري <span id="rpM"></span><button type="button" class="qbtn noprint" onclick="rpHelp()" title="ملاحظات التقرير" aria-label="ملاحظات التقرير">؟</button></h2>
       <div class="row noprint">
         <label>الشهر<input type="month" id="rpMonth" onchange="loadReport()" style="min-width:0"></label>
         <label>القسم<select id="df_report" class="dfsel" onchange="renderReport()" style="min-width:0"><option value="">كل الأقسام</option></select></label>
@@ -1070,6 +1062,7 @@ input:disabled,select:disabled,textarea:disabled{color:#4b5563;background:#f3f4f
         <button class="btn sec" onclick="csvReport()">Excel</button>
         <button class="btn sec" onclick="printReport()">طباعة / PDF</button>
         <button class="btn sec hide" id="rpErp" onclick="erpExport()">تصدير لبرنامج الحسابات</button>
+        <button class="btn sec rfb noprint" onclick="refreshTab(this)" title="تحديث">🔄</button>
       </div>
     </div>
     <div id="rpInfo" class="hide"></div>
@@ -1085,19 +1078,18 @@ input:disabled,select:disabled,textarea:disabled{color:#4b5563;background:#f3f4f
   <section class="tabp" data-tab="daily">
   <div class="card">
     <div class="row noprint" style="justify-content:space-between;margin-bottom:6px">
-      <h2 style="margin:0">الحضور والغياب اليومي</h2>
+      <h2 style="margin:0">الحضور والغياب اليومي <span id="dTitle" class="dsub"></span></h2>
       <div class="row">
         <label>اليوم<span class="dwrap"><input type="date" id="dDate" onchange="FROM_CAL=false;loadDaily()" style="min-width:0"><button type="button" class="dx" id="dX" onclick="dailyClear()" title="رجوع للتقويم (أو للنهارده لو انت على يوم تاني)">✕</button></span></label>
         <label>القسم<select id="df_daily" class="dfsel" onchange="renderDaily()" style="min-width:0"><option value="">كل الأقسام</option></select></label>
         <button class="btn sec" onclick="tableCsv('daily','الحضور اليومي ' + $('dDate').value)">Excel</button>
         <button class="btn sec" onclick="printDaily()">طباعة / PDF</button>
+        <button class="btn sec rfb noprint" onclick="refreshTab(this)" title="تحديث">🔄</button>
       </div>
     </div>
-    <div class="row dtrow"><h2 id="dTitle"></h2><div class="dcards noprint" id="dCards"></div></div>
+    <div class="row dtrow"><div class="dcards noprint" id="dCards"></div><div class="legend"><span><i style="background:#fdecec"></i>مكان مش متسجل</span><span><i style="background:#fff3b0"></i>تصريح مستني أو مرفوض</span><span><i style="background:#000"></i>إجازة رسمية</span><span><i style="background:#dbeafe"></i>يوم راحة أو جمعة</span></div></div>
     <div class="dcats" id="dCats"></div>
-    <div class="legend"><span><i style="background:#fdecec"></i>مكان مش متسجل</span><span><i style="background:#fff3b0"></i>تصريح مستني أو مرفوض</span><span><i style="background:#000"></i>إجازة رسمية</span><span><i style="background:#dbeafe"></i>يوم راحة أو جمعة</span></div>
     <div class="msg" id="dMsg"></div>
-    <h2 style="margin:14px 0 6px">كل الموظفين</h2>
     <div class="tw scrollbox"><table>
       <thead><tr><th class="srt" onclick="sortBy('daily','n')">م<span class="ar" data-t="daily" data-k="n">⇅</span></th><th class="srt" onclick="sortBy('daily','code')">الكود<span class="ar" data-t="daily" data-k="code">⇅</span></th><th class="srt" onclick="sortBy('daily','name')">الاسم<span class="ar" data-t="daily" data-k="name">⇅</span></th><th class="srt" onclick="sortBy('daily','site')">الموقع<span class="ar" data-t="daily" data-k="site">⇅</span></th><th class="srt" onclick="sortBy('daily','dept')">القسم<span class="ar" data-t="daily" data-k="dept">⇅</span></th><th class="srt shcol hide" onclick="sortBy('daily','shift')">الوردية<span class="ar" data-t="daily" data-k="shift">⇅</span></th><th class="srt" onclick="sortBy('daily','in')">الحضور<span class="ar" data-t="daily" data-k="in">⇅</span></th><th class="srt" onclick="sortBy('daily','out')">الانصراف<span class="ar" data-t="daily" data-k="out">⇅</span></th><th class="srt" onclick="sortBy('daily','brk')">ساعة الراحة<span class="ar" data-t="daily" data-k="brk">⇅</span></th></tr></thead>
       <tbody id="daily"><tr><td colspan="9" class="muted">اختار اليوم</td></tr></tbody>
@@ -1121,6 +1113,7 @@ input:disabled,select:disabled,textarea:disabled{color:#4b5563;background:#f3f4f
         <label>الشهر<input type="month" id="skM" onchange="loadSarki()" style="min-width:0"></label>
         <button class="btn sec" onclick="tableCsv('sk','سركي ' + ($('skW').value||'') + ' ' + $('skM').value)">Excel</button>
         <button class="btn sec" onclick="printSarki()">طباعة / PDF</button>
+        <button class="btn sec rfb noprint" onclick="refreshTab(this)" title="تحديث">🔄</button>
       </div>
     </div>
     <div class="msg" id="skMsg"></div>
@@ -1157,6 +1150,7 @@ input:disabled,select:disabled,textarea:disabled{color:#4b5563;background:#f3f4f
         <span class="navarr"><button class="btn sec" title="اللي فوق (PageUp)" onclick="lvMove(-1)">▲</button><button class="btn sec" title="اللي تحت (PageDown)" onclick="lvMove(1)">▼</button></span>
         <button class="btn sec" onclick="tableCsv('ls','موقف الإجازات ' + $('lsY').value)">Excel</button>
         <button class="btn sec" onclick="printTab()">طباعة / PDF</button>
+        <button class="btn sec rfb noprint" onclick="refreshTab(this)" title="تحديث">🔄</button>
       </div>
     </div>
     <div id="lsInfo" class="muted"></div>
@@ -1176,15 +1170,20 @@ input:disabled,select:disabled,textarea:disabled{color:#4b5563;background:#f3f4f
         <span class="navarr"><button class="btn sec" title="اللي قبله (PageUp)" onclick="empStep('ldW',-1)">▲</button><button class="btn sec" title="اللي بعده (PageDown)" onclick="empStep('ldW',1)">▼</button></span>
         <label>السنة<input id="ldY" type="number" min="2020" max="2100" style="min-width:0;width:90px" onchange="loadLvDet()"></label>
         <button class="btn sec" onclick="printTab()">طباعة / PDF</button>
+        <button class="btn sec rfb noprint" onclick="refreshTab(this)" title="تحديث">🔄</button>
       </div>
     </div>
     <div id="ldHead" class="skhead"></div>
     <div class="msg" id="ldMsg"></div>
     <div class="kpis" id="ldSum"></div>
-    <h3 style="margin:14px 0 6px">الإجازات المعتمدة</h3>
+    <div class="accs">
+    <div class="acc open"><button type="button" class="acch" onclick="accTog(this)">الإجازات المعتمدة</button><div class="accb">
     <div class="tw scrollbox"><table id="ldT"><thead><tr><th>رقم الطلب</th><th>النوع</th><th>من يوم</th><th>لحد يوم</th><th>عدد الأيام</th><th>وافق</th><th>وقت الموافقة</th></tr></thead><tbody id="ld"></tbody></table></div>
-    <h3 style="margin:14px 0 6px">طلبات مستنية أو مرفوضة</h3>
+    </div></div>
+    <div class="acc"><button type="button" class="acch" onclick="accTog(this)">طلبات مستنية أو مرفوضة</button><div class="accb">
     <div class="tw"><table id="ldT2"><thead><tr><th>رقم الطلب</th><th>الوقت</th><th>النوع</th><th>من يوم</th><th>لحد يوم</th><th>عدد الأيام</th><th>الحالة</th><th>السبب</th></tr></thead><tbody id="ld2"></tbody></table></div>
+    </div></div>
+    </div>
   </div>
   </section>
 
@@ -1195,7 +1194,7 @@ input:disabled,select:disabled,textarea:disabled{color:#4b5563;background:#f3f4f
       <h2 style="margin:0">📆 تقويم السنة</h2>
       <div class="cyear"><button class="btn sec" onclick="calGo(-1)" title="السنة اللي فاتت">▶</button><b id="calY">—</b><button class="btn sec" onclick="calGo(1)" title="السنة الجاية">◀</button><button class="btn sec sm" onclick="calGo(0)">السنة دي</button></div>
     </div>
-    <div class="cleg"><span><i class="c-off"></i>إجازة أسبوعية</span><span><i class="c-hol"></i>إجازة رسمية</span><span><i class="c-today"></i>النهارده</span><span class="muted">دوس على أي يوم يفتحلك «الحضور اليومي» بتاعه</span></div>
+    <div class="cleg"><span><i class="c-off"></i>إجازة أسبوعية</span><span><i class="c-hol"></i>إجازة رسمية</span><span><i class="c-sug"></i>إجازة مقترحة (لسه ماتعتمدتش)</span><span><i class="c-today"></i>النهارده</span><span class="muted">دوس على أي يوم يفتحلك «الحضور اليومي» بتاعه</span></div>
     <div class="cgrid" id="calGrid"><p class="muted">جاري التحميل…</p></div>
     <div class="hint" id="calSum" style="margin-top:12px"></div>
   </div>
@@ -1215,6 +1214,7 @@ input:disabled,select:disabled,textarea:disabled{color:#4b5563;background:#f3f4f
       <button class="btn sec hide" id="hCancel" onclick="resetHol()">إلغاء التعديل</button>
     </div>
     <div class="msg" id="hMsg"></div>
+    <div id="holSug" class="hide"></div>
     <div class="tw scrollbox" style="margin-top:12px"><table>
       <thead><tr><th>الإجازة أو العيد</th><th>من يوم</th><th>لحد يوم</th><th>أيام</th><th></th></tr></thead>
       <tbody id="hols"><tr><td colspan="5" class="muted">جاري التحميل…</td></tr></tbody>
@@ -1258,6 +1258,7 @@ input:disabled,select:disabled,textarea:disabled{color:#4b5563;background:#f3f4f
 
 <div class="ishby" style="text-align:center;font-size:11px;color:#5f6b7a;padding:8px 0 12px">بواسطة إشراقة</div>
 <script>
+var REP_TABS = { daily: 1, sarki: 1, report: 1, lvsum: 1, lvdet: 1, payrun: 1, paybank: 1, paydist: 1, payadv: 1, paylog: 1 };
 var PRINT_TABS = null;   // 3ب: بيتملي تحت (طباعة التابات)
 
 var API = ISH.exec;   // إشراقة: لينك سيرفر العميل من config.js
@@ -1407,13 +1408,6 @@ function nbList(l){
   if (!l || !l.length) return '<span class="muted">مفيش نسخ لسه.</span>';
   return l.map(function(x){ return (x.ok ? '✅ ' : '<span class="err">✖ ') + esc(x.when) + (x.size ? ' — ' + esc(x.size) : '') + (x.by ? ' — ' + esc(x.by) : '') + (x.note ? ' — ' + esc(x.note) : '') + (x.ok ? '' : '</span>'); }).join('<br>');
 }
-function nbLoad(){
-  $('nbOut').textContent = '⏳ بجيب آخر النسخ…';
-  api({ action: 'admin_nb' }).then(function(r){
-    if (!r || !r.ok) { $('nbOut').textContent = (r && r.error) || 'حصلت مشكلة'; return; }
-    nbShow(r.nb); $('nbOut').innerHTML = nbList(r.list);
-  }).catch(function(){ $('nbOut').textContent = 'مفيش نت — جرّب تاني'; });
-}
 function nbRunNow(){
   var btn = $('nbBtn'); if (btn.disabled) return;
   btn.disabled = true; $('nbOut').textContent = '⏳ بعمل النسخة… (ممكن تاخد دقيقة)';
@@ -1427,19 +1421,32 @@ function nbRunNow(){
 /* 12/20: النسخ والاسترجاع — معاينة جوه الصفحة + «استرجع على الشغال» بموافقة إيميل الشركة */
 var NBF = [];
 function nbKind(k){ return k === 'safety' ? 'نسخة أمان قبل استرجاع' : 'ليلية'; }
+function bkKind(k){ k = String(k || ''); return /^قبل/.test(k) ? k.replace(/^قبل التصفير/, 'قبل تصفير').replace(/^قبل الاستعادة/, 'قبل استرجاع') : (k || 'نسخة كاملة'); }
+/* 14 بند (١٢): النسخ الليلية والنسخ الكاملة (قبل تصفير/استرجاع/…) في جدول واحد، كل نوع بزراره */
 function nbFiles(){
   var box = $('nbFiles'), btn = $('nbFBtn'); box.classList.remove('hide');
   if (btn.disabled) return; btn.disabled = true;
   $('nbFT').innerHTML = '<tr><td colspan="4" class="muted">⏳ بجيب النسخ…</td></tr>';
-  api({ action: 'admin_nb_files' }).then(function(r){
+  var A = api({ action: 'admin_nb_files' }).catch(function(){ return { ok: false, error: 'مفيش نت — جرّب تاني' }; });
+  var B = api({ action: 'admin_backups' }).catch(function(){ return { ok: false, error: 'مفيش نت — جرّب تاني' }; });
+  Promise.all([A, B]).then(function(rs){
     btn.disabled = false;
-    if (!r || !r.ok) { $('nbFT').innerHTML = '<tr><td colspan="4" class="err">' + esc((r && r.error) || 'حصلت مشكلة') + '</td></tr>'; return; }
-    NBF = r.files || [];
-    $('nbFT').innerHTML = NBF.length ? NBF.map(function(f, i){
-      return '<tr><td class="nw">' + esc(f.when) + '</td><td>' + esc(nbKind(f.kind)) + '</td><td class="nw">' + esc(f.size) + '</td>' +
-        '<td class="nw"><div class="acts"><button class="btn sec sm" onclick="nbPeek(' + i + ')">👁️ معاينة</button><button class="btn sec sm" onclick="nbRestore(' + i + ')">♻️ استرجع</button></div></td></tr>';
+    var a = rs[0] || {}, b = rs[1] || {};
+    if (!a.ok && !b.ok) { $('nbFT').innerHTML = '<tr><td colspan="4" class="err">' + esc(a.error || b.error || 'حصلت مشكلة') + '</td></tr>'; return; }
+    NBF = a.ok ? (a.files || []) : []; backups = b.ok ? (b.rows || []) : [];
+    var all = NBF.map(function(f, i){ return { t: 'nb', i: i, at: f.at || 0, when: f.when }; })
+      .concat(backups.map(function(x, i){ return { t: 'bk', i: i, at: x.at || 0, when: x.when }; }))
+      .sort(function(x, y){ return (y.at || 0) - (x.at || 0); });
+    $('nbFT').innerHTML = all.length ? all.map(function(o){
+      if (o.t === 'nb') { var f = NBF[o.i];
+        return '<tr><td class="nw">' + esc(f.when) + '</td><td>' + esc(nbKind(f.kind)) + '</td><td class="nw">' + esc(f.size) + '</td>' +
+          '<td class="nw"><div class="acts"><button class="btn sec sm" onclick="nbPeek(' + o.i + ')">👁️ معاينة</button><button class="btn sec sm" onclick="nbRestore(' + o.i + ')">♻️ استرجع</button></div></td></tr>'; }
+      var x = backups[o.i];
+      return '<tr class="bkfull"><td class="nw">' + esc(x.when) + '</td><td>' + esc(bkKind(x.kind || x.name)) + '</td><td class="nw">' + esc(x.by || '') + '</td>' +
+        '<td class="nw"><div class="acts"><button class="btn sec sm" onclick="restoreReq(' + o.i + ')">♻️ استعادة</button><button class="btn sec sm" onclick="delbkReq(' + o.i + ')">🗑️ مسح</button></div></td></tr>';
     }).join('') : '<tr><td colspan="4" class="muted">لسه مفيش نسخ — دوس «📦 اعمل نسخة دلوقتي» أو استنى نسخة الساعة ٢ الصبح.</td></tr>';
-  }).catch(function(){ btn.disabled = false; $('nbFT').innerHTML = '<tr><td colspan="4" class="err">مفيش نت — جرّب تاني</td></tr>'; });
+    if (!a.ok || !b.ok) msg('nbFMsg', 'جزء من النسخ ماوصلش: ' + (a.error || b.error));
+  });
 }
 function nbPeek(i, tab, day){
   var f = NBF[i]; if (!f) return;
@@ -1474,71 +1481,6 @@ function nbRestore(i, ok){
     if (r.done) { msg('nbFMsg', r.msg + ' اعمل 🔄 تحديث.', true); nbFiles(); return; }
     msg('nbFMsg', 'اتبعت طلب الاسترجاع ' + aprTo(r) + ' ✔ — هيتنفّذ أول ما يوافق. بعدها اعمل 🔄 تحديث.', true);
   }).catch(function(){ msg('nbFMsg', 'مفيش نت'); });
-}
-/* 12/20: تجربة «السيستم مشغول» — نفس بوابة البصمة على السيرفر (قفل ٣ ثواني ← «مشغول» ← مفتاح البصمة)،
-   والصفحة بتعمل زي الموبايل: تحط البصمة في طابور، تستنى ٥–١٥ ثانية، تبعت تاني (٥ مرات بالكتير)، وبعدين تبعت نفس المفتاح تاني وتتأكد إنها اتسجلت مرة واحدة */
-var PKT_RUN = false;
-function pkTest(){
-  if (PKT_RUN) return; PKT_RUN = true;
-  var btn = $('pktBtn'), out = $('pktOut'), QK = KP + 'pktq', lines = [], t0 = Date.now();
-  var oid = 'T' + t0.toString(36) + Math.random().toString(36).slice(2, 7);
-  btn.disabled = true; btn.textContent = '⏳ التجربة شغالة…';
-  function line(t){ lines.push(t); out.className = 'msg'; out.innerHTML = lines.map(esc).join('<br>'); }
-  function sec(){ return Math.round((Date.now() - t0) / 1000) + ' ث'; }
-  function pt(x){ return post(Object.assign({ action: 'admin_pk_test', s: S, oid: oid, at: t0 }, x)); }
-  function fin(ok, t){
-    line((ok ? '✅ ' : '❌ ') + t);
-    out.className = 'msg ' + (ok ? 'ok' : 'err');
-    out.innerHTML = lines.map(esc).join('<br>');
-    pt({ step: 'log', what: 'النتيجة', res: (ok ? 'نجحت: ' : 'فشلت: ') + t + ' — ' + sec() }).catch(function(){});
-    try { localStorage.removeItem(QK); } catch (e) {}
-    btn.disabled = false; btn.textContent = '🧪 جرّب «مشغول»'; PKT_RUN = false;
-  }
-  function fail(){ fin(false, 'النت فصل أثناء التجربة — جرّب تاني'); }
-  line('١- بعمل زحمة على السيستم (بمسك القفل ٤ ثواني)…');
-  var cyc = 0;
-  (function go(){   // 12/20: الزحمة ٤ ثواني بس ← أول إرسال بيستنى على السيرفر لحد ما الزحمة تبدأ، ولو وصل متأخر نعيد الدورة (٣ مرات بالكتير)
-    var hk = oid + 'h' + (++cyc);
-    post({ action: 'admin_pk_hold', s: S, hk: hk }).catch(function(){});
-    setTimeout(function(){ probe(hk); }, 200);
-  })();
-  function again(){
-    if (cyc >= 3) return fin(false, 'ماعرفتش أعمل زحمة على السيستم — جرّب تاني');
-    line('   الزحمة خلصت قبل ما البصمة توصل ← بعيد المحاولة');
-    setTimeout(function(){ var hk = oid + 'h' + (++cyc); post({ action: 'admin_pk_hold', s: S, hk: hk }).catch(function(){}); setTimeout(function(){ probe(hk); }, 200); }, 4500);
-  }
-  function probe(hk){
-    pt({ step: 'punch', probe: 1, hk: hk }).then(function(r){
-      if (r && r.auth === false) return fin(false, r.error || 'سجّل دخول تاني');
-      if (r && r.free) return again();
-      if (!r || !r.busy) return fin(false, (r && r.error) || 'رد غريب من السيرفر');
-      line('٢- بعتت البصمة ← السيستم رد «مشغول» (' + sec() + ')');
-      try { localStorage.setItem(QK, JSON.stringify([{ oid: oid, at: t0, tr: 0 }])); } catch (e) {}
-      line('٣- البصمة اتحطت في الطابور على الجهاز ده بوقت الدوسة، وهتتبعت تاني بعد ' + r.retry_s + ' ثانية');
-      later(r.retry_s, 1);
-    }).catch(fail);
-  }
-  function later(s, n){ setTimeout(function(){ resend(n); }, Math.min(15, Math.max(5, Number(s) || 0)) * 1000); }
-  function resend(n){
-    pt({ step: 'punch' }).then(function(r){
-      if (r && r.busy) {
-        if (n >= 5) return fin(false, 'السيستم فضل مشغول ٥ محاولات — البصمة فضلت في الطابور (عند الموظف الموبايل بيكمّل يحاول لوحده لحد ربع ساعة)');
-        line('   محاولة ' + n + ': لسه مشغول ← هنحاول تاني بعد ' + r.retry_s + ' ثانية');
-        return later(r.retry_s, n + 1);
-      }
-      if (!r || !r.ok || r.dup) return fin(false, (r && (r.error || (r.dup && 'البصمة كانت متسجلة قبل الإعادة'))) || 'رد غريب من السيرفر');
-      try { localStorage.removeItem(QK); } catch (e) {}
-      line('٤- إعادة الإرسال رقم ' + n + ' نجحت ← البصمة اتسجلت (وقت الدوسة ' + r.at + '، وصلت ' + r.time + ') وخرجت من الطابور (' + sec() + ')');
-      pt({ step: 'punch' }).then(function(d){
-        if (!d || !d.dup) return fin(false, 'نفس المفتاح اتبعت تاني وما اترفضش!');
-        line('٥- بعتت نفس البصمة تاني بنفس المفتاح ← اترفضت بهدوء ورجّعت نفس الرد');
-        pt({ step: 'count' }).then(function(c){
-          if (c && c.n === 1) fin(true, 'المسار كله شغال: مشغول ← طابور ← إعادة إرسال ← بصمة واحدة بس في تاب «_تجربة مشغول» (' + sec() + ')');
-          else fin(false, 'عدد بصمات التجربة بالمفتاح ده ' + (c && c.n) + ' بدل ١');
-        }).catch(fail);
-      }).catch(fail);
-    }).catch(fail);
-  }
 }
 /* 12/17: بعد أي حفظ أو قرار ← الصفحة المفتوحة تتحدث، وباقي الصفحات والتقارير تتحسب من جديد أول ما تتفتح (من غير ريفرش) */
 var AS_READ = /^admin_(pk_hold|pk_test|archives|backups|boot|ctl_list|ctl_req|daily|dash|hols|leave_det|leave_sum|list|log_open|logview|me|punches|report|reqs|sarki|erp_export|sites|unknown|cal\w*|login|join|forgot|owner_link|map_link|chpw|set_email|reset_req|restore_req|delbk_req|settings_req|logo|short|req_hide|req_hide_all|unk_hide|photo|digest|trial_rpt|nb|nb_now|nb_files|nb_peek|nb_restore_req|pay_\w+)$/;   // 12/18: المرتبات مالهاش دعوة بصفحات الحضور
@@ -1680,35 +1622,26 @@ function resetReq(ok){
   }).catch(function(){ $('rsBtn').disabled = false; msg('rsMsg', 'مفيش نت'); });
 }
 var backups = [];
-function loadBackups(){
-  return api({ action: 'admin_backups' }).then(function(r){
-    if (!r.ok) { msg('bkMsg', r.error); return; }
-    backups = r.rows || [];
-    $('bks').innerHTML = backups.length ? backups.map(function(b, i){
-      return '<tr><td class="nw">' + esc(b.when) + '</td><td>' + esc(b.kind || b.name) + '</td><td class="nw">' + esc(b.by) + '</td>' +
-        '<td class="nw"><div class="acts"><button class="btn sec sm" onclick="restoreReq(' + i + ')">♻️ استعادة</button><button class="btn sec sm" onclick="delbkReq(' + i + ')">🗑️ مسح</button></div></td></tr>';
-    }).join('') : '<tr><td colspan="4" class="muted">لسه مفيش نسخ احتياطية</td></tr>';
-  }).catch(function(){ msg('bkMsg', 'مفيش نت'); });
-}
+function loadBackups(){ nbFiles(); }
 function restoreReq(i, ok){
   var b = backups[i]; if (!b) return;
   if (ok !== true) { uiConfirm((aprSelf() ? 'هتتعمل استعادة نسخة ' + b.when + ' على طول.' : 'هيتبعت طلب ' + aprTo() + ' لاستعادة نسخة ' + b.when + '.') + ' البيانات الحالية هتتشال وتتحط بيانات النسخة (وبتتاخد نسخة من الحالي قبلها). تبعت؟').then(function(y){ if (y) restoreReq(i, true); }); return; }
-  msg('bkMsg', 'جاري الإرسال…', true);
+  msg('nbFMsg', 'جاري الإرسال…', true);
   api({ action: 'admin_restore_req', id: b.id }).then(function(r){
-    if (!r.ok) { msg('bkMsg', r.error); return; }
-    if (r.done) { msg('bkMsg', r.msg + ' اعمل 🔄 تحديث.', true); loadBackups(); return; }
-    msg('bkMsg', 'اتبعت طلب الاستعادة ' + aprTo(r) + ' ✔ — هيتنفّذ أول ما يوافق. بعدها اعمل 🔄 تحديث.', true);
-  }).catch(function(){ msg('bkMsg', 'مفيش نت'); });
+    if (!r.ok) { msg('nbFMsg', r.error); return; }
+    if (r.done) { msg('nbFMsg', r.msg + ' اعمل 🔄 تحديث.', true); loadBackups(); return; }
+    msg('nbFMsg', 'اتبعت طلب الاستعادة ' + aprTo(r) + ' ✔ — هيتنفّذ أول ما يوافق. بعدها اعمل 🔄 تحديث.', true);
+  }).catch(function(){ msg('nbFMsg', 'مفيش نت'); });
 }
 function delbkReq(i, ok){
   var b = backups[i]; if (!b) return;
   if (ok !== true) { uiConfirm(aprSelf() ? 'هتتمسح نسخة ' + b.when + ' (' + (b.kind || b.name) + ') على طول. تكمّل؟' : 'هيتبعت طلب ' + aprTo() + ' لمسح نسخة ' + b.when + ' (' + (b.kind || b.name) + '). النسخة مش هتتمسح غير بعد موافقته. تبعت؟').then(function(y){ if (y) delbkReq(i, true); }); return; }
-  msg('bkMsg', 'جاري الإرسال…', true);
+  msg('nbFMsg', 'جاري الإرسال…', true);
   api({ action: 'admin_delbk_req', id: b.id }).then(function(r){
-    if (!r.ok) { msg('bkMsg', r.error); return; }
-    if (r.done) { msg('bkMsg', r.msg, true); loadBackups(); return; }
-    msg('bkMsg', 'اتبعت طلب مسح النسخة ' + aprTo(r) + ' ✔ — هتتمسح أول ما يوافق. بعدها دوس «عرض النسخ».', true);
-  }).catch(function(){ msg('bkMsg', 'مفيش نت'); });
+    if (!r.ok) { msg('nbFMsg', r.error); return; }
+    if (r.done) { msg('nbFMsg', r.msg, true); loadBackups(); return; }
+    msg('nbFMsg', 'اتبعت طلب مسح النسخة ' + aprTo(r) + ' ✔ — هتتمسح أول ما يوافق. بعدها دوس «🗂️ عرض النسخ».', true);
+  }).catch(function(){ msg('nbFMsg', 'مفيش نت'); });
 }
 function ownerLink(btn){
   btn.disabled = true;
@@ -2467,13 +2400,17 @@ function loadCal(){
   if (!CALY) CALY = Number(cairo(new Date()).slice(0, 4));
   return swr({ action: 'admin_hols' }).then(function(r){
     if (!r.ok) { $('calGrid').innerHTML = '<div class="msg err" style="display:block">' + esc(r.error) + '</div>'; return false; }
-    CALD = { hols: r.rows || [], off: r.off_days || [5] }; renderCal();
+    CALD = { hols: r.rows || [], off: r.off_days || [5], sug: r.sug || [] }; HSUG = { sug: r.sug || [], chg: r.chg || [], err: r.sug_err || '' }; renderCal(); renderHolSug();
   }).catch(function(){ $('calGrid').innerHTML = '<p class="muted">مفيش نت — دوس تحديث</p>'; return false; });
 }
 function calGo(d){ CALY = d ? CALY + d : Number(cairo(new Date()).slice(0, 4)); if (CALD) renderCal(); else loadCal(); }
 function calYmd(y, m, d){ return y + '-' + (m < 10 ? '0' : '') + m + '-' + (d < 10 ? '0' : '') + d; }
 function renderCal(){
-  var y = CALY, today = cairo(new Date()), hol = {};
+  var y = CALY, today = cairo(new Date()), hol = {}, sug = {};
+  (CALD.sug || []).forEach(function(h){
+    var a = new Date(h.f + 'T12:00:00Z'), b = new Date((h.t || h.f) + 'T12:00:00Z');
+    for (var t = a; t <= b; t = new Date(t.getTime() + 86400000)) sug[t.toISOString().slice(0, 10)] = h.n;
+  });
   $('calY').textContent = y;
   CALD.hols.forEach(function(h){
     var a = new Date(h.from + 'T12:00:00Z'), b = new Date((h.to || h.from) + 'T12:00:00Z');
@@ -2486,10 +2423,10 @@ function renderCal(){
     for (var i = 0; i < col; i++) cells.push('<td></td>');
     for (var d = 1; d <= days; d++) {
       var ymd = calYmd(y, m, d), dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay(), u = dow === 0 ? 7 : dow;
-      var isOff = CALD.off.indexOf(u) >= 0, hn = hol[ymd];
+      var isOff = CALD.off.indexOf(u) >= 0, hn = hol[ymd], sn = !hn && sug[ymd];
       if (hn) holN++; else if (isOff) offN++; else work++;
-      var cls = (hn ? 'hol' : isOff ? 'off' : '') + (ymd === today ? ' today' : '');
-      cells.push('<td><button type="button" class="' + cls + '" title="' + esc(ymd.split('-').reverse().join('/') + (hn ? ' — ' + hn : isOff ? ' — إجازة أسبوعية' : '')) + '" onclick="calOpen(\'' + ymd + '\')">' + d + '</button></td>');
+      var cls = (hn ? 'hol' : sn ? 'sug' : isOff ? 'off' : '') + (ymd === today ? ' today' : '');
+      cells.push('<td><button type="button" class="' + cls + '" title="' + esc(ymd.split('-').reverse().join('/') + (hn ? ' — ' + hn : sn ? ' — ' + sn + ' (مقترحة، لسه ماتعتمدتش)' : isOff ? ' — إجازة أسبوعية' : '')) + '" onclick="calOpen(\'' + ymd + '\')">' + d + '</button></td>');
     }
     while (cells.length % 7) cells.push('<td></td>');
     var rows = ''; for (var k = 0; k < cells.length; k += 7) rows += '<tr>' + cells.slice(k, k + 7).join('') + '</tr>';
@@ -2499,7 +2436,8 @@ function renderCal(){
   var hl = CALD.hols.filter(function(h){ return String(h.from).slice(0, 4) == y || String(h.to || h.from).slice(0, 4) == y; });
   $('calSum').innerHTML = 'سنة <b>' + y + '</b>: <b>' + work + '</b> يوم شغل، <b>' + offN + '</b> يوم إجازة أسبوعية، <b>' + holN + '</b> يوم إجازة رسمية' +
     (hl.length ? '<br>الإجازات الرسمية: ' + hl.map(function(h){ return esc(h.name) + ' (' + esc(h.from.slice(8, 10) + '/' + h.from.slice(5, 7)) + (h.to && h.to !== h.from ? ' – ' + esc(h.to.slice(8, 10) + '/' + h.to.slice(5, 7)) : '') + ')'; }).join('، ')
-      : '<br><span class="muted">مفيش إجازات رسمية متسجلة للسنة دي — ضيفها من تاب «🎉 الإجازات الرسمية».</span>');
+      : '<br><span class="muted">مفيش إجازات رسمية متسجلة للسنة دي — ضيفها من تاب «🎉 الإجازات الرسمية».</span>') +
+    ((CALD.sug || []).length ? '<br><span style="color:#4c1d95">🗓️ فيه ' + CALD.sug.length + ' إجازة مقترحة من تقويم جوجل لسه مستنية اعتمادك (منقطة بالبنفسجي). مش بتتحسب غير لما تعتمدها من تاب «🎉 الإجازات الرسمية».</span>' : '');
 }
 var FROM_CAL = false;
 function calOpen(ymd){ $('dDate').value = ymd; FROM_CAL = true; TAB_LOADED.daily = false; goTab('daily'); }
@@ -2807,9 +2745,12 @@ function APR(){ return (ME && ME.appr_who) || 'إيميل الشركة'; }
 function aprSelf(){ return !!(ME && ME.appr_me); }   // 12/19: صاحب الحساب نفسه ← طلباته بتتنفّذ على طول
 function aprIsBuyer(w){ return /^صاحب الحساب/.test(w || APR()); }
 function aprTo(r){ var w = (r && r.who) || APR(); if (r && r.to === 'buyer') setTimeout(apprLoad, 300); return aprIsBuyer(w) ? 'ل' + w : 'لإيميل الشركة'; }
+function aprFrom(){ var w = APR(); return aprIsBuyer(w) ? 'من ' + w : 'من إيميل الشركة'; }   // 14 بند (٩)
 function aprWho(r){ var w = (r && r.who) || APR(); return aprIsBuyer(w) ? w : 'صاحب إيميل الشركة'; }
 function aprApply(){
   [].forEach.call(document.querySelectorAll('.aprTo'), function(e){ e.textContent = aprTo(); });
+  [].forEach.call(document.querySelectorAll('.aprFrom'), function(e){ e.textContent = aprFrom(); });
+  if ($('setBtn')) $('setBtn').innerHTML = aprSelf() ? '💾 حفظ' : '💾 حفظ وطلب الإذن <span class="aprFrom">' + aprFrom() + '</span>';
   [].forEach.call(document.querySelectorAll('.aprWho'), function(e){ e.textContent = aprWho(); });
   if (!(ME && ME.appr_me)) { $('apprBox').classList.add('hide'); return; }
   if (ME.appr_n > 0 && !APPR_LOADED) apprLoad(); else if (!ME.appr_n) $('apprBox').classList.add('hide');
@@ -3166,6 +3107,7 @@ function showTab(id, sure){
   if ($('hideAll')) $('hideAll').classList.toggle('hide', id !== 'reqs');
   if ($('prtBtn')) $('prtBtn').classList.toggle('hide', !(PRINT_TABS && PRINT_TABS[id]));
   CUR_TAB = id; try { localStorage.setItem(KP + 'tab', id); } catch (e) {}
+  if ($('main')) $('main').classList.toggle('reptab', !!REP_TABS[id]);   // 14 بند (١–٤): صفحات التقارير والمرتبات من غير العنوان والزراير اللي برا الكارت
   document.querySelectorAll('.tabp').forEach(function(s){ s.classList.toggle('on', s.getAttribute('data-tab') === id); });
   document.querySelectorAll('#nav .ni').forEach(function(el){ el.classList.toggle('on', el.getAttribute('data-id') === id); });
   var g = document.querySelector('#nav .ni.on'); g = g && g.closest('.ng'); if (g && !(NAV_INIT && g.getAttribute('data-g') === 'set')) g.classList.remove('shut');
@@ -3192,12 +3134,53 @@ function shCols(tbodyId, on){
 }
 
 /* ---- الإجازات والأعياد الرسمية ---- */
-var hols = [], holEdit = null;
+var hols = [], holEdit = null, HSUG = { sug: [], chg: [] };
 function loadHols(){
   return swr({ action: 'admin_hols' }).then(function(r){
     if (!r.ok) { msg('hMsg', r.error); return false; }
-    hols = r.rows || []; renderHols();
+    hols = r.rows || []; holSugSet(r); renderHols();
   }).catch(function(){ msg('hMsg', 'مفيش نت — جرّب تاني'); return false; });
+}
+/* 14 بند (١٣): الأجازات الرسمية المقترحة من تقويم جوجل العام لأجازات مصر — مش بتأثر على حاجة غير لما تتعتمد */
+function holSugSet(r){ HSUG = { sug: r.sug || [], chg: r.chg || [], err: r.sug_err || '' }; if (CALD) CALD.sug = HSUG.sug; renderHolSug(); }
+function hRange(f, t){ return dmy3(f) + (t && t !== f ? ' ← ' + dmy3(t) : ''); }
+function hDays(f, t){ return Math.round((new Date(t || f) - new Date(f)) / 86400000) + 1; }
+function renderHolSug(){
+  var b = $('holSug'); if (!b) return;
+  var S = HSUG.sug, C = HSUG.chg, h = '';
+  C.forEach(function(c){
+    h += '<div class="chg">⚠️ تقويم جوجل غيّر تاريخ <b>' + esc(c.n) + '</b>: كان ' + hRange(c.f, c.t) + ' وبقى <b>' + hRange(c.nf, c.nt) + '</b>. الأجازة المعتمدة عندك ما اتغيرتش.' +
+      '<div class="acts" style="margin-top:6px"><button class="btn pri sm" onclick="holSug(\'chgok\',\'' + esc(c.k).replace(/'/g, '') + '\',this)">✅ غيّرها للتاريخ الجديد</button>' +
+      '<button class="btn sec sm" onclick="holSug(\'chgign\',\'' + esc(c.k).replace(/'/g, '') + '\',this)">سيبها زي ما هي</button></div></div>';
+  });
+  if (S.length) {
+    h += '<div class="row" style="justify-content:space-between;align-items:center;margin-top:8px"><b style="color:#4c1d95">🗓️ أجازات مقترحة من تقويم جوجل (' + S.length + ')</b>' +
+      '<button class="btn pri sm" onclick="holSug(\'okall\',\'\',this)">✅ اعتمد الكل</button></div>' +
+      '<div class="muted" style="font-size:12px">دي مقترحة بس — مش بتأثر على الحضور ولا المرتبات غير لما تدوس «اعتمد». اللي تتجاهله مش هيرجع تاني غير لو تاريخه اتغير.</div>' +
+      '<div class="tw"><table class="sugt"><thead><tr><th>الإجازة</th><th>من يوم</th><th>لحد يوم</th><th>أيام</th><th></th></tr></thead><tbody>' +
+      S.map(function(x){ var k = esc(x.k).replace(/'/g, '');
+        return '<tr class="sugr"><td><b>' + esc(x.n) + '</b> <span class="muted" style="font-size:12px">(مقترحة)</span></td><td class="nw">' + dmy3(x.f) + '</td><td class="nw">' + (x.t !== x.f ? dmy3(x.t) : '—') + '</td><td class="nw">' + hDays(x.f, x.t) + '</td>' +
+          '<td class="nw"><div class="acts"><button class="btn pri sm" onclick="holSug(\'ok\',\'' + k + '\',this)">✅ اعتمد</button><button class="btn sec sm" onclick="holSug(\'ign\',\'' + k + '\',this)">تجاهل</button></div></td></tr>'; }).join('') +
+      '</tbody></table></div>';
+  }
+  b.innerHTML = h; b.classList.toggle('hide', !h);
+}
+function holSug(op, k, btn){
+  var x = HSUG.sug.find(function(s){ return s.k === k; }) || HSUG.chg.find(function(s){ return s.k === k; });
+  var ask = op === 'okall' ? 'اعتماد كل الأجازات المقترحة (' + HSUG.sug.length + ')؟\nالبصمات اللي في الأيام دي هيتكتب جنبها «إجازة رسمية».'
+    : op === 'ok' ? 'اعتماد «' + (x && x.n) + '» إجازة رسمية؟\nالبصمات اللي في الأيام دي هيتكتب جنبها «إجازة رسمية».'
+    : op === 'chgok' ? 'تغيير «' + (x && x.n) + '» للتاريخ الجديد؟' : '';
+  var go = function(){
+    if (btn) btn.disabled = true; msg('hMsg', 'جاري التنفيذ…', true);
+    api({ action: 'admin_holsug', op: op, k: k }).then(function(r){
+      if (btn) btn.disabled = false;
+      if (!r.ok) { msg('hMsg', r.error); return; }
+      hols = r.rows || []; holSugSet(r); renderHols();
+      msg('hMsg', r.warn ? 'اتعمل، بس فيه أجازات ما اتعتمدتش لأنها داخلة في أجازة متسجلة:\n' + r.warn : (op === 'ign' ? 'اتجاهلت ✔' : op === 'chgign' ? 'سبتها زي ما هي ✔' : 'اتعتمدت ✔'), !r.warn);
+      if (op !== 'ign' && op !== 'chgign') { DCACHE = {}; TAB_LOADED.daily = TAB_LOADED.logv = TAB_LOADED.cal = false; afterSave(); }
+    }).catch(function(){ if (btn) btn.disabled = false; msg('hMsg', 'مفيش نت — جرّب تاني'); });
+  };
+  if (ask) uiConfirm(ask, op === 'chgok' ? '✅ غيّرها' : '✅ اعتمد').then(function(y){ if (y) go(); }); else go();
 }
 function dmy3(y){ return y ? y.slice(8, 10) + '/' + y.slice(5, 7) + '/' + y.slice(0, 4) : ''; }
 function renderHols(){
@@ -3410,7 +3393,7 @@ function setRender(){
   h += '<button class="btn sec" onclick="setShAdd()">➕ وردية جديدة</button></div>';
   // 12/23 بندي ٧ و١٧: حساب اليوم وساعة الراحة
   h += '<div class="setsec"><h3>🧮 حساب اليوم وساعة الراحة</h3><div class="row"><label>أقل عدد ساعات يتحسب يوم<input class="n2" inputmode="decimal" id="stMinDay" value="' + esc(w.min_day_hours == null ? 6 : w.min_day_hours) + '"></label></div>' +
-    '<div class="muted" style="margin-top:4px">اليوم اللي الحضور فيه أقل من الرقم ده بيتحسب بساعاته مش يوم كامل، في السركي والتقرير الشهري والمرتبات. 0 = أي حضور يتحسب يوم.</div>' +
+    '<div class="muted" style="margin-top:4px">لو الموظف حضر أقل من العدد ده، اليوم مش هيتحسب يوم، هيتحسب بساعاته بس (في السركي هيظهر عدد الساعات بدل 1). لو عايز أي حضور يتحسب يوم، اكتب 0.</div>' +
     '<label class="opt" style="margin-top:10px"><input type="checkbox" id="stBrkOk"' + (w.brk_allow === false ? '' : ' checked') + '> الشركة بتسمح بالشغل في ساعة الراحة</label>' +
     '<div class="muted">لو شلت العلامة: علامة «اشتغل ساعة الراحة» بتختفي من عند مديري المواقع والمتحكمين. ساعة الراحة اللي اتشغلت بتتحسب لوحدها (مش في الإضافي)، ومعاملها في «ضبط المرتبات».</div></div>';
   // الإجازة الأسبوعية
@@ -3429,16 +3412,49 @@ function setRender(){
         '<span style="align-self:flex-end"><button class="btn sec sm" onclick="setDpMove(' + i + ',-1)" title="لفوق">⬆️</button> <button class="btn sec sm" onclick="setDpDel(' + i + ')" title="مسح القسم">🗑️</button></span>' +
         '</div></div>';
     }).join('') +
-    '<div class="row" style="margin-top:10px"><button class="btn sec" onclick="setDpAdd()">➕ قسم جديد</button>' +
-    '<label>قسم الإدارة (طلباته بتروح لمصرح الإدارة بس)<select id="stAdm"><option value="">— مفيش —</option>' +
-      w.depts.map(function(d){ var n = d.name.trim(); return n ? '<option' + (n === w.dept_admin ? ' selected' : '') + '>' + esc(n) + '</option>' : ''; }).join('') + '</select></label></div></div>';
+    '<div class="row" style="margin-top:10px"><button class="btn sec" onclick="setDpAdd()">➕ قسم جديد</button></div>' +
+    '<div class="sbox" style="margin-top:10px"><div class="row" style="align-items:flex-end">' +
+    '<label>أنهي قسم يعتبر قسم الإدارة؟<select id="stAdm"><option value="">— مفيش —</option>' +
+      w.depts.map(function(d){ var n = d.name.trim(); return n ? '<option' + (n === w.dept_admin ? ' selected' : '') + '>' + esc(n) + '</option>' : ''; }).join('') + '</select></label>' +
+    '<div id="admSlot"></div></div>' +
+    '<div class="muted" style="margin-top:6px">طلبات موظفين القسم ده بتروح لمصرح الإدارة بس، مش لمديري المواقع.</div></div></div>';
   // الحدود
-  h += '<div class="setsec"><h3>📏 الحدود</h3><div class="row">' + Object.keys(r.limits).map(function(k){
-    var L = r.limits[k];
-    return '<label>' + esc(L[2]) + ' <span class="muted">(من ' + L[0] + ' لـ ' + L[1] + ')</span><input class="n2" inputmode="numeric" data-lim="' + k + '" value="' + esc(w[k]) + '"></label>';
+  h += '<div class="setsec"><h3>📏 الحدود</h3><div class="muted" style="margin-bottom:8px">الرقمين اللي بين القوسين جنب كل خانة هما أقل وأكبر رقم مسموح تكتبه فيها.</div><div class="row">' + Object.keys(r.limits).map(function(k){
+    var L = r.limits[k], T = LIM_TXT[k] || [L[2]];
+    return '<div class="sbox limbox"><label>' + esc(T[0]) + ' <span class="muted">(من ' + L[0] + ' لـ ' + L[1] + ')</span><input class="n2" inputmode="numeric" data-lim="' + k + '" value="' + esc(w[k]) + '" oninput="limEx(this)"></label>' +
+      '<div class="muted limex" id="limx_' + k + '">' + esc(limExTxt(k, w[k])) + '</div></div>';
   }).join('') + '</div></div>';
+  var ab = $('admBox'); if (ab) $('admHold').appendChild(ab);   // 14 بند: مصرح الإدارة بيتنقل جوه كارت الإعدادات
   $('setBody').innerHTML = h; shortHint(); rateLoad();
+  if (ab && $('admSlot')) $('admSlot').appendChild(ab);
 }
+/* 14 بند (٧): أسماء الحدود بالبلدي + مثال بيتغير مع الرقم */
+var LIM_TXT = {
+  default_radius_m: ['نصف قطر الموقع اللي مالوش نصف قطر خاص (متر)'],
+  block_hours: ['أقل وقت بين بصمتين من نفس النوع (ساعة)'],
+  rest_max_days: ['أطول راحة الموظف يطلبها في طلب واحد (يوم)'],
+  rest_back_days: ['الموظف يطلب راحة لأيام فاتت لحد (يوم)'],
+  manual_max_days: ['المتحكم يضيف بصمة يدوي لأيام فاتت لحد (يوم)'],
+  hol_max_days: ['أطول أجازة رسمية في سطر واحد (يوم)'],
+  session_days: ['المتحكم يفضل داخل من غير كلمة السر لمدة (يوم)'],
+  op_hours: ['لينك الموافقة اللي في الإيميل يفضل شغال لمدة (ساعة)']
+};
+function limExTxt(k, v){
+  var n = Math.floor(Number(v)); if (!isFinite(n) || n < 0 || String(v).trim() === '') return '';
+  var dm = function(d){ return d.getDate() + '/' + (d.getMonth() + 1); }, t = new Date(), b = new Date(t.getTime() - n * 864e5);
+  switch (k) {
+    case 'default_radius_m': return 'مثال: ' + n + ' ← البصمة بتتقبل لحد ' + n + ' متر من نقطة الموقع.';
+    case 'block_hours': return 'مثال: ' + n + ' ← اللي بصم حضور مايقدرش يبصم حضور تاني قبل ' + n + ' ساعة.';
+    case 'rest_max_days': return 'مثال: ' + n + ' ← أطول طلب راحة ' + n + ' يوم.';
+    case 'rest_back_days': return n ? 'مثال: ' + n + ' ← النهارده ' + dm(t) + ' يقدر يطلب لحد ' + dm(b) + '؛ 0 = النهارده أو بعده بس.' : '0 ← يطلب راحة للنهارده أو بعده بس.';
+    case 'manual_max_days': return 'مثال: ' + n + (n >= 55 && n <= 70 ? ' ≈ شهرين' : '') + ' ← النهارده ' + dm(t) + ' يقدر يضيف بصمة لحد ' + dm(b) + '.';
+    case 'hol_max_days': return 'مثال: ' + n + ' ← الأجازة الرسمية الواحدة ماتزيدش عن ' + n + ' يوم.';
+    case 'session_days': return 'مثال: ' + n + ' ← بعد ' + n + ' يوم من الدخول الصفحة بتطلب كلمة السر تاني.';
+    case 'op_hours': return 'مثال: ' + n + ' ← لو اتأخر صاحب الإيميل أكتر من ' + n + ' ساعة، اللينك بيبطل ولازم تبعت الطلب تاني.';
+  }
+  return '';
+}
+function limEx(el){ var k = el.getAttribute('data-lim'), x = $('limx_' + k); if (x) x.textContent = limExTxt(k, el.value); }
 /* بيقرا الصفحة كلها في SETW (قبل أي إضافة أو مسح أو إرسال) */
 function setCollect(){
   var w = SETW, q = function(sel){ return document.querySelectorAll('#setBody ' + sel); };
@@ -3642,7 +3658,7 @@ function renderDaily(){
   var DL = dpF('df_daily', daily);
   var pres = DL.filter(function(x){ return x.in_time; }), abs = DL.filter(function(x){ return !x.in_time && x.absent === 'مبصمش'; }),
       late = DL.filter(function(x){ return x.late; }), lf = r.late_from || '08:30';
-  $('dTitle').textContent = r.day + ' ' + r.dmy + (r.hol ? ' — إجازة رسمية: ' + r.hol : r.off ? ' — إجازة أسبوعية' : '') + (r.at ? ' — لحد ' + r.at : '');
+  $('dTitle').textContent = '— ' + r.day + ' ' + r.dmy + (r.hol ? ' — إجازة رسمية: ' + r.hol : r.off ? ' — إجازة أسبوعية' : '') + (r.at ? ' — لحد ' + r.at : '');
   var open = {}; document.querySelectorAll('#dCats details').forEach(function(d){ open[d.id] = d.open; });
   var mini = function(list, kind){
     if (!list.length) return '<p class="muted">مفيش</p>';
@@ -3840,6 +3856,10 @@ function renderSarki(){
       '<td class="nw">' + esc(p.by || '') + '</td><td class="nw">' + esc(p.decided || '') + '</td></tr>';
   }).join('');
 }
+document.addEventListener('click', function(e){   // 14 بند (٣): الملاحظة سطر واحد، والضغطة بتفتحها
+  var w = e.target.closest && e.target.closest('#main.reptab .pywarn'); if (!w || e.target.closest('a,button,input,select')) return;
+  w.classList.toggle('open');
+});
 function accTog(b){ var a = b.parentNode, was = a.classList.contains('open'); Array.prototype.forEach.call(a.parentNode.children, function(x){ x.classList.remove('open'); }); if (!was) a.classList.add('open'); try { window.dispatchEvent(new Event('resize')); } catch (e) {} }   // 12/22 بند ١٦
 function printSarki(){ if (!sarki) { msg('skMsg', 'استنى السركي يحمّل الأول'); return; } printTab(); }
 
@@ -4058,7 +4078,7 @@ function payOpen(id){
   if (window.PAY) return PAY.open(id);
   if (host) host.innerHTML = '<div class="card"><span class="muted">جاري تحميل المرتبات…</span></div>';
   if (!PAY_JS) PAY_JS = new Promise(function(ok, bad){
-    var sc = document.createElement('script'); sc.src = '/mods/pay.js?v=8'; sc.onload = ok; sc.onerror = function(){ PAY_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = '/mods/pay.js?v=9'; sc.onload = ok; sc.onerror = function(){ PAY_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
   });
   return PAY_JS.then(function(){ return window.PAY ? PAY.open(id) : false; }).catch(function(){
     TAB_LOADED[id] = false; if (host) host.innerHTML = '<div class="card"><div class="msg err">مش قادر أحمّل صفحة المرتبات — اتأكد من النت وافتح التاب تاني</div></div>'; return false;
@@ -4073,7 +4093,7 @@ function loadHelp(){
   if (window.HELP) return HELP.open(box, 'ctl', f);
   box.innerHTML = '<div class="card"><span class="muted">جاري تحميل المساعدة…</span></div>';
   if (!HELP_JS) HELP_JS = new Promise(function(ok, bad){
-    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=2'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=3'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
   });
   HELP_JS.then(function(){ HELP.open(box, 'ctl', f); }).catch(function(){
     TAB_LOADED.help = false; box.innerHTML = '<div class="card"><div class="msg err">المساعدة محتاجة نت. اتأكد من النت وافتحها تاني</div></div>';
