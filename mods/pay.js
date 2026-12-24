@@ -43,7 +43,12 @@
     '.pyrg .fx{display:block;font-weight:500;font-size:14px;color:#1f2937;margin-top:3px;direction:rtl}.pyrg .fx b{color:#0b5cad;font-size:15px}',
     '.pyrg .pyex{background:#eef4fb;border:1px solid #cfe0f3;border-radius:8px;padding:6px 10px;font-size:14px;color:#1f2937}.pyrg .pyex b{color:#0b5cad}',
     '.pyrg .pywarn{background:#fff4dc;border:1px solid #f3d08a;border-radius:8px;padding:6px 10px;font-size:14px;color:#7a4b00;font-weight:600}.pyrg .pywarn[hidden]{display:none}',
-    '@media print{.pydet{display:none}.pydet.on{display:table-row}.pyk div{border-color:#999}}'
+    '@media print{.pydet{display:none}.pydet.on{display:table-row}.pyk div{border-color:#999}}',
+    /* 24/12: أعمدة الكشف — الترس بيخفي أعمدة (بيتفتكر على الجهاز ده)، وعمود «التوقيع» بيظهر في الطباعة بس */
+    '.pyrun td,.pyrun th{white-space:nowrap}.pyrun .pcsign{display:none}@media print{.pyrun .pcsign{display:table-cell;min-width:110px}.pyrun .pcact{display:none}}',
+    '.pygear{position:relative;display:inline-block}.pygear>button{border:0;background:none;cursor:pointer;font-size:18px;padding:0 4px}.pygear>button:active{transform:scale(.9)}',
+    '.pygm{position:absolute;top:100%;inset-inline-start:0;z-index:20;background:#fff;border:1px solid #d0d7e2;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.15);padding:8px 10px;min-width:210px;max-height:60vh;overflow:auto;font-weight:500;color:#111827;text-align:right}',
+    '.pygm label{display:flex;gap:8px;align-items:center;padding:4px 0;cursor:pointer;white-space:nowrap}.pygm label input{min-width:0;width:auto;margin:0}'
   ].join('\n');
   document.head.appendChild(css);
 
@@ -218,7 +223,14 @@
         num('late_grace', 'دقايق سماح في الشهر', 'أول كام دقيقة تأخير في الشهر كله مابتتخصمش (بعد البلوكات لو مختارها). اكتب 0 لو مفيش سماح.', '1') +
         '<div class="muted">التصريح بيقبل البصمة بس، والتأخير بيتخصم برضه. لو عايز تشيل خصم يوم معيّن، اضغط «إعفاء» جنب اليوم ده في كشف المرتبات واكتب السبب.</div>') +
       num('abs_factor', 'معامل خصم يوم الغياب', 'يوم الغياب بيتخصم أجر يوم × المعامل. مثلاً 1 = يوم بيوم، 2 = اليوم بيومين.') +
-      ck('rest_paid', 'أيام «الراحة» اللي الموظف بيطلبها مدفوعة', 'لو مش متعلّم: كل يوم راحة طلبه الموظف واتوافق عليه بيتخصم أجر يوم. الإجازات الاعتيادية والعارضة المعتمدة دايماً مدفوعة.') + '</div>';
+      ck('rest_paid', 'أيام «الراحة» اللي الموظف بيطلبها مدفوعة', 'لو مش متعلّم: كل يوم راحة طلبه الموظف واتوافق عليه بيتخصم أجر يوم. الإجازات الاعتيادية والعارضة المعتمدة دايماً مدفوعة.') +
+      ck('pen_on', 'جزاءات تلقائية (اختياري)', 'لو متعلّم: البرنامج بيقترح جزاءات من الحضور حسب الأرقام اللي تحت، وبتظهر في صفحة «الجزاءات» بحالة «مقترح». مابتدخلش كشف المرتبات غير لما توافق عليها، وده علشان تشوف الخصم العادي والجزاء جنب بعض وتختار، فماتتخصمش مرتين. اكتب 0 في أي قاعدة مش عايزها.') +
+      dep('pen_on', '<div class="pysub">' +
+        num('pen_late_n', 'كل كام مرة تأخير في الشهر', 'مثلاً 3 = كل 3 مرات تأخير جزاء واحد.', '1') +
+        num('pen_late_v', 'جزاء التأخير (أيام)', 'عدد الأيام اللي بتتخصم كل مرة القاعدة تتحقق. مثلاً 0.5 = نص يوم.', '0.25') +
+        num('pen_abs_v', 'جزاء يوم الغياب من غير إذن (أيام)', 'زيادة على خصم يوم الغياب العادي. مثلاً 1 = يوم جزاء لكل يوم غياب.', '0.25') +
+        num('pen_noout_v', 'جزاء نسيان بصمة الانصراف (أيام)', 'لكل يوم حضور من غير انصراف في الشهر.', '0.25') +
+        '<div class="muted">الجزاءات المقترحة لازم تتراجع (اعتمد أو ارفض) قبل اعتماد الشهر.</div></div>') + '</div>';
     if (STEP === 2) return '<div class="pyfs">' +
       ck('ot_on', 'احسب الإضافي', 'ساعات الإضافي هي اللي في التقرير الشهري (اللي فوق ساعات الوردية). لو شلت العلامة: الإضافي مش بيتدفع خالص، والحقول اللي تحتها بتتقفل.') +
       dep('ot_on', '<div class="pysub">' +
@@ -243,6 +255,8 @@
       dep('tax_mode=pct', num('tax_pct', 'نسبة الضريبة %', 'بتتحسب على «وعاء الضريبة» اللي بتكتبه لكل موظف، ولو فاضي على (الإجمالي − التأمينات).')) +
       dep('tax_mode!=none', sel('tax_by', 'الضريبة على (الافتراضي)', 'ده الافتراضي لكل الموظفين، وتقدر تغيّره لموظف لوحده من عمود «الضريبة على» في الخطوة الجاية. لو على الشركة: مابتتخصمش من الموظف، وبتظهر في الكشف التزام على الشركة.',
         [['emp', 'الموظف — بتتخصم من مرتبه'], ['co', 'الشركة — مابتتخصمش وبتظهر التزام على الشركة']])) +
+      ck('stamp_on', 'الشركة بتخصم دمغات على العاملين', 'لو متعلّم: سطر «الدمغات» بيتخصم من كل موظف = النسبة × إجمالي مستحقاته (قبل الخصومات)، وبيظهر في عمود «الدمغات» في كشف المرتبات.') +
+      dep('stamp_on', num('stamp_pct', 'نسبة الدمغات %', 'من إجمالي المستحقات. مثلاً 0.5 = نص في المية.')) +
       sel('round', 'تقريب الصافي', 'الصافي بيتقرّب لأقرب رقم من دول علشان الصرف الكاش يبقى أسهل.', [['0', 'من غير تقريب (قروش)'], ['1', 'لأقرب جنيه'], ['5', 'لأقرب 5'], ['10', 'لأقرب 10']]) + '</div>';
     if (STEP === 4) return empTable();
     return reviewBox();
@@ -317,6 +331,7 @@
       '• علاوة المواقع: ' + (C.site_on ? 'بتتصرف — ' + nx.join('، ') : 'لأ') + '<br>' +
       '• حافز الانتظام: ' + (T.length ? tt + (C.att_late_breaks ? ' — التأخير بيكسر اليوم' : '') + (C.att_abs_cancel ? ' — الغياب بيلغيه' : '') : 'مفيش') + '<br>' +
       '• التأمينات: ' + (C.ins_on ? C.ins_emp + '% على الموظف و' + C.ins_co + '% على الشركة' : 'مش بتتحسب') + ' — الضرايب: ' + esc(tx[C.tax_mode]) + (C.tax_mode !== 'none' ? ' (على ' + (C.tax_by === 'co' ? 'الشركة' : 'الموظف') + ' إلا لو اتغيرت لموظف)' : '') + '<br>' +
+      '• الدمغات: ' + (C.stamp_on ? C.stamp_pct + '% من الإجمالي' : 'لأ') + ' — الجزاءات التلقائية: ' + (C.pen_on ? 'شغالة (بتتراجع قبل الاعتماد)' : 'مقفولة') + '<br>' +
       '• تقريب الصافي: ' + (Number(C.round) ? 'لأقرب ' + C.round : 'من غير تقريب') + '<br>' +
       '• الموظفين اللي ليهم مرتب متصرّح بيه: <b' + (set < act ? ' class="pybad"' : '') + '>' + set + ' من ' + act + '</b></div>' + exampleCalc();
   }
@@ -493,6 +508,33 @@
     return '<div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">' + title + ' <span class="muted">' + ymTxt(RUN.month) + '</span>' +
       (L ? ' <span class="pyst s">🔒 معتمد</span>' : '') + '</h2><div class="row noprint">' + monthPicker('pyMonth', RUN.month, 'PAY.month()') + dpSel() + (extra || '') + RFB + '</div></div>';
   }
+  /* 24/12 (أ ب د): أعمدة الكشف — السلف والتأمينات والضرايب والدمغات والجزاءات لوحدها، والترس بيخفي اللي مش عايزه */
+  function dv(k, key) { return ((k && k.ded) || []).filter(function (l) { return l.k === key; }).reduce(function (a, l) { return a + (Number(l.v) || 0); }, 0); }
+  var COLS = [
+    ['n', 'م', 0, function (x, i) { return i + 1; }], ['code', 'الكود', 0, function (x) { return esc(x.code); }],
+    ['name', 'الاسم', 0, function (x) { return esc(x.name) + (x.calc && x.calc.type === 'daily' ? ' <span class="muted">(يومي)</span>' : ''); }],
+    ['days', 'حضور', 1, function (x) { return (x.calc && x.calc.st && x.calc.st.days) || 0; }], ['abs', 'غياب', 1, function (x) { return (x.calc && x.calc.st && x.calc.st.absent) || 0; }],
+    ['late', 'تأخير (دقيقة)', 1, function (x) { return (x.calc && x.calc.st && x.calc.st.late_min) || 0; }], ['ot', 'إضافي (ساعة)', 1, function (x) { return (x.calc && x.calc.st && x.calc.st.ot) || 0; }],
+    ['gross', 'الإجمالي', 1, function (x) { return n2(x.calc && x.calc.gross); }, function (r) { return sum(r, 'gross'); }],
+    ['adv', 'السلف', 1, function (x) { return n2(dv(x.calc, 'adv')); }, function (r) { return r.reduce(function (a, x) { return a + dv(x.calc, 'adv'); }, 0); }],
+    ['ins', 'التأمينات (حصة العامل)', 1, function (x) { return n2(dv(x.calc, 'ins')); }, function (r) { return r.reduce(function (a, x) { return a + dv(x.calc, 'ins'); }, 0); }],
+    ['tax', 'الضرايب المخصومة', 1, function (x) { return n2(dv(x.calc, 'tax')); }, function (r) { return r.reduce(function (a, x) { return a + dv(x.calc, 'tax'); }, 0); }],
+    ['stamp', 'الدمغات', 1, function (x) { return n2(dv(x.calc, 'stamp')); }, function (r) { return r.reduce(function (a, x) { return a + dv(x.calc, 'stamp'); }, 0); }],
+    ['pen', 'الجزاءات', 1, function (x) { return n2(dv(x.calc, 'pen')); }, function (r) { return r.reduce(function (a, x) { return a + dv(x.calc, 'pen'); }, 0); }],
+    ['dsum', 'كل الخصومات', 1, function (x) { return n2(x.calc && x.calc.dsum); }, function (r) { return sum(r, 'dsum'); }],
+    ['net', 'الصافي', 0, function (x) { return '<b>' + n2(x.net) + '</b>'; }, function (r) { return r.reduce(function (a, x) { return a + (x.net || 0); }, 0); }],
+    ['st', 'الحالة', 1, function (x) { return badge(x.status) + (x.note ? '<div class="pybad" style="font-size:12px">' + esc(x.note) + '</div>' : ''); }],
+    ['sign', 'التوقيع', 1, function () { return ''; }]
+  ];
+  function hidCols() { try { return JSON.parse(localStorage.getItem((window.KP || '') + 'pyhid') || '[]') || []; } catch (e) { return []; } }
+  function visCols() { var H = hidCols(); return COLS.filter(function (c) { return !(c[2] && H.indexOf(c[0]) >= 0); }); }
+  P.colTog = function (k, on) { var H = hidCols().filter(function (x) { return x !== k; }); if (!on) H.push(k); try { localStorage.setItem((window.KP || '') + 'pyhid', JSON.stringify(H)); } catch (e) {} renderRun(); var g = document.querySelector('.pygm'); if (g) g.classList.remove('hide'); };
+  P.gear = function (e) { e.stopPropagation(); var m = e.currentTarget.nextElementSibling; m.classList.toggle('hide'); if (!m.classList.contains('hide')) setTimeout(function () { document.addEventListener('click', function cl(ev) { if (!m.contains(ev.target)) { m.classList.add('hide'); document.removeEventListener('click', cl); } }); }, 0); };
+  function gearBox() {
+    var H = hidCols();
+    return '<span class="pygear noprint"><button type="button" title="اختار الأعمدة اللي تظهر" onclick="PAY.gear(event)">⚙️</button><div class="pygm hide"><div class="muted" style="margin-bottom:4px">الأعمدة اللي تظهر (على الجهاز ده):</div>' +
+      COLS.filter(function (c) { return c[2]; }).map(function (c) { return '<label><input type="checkbox"' + (H.indexOf(c[0]) < 0 ? ' checked' : '') + ' onchange="PAY.colTog(\'' + c[0] + '\',this.checked)"> ' + c[1] + (c[0] === 'sign' ? ' (في الطباعة بس)' : '') + '</label>'; }).join('') + '</div></span>';
+  }
   function renderRun() {
     var h = host('payrun'), c = counts(), L = RUN.locked, cur = RUN.month === ymNow();
     var rows = RD().filter(function (x) { return !FILT || x.status === FILT; });
@@ -520,26 +562,28 @@
       '<button class="btn sec" onclick="PAY.revAll()"' + (c.d ? '' : ' disabled') + '>✔ مراجعة كل المسودات</button>' +
       '<button class="btn pri" onclick="PAY.sendAll()"' + (sendN ? '' : ' disabled') + '>إرسال لكل اللي اتراجع' + (sendN ? ' (' + sendN + ')' : '') + '</button>' +
       (L ? '<button class="btn sec" onclick="PAY.lock(true)">🔓 فك الاعتماد</button>' : '<button class="btn sec" onclick="PAY.lock()"' + (cur ? ' disabled title="الشهر لسه ماخلصش"' : '') + '>🔒 اعتماد الشهر</button>') + '</div>' +
+      (RUN.pen_prop ? '<div class="pywarn">⏳ فيه ' + RUN.pen_prop + ' جزاء تلقائي مقترح للشهر ده من قواعد الجزاءات — مش داخلين الكشف لحد ما تعتمدهم. <a href="#" onclick="showTab(\'pen\');return false">راجعهم في «الجزاءات»</a> قبل اعتماد الشهر.</div>' : '') +
       '<div class="msg" id="pyRmsg"></div>' +
-      '<div class="tw scrollbox"><table><thead><tr><th>م</th><th>الكود</th><th>الاسم</th><th>حضور</th><th>غياب</th><th>تأخير (دقيقة)</th><th>إضافي (ساعة)</th><th>الإجمالي</th><th>الخصومات</th><th>الصافي</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody id="pyRb">' +
-      (rows.length ? rows.map(function (x, i) { return runRow(x, i); }).join('') : '<tr><td colspan="12" class="ui-empty">' + (RUN.rows.length ? 'مفيش موظفين في الفلتر ده' : 'مفيش موظفين ليهم مرتب لسه — اكتب المرتبات من «ضبط المرتبات»') + '</td></tr>') +
-      '</tbody>' + (rows.length ? '<tfoot><tr><th colspan="7">الإجمالي (' + rows.length + ')</th><th>' + n2(sum(rows, 'gross')) + '</th><th>' + n2(sum(rows, 'dsum')) + '</th><th>' + n2(rows.reduce(function (a, x) { return a + (x.net || 0); }, 0)) + '</th><th colspan="2"></th></tr></tfoot>' : '') +
+      (function () { var VC = visCols(), NC = VC.length + 1, fi = VC.findIndex(function (cc) { return cc[4]; });
+        return '<div class="tw scrollbox"><table class="pyrun"><thead><tr>' + VC.map(function (cc, ci) { return '<th class="pc' + cc[0] + '">' + cc[1] + (ci === VC.length - 1 ? '' : '') + '</th>'; }).join('') + '<th class="pcact">إجراءات ' + gearBox() + '</th></tr></thead><tbody id="pyRb">' +
+        (rows.length ? rows.map(function (x, i) { return runRow(x, i, VC); }).join('') : '<tr><td colspan="' + NC + '" class="ui-empty">' + (RUN.rows.length ? 'مفيش موظفين في الفلتر ده' : 'مفيش موظفين ليهم مرتب لسه — اكتب المرتبات من «ضبط المرتبات»') + '</td></tr>') +
+        '</tbody>' + (rows.length ? '<tfoot><tr>' + (fi > 0 ? '<th colspan="' + fi + '">الإجمالي (' + rows.length + ')</th>' : '') +
+          VC.slice(Math.max(fi, 0)).map(function (cc) { return '<th class="pc' + cc[0] + '">' + (cc[4] ? n2(cc[4](rows)) : '') + '</th>'; }).join('') + '<th class="pcact"></th></tr></tfoot>' : ''); })() +
       '</table></div><div class="muted" style="margin-top:6px">آخر حساب ' + esc(RUN.at) + '. العامل مابيشوفش أي حاجة عن مرتبه غير لما تدوس «إرسال» جنب سطره (بعد المراجعة)، والكشف بيختفي من تطبيقه بعد يوم ' + '7 من الشهر الجاي.</div></div>';
     h.innerHTML = html; wire(h);
     if (q) { var e = $('pyQ'); e.focus(); e.setSelectionRange(q.length, q.length); }
   }
   function sum(rows, k) { return rows.reduce(function (a, x) { return a + (x.calc ? x.calc[k] || 0 : 0); }, 0); }
-  function runRow(x, i) {
-    var k = x.calc || {}, s = k.st || {}, o = !!OPEN[x.code], L = !!RUN.locked, code = esc(x.code);
+  function runRow(x, i, VC) {
+    VC = VC || visCols();
+    var k = x.calc || {}, o = !!OPEN[x.code], L = !!RUN.locked, code = esc(x.code);
     var acts = '<button class="btn sec sm" onclick="PAY.det(\'' + code + '\')">' + (o ? 'إخفاء' : 'تفاصيل') + '</button>';
     if (x.status === ST.draft) acts += '<button class="btn sec sm" onclick="PAY.rev(\'' + code + '\')">✔ راجعته</button>';
     if (x.status === ST.rev) acts += '<button class="btn pri sm" onclick="PAY.send(\'' + code + '\')">📤 إرسال</button><button class="btn sec sm" onclick="PAY.rev(\'' + code + '\',1)" title="يرجع مسودة">↩</button>';
     if (x.status === ST.sent || x.sent_net != null) acts += '<button class="btn sec sm" onclick="PAY.unsend(\'' + code + '\')" title="يشيل الكشف من تطبيق العامل">سحب</button>';
-    var tr = '<tr' + (k.neg ? ' class="pyneg"' : '') + '><td>' + (i + 1) + '</td><td>' + code + '</td><td>' + esc(x.name) + (k.type === 'daily' ? ' <span class="muted">(يومي)</span>' : '') + '</td>' +
-      '<td>' + (s.days || 0) + '</td><td>' + (s.absent || 0) + '</td><td>' + (s.late_min || 0) + '</td><td>' + (s.ot || 0) + '</td>' +
-      '<td>' + n2(k.gross) + '</td><td>' + n2(k.dsum) + '</td><td><b>' + n2(x.net) + '</b></td>' +
-      '<td>' + badge(x.status) + (x.note ? '<div class="pybad" style="font-size:12px">' + esc(x.note) + '</div>' : '') + '</td><td><div class="row" style="gap:4px;flex-wrap:nowrap">' + acts + '</div></td></tr>';
-    return tr + '<tr class="pydet' + (o ? ' on' : ' hide') + '"><td colspan="12">' + (o ? detail(x, L) : '') + '</td></tr>';
+    var tr = '<tr' + (k.neg ? ' class="pyneg"' : '') + '>' + VC.map(function (cc) { return '<td class="pc' + cc[0] + '">' + cc[3](x, i) + '</td>'; }).join('') +
+      '<td class="pcact"><div class="row" style="gap:4px;flex-wrap:nowrap">' + acts + '</div></td></tr>';
+    return tr + '<tr class="pydet' + (o ? ' on' : ' hide') + '"><td colspan="' + (VC.length + 1) + '">' + (o ? detail(x, L) : '') + '</td></tr>';
   }
   function lines(L, man) {
     return L.map(function (l) {
