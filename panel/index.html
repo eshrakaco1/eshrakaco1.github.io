@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>لوحة إشراقة</title>
 <link rel="icon" href="../logo.png">
-<link rel="stylesheet" href="/ui/ui.css?v=1"><script src="/ui/ui.js?v=1" defer></script><!-- 12/18: مكتبة الواجهة المشتركة -->
+<link rel="stylesheet" href="/ui/ui.css?v=2"><script src="/ui/ui.js?v=2" defer></script><!-- 12/18: مكتبة الواجهة المشتركة -->
 <style>
   :root { --brand: #12365a; --ok: #1f9d55; --bad: #d64545; --warn: #b7791f; --bg: #f3f5f8; --ink: #1d2430; }
   * { box-sizing: border-box; }
@@ -67,7 +67,7 @@
 <body>
 <header><b>لوحة إشراقة</b><span class="muted" style="color:#cfe0f2">نظام إشراقة لتتبع الحضور والانصراف</span>
   <span style="flex:1"></span><span id="tools" class="hide"><input id="search" placeholder="بحث بالاسم أو الموبايل" oninput="draw()">
-  <button class="a" onclick="load()">↻ تحديث القايمة</button> <button class="a g" onclick="showAdd()">➕ عميل جديد</button> <button class="a g" onclick="showInvite()">📣 دعوة على واتساب</button> <button class="a p" onclick="updAll()">🔄 حدّث كل العملاء</button> <button class="a" onclick="showSettings()">⚙️ الإعدادات</button> <button class="a" onclick="showHelp()">❓ مساعدة</button>
+  <button class="a" onclick="load()">↻ تحديث القايمة</button> <button class="a g" onclick="showAdd()">➕ عميل جديد</button> <button class="a g" onclick="showInvite()">📣 دعوة على واتساب</button> <button class="a p" onclick="updAll()">🔄 حدّث كل العملاء</button> <button class="a" onclick="showEm()">📨 رسائل للعملاء</button> <button class="a" onclick="showAi()">🤖 اسأل إشراقة</button> <button class="a" onclick="showSettings()">⚙️ الإعدادات</button> <button class="a" onclick="showHelp()">❓ مساعدة</button>
   <button class="a" id="sndBtn" onclick="sndToggle()">🔔 الصوت شغال</button> <button class="a" onclick="sndTest()">🔊 جرّب صوت التنبيه</button> <button class="a" onclick="logout()">🚪 خروج</button></span></header>
 <form id="login" class="hide" onsubmit="event.preventDefault();doLogin()">
   <h3 style="margin-top:0;color:#12365a" id="lgT">دخول اللوحة</h3>
@@ -79,6 +79,7 @@
   <div id="lgFirst2" class="hide"><label>اكتبها تاني<input id="lgPw2" type="password" dir="ltr" autocomplete="new-password"></label></div>
   <label id="lgRemL" style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="lgRem" style="width:auto;margin:0"> تذكرني على الكمبيوتر ده (30 يوم)</label>
   <div class="muted" id="lgRemN" style="font-size:12px;margin-bottom:8px">على كمبيوترك انت بس، مش على جهاز حد تاني.</div>
+  <div id="lgDevBox" class="hide"><label>كود الجهاز الجديد (اتبعت على إيميلك الشخصي)<input id="lgDevCode" inputmode="numeric" autocomplete="one-time-code" dir="ltr" maxlength="6"></label></div>
   <button class="a p" type="submit" id="lgBtn">دخول</button>
 </form>
 <div id="pwAsk" class="hide" style="position:fixed;inset:0;background:rgba(10,25,45,.45);z-index:9999;display:flex;align-items:center;justify-content:center">
@@ -125,7 +126,10 @@ function askPw(title, m) {
 }
 function pwAskDone(ok) { var v = $('pwAskI').value; $('pwAskI').value = ''; $('pwAsk').classList.add('hide'); var f = PWA_CB; PWA_CB = null; if (f) f(ok && v ? v : null); }
 function $(i) { return document.getElementById(i); }
+/* 24/12 أمان ٣ و١٢: رقم عشوائي للجهاز ده (القفل بعد الغلط على الجهاز بس، وكود الجهاز الجديد) */
+function myDid() { var d = lsG('pnl_did'); if (!d || !/^[a-f0-9]{32,}$/.test(d)) { var a = new Uint8Array(24); crypto.getRandomValues(a); d = Array.prototype.map.call(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); lsS('pnl_did', d); } return d; }
 function post(o) {
+  o = Object.assign({ did: myDid() }, o);
   return fetch(PANEL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(o) })
     .then(function (r) { return r.json(); });
 }
@@ -147,10 +151,13 @@ function doLogin() {
   }
   lgSay('لحظة…'); $('lgBtn').disabled = true;
   var rem = $('lgRem').checked;
-  post(FIRST ? { action: 'pinit', code: $('lgCode').value, pw: pw } : { action: 'plogin', pw: pw, rem: rem ? 1 : 0, dev: devName(), rt: lsG(RTK) || '' }).then(function (r) {
+  var dc = $('lgDevBox').classList.contains('hide') ? '' : $('lgDevCode').value.trim();
+  post(FIRST ? { action: 'pinit', code: $('lgCode').value, pw: pw } : { action: 'plogin', pw: pw, rem: rem ? 1 : 0, dev: devName(), rt: lsG(RTK) || '', code: dc }).then(function (r) {
     $('lgBtn').disabled = false;
     if (r.first) return showLogin(true);
+    if (r.code) { $('lgDevBox').classList.remove('hide'); $('lgDevCode').value = ''; $('lgDevCode').focus(); return lgSay(r.error || 'اكتب الكود اللي اتبعت على إيميلك', true); }   // 24/12 أمان ٣
     if (!r.ok) return lgSay(r.error || 'حصلت مشكلة', true);
+    $('lgDevBox').classList.add('hide'); $('lgDevCode').value = '';
     sessionStorage.setItem(SK, r.s); $('lgPw').value = ''; $('lgPw2').value = '';
     lsS(REMK, rem ? '1' : null); if (r.rt) lsS(RTK, r.rt); else if (!rem) lsS(RTK, null);
     $('login').classList.add('hide'); $('app').classList.remove('hide'); $('tools').classList.remove('hide'); load();
@@ -179,6 +186,13 @@ function call(req, done, fail) {
         call(Object.assign({}, req, { pw: pw, _pw: 1 }), done, fail);
       });
     }
+    if (r.wcode) {   // 24/12 أمان ٣: المسح النهائي محتاج كود من إيميلك الشخصي
+      return dlg({ title: 'كود الموافقة على المسح', msg: r.error || 'اكتب الكود اللي اتبعت على إيميلك الشخصي', danger: true, ok: 'تأكيد المسح',
+        fields: [{ k: 'c', label: 'الكود (6 أرقام)', req: true }] }).then(function (o) {
+        if (!o) { fail && fail(); return say('اتلغى — مفيش حاجة اتمسحت'); }
+        call(Object.assign({}, req, { wcode: o.c }), done, fail);
+      });
+    }
     if (!r.ok) { fail && fail(); return say(r.error || 'حصلت مشكلة', true); }
     done && done(r);
   }).catch(function () { fail && fail(); say('مفيش اتصال باللوحة، جرّب تاني', true); });
@@ -194,6 +208,14 @@ function showSettings() {
     [['SMALL_LIMIT', 'الشركة الصغيرة (مجاني على طول): لحد كام موظف', CFG.smallLimit, 50],
      ['TRIAL_DAYS_P', 'التجربة العادية (أيام)', CFG.trialDays, 60], ['TRIAL_LIMIT_P', 'التجربة العادية: لحد كام موظف', CFG.trialLimit, 500]].map(function (x) {
       return '<label style="display:inline-block;margin:4px 10px 4px 0">' + x[1] + ': <input id="sf_' + x[0] + '" type="number" min="1" max="' + x[3] + '" step="1" value="' + esc(x[2]) + '" dir="ltr" style="width:80px"></label>'; }).join('') +
+    '<hr><b>🤖 «اسأل إشراقة»</b> <span class="muted">(المساعد في صفحة المتحكم وفي اللوحة، بيجاوب من المساعدة بس)</span><br>' +
+    '<label>مفتاح Gemini ' + (CFG.gem ? '<b style="color:#1f9d55">✅ متسجل</b> (اكتب واحد جديد بس لو عايز تغيّره)' : '<b style="color:#d64545">لسه — المساعد مقفول</b>') +
+    ':<br><input id="sf_GEMINI_KEY" type="password" autocomplete="off" dir="ltr" style="width:min(520px,80vw)" placeholder="AIza…"></label>' +
+    '<br><label style="display:inline-block;margin:4px 10px 4px 0">أسئلة اليوم لكل عميل: <input id="sf_AI_CAP" type="number" min="1" max="500" step="1" value="' + esc(CFG.aicap || 20) + '" dir="ltr" style="width:80px"></label>' +
+    '<hr><b>🛡️ إيميلك الشخصي للأمان</b> <span class="muted">(كود دخول اللوحة من جهاز جديد + موافقة «مسح نهائي»)</span><br>' +
+    '<label>' + (CFG.omail ? '<b style="color:#1f9d55">✅ متسجل</b> <span dir="ltr">' + esc(CFG.omail) + '</span> — اكتب واحد جديد بس لو عايز تغيّره' : '<b style="color:#d64545">لسه</b> — من غيره الدخول بكلمة السر بس') +
+    ':<br><input id="sf_OWNER_MAIL" type="email" autocomplete="off" dir="ltr" style="width:min(520px,80vw)"></label>' +
+    (CFG.omail ? '<div class="muted">الأجهزة الموثوقة: ' + (CFG.tdev || 0) + ' <button class="a r" onclick="tdevClear()">🧹 امسح كل الأجهزة الموثوقة</button> (أي جهاز بعد كده هيطلب كود من إيميلك)</div>' : '') +
     '<br><button class="a p" onclick="saveSettings()">حفظ</button> <button class="a" onclick="ghTest()">🔌 جرّب الاتصال بـ GitHub</button>' +
     '<hr><b>☁️ الحساب التاني (التجارب والمجاني)</b><br>' + (CFG.h2 && CFG.h2.on ? '<b style="color:#1f9d55">✅ مربوط</b> <span dir="ltr">' + esc(CFG.h2.email) + '</span> ' : '<b style="color:#d64545">لسه مش مربوط</b> ') +
     '<button class="a" onclick="pair2()">🔗 اربط الحساب التاني</button><div class="muted">الربط بيقرا ملف بيعمله «مساعد لوحة إشراقة» على الحساب التاني (pair). محدش بيكتب أي مفتاح بإيده.</div>' +
@@ -279,7 +301,7 @@ function toRenew(id) { showRenew(id); var c = $('c_' + id); if (c) c.scrollIntoV
 function setClose() { var go = function () { $('set').innerHTML = ''; }; if (window.UI) UI.leave($('set')).then(function (y) { if (y) go(); }); else go(); }
 function saveSettings() {
   if (window.UI && !UI.valid($('set'))) return;
-  var f = {}; ['PUBLIC_URL', 'MASTER_SCRIPT_ID', 'PAGES_BASE', 'CONTACT', 'GH_TOKEN', 'SMALL_LIMIT', 'TRIAL_DAYS_P', 'TRIAL_LIMIT_P'].forEach(function (k) { f[k] = $('sf_' + k).value; });
+  var f = { did: myDid() }; ['PUBLIC_URL', 'MASTER_SCRIPT_ID', 'PAGES_BASE', 'CONTACT', 'GH_TOKEN', 'SMALL_LIMIT', 'TRIAL_DAYS_P', 'TRIAL_LIMIT_P', 'GEMINI_KEY', 'AI_CAP', 'OWNER_MAIL'].forEach(function (k) { f[k] = $('sf_' + k).value; });
   call({ action: 'setcfg', f: f }, function (r) { if (window.UI) UI.clean($('set')); CFG = Object.assign(CFG, r.cfg); drawCfg(); $('set').innerHTML = ''; say('اتحفظ ✅'); });
 }
 function ghTest() {
@@ -392,12 +414,63 @@ function showHelp() {
   document.body.appendChild(o); document.body.style.overflow = 'hidden';
   var go = function () { window.PHELP.open($('phHost')); var q = $('hlpQ'); if (q) q.focus(); };
   if (window.PHELP) return go();
-  var sc = document.createElement('script'); sc.src = 'help.js?v=2'; sc.onload = go;
+  var sc = document.createElement('script'); sc.src = 'help.js?v=3'; sc.onload = go;
   sc.onerror = function () { $('phHost').textContent = 'المساعدة مافتحتش. اتأكد من النت وجرّب تاني.'; };
   document.head.appendChild(sc);
 }
 function hideHelp() { var o = $('phOv'); if (o) o.remove(); document.body.style.overflow = ''; }
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('phOv')) hideHelp(); });
+/* ===== 24/12: «📨 رسائل للعملاء» (بتوصل في جرس «رسائل من إشراقة» عند المتحكم) ===== */
+function tdevClear() { dlg({ title: 'مسح كل الأجهزة الموثوقة', msg: 'أي جهاز (حتى ده) هيطلب كود من إيميلك الشخصي أول مرة يدخل.', ok: 'امسح' }).then(function (y) { if (y) call({ action: 'tdevdel', id: 'all' }, function () { CFG.tdev = 0; say('اتمسحت ✅'); showSettings(); }); }); }
+function emOv(title, html) {
+  var o = $('emOv'); if (!o) { o = document.createElement('div'); o.id = 'emOv'; o.className = 'phov'; document.body.appendChild(o); }
+  o.innerHTML = '<div class="phtop"><b>' + title + '</b><button class="a" onclick="emClose()">✕ قفل</button></div><div style="padding:12px;max-width:900px;margin:auto">' + html + '</div>';
+  document.body.style.overflow = 'hidden'; return o;
+}
+function emClose() { var o = $('emOv'); if (o) o.remove(); document.body.style.overflow = ''; }
+function showEm() {
+  var live = ROWS.filter(function (v) { return v.status === 'تجربة' || v.status === 'مفعّل' || v.status === 'منتهي'; });
+  emOv('📨 رسائل للعملاء', '<div class="card"><b>رسالة جديدة</b><div class="muted">بتظهر للمتحكمين في جرس «🔔 رسائل من إشراقة» في صفحة المتحكم. مكتوب جنب كل رسالة مين فتحها.</div>' +
+    '<label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="radio" name="emTo" value="*" checked style="width:auto" onchange="emPick()"> كل العملاء الشغالين (' + live.length + ')</label>' +
+    '<label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="radio" name="emTo" value="some" style="width:auto" onchange="emPick()"> عملاء أختارهم</label>' +
+    '<div id="emSome" class="hide" style="max-height:180px;overflow:auto;border:1px solid #dde5ee;border-radius:8px;padding:6px">' + live.map(function (v) {
+      return '<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" class="emC" value="' + esc(v.id) + '" style="width:auto"> ' + esc(v.company) + ' <span class="muted">' + esc(v.id) + '</span></label>'; }).join('') + '</div>' +
+    '<label>الرسالة (لحد 1500 حرف):<textarea id="emT" rows="4" maxlength="1500" style="width:100%"></textarea></label>' +
+    '<button class="a p" onclick="emSend()">📨 ابعت</button></div><div id="emList">جاري التحميل…</div>');
+  call({ action: 'emlist' }, emDraw, function () { $('emList').textContent = ''; });
+}
+function emPick() { var some = document.querySelector('input[name=emTo]:checked').value === 'some'; $('emSome').classList.toggle('hide', !some); }
+function emSend() {
+  var t = $('emT').value.trim(); if (t.length < 2) return say('اكتب الرسالة', true);
+  var some = document.querySelector('input[name=emTo]:checked').value === 'some', ids = [].map.call(document.querySelectorAll('.emC:checked'), function (x) { return x.value; });
+  if (some && !ids.length) return say('اختار عميل واحد على الأقل', true);
+  dlg({ title: 'تبعت الرسالة؟', msg: t, facts: [['لمين', some ? ids.length + ' عميل' : 'كل العملاء الشغالين']], ok: '📨 ابعت' }).then(function (y) {
+    if (y) call({ action: 'emsend', to: some ? ids : '*', t: t }, function (r) { $('emT').value = ''; emDraw(r); say('اتبعتت ✅ هتظهر في جرس المتحكم أول ما يفتح الصفحة.'); });
+  });
+}
+function emDraw(r) {
+  var L = r.msgs || [];
+  $('emList').innerHTML = L.length ? L.map(function (m) {
+    var rd = m.to.filter(function (x) { return x.read; }).length;
+    return '<div class="card"><div class="muted">' + esc(m.at) + ' — ' + (m.all ? 'كل العملاء' : m.to.length + ' عميل') + ' — فتحها ' + rd + ' من ' + m.to.length +
+      ' <button class="a r" onclick="emDel(\'' + esc(m.id) + '\')">🗑️ حذف</button></div><div style="white-space:pre-wrap;margin:6px 0">' + esc(m.t) + '</div>' +
+      '<details><summary>مين فتحها</summary>' + m.to.map(function (x) { return '<div>' + (x.read ? '✅ ' : '⬜ ') + esc(x.co) + (x.read ? ' <span class="muted">' + esc(x.read) + '</span>' : '') + '</div>'; }).join('') + '</details></div>';
+  }).join('') : '<div class="muted">مفيش رسايل لسه.</div>';
+}
+function emDel(id) { dlg({ title: 'حذف الرسالة؟', msg: 'هتختفي من جرس كل العملاء.', ok: 'احذف', danger: true }).then(function (y) { if (y) call({ action: 'emdel', id: id }, function (r) { emDraw(r); say('اتحذفت ✅'); }); }); }
+/* ===== 24/12: «🤖 اسأل إشراقة» في اللوحة (من مساعدة اللوحة ومساعدة العملاء) ===== */
+function showAi() {
+  emOv('🤖 اسأل إشراقة', '<div class="card"><div class="muted">اسأل عن أي حاجة في اللوحة أو البرنامج: ربط عميل جديد خطوة بخطوة، مد المدة، زيادة الموظفين، تحويل تجربة لاشتراك، نقل عميل من الحساب التاني، الزراير زي «🔄 حدّث كل العملاء». الإجابة من المساعدة المكتوبة بس.</div>' +
+    (CFG.gem ? '' : '<div class="msg err" style="display:block">المساعد مقفول لحد ما تكتب مفتاح Gemini في «⚙️ الإعدادات».</div>') +
+    '<textarea id="aiQ" rows="3" maxlength="600" style="width:100%" placeholder="مثلاً: إزاي أربط عميل جديد؟"></textarea><button class="a p" onclick="aiAsk()">🤖 اسأل</button></div><div id="aiA"></div>');
+  setTimeout(function () { var q = $('aiQ'); if (q) q.focus(); }, 50);
+}
+function aiAsk() {
+  var q = $('aiQ').value.trim(); if (q.length < 3) return say('اكتب سؤالك', true);
+  $('aiA').insertAdjacentHTML('afterbegin', '<div class="card" id="aiW"><b>' + esc(q) + '</b><div class="muted">بيفكر…</div></div>');
+  call({ action: 'ai', q: q }, function (r) { var w = $('aiW'); if (w) { w.removeAttribute('id'); w.innerHTML = '<b>' + esc(q) + '</b><div style="white-space:pre-wrap;margin-top:6px">' + esc(r.a) + '</div>'; } $('aiQ').value = ''; },
+    function () { var w = $('aiW'); if (w) w.remove(); });
+}
 function load() { call({ action: 'list' }, function (r) { ROWS = r.rows; CFG = r.cfg; RATES = r.rates || []; drawCfg(); draw(); alerts(r.rows, r.cfg); setTimeout(sndBar, 1500); }); }
 /* 12/17: تنبيهات اللوحة — (1) طلب تجربة جديد: شاشة كبيرة + صوت (والإيميل بيوصل من السيرفر)
    (2) مرة كل يوم: شاشة واحدة بكل العملاء اللي فاضلهم أسبوع أو أقل أو اشتراكهم خلص، لحد ما يتجدد أو يتلغي */
@@ -522,7 +595,7 @@ function card(v) {
   var L = v.links, id = esc(v.id);
   var st = v.free ? 'مجاني على طول 🎁' : v.open ? 'مفتوح ♾️' : v.over ? 'المدة خلصت (' + esc(v.end) + ')' : v.status;
   var h = '<div class="card" id="c_' + id + '"><h3>' + esc(v.company) + ' <span class="badge ' + cls(v) + '">' + esc(st) + '</span>' +
-    (v.soon ? '<span class="badge b-new">قربت تخلص</span>' : '') + (v.acct === 'co2' ? '<span class="badge b-trial">☁️ الحساب التاني</span>' : '') + (v.logo ? '<span class="badge">🖼️ لوجو خاص</span>' : '') + (modOn(v, 'payroll') ? '<span class="badge b-act">💰 المرتبات</span>' : '') + (v.hold ? '<span class="badge b-end">⚠️ طلب شركة تانية لنفس الشخص</span>' : '') + (String(v.note || '').indexOf('مكرر مع عميل') >= 0 ? '<span class="badge b-end">⚠️ مكرر مع عميل تاني</span>' : '') + (modOn(v, 'multi') ? '<span class="badge b-act">🏢 أكتر من شركة</span>' : '') + (behind(v) ? '<span class="badge b-end">⚠️ متأخر عن آخر تحديث</span>' : '') + '<span class="muted">' + id + '</span></h3>' +
+    (v.soon ? '<span class="badge b-new">قربت تخلص</span>' : '') + (v.acct === 'co2' ? '<span class="badge b-trial">☁️ الحساب التاني</span>' : '') + (v.logo ? '<span class="badge">🖼️ لوجو خاص</span>' : '') + (modOn(v, 'payroll') ? '<span class="badge b-act">💰 المرتبات</span>' : (v.payreq ? '<span class="badge b-new" title="العميل علّم «عايز مديول المرتبات» في التسجيل — افتحه من «🧩 المديولات» لو اتفقتوا">💰 طلب مرتبات</span>' : '')) + (v.hold ? '<span class="badge b-end">⚠️ طلب شركة تانية لنفس الشخص</span>' : '') + (String(v.note || '').indexOf('مكرر مع عميل') >= 0 ? '<span class="badge b-end">⚠️ مكرر مع عميل تاني</span>' : '') + (modOn(v, 'multi') ? '<span class="badge b-act">🏢 أكتر من شركة</span>' : '') + (behind(v) ? '<span class="badge b-end">⚠️ متأخر عن آخر تحديث</span>' : '') + '<span class="muted">' + id + '</span></h3>' +
     '<div class="grid"><div><span>الاسم: </span>' + esc(v.name) + '</div><div><span>الموبايل: </span>' + esc(v.phone) + '</div>' +
     '<div><span>الإيميل: </span>' + esc(v.email) + '</div><div><span>الطلب: </span>' + esc(v.asked) + '</div>' +
     '<div><span>من: </span>' + esc(v.start || '—') + '</div><div><span>لحد: </span>' + esc(v.open || v.free ? 'مفتوح' : (v.end || '—')) + '</div>' +
