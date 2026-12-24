@@ -203,3 +203,11 @@
   window.UI = U;
   if (d.head) css();
 })();
+
+/* 24/12: الكيبورد على الموبايل — بنعرف طوله ونطلّع النوافذ فوقه (كل الصفحات اللي بتستخدم المكتبة) */
+(function(){
+  var vv = window.visualViewport; if (!vv) return;
+  var f = function(){ var kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop); document.documentElement.style.setProperty('--kb', (kb > 60 ? kb : 0) + 'px'); };
+  vv.addEventListener('resize', f); vv.addEventListener('scroll', f);
+  document.addEventListener('focusin', function(e){ var t = e.target; if (t && t.closest && t.closest('.ui-box,.mbox') && /INPUT|TEXTAREA|SELECT/.test(t.tagName)) setTimeout(function(){ try { t.scrollIntoView({ block: 'center' }); } catch (x) {} }, 300); });
+})();

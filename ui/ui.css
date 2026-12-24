@@ -45,3 +45,7 @@
 @media (max-width: 640px) { .ui-mdl { align-items: flex-end; padding: 0; } .ui-box { border-radius: 18px 18px 0 0; max-height: 92vh; } .ui-btn { min-height: 52px; } }
 @media print { .ui-mdl, .ui-toast, .ui-pop { display: none !important; } }
 .ui-img{display:block;max-width:100%;max-height:60vh;margin:8px auto;border-radius:10px}
+/* 24/12: الكيبورد على الموبايل مايغطيش الأزرار — النافذة بتطلع فوق الكيبورد، والأزرار لازقة تحت وهي ظاهرة */
+.ui-mdl { bottom: var(--kb, 0px); transition: bottom .12s; }
+.ui-box { max-height: calc(100% - 8px) !important; }
+.ui-box .ui-mb { position: sticky; bottom: -16px; background: #fff; padding: 10px 0 6px; margin-bottom: -6px; z-index: 2; box-shadow: 0 -6px 10px -8px rgba(0,0,0,.25); }
