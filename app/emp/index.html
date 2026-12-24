@@ -9,7 +9,7 @@ function cosOk(c){ window.COS_OK = !!(c && c.multi); window.COS_CT = String((c &
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>الحضور والانصراف</title>
 <script src="../config.js"></script>
-<link rel="stylesheet" href="/ui/ui.css?v=1"><script src="/ui/ui.js?v=1" defer></script><!-- 12/18: مكتبة الواجهة المشتركة -->
+<link rel="stylesheet" href="/ui/ui.css?v=2"><script src="/ui/ui.js?v=2" defer></script><!-- 12/18: مكتبة الواجهة المشتركة -->
 <script>/* إشراقة: إعدادات العميل من config.js (اللينك والاسم والألوان) — الصفحات نفسها واحدة لكل العملاء */
 var ISH = self.ISH || { slug: 'x', exec: '', name: 'شركتك', title: 'شركتك', colors: {} };
 var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين باسم العميل (كل العملاء على نفس الدومين)
@@ -558,11 +558,11 @@ function openAppr(){ show('appr'); }
 /* 12/22: مساعدة مختصرة للعامل */
 var HELP_JS = null;
 function openHelp(){
-  show('hlp'); var box = $('hlpBox'), f = { leave: !!(boot && boot.leave), pay: !!(boot && boot.pay), appr: !!(boot && boot.approver), selfie: !!(boot && boot.selfie) };
+  show('hlp'); var box = $('hlpBox'), f = { leave: !!(boot && boot.leave), pay: !!(boot && boot.pay), appr: !!(boot && boot.approver), selfie: !!(boot && boot.selfie), s24: !!(boot && typeof boot.msgs === 'number') };
   if (window.HELP) return HELP.open(box, 'emp', f);
   box.innerHTML = '<div class="card last">جاري تحميل المساعدة…</div>';
   if (!HELP_JS) HELP_JS = new Promise(function(ok, bad){
-    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=2'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=3'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
   });
   HELP_JS.then(function(){ HELP.open(box, 'emp', f); }).catch(function(){ box.innerHTML = '<div class="card last">المساعدة محتاجة نت. اتأكد من النت ودوس «مساعدة» تاني</div>'; });
 }
@@ -1771,6 +1771,61 @@ function cosAdd(){
 }
 document.addEventListener('DOMContentLoaded', cosBtns);
 (window.COS_PEND || []).forEach(function(p){ cosMark(p[0], p[1]); }); window.COS_PEND = [];
+</script>
+<!-- 24/12: رسائل الإدارة (الظرف) + الكيبورد مايغطيش النوافذ -->
+<style>
+#wmBtn{position:absolute;top:8px;right:10px;border:0;border-radius:12px;background:rgba(255,255,255,.18);color:#fff;width:46px;height:42px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#wmBtn:active{transform:scale(.9)} #wmBtn svg{width:26px;height:26px}
+#wmBtn b{position:absolute;top:-5px;left:-5px;background:#dc2626;color:#fff;font-size:13px;min-width:22px;height:22px;border-radius:11px;display:flex;align-items:center;justify-content:center;padding:0 5px;border:2px solid var(--brand);font-weight:800}
+.wml{list-style:none;margin:10px 0 0;padding:0;max-height:62vh;overflow:auto;text-align:right}
+.wml li{border:1px solid #e5e7eb;border-radius:14px;padding:10px 12px;margin:8px 0;background:#fff}
+.wml li.un{border-color:#3b82f6;background:#eff6ff}.wml li .tx{white-space:pre-wrap;line-height:1.75;font-size:16px;color:#1f2937;cursor:pointer}.wml li.un .tx{font-weight:800;color:#0f172a}
+.wml .mt{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;font-size:13px;color:#4b5563}
+.wml .mt button{border:1px solid #e5b4b4;background:#fff;color:#b42318;border-radius:10px;padding:5px 12px;font-family:inherit;font-size:14px}.wml .mt button:active{transform:scale(.94)}
+.wml .kd{display:inline-block;border-radius:8px;padding:0 8px;font-weight:700;font-size:12.5px}.wml .k0{background:#dbeafe;color:#1e3a8a}.wml .k1{background:#fee2e2;color:#991b1b}.wml .k2{background:#dcfce7;color:#14532d}
+.mdl{bottom:var(--kb,0px)!important;transition:bottom .12s}.mbox{max-height:calc(100% - 8px);overflow:auto}
+</style>
+<script>
+(function(){
+  var btn = null, N = 0;
+  function mk(){
+    if (btn) return btn; var h = document.querySelector('header'); if (!h) return null;
+    btn = document.createElement('button'); btn.id = 'wmBtn'; btn.type = 'button'; btn.className = 'hide'; btn.title = 'رسائل الإدارة'; btn.setAttribute('aria-label', 'رسائل الإدارة');
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><b class="hide"></b>';
+    btn.onclick = openList; h.appendChild(btn); return btn;
+  }
+  function paint(){ var b = mk(); if (!b) return; var on = !!(token && boot && typeof boot.msgs === 'number'); b.classList.toggle('hide', !on);
+    var c = b.querySelector('b'); c.textContent = N > 99 ? '99+' : N; c.classList.toggle('hide', !N); }
+  var ll = window.lastLine;
+  if (typeof ll === 'function') window.lastLine = function(){ var r = ll.apply(this, arguments); try { if (boot && typeof boot.msgs === 'number') N = boot.msgs; paint(); } catch (e) {} return r; };
+  var K = function(k){ return k === 'إنذار' ? 'k1' : k === 'تعميم' ? 'k2' : 'k0'; };
+  function openList(){
+    var w = document.createElement('div'); w.className = 'mdl';
+    w.innerHTML = '<div class="mbox"><h3 style="margin:0 0 4px">✉️ رسائل الإدارة</h3><div style="font-size:13.5px;color:#4b5563">الرسالة الجديدة بخط تقيل — دوس عليها تتفتح وتتعلم إنها اتقرت.</div><ul class="wml"><li style="color:#6b7280">جاري التحميل…</li></ul>' +
+      '<div style="position:sticky;bottom:0;background:#fff;padding-top:8px"><button type="button" class="wmX" style="width:100%;border:0;border-radius:12px;padding:12px;font-size:16px;font-family:inherit;background:#eef4fb;color:var(--brand);font-weight:bold">رجوع</button></div></div>';
+    var close = function(){ w.remove(); };
+    w.querySelector('.wmX').onclick = close; w.onclick = function(e){ if (e.target === w) close(); };
+    document.body.appendChild(w);
+    var L = w.querySelector('.wml'), rows = [];
+    var draw = function(){
+      L.innerHTML = rows.length ? rows.map(function(x, i){ return '<li class="' + (x.read ? '' : 'un') + '" data-i="' + i + '"><div class="tx">' + escH(x.text) + '</div>' +
+        '<div class="mt"><span><span class="kd ' + K(x.kind) + '">' + escH(x.kind) + '</span> ' + escH(x.at) + (x.by ? ' — ' + escH(x.by) : '') + '</span><button type="button">حذف</button></div></li>'; }).join('')
+        : '<li style="color:#6b7280">مفيش رسائل.</li>';
+      [].forEach.call(L.querySelectorAll('li[data-i]'), function(li){
+        var x = rows[Number(li.getAttribute('data-i'))];
+        li.querySelector('.tx').onclick = function(){ if (x.read) return; x.read = true; li.classList.remove('un'); N = Math.max(0, N - 1); paint();
+          api({ action: 'msg_read', t: token, id: x.id }).then(function(r){ if (r && r.ok) { N = r.unread || 0; if (boot) boot.msgs = N; paint(); } }).catch(function(){}); };
+        li.querySelector('button').onclick = function(){ var bt = this; bt.disabled = true;
+          api({ action: 'msg_del', t: token, id: x.id }).then(function(r){ if (!r || !r.ok) { bt.disabled = false; return toast((r && r.error) || 'جرّب تاني', 'err'); }
+            rows = rows.filter(function(z){ return z !== x; }); N = r.unread || 0; if (boot) boot.msgs = N; paint(); draw(); })
+            .catch(function(){ bt.disabled = false; toast('مفيش نت — جرّب تاني', 'err'); }); };
+      });
+    };
+    api({ action: 'my_msgs', t: token }).then(function(r){ if (!r || !r.ok) { L.innerHTML = '<li style="color:#b42318">' + escH((r && r.error) || 'حصلت مشكلة') + '</li>'; return; } rows = r.rows || []; draw(); })
+      .catch(function(){ L.innerHTML = '<li style="color:#b42318">مفيش نت — جرّب تاني</li>'; });
+  }
+  paint();
+})();
 </script>
 </body>
 </html>
