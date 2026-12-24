@@ -481,6 +481,7 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
   .navarr .btn { padding: 6px 10px; }
   #ctlList td .btn { margin: 2px; }
   .qin { width: 56px; min-width: 0; padding: 4px 6px; text-align: center; }
+  .qin.wst { width: 140px; }
   .impbox { background: #f7f9fc; border: 1px dashed #b9c6d6; border-radius: 10px; padding: 10px; margin-top: 10px; }
   .logoprev img { width: 64px; height: 64px; margin: 4px; border: 1px solid #ddd; border-radius: 10px; background: #f3f5f8; }
   @media print { #toTop { display: none !important; } }
@@ -838,7 +839,7 @@ input:disabled,select:disabled,textarea:disabled{color:#4b5563;background:#f3f4f
     </div>
     <div class="msg" id="listMsg"></div>
     <div class="tw scrollbox" id="wbox"><table>
-      <thead><tr><th class="srt" onclick="sortBy('workers','code')">الكود<span class="ar" data-t="workers" data-k="code">⇅</span></th><th class="srt" onclick="sortBy('workers','name')">الاسم<span class="ar" data-t="workers" data-k="name">⇅</span></th><th class="srt" onclick="sortBy('workers','phone')">الموبايل<span class="ar" data-t="workers" data-k="phone">⇅</span></th><th class="srt" onclick="sortBy('workers','last')">آخر تسجيل<span class="ar" data-t="workers" data-k="last">⇅</span></th><th class="srt" onclick="sortBy('workers','st')">الحالة<span class="ar" data-t="workers" data-k="st">⇅</span></th><th class="srt" onclick="sortBy('workers','appr')">مسؤول تصاريح<span class="ar" data-t="workers" data-k="appr">⇅</span></th><th class="srt" onclick="sortBy('workers','dept')">القسم<span class="ar" data-t="workers" data-k="dept">⇅</span></th><th class="srt" onclick="sortBy('workers','noloc')" title="البصمة بتتقبل من غير لوكيشن أو بره المواقع، ومن غير أي تصريح (تأخير أو انصراف أو إجازة)">من غير موقع ولا تصريح<span class="ar" data-t="workers" data-k="noloc">⇅</span></th><th id="thLv" class="hide" title="فاضي = رصيد الشركة">رصيد الإجازة<br>اعتيادي / عارض</th><th id="thSf" class="hide" title="لازم يتصور بكاميرا الموبايل الأمامية مع كل بصمة">📸 صورة مع البصمة<br><button class="btn sec sm" onclick="sfAll(true)">الكل ✔</button> <button class="btn sec sm" onclick="sfAll(false)">الكل ✖</button></th><th id="thErp" class="hide" title="الكود بتاع نفس الموظف في برنامج الحسابات (ERP)">كود الموظف في الـ ERP</th><th>إجراءات</th></tr></thead>
+      <thead><tr><th class="srt" onclick="sortBy('workers','code')">الكود<span class="ar" data-t="workers" data-k="code">⇅</span></th><th class="srt" onclick="sortBy('workers','name')">الاسم<span class="ar" data-t="workers" data-k="name">⇅</span></th><th class="srt" onclick="sortBy('workers','phone')">الموبايل<span class="ar" data-t="workers" data-k="phone">⇅</span></th><th class="srt" onclick="sortBy('workers','last')">آخر تسجيل<span class="ar" data-t="workers" data-k="last">⇅</span></th><th class="srt" onclick="sortBy('workers','st')">الحالة<span class="ar" data-t="workers" data-k="st">⇅</span></th><th title="الغياب و«مبصمش» بيتحسبوا من اليوم ده بس. الموظف الجديد بياخد يوم إضافته">تاريخ البداية</th><th class="srt" onclick="sortBy('workers','appr')">مسؤول تصاريح<span class="ar" data-t="workers" data-k="appr">⇅</span></th><th class="srt" onclick="sortBy('workers','dept')">القسم<span class="ar" data-t="workers" data-k="dept">⇅</span></th><th class="srt" onclick="sortBy('workers','noloc')" title="البصمة بتتقبل من غير لوكيشن أو بره المواقع، ومن غير أي تصريح (تأخير أو انصراف أو إجازة)">من غير موقع ولا تصريح<span class="ar" data-t="workers" data-k="noloc">⇅</span></th><th id="thLv" class="hide" title="فاضي = رصيد الشركة">رصيد الإجازة<br>اعتيادي / عارض</th><th id="thSf" class="hide" title="لازم يتصور بكاميرا الموبايل الأمامية مع كل بصمة">📸 صورة مع البصمة<br><button class="btn sec sm" onclick="sfAll(true)">الكل ✔</button> <button class="btn sec sm" onclick="sfAll(false)">الكل ✖</button></th><th id="thErp" class="hide" title="الكود بتاع نفس الموظف في برنامج الحسابات (ERP)">كود الموظف في الـ ERP</th><th>إجراءات</th></tr></thead>
       <tbody id="tbody"><tr><td colspan="9" class="muted">جاري التحميل…</td></tr></tbody>
     </table></div>
   </div>
@@ -1853,6 +1854,17 @@ function wErp(i){   // 12/23 بند ١٥
     w.erp = r.erp; toast('اتحفظ كود الـ ERP لـ ' + w.name, 'ok');
   }).catch(function(){ toast('مفيش نت — جرّب تاني', 'err'); });
 }
+/* 25/12: تاريخ البداية — الغياب و«مبصمش» بيتحسبوا من اليوم ده بس */
+function wStart(i){
+  var w = workers[i], el = $('wst_' + i); if (!w || !el) return;
+  if (!el.value) { el.value = w.start || ''; toast('اختار تاريخ البداية', 'err'); return; }
+  el.disabled = true;
+  api({ action: 'admin_wstart', code: w.code, date: el.value }).then(function(r){
+    el.disabled = false;
+    if (!r || !r.ok) { el.value = w.start || ''; toast((r && r.error) || 'حصلت مشكلة', 'err'); return; }
+    w.start = r.start; toast(r.msg || 'اتحفظ ✔', 'ok');
+  }).catch(function(){ el.disabled = false; el.value = w.start || ''; toast('مفيش نت — جرّب تاني', 'err'); });
+}
 function wQuota(i){
   var w = workers[i]; if (!w) return;
   api({ action: 'admin_quota', code: w.code, annual: $('wqa_' + i).value, casual: $('wqc_' + i).value }).then(function(r){
@@ -1868,7 +1880,7 @@ function render(){
   var q = $('q').value.trim();
   var list = workers.filter(function(w){ return !q || w.name.indexOf(q) >= 0 || w.code.toLowerCase().indexOf(q.toLowerCase()) >= 0; });
   $('count').textContent = workers.filter(function(w){ return w.active; }).length;
-  if (!list.length) { $('tbody').innerHTML = '<tr><td colspan="' + (9 + (lvc ? 1 : 0) + (sfc ? 1 : 0) + (erc ? 1 : 0)) + '" class="muted">مفيش موظفين</td></tr>'; fit12(); return; }
+  if (!list.length) { $('tbody').innerHTML = '<tr><td colspan="' + (10 + (lvc ? 1 : 0) + (sfc ? 1 : 0) + (erc ? 1 : 0)) + '" class="muted">مفيش موظفين</td></tr>'; fit12(); return; }
   $('tbody').innerHTML = list.map(function(w, i){
     var idx = workers.indexOf(w);
     var last = w.last ? '<span class="pill ' + (w.last.type === 'IN' ? 'in">حضور' : 'out">انصراف') + '</span> ' + esc(w.last.time) : '<span class="muted">لسه</span>';
@@ -1879,6 +1891,7 @@ function render(){
         ' <button class="btn sec sm" onclick="editPhone(' + idx + ')">✏️</button></td>' +
       '<td class="nw">' + last + '</td>' +
       '<td class="nw">' + (w.active ? '<span class="pill in">شغال</span>' : '<span class="pill off">متوقف</span>') + (w.dcur_stop ? ' <span class="pill off" title="بصماته من الموبايل ده بتترفض">📵 موبايله متوقف</span>' : '') + (w.hid ? ' <span class="pill hidb" title="بصماته بتتسجل، بس مش هتظهر غير بعد الاشتراك">⏸ فوق حد التجربة</span>' : '') + '</td>' +
+      '<td class="nw"><input type="date" class="qin wst" id="wst_' + idx + '" value="' + esc(w.start || '') + '" title="تاريخ البداية: الغياب بيتحسب من اليوم ده" onchange="wStart(' + idx + ')"></td>' +   // 25/12
       '<td class="nw" style="text-align:center"><input type="checkbox" class="chk" title="يقدر يوافق على التصاريح من تطبيقه"' + (w.approver ? ' checked' : '') + ' onchange="setAppr(' + idx + ', this)"></td>' +
       '<td class="nw"><select class="dsel" onchange="setDept(' + idx + ', this)"><option value="">—</option>' +
         (w.dept && DEPTS.indexOf(w.dept) < 0 ? '<option value="' + esc(w.dept) + '" selected>⚠️ ' + esc(w.dept) + ' (قديم — اختار الجديد)</option>' : '') +
@@ -3134,6 +3147,10 @@ function initTabs(){
 function sideOpen(v){ document.body.classList.toggle('sideon', v === undefined ? !document.body.classList.contains('sideon') : !!v); }
 function showTab(id, sure){
   if (id === 'settings') id = 'company';
+  if (id === 'askai' && s24On() && window.S24 && S24.aiMount) {   // 25/12: «اسأل إشراقة» بقى جوه «مساعدة»
+    id = 'help'; HELP_AI = 'ai';
+    if (TAB_LOADED.help && window.HELP && HELP.tab) setTimeout(function(){ HELP.tab('a'); var q = $('aiQ'); if (q) q.focus(); HELP_AI = ''; }, 0);
+  }
   if (!sure && CUR_TAB === 'company' && id !== 'company' && window.UI && $('setBody') && UI.isDirty($('setBody'))) {   // 12/18: تعديلات الإعدادات لسه ماتبعتتش
     UI.leave($('setBody')).then(function(y){ if (y) showTab(id, true); }); return;
   }
@@ -4154,7 +4171,7 @@ function payOpen(id){
   if (window.PAY) return PAY.open(id);
   if (host) host.innerHTML = '<div class="card"><span class="muted">جاري تحميل المرتبات…</span></div>';
   if (!PAY_JS) PAY_JS = new Promise(function(ok, bad){
-    var sc = document.createElement('script'); sc.src = '/mods/pay.js?v=10'; sc.onload = ok; sc.onerror = function(){ PAY_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = '/mods/pay.js?v=11'; sc.onload = ok; sc.onerror = function(){ PAY_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
   });
   return PAY_JS.then(function(){ return window.PAY ? PAY.open(id) : false; }).catch(function(){
     TAB_LOADED[id] = false; if (host) host.innerHTML = '<div class="card"><div class="msg err">مش قادر أحمّل صفحة المرتبات — اتأكد من النت وافتح التاب تاني</div></div>'; return false;
@@ -4163,15 +4180,18 @@ function payOpen(id){
 Object.keys(PAY_TABS).forEach(function(id){ TAB_LOADERS[id] = function(){ return [payOpen(id)]; }; });   // زرار «تحديث» فوق
 TAB_LOADERS.help = function(){ return []; };   // 12/22: المساعدة مابتتحدّثش لوحدها (علشان البحث مايتمسحش)
 /* 12/22: «مساعدة» — المحتوى في ملف واحد لكل العملاء (/mods/help.js) وبيتحمّل بس لما تفتحها */
-var HELP_JS = null;
+var HELP_JS = null, HELP_AI = '';
+/* 25/12: «اسأل إشراقة» جوه صفحة المساعدة — المساعدة يمين والمساعد شمال (وعلى الموبايل تابين) */
+function helpOpt(){ var t = HELP_AI; HELP_AI = ''; return (s24On() && window.S24 && S24.aiMount) ? { ai: S24.aiMount, tab: t } : null; }
 function loadHelp(){
   var box = $('helpBox'), f = { pay: payOn(), leave: !!(ME && ME.leave_on), selfie: true, owner: !!(ME && ME.owner), erp: !!(ME && ME.erp_on), log: logOn(), s24: s24On() };
-  if (window.HELP) return HELP.open(box, 'ctl', f);
+  var opt = helpOpt();
+  if (window.HELP) return HELP.open(box, 'ctl', f, opt);
   box.innerHTML = '<div class="card"><span class="muted">جاري تحميل المساعدة…</span></div>';
   if (!HELP_JS) HELP_JS = new Promise(function(ok, bad){
-    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=4'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=5'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
   });
-  HELP_JS.then(function(){ HELP.open(box, 'ctl', f); }).catch(function(){
+  HELP_JS.then(function(){ HELP.open(box, 'ctl', f, opt); }).catch(function(){
     TAB_LOADED.help = false; box.innerHTML = '<div class="card"><div class="msg err">المساعدة محتاجة نت. اتأكد من النت وافتحها تاني</div></div>';
   });
 }
@@ -4700,6 +4720,6 @@ function cosAdd(){
 document.addEventListener('DOMContentLoaded', cosBtns);
 (window.COS_PEND || []).forEach(function(p){ cosMark(p[0], p[1]); }); window.COS_PEND = [];
 </script>
-<script src="/mods/s24.js?v=2"></script><!-- 24/12: الرسائل والجزاءات والجرس وشريط «من غير انصراف» وتعديل البصمة الموحّد -->
+<script src="/mods/s24.js?v=3"></script><!-- 24/12: الرسائل والجزاءات والجرس وشريط «من غير انصراف» وتعديل البصمة الموحّد -->
 </body>
 </html>
