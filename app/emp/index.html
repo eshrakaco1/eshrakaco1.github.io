@@ -287,6 +287,14 @@ html,body{overscroll-behavior-y:contain}
     <div class="instrow"><button class="install" id="instBtn"><i data-ic="dl"></i>ثبّت تطبيق الحضور على موبايلك</button><button class="instx" id="instX" aria-label="إخفاء" title="إخفاء">✕</button></div>
     <div class="help hide" id="instHelp"></div>
   </div>
+  <!-- 25/12: الأيقونة القديمة مش شايلة الكود ← تتثبت من جديد مرة واحدة -->
+  <div id="rinst" class="card hide">
+    <div class="instrow"><b style="flex:1">ثبّت الأيقونة من جديد مرة واحدة</b><button type="button" class="instx" aria-label="إخفاء" title="إخفاء" onclick="rinstX()">✕</button></div>
+    <div class="help">الأيقونة الجديدة بتشيل الكود بتاعك جواها، فلو الموبايل مسح بيانات التطبيق، بتفتح وانت متسجل عادي ومش هتحتاج اللينك تاني.<br>
+      ١- اضغط ضغطة طويلة على أيقونة الحضور اللي على الشاشة ← <b>«إلغاء التثبيت»</b> أو <b>«إزالة»</b>.<br>
+      ٢- افتح اللينك بتاعك (اللي جالك على واتساب) في <b>Chrome</b>.<br>
+      ٣- دوس <b>«ثبّت تطبيق الحضور على موبايلك»</b> وبعدين <b>«تثبيت»</b>.</div>
+  </div>
 
   <div id="pick" class="hide">
     <div class="today hide" id="today"></div>
@@ -562,7 +570,7 @@ function openHelp(){
   if (window.HELP) return HELP.open(box, 'emp', f);
   box.innerHTML = '<div class="card last">جاري تحميل المساعدة…</div>';
   if (!HELP_JS) HELP_JS = new Promise(function(ok, bad){
-    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=3'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=5'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
   });
   HELP_JS.then(function(){ HELP.open(box, 'emp', f); }).catch(function(){ box.innerHTML = '<div class="card last">المساعدة محتاجة نت. اتأكد من النت ودوس «مساعدة» تاني</div>'; });
 }
@@ -1412,7 +1420,9 @@ function setupInstall(){
   var ua = navigator.userAgent;
   var ios = /iPhone|iPad|iPod/i.test(ua);
   var inApp = /WhatsApp|FBAN|FBAV|Instagram/i.test(ua);
+  if (INST0()) { var h0 = $('instHelp'); h0.classList.remove('hide'); h0.innerHTML = 'دوس الزرار ده تاني علشان الأيقونة تتثبت والكود بتاعك جواها.'; }
   $('instBtn').onclick = function(){
+    if (instGo()) return;   // 25/12: الأول نفتح صفحة التثبيت بالكود علشان الأيقونة تشيله
     if (deferredPrompt) {
       deferredPrompt.prompt();
       deferredPrompt.userChoice.then(function(){ deferredPrompt = null; });
@@ -1433,7 +1443,20 @@ function setupInstall(){
   };
 }
 window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferredPrompt = e; });
-window.addEventListener('appinstalled', function(){ $('inst').classList.add('hide'); });
+window.addEventListener('appinstalled', function(){ $('inst').classList.add('hide'); store(KP + 'rtip', '1'); if (INST0()) history.replaceState(null, '', location.pathname); });
+/* 25/12: الأيقونة بتشيل الكود ورقم الموبايل — صفحة التثبيت بيبقى رابطها فيه الاتنين (manifest من غير start_url ← الأيقونة بتفتح على الرابط ده) */
+function INST0(){ return /[?&]inst=1(&|$)/.test(location.search) && /[?&]t=/.test(location.search); }
+function instGo(){
+  if (INST0() || !token || IOS || OLDAND || /WhatsApp|FBAN|FBAV|Instagram/i.test(navigator.userAgent)) return false;
+  location.replace(location.pathname + '?t=' + encodeURIComponent(token) + '&d=' + encodeURIComponent(deviceId()) + '&inst=1');
+  return true;
+}
+/* 25/12: أيقونة قديمة (فتحت من غير كود في الرابط) ← نصيحة مرة واحدة إنها تتثبت من جديد */
+function rinstTip(q){
+  if (q || !isInstalled() || IOS || OLDAND || APPM || store(KP + 'rtip') === '1') return;
+  $('rinst').classList.remove('hide');
+}
+function rinstX(){ store(KP + 'rtip', '1'); $('rinst').classList.add('hide'); }
 
 /* ---- المرحلة 9: سجل حضورك لهذا الشهر (عرض بس — القديم محفوظ في الشيت) ---- */
 var mScale = Number(store(KP + 'mzoom')) || 1;
@@ -1510,6 +1533,7 @@ function yRender(r){
   var ln = function(L){ return (L || []).map(function(x){ return '<div class="yl"><span>' + escH(x.t) + (x.n ? ' <small>' + escH(x.n) + '</small>' : '') + '</span><b>' + yNum(x.v) + '</b></div>'; }).join(''); };
   $('yBody').innerHTML =
     '<div class="card ynet"><span>الصافي المستحق</span><b>' + yNum(s.net) + ' ' + cur + '</b></div>' +
+    (Number(s.net) < 0 ? '<div class="card last" style="text-align:center">الصافي بالسالب، يعني الخصومات أكبر من المستحق الشهر ده. المبلغ ده هيتخصم من مرتب الشهر الجاي.</div>' : '') +
     '<div class="mstats" style="grid-template-columns:repeat(4,1fr)"><div><span>أيام الحضور</span><b>' + (st.days || 0) + '</b></div><div><span>أيام الغياب</span><b>' + (st.absent || 0) + '</b></div><div><span>دقايق التأخير</span><b>' + (st.late_min || 0) + '</b></div><div><span>ساعات الإضافي</span><b>' + (st.ot || 0) + '</b></div></div>' +
     '<div class="card ysec"><div class="yh">الاستحقاقات</div>' + ln(s.ear) + '<div class="yl yt"><span>الإجمالي</span><b>' + yNum(s.gross) + '</b></div></div>' +
     '<div class="card ysec"><div class="yh">الخصومات</div>' + (s.ded && s.ded.length ? ln(s.ded) : '<div class="yl"><span>مفيش خصومات</span><b></b></div>') + '<div class="yl yt"><span>الإجمالي</span><b>' + yNum(s.dsum) + '</b></div></div>' +
@@ -1519,10 +1543,16 @@ function openPay(){
   show('pay');
   var seq = ++Y_SEQ, key = KP + 'pay_' + String(token).slice(-8);
   var c = null; try { c = JSON.parse(store(key) || 'null'); } catch (e) {}
-  if (c && c.slip && boot && boot.pay && c.slip.ym === boot.pay.ym) yRender(c);
+  if (c && c.slip && boot && boot.pay && !boot.pay.re && c.slip.ym === boot.pay.ym) yRender(c);
   api({ action: 'my_pay', t: token }).then(function(r){
     if (seq !== Y_SEQ) return;
     if (!r || !r.ok) { $('yAt').textContent = (r && r.error) || 'حصلت مشكلة'; return; }
+    if (r.re) {   // 25/12: المحاسب سحب الكشف علشان يراجعه تاني
+      try { localStorage.removeItem(key); } catch (e) {}
+      var rm = String(r.ym || ''); rm = rm ? rm.slice(5, 7) + '/' + rm.slice(0, 4) : '';
+      $('yTitle').textContent = 'كشف مرتبك' + (rm ? ' لشهر ' + rm : ''); $('yAt').textContent = '';
+      $('yBody').innerHTML = '<div class="card last" style="text-align:center">المحاسب بيراجع كشف مرتبك' + (rm ? ' لشهر ' + rm : '') + ' تاني.<br>الكشف الجديد هيظهر هنا أول ما يبعته.</div>'; return;
+    }
     if (r.none) { try { localStorage.removeItem(key); } catch (e) {} if (boot) boot.pay = null; $('etY').classList.add('hide'); $('yBody').innerHTML = '<div class="card last">مفيش كشف مرتب ظاهر دلوقتي</div>'; return; }
     store(key, JSON.stringify(r)); yRender(r);
   }).catch(function(){ if (seq === Y_SEQ) $('yAt').textContent = 'مفيش نت — اللي ظاهر آخر نسخة اتحملت'; });
@@ -1648,7 +1678,8 @@ function toast(t, kind, fix){
   try { coSet(JSON.parse(store(KP + 'co') || 'null') || ISH, false); } catch (e) {}   // الهوية: آخر اسم اتحفظ (أو config.js)
   persistAsk();   // 12/21 بند ٤٥: نطلب من Chrome مايمسحش تخزين التطبيق لما المساحة تقل
   var SP = new URLSearchParams(location.search), q = SP.get('t'), dq = SP.get('d');
-  if (q) { keep(KEY, q); history.replaceState(null, '', location.pathname); }
+  var INST = SP.get('inst') === '1';   // 25/12: صفحة التثبيت — الرابط بيفضل فيه الكود ورقم الموبايل لحد ما الأيقونة تتثبت (الأيقونة بتاخد الرابط ده)
+  if (q) { keep(KEY, q); if (!(INST && !isInstalled())) history.replaceState(null, '', location.pathname); }
   if (dq && /^D[a-z0-9]{6,30}$/.test(dq) && !store(KP + 'dev') && !ckGet(KP + 'dev')) store(KP + 'dev', dq);   // 12/21 بند ٤٨: جاي من «افتح في Chrome» بنفس رقم الموبايل
   Promise.all([q ? Promise.resolve(q) : kGet(KEY), kGet(KP + 'dev'), kGet(KP + 'name'), kGet(KP + 'code'), kGet(KP + 'ctl')]).then(function(a){
   token = a[0];
@@ -1656,7 +1687,7 @@ function toast(t, kind, fix){
   if (a[1]) keep(KP + 'dev', a[1]);
   if (token && (IOS || OLDAND) && !navigator.standalone) history.replaceState(null, '', location.pathname + '?t=' + encodeURIComponent(token) + (APPM ? '&app=1' : ''));   // 12/20 آيفون: الكود يفضل في الرابط علشان الأيقونة تتحفظ بيه
   if (!token) { badShow('lost'); return; }   // 12/21 بند ٤٥: «الكود مش محفوظ على الموبايل ده» (مش «اتوقف»)
-  chrTip();
+  chrTip(); rinstTip(q);
 
   // الاسم من آخر مرة (علشان الصفحة تفتح بسرعة حتى لو النت بطيء)
   var cached = store(KP + 'name');
