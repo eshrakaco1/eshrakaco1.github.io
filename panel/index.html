@@ -197,24 +197,29 @@ function call(req, done, fail) {
     done && done(r);
   }).catch(function () { fail && fail(); say('مفيش اتصال باللوحة، جرّب تاني', true); });
 }
+// 24/12: كروم كان بيملأ خانات المفاتيح بباسورد اللوحة — الخانات دي نص عادي، مقفولة لحد ما تدوس عليها، واسمها عشوائي،
+// ولو قيمتها جت من غير ما تكتب أو تلصق فيها بنفسك بنتجاهلها في الحفظ بدل ما نرفض الحفظ كله
+function secAttrs() { return 'type="text" name="q' + Math.random().toString(36).slice(2, 10) + '" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other" readonly onfocus="this.removeAttribute(\'readonly\')" onkeydown="this.dataset.typed=1" onpaste="this.dataset.typed=1" ondrop="this.dataset.typed=1" oninput="secIn(event,this)" dir="ltr" style="width:min(520px,80vw)"'; }
+function secIn(e, i) { if (e.inputType && e.inputType !== 'insertReplacementText') i.dataset.typed = 1; }   // كتابة الموبايل
+function secVal(k) { var i = $('sf_' + k); return i && i.dataset.typed ? i.value : ''; }
 function showSettings() {
   var f = [['PUBLIC_URL', 'لينك نشر اللوحة (آخره /exec)', CFG.public], ['MASTER_SCRIPT_ID', 'رقم مشروع النسخة الأم (Script ID)', CFG.master],
     ['PAGES_BASE', 'لينك صفحات GitHub', CFG.pages], ['CONTACT', 'رقم التواصل اللي بيظهر للعملاء', CFG.contact]];
   $('set').innerHTML = '<div class="box"><button class="setx" onclick="setClose()" title="قفل" aria-label="قفل">✕</button><b>⚙️ إعدادات اللوحة</b><br>' + f.map(function (x) {
     return '<label>' + x[1] + ':<br><input id="sf_' + x[0] + '" value="' + esc(x[2]) + '" dir="ltr" style="width:min(520px,80vw)"></label>'; }).join('<br>') +
     '<br><label>توكن GitHub ' + (CFG.gh ? '<b style="color:#1f9d55">✅ متسجل</b> (اكتب واحد جديد بس لو عايز تغيّره)' : '<b style="color:#d64545">لسه</b>') +
-    ':<br><input id="sf_GH_TOKEN" type="text" name="x_gh_token" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore dir="ltr" style="width:min(520px,80vw);-webkit-text-security:disc" placeholder="github_pat_…"></label>' +
+    ':<br><input id="sf_GH_TOKEN" ' + secAttrs() + ' placeholder="github_pat_…"></label>' +
     '<hr><b>🎁 عرض التجربة والشركات الصغيرة</b> <span class="muted">(بيظهر في صفحة التجربة وصفحة البيع، وبيتطبق على أي تفعيل جديد)</span><br>' +
     [['SMALL_LIMIT', 'الشركة الصغيرة (مجاني على طول): لحد كام موظف', CFG.smallLimit, 50],
      ['TRIAL_DAYS_P', 'التجربة العادية (أيام)', CFG.trialDays, 60], ['TRIAL_LIMIT_P', 'التجربة العادية: لحد كام موظف', CFG.trialLimit, 500]].map(function (x) {
       return '<label style="display:inline-block;margin:4px 10px 4px 0">' + x[1] + ': <input id="sf_' + x[0] + '" type="number" min="1" max="' + x[3] + '" step="1" value="' + esc(x[2]) + '" dir="ltr" style="width:80px"></label>'; }).join('') +
     '<hr><b>🤖 «اسأل إشراقة»</b> <span class="muted">(المساعد في صفحة المتحكم وفي اللوحة، بيجاوب من المساعدة بس)</span><br>' +
     '<label>مفتاح Gemini ' + (CFG.gem ? '<b style="color:#1f9d55">✅ متسجل</b> (اكتب واحد جديد بس لو عايز تغيّره)' : '<b style="color:#d64545">لسه — المساعد مقفول</b>') +
-    ':<br><input id="sf_GEMINI_KEY" type="text" name="x_gemini_key" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore dir="ltr" style="width:min(520px,80vw);-webkit-text-security:disc" placeholder="الصق المفتاح هنا"></label>' +
+    ':<br><input id="sf_GEMINI_KEY" ' + secAttrs() + ' placeholder="الصق المفتاح هنا"></label>' +
     '<br><label style="display:inline-block;margin:4px 10px 4px 0">أسئلة اليوم لكل عميل: <input id="sf_AI_CAP" type="number" min="1" max="500" step="1" value="' + esc(CFG.aicap || 20) + '" dir="ltr" style="width:80px"></label>' +
     '<hr><b>🛡️ إيميلك الشخصي للأمان</b> <span class="muted">(كود دخول اللوحة من جهاز جديد + موافقة «مسح نهائي»)</span><br>' +
     '<label>' + (CFG.omail ? '<b style="color:#1f9d55">✅ متسجل</b> <span dir="ltr">' + esc(CFG.omail) + '</span> — اكتب واحد جديد بس لو عايز تغيّره' : '<b style="color:#d64545">لسه</b> — من غيره الدخول بكلمة السر بس') +
-    ':<br><input id="sf_OWNER_MAIL" type="email" autocomplete="off" dir="ltr" style="width:min(520px,80vw)"></label>' +
+    ':<br><input id="sf_OWNER_MAIL" ' + secAttrs() + ' placeholder="name@gmail.com"></label>' +
     (CFG.omail ? '<div class="muted">الأجهزة الموثوقة: ' + (CFG.tdev || 0) + ' <button class="a r" onclick="tdevClear()">🧹 امسح كل الأجهزة الموثوقة</button> (أي جهاز بعد كده هيطلب كود من إيميلك)</div>' : '') +
     '<br><button class="a p" onclick="saveSettings()">حفظ</button> <button class="a" onclick="ghTest()">🔌 جرّب الاتصال بـ GitHub</button>' +
     '<hr><b>☁️ الحساب التاني (التجارب والمجاني)</b><br>' + (CFG.h2 && CFG.h2.on ? '<b style="color:#1f9d55">✅ مربوط</b> <span dir="ltr">' + esc(CFG.h2.email) + '</span> ' : '<b style="color:#d64545">لسه مش مربوط</b> ') +
@@ -301,7 +306,9 @@ function toRenew(id) { showRenew(id); var c = $('c_' + id); if (c) c.scrollIntoV
 function setClose() { var go = function () { $('set').innerHTML = ''; }; if (window.UI) UI.leave($('set')).then(function (y) { if (y) go(); }); else go(); }
 function saveSettings() {
   if (window.UI && !UI.valid($('set'))) return;
-  var f = { did: myDid() }; ['PUBLIC_URL', 'MASTER_SCRIPT_ID', 'PAGES_BASE', 'CONTACT', 'GH_TOKEN', 'SMALL_LIMIT', 'TRIAL_DAYS_P', 'TRIAL_LIMIT_P', 'GEMINI_KEY', 'AI_CAP', 'OWNER_MAIL'].forEach(function (k) { f[k] = $('sf_' + k).value; });
+  var f = { did: myDid() }; ['PUBLIC_URL', 'MASTER_SCRIPT_ID', 'PAGES_BASE', 'CONTACT', 'SMALL_LIMIT', 'TRIAL_DAYS_P', 'TRIAL_LIMIT_P', 'AI_CAP'].forEach(function (k) { f[k] = $('sf_' + k).value; });
+  ['GH_TOKEN', 'GEMINI_KEY', 'OWNER_MAIL'].forEach(function (k) { f[k] = secVal(k); });   // 24/12: اللي كروم ملاه لوحده بيتجاهل
+  var gt = String(f.GH_TOKEN || '').trim(); if (gt && !/^(github_pat_|ghp_)/.test(gt) && /^(AIza|AQ\.)/.test(gt)) return say('ده شكله مفتاح Gemini — حطه في خانة Gemini تحت', true);
   call({ action: 'setcfg', f: f }, function (r) { if (window.UI) UI.clean($('set')); CFG = Object.assign(CFG, r.cfg); drawCfg(); $('set').innerHTML = ''; say('اتحفظ ✅'); });
 }
 function ghTest() {
