@@ -60,6 +60,7 @@
     <label for="phone">رقم الموبايل (واتساب)</label><input id="phone" name="phone" required maxlength="20" inputmode="tel" autocomplete="tel" dir="ltr">
     <label for="email">الإيميل</label><input id="email" name="email" type="email" required maxlength="120" autocomplete="email" dir="ltr">
     <label for="emp">عدد الموظفين تقريبًا (اختياري)</label><input id="emp" name="emp" type="number" min="1" max="100000" inputmode="numeric" dir="ltr">
+    <label class="ck" for="pay" style="display:flex;gap:8px;align-items:center;margin-top:10px;font-weight:bold;cursor:pointer"><input id="pay" name="pay" type="checkbox" style="width:auto;min-width:0;margin:0"> عايز مديول المرتبات مع الحضور والانصراف</label>
     <div class="hp" aria-hidden="true"><label>سيب الخانة دي فاضية<input id="hp" tabindex="-1" autocomplete="off"></label></div>
     <button id="go" type="submit">ابعت الطلب</button>
     <div class="msg" id="msg"></div>
@@ -91,7 +92,7 @@ function say(t, bad) { if (window.UI && bad) UI.toast(t, 'err', 'صلّح الم
 function send(e) {
   e.preventDefault();
   var go = document.getElementById('go');
-  var b = { action: 'signup', name: v('name'), company: v('company'), phone: v('phone'), email: v('email'), emp: v('emp'), hp: v('hp') };
+  var b = { action: 'signup', name: v('name'), company: v('company'), phone: v('phone'), email: v('email'), emp: v('emp'), pay: document.getElementById('pay').checked ? 1 : 0, hp: v('hp') };   // 24/12: طلب مديول المرتبات (بيظهر في اللوحة)
   if (window.UI && !UI.valid(document.getElementById('f'))) return false;   // 12/18: الغلط بيظهر تحت الخانة نفسها
   if (b.phone.replace(/\D/g, '').length < 8) { say('رقم الموبايل مش مظبوط', true); return false; }
   go.disabled = true; go.textContent = 'جاري الإرسال…'; if (window.UI) UI.busy(go, true);
