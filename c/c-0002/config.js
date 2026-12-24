@@ -1,10 +1,10 @@
-// إشراقة — إعدادات صفحات البراق (C-0002)
+// إشراقة — إعدادات صفحات العميل C-0002
 self.ISH = {
   slug: "c-0002",
   exec: "https://script.google.com/macros/s/AKfycbxPJix3B-QR-tvQE6kif_BfgPNhgo0x_mjOIZlsHyLkaeoHB5JWTa-bCNrOXmcKgKcIzQ/exec",
-  name: "البراق",
-  title: "البراق",
-  short: "البراق",
+  name: '',
+  title: '',
+  short: '',
   colors: { brand: '#12365a', head: '#3b97d3' },
   v: 1
 };
