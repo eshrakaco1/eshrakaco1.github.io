@@ -33,8 +33,8 @@
     '.kd{display:inline-block;border-radius:6px;padding:0 8px;font-size:12px;font-weight:700} .kd.k0{background:#dbeafe;color:#1e3a8a} .kd.k1{background:#fee2e2;color:#991b1b} .kd.k2{background:#dcfce7;color:#14532d}',
     '.s24f{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;align-items:end}',
     '.s24f textarea{grid-column:1/-1;min-height:90px;font-family:inherit;font-size:16px;padding:10px;border:1px solid #c7ced8;border-radius:10px}',
-    '.aiq{display:flex;gap:8px} .aiq textarea{flex:1;min-height:64px;font-family:inherit;font-size:16px;padding:10px;border:1px solid #c7ced8;border-radius:10px}',
-    '.aia{white-space:pre-wrap;line-height:1.9;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-top:10px}',
+    '.aiq{display:flex;gap:8px} .aiq textarea{flex:1;min-height:64px;font-family:inherit;font-size:18px;line-height:1.6;text-align:right;direction:rtl;padding:10px;border:1px solid #c7ced8;border-radius:10px}',
+    '.aia{white-space:pre-wrap;line-height:1.9;font-size:17px;text-align:right;direction:rtl;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-top:10px}',
     '.aiw{background:#fff7ed;border:1px solid #fdba74;color:#7c2d12;border-radius:10px;padding:8px 10px;font-size:13.5px;margin:8px 0}',
     '.ctc{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px} .ctc a{flex:1 1 180px;text-align:center;text-decoration:none}',
     '.pe-st{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0} .pe-g{display:grid;grid-template-columns:1fr 1fr;gap:8px} @media (max-width:520px){.pe-g{grid-template-columns:1fr}}',
@@ -107,7 +107,7 @@
       '<div class="tw scrollbox"><table><thead><tr><th>الوقت</th><th>المتحكم</th><th>عمل إيه</th><th>التفاصيل</th></tr></thead><tbody id="auRows"><tr><td colspan="4" class="muted">جاري التحميل…</td></tr></tbody></table></div></div>',
     askai: '<div class="card"><h2 style="margin:0 0 6px">✨ اسأل إشراقة</h2><div class="muted">اسأل عن أي حاجة في استخدام البرنامج: البصمة، التصاريح، التقارير، المرتبات، ضبط الموبايل… والرد من صفحة المساعدة.</div>' +
       '<div class="aiw">⚠️ ما تكتبش أسماء أو مرتبات أو أرقام تليفونات هنا. السؤال بيتبعت لخدمة Google Gemini علشان تجاوب، وبيوصلها نص السؤال بس — مش بيانات شركتك.</div>' +
-      '<div class="aiq"><textarea id="aiQ" maxlength="600" placeholder="مثلاً: إزاي أوافق على موبايل جديد لعامل؟"></textarea><button class="btn pri" onclick="S24.aiAsk(this)">اسأل</button></div>' +
+      '<div class="aiq"><textarea id="aiQ" maxlength="600" placeholder="مثلاً: إزاي أوافق على موبايل جديد لعامل؟ (Enter يبعت — Alt+Enter سطر جديد)" onkeydown="S24.aiKey(event)"></textarea><button class="btn pri" id="aiGo" onclick="S24.aiAsk(this)">اسأل</button></div>' +
       '<div class="msg" id="aiMsg"></div><div id="aiA"></div></div>',
     contact: '<div class="card"><h2 style="margin:0 0 6px">📞 اتصل بنا</h2><div class="muted">لأي سؤال أو مشكلة أو طلب إضافة، كلّم فريق إشراقة:</div><div id="ctBox" class="ctc"></div></div>'
   };
@@ -235,6 +235,12 @@
       var d = document.createElement('div'); d.className = 'aia'; d.innerHTML = '<b>س: ' + E(q) + '</b>\n\n' + E(r.a);
       $$('aiA').prepend(d); $$('aiQ').value = '';
     }).catch(function(){ btn.disabled = false; W.msg('aiMsg', 'مفيش نت — جرّب تاني'); });
+  };
+  S24.aiKey = function(e){   // 24/12: Enter يبعت السؤال، Alt+Enter (أو Shift+Enter) سطر جديد — زي اللوحة
+    if (e.key !== 'Enter' || e.isComposing) return;
+    var t = e.target;
+    if (e.altKey || e.shiftKey) { e.preventDefault(); var a = t.selectionStart, b = t.selectionEnd; t.value = t.value.slice(0, a) + '\n' + t.value.slice(b); t.selectionStart = t.selectionEnd = a + 1; return; }
+    e.preventDefault(); var g = $$('aiGo'); if (g && !g.disabled) S24.aiAsk(g);
   };
   S24.L.askai = function(){ setTimeout(function(){ var q = $$('aiQ'); if (q) q.focus(); }, 80); };
 
