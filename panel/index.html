@@ -193,9 +193,9 @@ function call(req, done, fail) {
         call(Object.assign({}, req, { wcode: o.c }), done, fail);
       });
     }
-    if (!r.ok) { fail && fail(); return say(r.error || 'حصلت مشكلة', true); }
+    if (!r.ok) { fail && fail(r); return say(r.error || 'حصلت مشكلة', true); }
     done && done(r);
-  }).catch(function () { fail && fail(); say('مفيش اتصال باللوحة، جرّب تاني', true); });
+  }).catch(function () { fail && fail({ error: 'مفيش اتصال باللوحة، جرّب تاني' }); say('مفيش اتصال باللوحة، جرّب تاني', true); });
 }
 // 24/12: كروم كان بيملأ خانات المفاتيح بباسورد اللوحة — الخانات دي نص عادي، مقفولة لحد ما تدوس عليها، واسمها عشوائي،
 // ولو قيمتها جت من غير ما تكتب أو تلصق فيها بنفسك بنتجاهلها في الحفظ بدل ما نرفض الحفظ كله
@@ -469,14 +469,20 @@ function emDel(id) { dlg({ title: 'حذف الرسالة؟', msg: 'هتختفي 
 function showAi() {
   emOv('🤖 اسأل إشراقة', '<div class="card"><div class="muted">اسأل عن أي حاجة في اللوحة أو البرنامج: ربط عميل جديد خطوة بخطوة، مد المدة، زيادة الموظفين، تحويل تجربة لاشتراك، نقل عميل من الحساب التاني، الزراير زي «🔄 حدّث كل العملاء». الإجابة من المساعدة المكتوبة بس.</div>' +
     (CFG.gem ? '' : '<div class="msg err" style="display:block">المساعد مقفول لحد ما تكتب مفتاح Gemini في «⚙️ الإعدادات».</div>') +
-    '<textarea id="aiQ" rows="3" maxlength="600" style="width:100%" placeholder="مثلاً: إزاي أربط عميل جديد؟"></textarea><button class="a p" onclick="aiAsk()">🤖 اسأل</button></div><div id="aiA"></div>');
+    '<textarea id="aiQ" rows="3" maxlength="600" dir="rtl" style="width:100%;font-size:18px;line-height:1.6;text-align:right" placeholder="مثلاً: إزاي أربط عميل جديد؟ (Enter يبعت — Alt+Enter سطر جديد)" onkeydown="aiKey(event,aiAsk)"></textarea><button class="a p" onclick="aiAsk()">🤖 اسأل</button></div><div id="aiA"></div>');
   setTimeout(function () { var q = $('aiQ'); if (q) q.focus(); }, 50);
+}
+function aiKey(e, go) {   // 24/12: Enter يبعت السؤال، Alt+Enter (أو Shift+Enter) سطر جديد
+  if (e.key !== 'Enter' || e.isComposing) return;
+  var t = e.target;
+  if (e.altKey || e.shiftKey) { e.preventDefault(); var a = t.selectionStart, b = t.selectionEnd; t.value = t.value.slice(0, a) + '\n' + t.value.slice(b); t.selectionStart = t.selectionEnd = a + 1; return; }
+  e.preventDefault(); go();
 }
 function aiAsk() {
   var q = $('aiQ').value.trim(); if (q.length < 3) return say('اكتب سؤالك', true);
   $('aiA').insertAdjacentHTML('afterbegin', '<div class="card" id="aiW"><b>' + esc(q) + '</b><div class="muted">بيفكر…</div></div>');
-  call({ action: 'ai', q: q }, function (r) { var w = $('aiW'); if (w) { w.removeAttribute('id'); w.innerHTML = '<b>' + esc(q) + '</b><div style="white-space:pre-wrap;margin-top:6px">' + esc(r.a) + '</div>'; } $('aiQ').value = ''; },
-    function () { var w = $('aiW'); if (w) w.remove(); });
+  call({ action: 'ai', q: q }, function (r) { var w = $('aiW'); if (w) { w.removeAttribute('id'); w.innerHTML = '<b>' + esc(q) + '</b><div dir="rtl" style="white-space:pre-wrap;margin-top:6px;font-size:17px;line-height:1.7;text-align:right">' + esc(r.a) + '</div>'; } $('aiQ').value = ''; },
+    function (r) { var w = $('aiW'); if (w) { w.removeAttribute('id'); w.innerHTML = '<b>' + esc(q) + '</b><div class="msg err" style="display:block;margin-top:6px">' + esc((r && r.error) || 'حصلت مشكلة، جرّب تاني') + '</div>'; } });   // 24/12: الخطأ يبان جوه الصندوق مش يختفي
 }
 function load() { call({ action: 'list' }, function (r) { ROWS = r.rows; CFG = r.cfg; RATES = r.rates || []; drawCfg(); draw(); alerts(r.rows, r.cfg); setTimeout(sndBar, 1500); }); }
 /* 12/17: تنبيهات اللوحة — (1) طلب تجربة جديد: شاشة كبيرة + صوت (والإيميل بيوصل من السيرفر)
