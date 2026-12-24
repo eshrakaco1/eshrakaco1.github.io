@@ -203,14 +203,14 @@ function showSettings() {
   $('set').innerHTML = '<div class="box"><button class="setx" onclick="setClose()" title="قفل" aria-label="قفل">✕</button><b>⚙️ إعدادات اللوحة</b><br>' + f.map(function (x) {
     return '<label>' + x[1] + ':<br><input id="sf_' + x[0] + '" value="' + esc(x[2]) + '" dir="ltr" style="width:min(520px,80vw)"></label>'; }).join('<br>') +
     '<br><label>توكن GitHub ' + (CFG.gh ? '<b style="color:#1f9d55">✅ متسجل</b> (اكتب واحد جديد بس لو عايز تغيّره)' : '<b style="color:#d64545">لسه</b>') +
-    ':<br><input id="sf_GH_TOKEN" type="password" autocomplete="off" dir="ltr" style="width:min(520px,80vw)" placeholder="github_pat_…"></label>' +
+    ':<br><input id="sf_GH_TOKEN" type="text" name="x_gh_token" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore dir="ltr" style="width:min(520px,80vw);-webkit-text-security:disc" placeholder="github_pat_…"></label>' +
     '<hr><b>🎁 عرض التجربة والشركات الصغيرة</b> <span class="muted">(بيظهر في صفحة التجربة وصفحة البيع، وبيتطبق على أي تفعيل جديد)</span><br>' +
     [['SMALL_LIMIT', 'الشركة الصغيرة (مجاني على طول): لحد كام موظف', CFG.smallLimit, 50],
      ['TRIAL_DAYS_P', 'التجربة العادية (أيام)', CFG.trialDays, 60], ['TRIAL_LIMIT_P', 'التجربة العادية: لحد كام موظف', CFG.trialLimit, 500]].map(function (x) {
       return '<label style="display:inline-block;margin:4px 10px 4px 0">' + x[1] + ': <input id="sf_' + x[0] + '" type="number" min="1" max="' + x[3] + '" step="1" value="' + esc(x[2]) + '" dir="ltr" style="width:80px"></label>'; }).join('') +
     '<hr><b>🤖 «اسأل إشراقة»</b> <span class="muted">(المساعد في صفحة المتحكم وفي اللوحة، بيجاوب من المساعدة بس)</span><br>' +
     '<label>مفتاح Gemini ' + (CFG.gem ? '<b style="color:#1f9d55">✅ متسجل</b> (اكتب واحد جديد بس لو عايز تغيّره)' : '<b style="color:#d64545">لسه — المساعد مقفول</b>') +
-    ':<br><input id="sf_GEMINI_KEY" type="password" autocomplete="off" dir="ltr" style="width:min(520px,80vw)" placeholder="AIza…"></label>' +
+    ':<br><input id="sf_GEMINI_KEY" type="text" name="x_gemini_key" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore dir="ltr" style="width:min(520px,80vw);-webkit-text-security:disc" placeholder="الصق المفتاح هنا"></label>' +
     '<br><label style="display:inline-block;margin:4px 10px 4px 0">أسئلة اليوم لكل عميل: <input id="sf_AI_CAP" type="number" min="1" max="500" step="1" value="' + esc(CFG.aicap || 20) + '" dir="ltr" style="width:80px"></label>' +
     '<hr><b>🛡️ إيميلك الشخصي للأمان</b> <span class="muted">(كود دخول اللوحة من جهاز جديد + موافقة «مسح نهائي»)</span><br>' +
     '<label>' + (CFG.omail ? '<b style="color:#1f9d55">✅ متسجل</b> <span dir="ltr">' + esc(CFG.omail) + '</span> — اكتب واحد جديد بس لو عايز تغيّره' : '<b style="color:#d64545">لسه</b> — من غيره الدخول بكلمة السر بس') +
