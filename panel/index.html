@@ -414,14 +414,15 @@ function savePw() {
   call({ action: 'passwd', old: $('pwO').value, nw: $('pwN').value }, function () { $('set').innerHTML = ''; say('كلمة السر اتغيرت ✅'); });
 }
 /* 12/23: مساعدة اللوحة — شرح كل زرار وخطوات التفعيل والتحديث */
-function showHelp() {
-  if ($('phOv')) return;
+function showHelp(tab) {
+  if ($('phOv')) { if (tab === 'ai' && window.PHELP && PHELP.tab) { PHELP.tab('a'); var q0 = $('aiQ'); if (q0) q0.focus(); } return; }
   var o = document.createElement('div'); o.className = 'phov'; o.id = 'phOv';
   o.innerHTML = '<div class="phtop"><b>❓ مساعدة لوحة إشراقة</b><button class="a" onclick="hideHelp()">✕ قفل</button></div><div id="phHost">جاري التحميل…</div>';
   document.body.appendChild(o); document.body.style.overflow = 'hidden';
-  var go = function () { window.PHELP.open($('phHost')); var q = $('hlpQ'); if (q) q.focus(); };
+  // 25/12: المساعدة يمين و«اسأل إشراقة» شمال (وعلى الموبايل تابين)
+  var go = function () { window.PHELP.open($('phHost'), { ai: function (el) { el.innerHTML = aiHtml(); }, tab: tab }); var q = $(tab === 'ai' ? 'aiQ' : 'hlpQ'); if (q && (tab === 'ai' || innerWidth >= 900)) q.focus(); };
   if (window.PHELP) return go();
-  var sc = document.createElement('script'); sc.src = 'help.js?v=3'; sc.onload = go;
+  var sc = document.createElement('script'); sc.src = 'help.js?v=4'; sc.onload = go;
   sc.onerror = function () { $('phHost').textContent = 'المساعدة مافتحتش. اتأكد من النت وجرّب تاني.'; };
   document.head.appendChild(sc);
 }
@@ -466,11 +467,11 @@ function emDraw(r) {
 }
 function emDel(id) { dlg({ title: 'حذف الرسالة؟', msg: 'هتختفي من جرس كل العملاء.', ok: 'احذف', danger: true }).then(function (y) { if (y) call({ action: 'emdel', id: id }, function (r) { emDraw(r); say('اتحذفت ✅'); }); }); }
 /* ===== 24/12: «🤖 اسأل إشراقة» في اللوحة (من مساعدة اللوحة ومساعدة العملاء) ===== */
-function showAi() {
-  emOv('🤖 اسأل إشراقة', '<div class="card"><div class="muted">اسأل عن أي حاجة في اللوحة أو البرنامج: ربط عميل جديد خطوة بخطوة، مد المدة، زيادة الموظفين، تحويل تجربة لاشتراك، نقل عميل من الحساب التاني، الزراير زي «🔄 حدّث كل العملاء». الإجابة من المساعدة المكتوبة بس.</div>' +
+function showAi() { showHelp('ai'); }
+function aiHtml() {
+  return '<div class="card"><b>✨ اسأل إشراقة</b><div class="muted"><div class="muted">اسأل عن أي حاجة في اللوحة أو البرنامج: ربط عميل جديد خطوة بخطوة، مد المدة، زيادة الموظفين، تحويل تجربة لاشتراك، نقل عميل من الحساب التاني، الزراير زي «🔄 حدّث كل العملاء». الإجابة من المساعدة المكتوبة بس.</div>' +
     (CFG.gem ? '' : '<div class="msg err" style="display:block">المساعد مقفول لحد ما تكتب مفتاح Gemini في «⚙️ الإعدادات».</div>') +
-    '<textarea id="aiQ" rows="3" maxlength="600" dir="rtl" style="width:100%;font-size:18px;line-height:1.6;text-align:right" placeholder="مثلاً: إزاي أربط عميل جديد؟ (Enter يبعت — Alt+Enter سطر جديد)" onkeydown="aiKey(event,aiAsk)"></textarea><button class="a p" onclick="aiAsk()">🤖 اسأل</button></div><div id="aiA"></div>');
-  setTimeout(function () { var q = $('aiQ'); if (q) q.focus(); }, 50);
+    '<textarea id="aiQ" rows="3" maxlength="600" dir="rtl" style="width:100%;font-size:18px;line-height:1.6;text-align:right" placeholder="مثلاً: إزاي أربط عميل جديد؟ (Enter يبعت — Alt+Enter سطر جديد)" onkeydown="aiKey(event,aiAsk)"></textarea><button class="a p" onclick="aiAsk()">🤖 اسأل</button></div><div id="aiA"></div>';
 }
 function aiKey(e, go) {   // 24/12: Enter يبعت السؤال، Alt+Enter (أو Shift+Enter) سطر جديد
   if (e.key !== 'Enter' || e.isComposing) return;

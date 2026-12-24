@@ -21,8 +21,23 @@ var CSS = '' +
 '.hlp summary::-webkit-details-marker{display:none}' +
 '.hlp summary:active{background:#eef3f9}' +
 '.hlp summary .ha{width:18px;height:18px;flex:none;stroke:#5f6b7a;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}' +
-'.hlp details[open] summary .ha{transform:rotate(-90deg)}' +
-'.hlp details[open] summary{background:#f4f8fc;color:#0b5cad}' +
+'.hlp details[open]>summary .ha{transform:rotate(-90deg)}' +
+'.hlp details[open]>summary{background:#f4f8fc;color:#0b5cad}' +
+/* 25/12: كل عنوان رئيسي أكورديون بيقفل مجموعته كلها */
+'.hlp details.hgrp{background:#eaf1f9;border:1px solid #c9d8ea;border-radius:14px;margin:10px 0 0;padding:0 6px}' +
+'.hlp details.hgrp>summary{font-size:17px;color:#0b2f57;padding:13px 8px;background:none}' +
+'.hlp details.hgrp[open]>summary{background:none;color:#0b5cad}' +
+'.hlp details.hgrp>summary .hn{font-weight:400;font-size:13px;color:#5f6b7a}' +
+'.hlp .hgb{padding:0 2px 6px}' +
+'.hlp .hall{border:1px solid #c9d6e6;background:#fff;border-radius:18px;padding:6px 12px;font:inherit;font-size:13px;color:#374151;cursor:pointer}.hlp .hall:active{transform:scale(.95);background:#e6eef8}' +
+/* 25/12: المساعدة في النص اليمين و«اسأل إشراقة» في النص الشمال — وعلى الموبايل تابين */
+'.hlp.hw{max-width:1320px}' +
+'.hlp .hsplit{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(300px,1fr);gap:18px;align-items:start}' +
+'.hlp .hcolA{position:sticky;top:calc(var(--hh,0px) + 8px);max-height:calc(100vh - var(--hh,0px) - 16px);overflow:auto}' +
+'.hlp .htabs{display:none;gap:6px;margin:0 0 8px;position:sticky;top:var(--hh,0px);z-index:6;background:var(--bg,#f4f6f9);padding:4px 0}' +
+'.hlp .htab{flex:1;border:1px solid #c9d6e6;background:#fff;border-radius:12px;padding:10px;font:inherit;font-weight:700;font-size:15px;color:#0b5cad;cursor:pointer}' +
+'.hlp .htab:active{transform:scale(.97)}.hlp .htab.on{background:#0b5cad;color:#fff;border-color:#0b5cad}' +
+'@media(max-width:899px){.hlp .hsplit{display:block}.hlp .htabs{display:flex}.hlp .hsplit[data-t=h] .hcolA{display:none}.hlp .hsplit[data-t=a] .hcolH{display:none}.hlp .hcolA{position:static;max-height:none;overflow:visible}.hlp .hsplit[data-t=h] .hsrch{top:calc(var(--hh,0px) + 52px)}}' +
 '.hlp .hbody{padding:6px 16px 14px 14px;font-size:15px;line-height:1.75;color:#1f2937}' +
 '.hlp .hbody ol{margin:4px 0;padding-inline-start:24px}' +
 '.hlp .hbody li{margin:3px 0}' +
@@ -66,7 +81,7 @@ var PANEL = [
     '«📣 دعوة على واتساب»: بتبعت لعميل محتمل رسالة فيها لينك التجربة.',
     '«🔄 حدّث كل العملاء»: بيبعت آخر نسخة لكل العملاء الشغالين (شرحها في «التحديثات»).',
     '«📨 رسائل للعملاء»: تبعت رسالة لكل العملاء أو لعملاء تختارهم، وبتشوف مين فتحها (شرحها في «الرسائل والمساعد والأمان»).',
-    '«🤖 اسأل إشراقة»: مساعد بيجاوبك على أي سؤال في اللوحة أو البرنامج من المساعدة المكتوبة.',
+    '«🤖 اسأل إشراقة»: بيفتح صفحة المساعدة على المساعد. المساعدة على اليمين والمساعد على الشمال، وعلى الموبايل تابين «📖 مساعدة» و«✨ اسأل إشراقة».',
     '«⚙️ الإعدادات»: إعدادات اللوحة نفسها والعرض والحساب التاني وكلمة السر ومفتاح المساعد وإيميلك الشخصي للأمان.',
     '«🔔 الصوت شغال» / «🔕 الصوت مقفول»: بيشغّل أو بيقفل صوت التنبيهات، واختيارك بيتحفظ على الجهاز ده.',
     '«🔊 جرّب صوت التنبيه»: بيطلع صوت التنبيه علشان تتأكد إنه شغال.',
@@ -121,12 +136,21 @@ var PANEL = [
     'لما تخلص هتلاقي رسالة فيها اللي اتعمل والخطوة الجاية: افتح «⚙️ السيرفر» واختار setup ودوس Run وبعدين Allow (شوف الموضوع اللي بعده).'],
     t: 'الحساب التاني لازم يكون مربوط الأول من «⚙️ الإعدادات». لو مش مربوط، النسخة بتتعمل على الأساسي.', k: 'تفعيل تجربة مجاني شركة صغيرة' },
   { q: 'خطوة setup و Allow بعد التفعيل', s: [
-    'من كارت العميل دوس «⚙️ السيرفر». بيفتح نسخة سيرفر العميل على الحساب الصح (الأساسي أو التاني).',
-    'من القايمة اللي فوق اختار الدالة setup، ودوس Run.',
-    'جوجل هيطلب إذن: اختار نفس الحساب، وبعدين Advanced، وبعدين Go to … (unsafe)، وبعدين Allow.',
-    'استنى لحد ما سجل التنفيذ يقول إنه خلص.',
-    'ارجع للوحة ودوس «↻ تحديث القايمة». لازم تلاقي «لينك السيرفر: ✅ متسجل».',
-    'افتح لينك صفحة المتحكم وجرّب إنها بتفتح.'],
+    'قبل ما تبدأ: بص في كارت العميل على «الحساب»: لو مكتوب «الحساب التاني» يبقى السيرفر على eshraka.co2، ولو «الأساسي» يبقى على eshraka.co1. خلّي Chrome داخل على الحساب ده.',
+    'الخطوة 1 — افتح السيرفر: من كارت العميل دوس «⚙️ السيرفر». بيفتح تاب جديد فيه محرر Apps Script (صفحة بيضا فيها قايمة ملفات على الشمال وكود في النص). لو ظهرلك «محتاج إذن» أو «You need access»، يبقى Chrome فاتح بحساب تاني: دوس صورة الحساب فوق على اليمين وبدّل للحساب الصح، أو افتح اللينك في نافذة الحساب ده.',
+    'الخطوة 2 — اختار setup: فوق الكود فيه شريط فيه زرار «▶ Run» وجنبه قايمة فيها اسم دالة. دوس على القايمة واختار setup (لازم يكون مكتوب setup بالظبط، مش حاجة تانية).',
+    'الخطوة 3 — شغّلها: دوس «▶ Run». تحت الكود بيفتح «Execution log» (سجل التنفيذ).',
+    'الخطوة 4 — إذن جوجل (أول مرة بس): بيظهر مربع «Authorization required» (محتاج إذن). دوس «Review permissions» (راجع الأذونات).',
+    'الخطوة 5 — اختار الحساب: بتفتح نافذة جوجل فيها الحسابات. اختار نفس الحساب بتاع العميل (co1 أو co2 زي ما اتأكدت في أول خطوة). ما تختارش حسابك الشخصي.',
+    'الخطوة 6 — شاشة «Google hasn’t verified this app» (جوجل ماتحققش من التطبيق ده): دي طبيعية لأن السيرفر بتاعنا مش منشور على متجر جوجل. دوس كلمة «Advanced» (متقدم) الصغيرة تحت على الشمال، وبعدين دوس «Go to … (unsafe)» (انتقل إلى … غير آمن) اللي ظهرت تحتها.',
+    'الخطوة 7 — الأذونات: بتظهر قايمة بالحاجات اللي السيرفر هيستخدمها (Drive والشيت والإيميل…). لو فيه مربع «Select all» (اختار الكل) علّم عليه. انزل لتحت ودوس «Allow» (سماح).',
+    'الخطوة 8 — استنى السجل: النافذة بتقفل وترجع للمحرر، وsetup بتكمل لوحدها. في «Execution log» استنى لحد ما يظهر «Execution completed» (التنفيذ خلص). ده ممكن ياخد من 30 ثانية لدقيقتين. ما تقفلش التاب قبلها.',
+    'لو ظهر في السجل سطر أحمر فيه Error: اقرا الرسالة. لو فيها «محتاجة تذكرة تشغيل» أو «التذكرة خلصت» شوف الملاحظة تحت. لو حاجة تانية، صوّرها وابعتها.',
+    'لو ماظهرش مربع الإذن ونفّذ على طول: يبقى الإذن اتاخد قبل كده، استنى «Execution completed» عادي.',
+    'الخطوة 9 — ارجع للوحة: ارجع لتاب لوحة إشراقة ودوس «↻ تحديث القايمة» فوق. استنى ثواني لحد ما الكروت تتحدث.',
+    'الخطوة 10 — اتأكد: في كارت العميل لازم تلاقي «لينك السيرفر: ✅ متسجل». لو لسه «لسه»: استنى دقيقة ودوس «↻ تحديث القايمة» تاني. لو فضل كده، ارجع للمحرر وشغّل setup تاني.',
+    'الخطوة 11 — جرّب: دوس «🔑 صفحة المتحكم» في الكارت واتأكد إن صفحة الدخول بتفتح باسم الشركة.',
+    'غلطات شائعة: اختيار حساب غلط في شاشة الإذن (السيرفر مش هيشتغل)، أو دوس «Back to safety» (رجوع للأمان) بدل «Advanced»، أو قفل التاب قبل «Execution completed»، أو تشغيل دالة غير setup.'],
     t: 'setup بتشتغل مرة واحدة لكل عميل. لو عدّى أكتر من 7 أيام من غير ما تشغّلها، اعمل «🎫 تذكرة تشغيل جديدة» الأول.', k: 'setup allow اذن تشغيل سيرفر اول مرة' },
   { q: 'أحوّل عميل لاشتراك مدفوع (أو أجدّد)', s: [
     'من كارت العميل دوس «📅 تمديد / تجديد». (في جدول التجارب نفس الزرار اسمه «💳 حوّله اشتراك».)',
@@ -305,13 +329,18 @@ var PANEL = [
     '«🗑️ حذف» بيشيل الرسالة من جرس كل العملاء.'],
     t: 'دي رسايل منك للمتحكمين بس (صيانة، تحديث، تجديد). الموظفين ما بيشوفوهاش.', k: 'رسائل رسالة جرس اشعار عملاء قرا فتح' },
   { q: '«🤖 اسأل إشراقة» في اللوحة', s: [
-    'دوس «🤖 اسأل إشراقة» من فوق واكتب سؤالك ودوس «🤖 اسأل» أو Enter. لسطر جديد في السؤال دوس Alt+Enter.',
+    'دوس «❓ مساعدة» أو «🤖 اسأل إشراقة» من فوق. الاتنين بيفتحوا نفس الصفحة: المساعدة المكتوبة على اليمين، و«اسأل إشراقة» على الشمال.',
+    'على الموبايل الصفحة ماتكفيش نصين، فبيظهر فوق تابين: «📖 مساعدة» و«✨ اسأل إشراقة». دوس على التاب اللي عايزه.',
+    'المساعدة المكتوبة بتفضل موجودة دايماً، تقدر تتصفحها وتبحث فيها من غير المساعد. كل عنوان رئيسي (زي «عميل جديد») مقفول، دوس عليه يفتح المواضيع اللي تحته، و«⇕ افتح الكل» بيفتح كله.',
+    'في «اسأل إشراقة» اكتب سؤالك ودوس «🤖 اسأل» أو Enter. لسطر جديد في السؤال دوس Alt+Enter.',
+    'الإجابة بتيجي خطوة بخطوة بالتفصيل من المساعدة المكتوبة: كل شاشة شكلها إيه، وتدوس فين، وأنهي حساب، والغلطات الشائعة.',
     'لو حصلت مشكلة بتظهر رسالة حمرا تحت سؤالك بتقول السبب، زي إن المفتاح مش شغال أو إن جوجل عليها ضغط.',
     'بيجاوب من مساعدة اللوحة ومساعدة صفحات العملاء بس، زي: إزاي أربط عميل جديد، أمد المدة، أزود الموظفين، أحوّل تجربة لاشتراك، أنقل عميل من الحساب التاني، أو زرار زي «🔄 حدّث كل العملاء» بيعمل إيه.',
     'لو الإجابة مش مكتوبة في المساعدة، بيقولك كده بصراحة.'],
     t: 'لازم مفتاح Gemini يكون متسجل في الإعدادات الأول.', k: 'اسال اشراقة مساعد ذكاء اصطناعي ai' },
   { q: '«🤖 اسأل إشراقة» عند العملاء', s: [
-    'المتحكم عنده تاب «🤖 اسأل إشراقة» في صفحته، بيجاوبه عن استخدام البرنامج من مساعدة صفحات العملاء بس.',
+    'المتحكم بيلاقي «اسأل إشراقة» جوه صفحة «مساعدة» عنده: المساعدة على اليمين والمساعد على الشمال، وعلى الموبايل تابين. لو دوس «اسأل إشراقة» من القايمة بيفتح نفس الصفحة على المساعد.',
+    'بيجاوبه عن استخدام البرنامج من مساعدة صفحات العملاء بس، وبالتفصيل خطوة بخطوة.',
     'لو سأل البرنامج معمول إزاي أو عن الكود أو أي حاجة بره البرنامج، بيعتذر بأدب.',
     'كل عميل ليه عدد أسئلة في اليوم (بتحدده في الإعدادات، الأول 20). لما يخلص بيظهرله «خلصت أسئلة النهارده».',
     'الأسئلة ما فيهاش أي بيانات من شيت العميل، والمساعد مش بيشوف أسماء أو مرتبات.'], k: 'اسال اشراقة متحكم عميل حد اسئلة' },
@@ -334,13 +363,17 @@ var PANEL = [
     'ده طلب بس: المرتبات بتفضل مقفولة عنده.',
     'كلّمه واتفقوا، ولو هتفتحها دوس «💰 موديول المرتبات: مقفول» في كارته (شرحها في «أفعّل موديول المرتبات»).'], k: 'طلب مرتبات تسجيل مديول' },
   { q: 'أربط عميل جديد خطوة بخطوة', s: [
-    'لو العميل سجّل من صفحة التجربة هتلاقيه في «طلبات جديدة». لو لأ، دوس «➕ عميل جديد» واكتب بياناته.',
-    'من كارته دوس «▶️ تفعيل تجربة أو فترة مجانية». اللوحة بتعمل فولدره وشيته ونسخة السيرفر بتاعته وبتنشرها.',
-    'دوس «⚙️ السيرفر» في الكارت، واختار الدالة setup ودوس Run، ووافق على الأذونات (Advanced ثم Go to ثم Allow).',
-    'ارجع للوحة ودوس «↻ تحديث القايمة»، ولازم تلاقي «لينك السيرفر: ✅ متسجل».',
-    'دوس «🌐 رفع الصفحات على GitHub» لو ماترفعتش لوحدها.',
-    'دوس «✉️ رسالة التسليم» (أو افتح «🔑 صفحة المتحكم» وانسخ لينكها) وابعتها للعميل.',
-    'افتح صفحة المتحكم بنفسك مرة وتأكد إنها بتفتح.'],
+    'الخطوة 1 — العميل: لو سجّل من صفحة التجربة هتلاقيه في تاب «طلبات جديدة». لو لأ، دوس «➕ عميل جديد» فوق واكتب اسم الشركة والمسؤول والموبايل والإيميل ودوس «حفظ».',
+    'الخطوة 2 — راجع: افتح كارته، واتأكد من الموبايل والإيميل (الإيميل ده اللي بتروحله الموافقات). لو مكتوب «مكرر» أو «طلب شركة تانية لنفس الشخص» اقرا الموضوع ده في «عميل جديد» الأول.',
+    'الخطوة 3 — فعّل: دوس «▶️ تفعيل تجربة أو فترة مجانية». اختار النوع (تجربة أو شركة صغيرة مجاني)، واختار الحساب (☁️ الحساب التاني للتجارب والمجاني، أو الأساسي للمشتركين)، ودوس «▶️ تفعيل».',
+    'الخطوة 4 — استنى: التفعيل بياخد حوالي دقيقة. ما تقفلش الصفحة. اللوحة بتعمل فولدر العميل وشيت السجل ونسخة السيرفر وبتنشرها وبترفع صفحاته على GitHub.',
+    'الخطوة 5 — اقرا رسالة التفعيل: بيظهر مربع فيه اللي اتعمل (✅ قدّام كل حاجة نجحت) والخطوة الجاية. لو فيه حاجة عليها ❌، شوف «ملفات العميل».',
+    'الخطوات 6 لحد 8 — setup والإذن: افتح «⚙️ السيرفر»، واختار setup، ودوس Run، ووافق على إذن جوجل بالحساب الصح (Advanced ثم Go to … (unsafe) ثم Allow)، واستنى «Execution completed». كل خطوة فيهم مشروحة بالتفصيل في «خطوة setup و Allow بعد التفعيل» تحت «تفعيل حساب».',
+    'الخطوة 9 — حدّث: ارجع للوحة ودوس «↻ تحديث القايمة»، ولازم تلاقي «لينك السيرفر: ✅ متسجل».',
+    'الخطوة 10 — الصفحات: لو رسالة التفعيل قالت إن الصفحات ماترفعتش، دوس «🌐 رفع الصفحات على GitHub» في الكارت واستنى رسالة «اترفعت».',
+    'الخطوة 11 — جرّب بنفسك: دوس «🔑 صفحة المتحكم» واتأكد إنها بتفتح باسم الشركة. (ما تعملش حساب متحكم بنفسك، ده للعميل.)',
+    'الخطوة 12 — سلّم: دوس «📲 ابعت على واتساب» جنب لينك صفحة المتحكم (الرسالة جاهزة بلينكها وخطوات أول دخول)، أو «✉️ رسالة التسليم» وانسخها.',
+    'الخطوة 13 — بعد التسليم: أول متحكم بيعمل حسابه، والموافقة بتروح لإيميل الشركة. لو العميل اشتكى إن الموافقة ماوصلتش، قوله يبص في الرسائل المزعجة (Spam).'],
     t: 'لو setup قالت إن التذكرة خلصت (عدّى 7 أيام)، اعمل «🎫 تذكرة تشغيل جديدة» الأول.', k: 'ربط عميل جديد خطوات اضافة شركة تفعيل' },
   { q: 'أزوّد عدد الموظفين لعميل', s: [
     'لو العميل في تجربة: دوس «👥 حد التجربة: … موظف» واكتب العدد الجديد.',
@@ -363,6 +396,23 @@ var PANEL = [
     'الاتنين محتاجين موافقة إيميل الشركة (أو صاحب الحساب). إنت مش محتاج تعمل حاجة من اللوحة.'], k: 'استعادة استرجاع restore دمج' }
  ]},
  { s: 'حاجات بتشتغل لوحدها عند العميل', items: [
+  { q: 'تاريخ البداية للموظفين عند العميل', s: [
+    'كل موظف عند العميل بقى ليه «تاريخ بداية» في «بيان الموظفين»، والغياب بيتحسب منه بس.',
+    'بعد ما العميل ياخد التحديث (من «🔄 حدّث العميل ده بس» أو «🔄 حدّث كل العملاء»)، أول مرة المتحكم يفتح «بيان الموظفين» العمود بيتعمل لوحده مرة واحدة ويتملي: لكل موظف تاريخ أول بصمة ليه، واللي مالوش بصمات تاريخ النهارده. مش محتاج تشغّل setup.',
+    'الموظف الجديد بياخد تاريخ يوم إضافته لوحده.',
+    'المتحكم يقدر يغيّره بنفسه، والتغيير بيتسجل في «سجل المتحكمين».',
+    'مش محتاج تعمل حاجة من اللوحة.'], k: 'تاريخ البداية غياب موظف' },
+  { q: 'الأيقونة اللي بتشيل كود العامل', s: [
+    'أيقونة تطبيق الحضور عند العامل بقت بتفتح بكوده، فلو موبايله مسح بيانات Chrome، الأيقونة بتفتح بكوده من غير ما يطلب اللينك.',
+    'العمال اللي عندهم الأيقونة القديمة بيظهرلهم كارت «ثبّت الأيقونة من جديد مرة واحدة» بـ 3 خطوات.',
+    'لينكات العمال نفسها ما اتغيرتش.',
+    'الحماية دي بتوصل للعميل بعد ما ياخد التحديث.'], k: 'ايقونة كود عامل تثبيت' },
+  { q: 'المرتبات: أنواع البدلات والصافي بالسالب والتراجع', s: [
+    'لو المرتبات مفتوحة للعميل: المحاسب يقدر يعرّف البدلات بأنواعها (ثابت، بالأيام، بحد أدنى) والمبلغ لكل موظف.',
+    'الصافي لو طلع بالسالب بيتخصم من الشهر اللي بعده لوحده.',
+    'في كشف المرتبات فيه زرار «↩ تراجع» بعد المراجعة (أصفر)، و«↩ تراجع عن الإرسال» بعد الإرسال (أحمر). التراجع عن الإرسال بيمسح كارت المرتب من عند العامل لحد ما المحاسب يبعته تاني.',
+    'التراجع مسموح حتى لو الشهر معتمد، وبيتسجل مين عمله وإمتى.',
+    'الشرح الكامل للمحاسب موجود في مساعدة صفحة المتحكم تحت «المرتبات».'], k: 'بدلات انواع صافي سالب تراجع كشف' },
   { q: 'الإجازات الرسمية المقترحة', s: [
     'سيرفر كل عميل بيقرا تقويم جوجل العام لأجازات مصر مرة في اليوم.',
     'الإجازات الجديدة بتظهر للمتحكم «مقترحة» بلون بنفسجي، وهو اللي يعتمدها أو يتجاهلها. لو تاريخ إجازة معتمدة اتغير بيظهرله تنبيه.',
@@ -430,28 +480,50 @@ function render(){
       var hay = norm(it.q + ' ' + it.s.join(' ') + ' ' + (it.t || '') + ' ' + (it.k || '') + ' ' + sec.s);
       return words.every(function(w){ return hay.indexOf(w) >= 0; }); });
     if (!its.length) return; cnt += its.length;
-    h += '<div class="hsec"><div class="hst">' + esc(sec.s) + ' <span class="hn">(' + its.length + ')</span></div>' + its.map(function(it){ return itemHtml(it, words, words.length && cnt <= 3); }).join('') + '</div>';
+    var go = !!words.length || ST.sec === si || !!ST.go[si];   // 25/12: المجموعة مقفولة لحد ما تفتحها (أو تبحث أو تختار موضوعها)
+    h += '<details class="hgrp" data-g="' + si + '"' + (go ? ' open' : '') + '><summary>' + sv(ICO.arr, 'ha') + '<span>' + esc(sec.s) + '</span> <span class="hn">(' + its.length + ')</span></summary><div class="hgb">' + its.map(function(it){ return itemHtml(it, words, words.length && cnt <= 3); }).join('') + '</div></details>';
   });
   if (!cnt) h = '<div class="hnone">مالقيتش حاجة بالكلمة دي. جرّب كلمة تانية، زي «تفعيل» أو «تحديث» أو «مرتبات».</div>';
   ST.list.innerHTML = h;
   [].forEach.call(ST.chips.querySelectorAll('.hchip'), function(c){ c.classList.toggle('on', !q && String(ST.sec) === c.getAttribute('data-s')); });
   ST.chips.style.display = q ? 'none' : '';
 }
-function open(host, mode, f){
+function open(host, mode, f, opt){
+  if (mode && typeof mode === 'object') { opt = mode; mode = ''; }
   if (!host) return;
   if (!document.getElementById('phlpCss')) { var st = document.createElement('style'); st.id = 'phlpCss'; st.textContent = CSS; document.head.appendChild(st); }
-  ST = { data: PANEL, f: f || {}, sec: null };
+  ST = { data: PANEL, f: f || {}, sec: null, go: {} };
   var secs = ST.data.filter(function(s){ return ok(s, ST.f); });
-  host.innerHTML = '<div class="hlp">' +
+  var ai = !!(opt && typeof opt.ai === 'function');
+  host.innerHTML = '<div class="hlp' + (ai ? ' hw' : '') + '">' +
+    (ai ? '<div class="htabs"><button type="button" class="htab" data-t="h">📖 مساعدة</button><button type="button" class="htab" data-t="a">✨ اسأل إشراقة</button></div><div class="hsplit" data-t="' + (opt.tab === 'ai' ? 'a' : 'h') + '"><div class="hcolH">' : '') +
     '<div class="hhead">اكتب كلمة في البحث، أو اختار موضوع من تحت.</div>' +
     '<div class="hsrch"><div class="hbox">' + sv(ICO.search) + '<input type="text" inputmode="search" id="hlpQ" placeholder="ابحث… مثلاً: تفعيل، تحديث، مرتبات" autocomplete="off" enterkeyhint="search"><button type="button" class="hx" id="hlpX" aria-label="امسح">✕</button></div>' +
-    '<div class="hchips" id="hlpC"><button type="button" class="hchip on" data-s="null">الكل</button>' + secs.map(function(s, i){ return '<button type="button" class="hchip" data-s="' + i + '">' + esc(s.s) + '</button>'; }).join('') + '</div></div>' +
-    '<div id="hlpL"></div></div>';
+    '<div class="hchips" id="hlpC"><button type="button" class="hchip on" data-s="null">الكل</button>' + secs.map(function(s, i){ return '<button type="button" class="hchip" data-s="' + i + '">' + esc(s.s) + '</button>'; }).join('') + ' <button type="button" class="hall" id="hlpAll">⇕ افتح الكل</button></div></div>' +
+    '<div id="hlpL"></div>' + (ai ? '</div><div class="hcolA"></div></div>' : '') + '</div>';
   ST.inp = host.querySelector('#hlpQ'); ST.x = host.querySelector('#hlpX'); ST.list = host.querySelector('#hlpL'); ST.chips = host.querySelector('#hlpC');
   ST.inp.addEventListener('input', render);
   ST.x.addEventListener('click', function(){ ST.inp.value = ''; render(); ST.inp.focus(); });
+  ST.list.addEventListener('toggle', function(e){ var d = e.target; if (d && d.classList && d.classList.contains('hgrp') && !ST.inp.value.trim()) ST.go[d.getAttribute('data-g')] = d.open; }, true);
+  host.querySelector('#hlpAll').addEventListener('click', function(){   // 25/12: افتح كل المجموعات أو اقفلها
+    var G = ST.list.querySelectorAll('details.hgrp'), any = [].some.call(G, function(d){ return !d.open; });
+    [].forEach.call(G, function(d){ d.open = any; ST.go[d.getAttribute('data-g')] = any; }); this.textContent = any ? '⇕ اقفل الكل' : '⇕ افتح الكل';
+  });
+  if (ai) {
+    ST.split = host.querySelector('.hsplit'); ST.tabs = host.querySelector('.htabs');
+    ST.tabs.addEventListener('click', function(e){ var b = e.target.closest('.htab'); if (b) tab(b.getAttribute('data-t')); });
+    try { opt.ai(host.querySelector('.hcolA')); } catch (er) {}
+    tab(opt.tab === 'ai' ? 'a' : 'h');
+  } else { ST.split = null; }
   ST.chips.addEventListener('click', function(e){ var b = e.target.closest('.hchip'); if (!b) return; var v = b.getAttribute('data-s'); ST.sec = v === 'null' ? null : Number(v); render(); });
   render();
 }
-window.PHELP = { open: open };
+/* 25/12: على الموبايل — تاب «مساعدة» أو «اسأل إشراقة» */
+function tab(t){
+  if (!ST.split) return;
+  ST.split.setAttribute('data-t', t === 'a' ? 'a' : 'h');
+  [].forEach.call(ST.tabs.querySelectorAll('.htab'), function(b){ b.classList.toggle('on', b.getAttribute('data-t') === (t === 'a' ? 'a' : 'h')); });
+  if (t === 'a') setTimeout(function(){ var q = ST.split.querySelector('textarea'); if (q && window.innerWidth < 900) q.focus(); }, 60);
+}
+window.PHELP = { open: open, tab: tab };
 })();
