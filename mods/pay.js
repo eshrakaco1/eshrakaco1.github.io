@@ -18,6 +18,8 @@
     '.pyk b{font-size:15px}.pyk span{font-size:12px;color:#475467}',
     '.pywarn{background:#fff7e6;border:1px solid #f5d08a;border-radius:10px;padding:8px 12px;margin:6px 0;font-size:14px}',
     '.pybad{color:#d64545;font-weight:700}.pyneg td{background:#fdecec}',
+    /* 25/12: زرار التراجع — لون للتراجع عن المراجعة ولون للتراجع عن الإرسال */
+    '.btn.pyu1{background:#fff4e0;color:#8a4b00;border:1px solid #f0c27a}.btn.pyu2{background:#fde8e8;color:#a61b1b;border:1px solid #f1a5a5}.btn.pyu1:active,.btn.pyu2:active{transform:scale(.96);filter:brightness(.93)}',
     '.pydet td{background:#fafbfc}.pydet .in{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:6px}',
     '@media(max-width:700px){.pydet .in{grid-template-columns:1fr}}',
     '.pyl{width:100%;border-collapse:collapse}.pyl td{padding:3px 6px;border-bottom:1px dashed #e3e8ef;font-size:14px}.pyl td.v{text-align:left;white-space:nowrap}',
@@ -136,6 +138,17 @@
       T.sort(function (x, y) { return x.d - y.d; }); C.att_tiers = T;
       var z = T.filter(function (t) { return t.d === 0; })[0]; C.att_bonus = z ? z.a : 0;
     }
+    var ab = h.querySelector('#pyAl');
+    if (ab) {   // 25/12: البدلات بأنواعها
+      var used = {}, A = [];
+      [].forEach.call(ab.children, function (tr) { var id = tr.getAttribute('data-id'); if (id) used[id] = 1; });
+      [].forEach.call(ab.children, function (tr) {
+        var n = tr.querySelector('[data-al="n"]').value.trim(); if (!n) return;
+        var id = tr.getAttribute('data-id'); if (!id) { var k = 1; while (used['a' + k]) k++; id = 'a' + k; used[id] = 1; tr.setAttribute('data-id', id); }
+        var t = tr.querySelector('[data-al="t"]').value; A.push({ id: id, n: n, t: t, m: t === 'min' ? Math.round(Number(tr.querySelector('[data-al="m"]').value) || 0) : 0 });
+      });
+      C.alws = A;
+    }
   }
   var S3 = [['both', 'الاتنين: علاوة الموقع + أجر اليوم'], ['site', 'علاوة الموقع بس'], ['rate', 'أجر اليوم بس (من غير علاوة الموقع)']];
   /* 12/22 بند ٢٣ (اتعدّل): 4 اختيارات، وجوه كل مربع الحسبة بالأرقام (يومية 200 وعلاوة 50% = 100، والمعامل اللي مكتوب فوق). «site» القديم يظهر بس للي محفوظ عنده */
@@ -207,6 +220,35 @@
     b.appendChild(tr);
   };
   P.tierDel = function (btn) { var tr = btn.closest('tr'); if (tr) tr.remove(); };
+  /* 25/12: البدلات بأنواعها — الاسم والنوع لكل الشركة، والمبلغ لكل موظف في «مرتبات الموظفين» */
+  var ALT = [['fixed', 'ثابت — المبلغ كامل كل شهر'], ['days', 'بالأيام — على قد أيام الحضور'], ['min', 'بحد أدنى — كامل لو حضر عدد أيام، وإلا صفر']];
+  function alwDefs() { return (C.alws || []).filter(function (a) { return a && a.n; }); }
+  function alwBox() {
+    var A = (C.alws || []).slice();
+    var row = function (a) {
+      return '<tr data-id="' + esc(a.id || '') + '"><td><input data-al="n" value="' + esc(a.n || '') + '" maxlength="40" placeholder="مثلاً بدل انتقال" style="min-width:0;width:170px"></td>' +
+        '<td><select data-al="t" onchange="PAY.alwT(this)">' + ALT.map(function (o) { return '<option value="' + o[0] + '"' + ((a.t || 'fixed') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></td>' +
+        '<td><input type="number" min="1" max="31" step="1" data-al="m" value="' + esc(a.m || '') + '" placeholder="أيام" style="min-width:0;width:80px"' + (a.t === 'min' ? '' : ' hidden') + '></td>' +
+        '<td><button type="button" class="btn sec sm" onclick="PAY.tierDel(this)" title="شيل البدل">🗑</button></td></tr>';
+    };
+    return '<div class="pysub"><div style="font-weight:600">البدلات بأنواعها (اختياري)' +
+      help('هنا بتعرّف البدلات اللي عندكم مرة واحدة لكل الشركة: اسم البدل ونوعه. المبلغ نفسه بتكتبه لكل موظف لوحده في خطوة «مرتبات الموظفين» (كل بدل ليه عمود). الغياب بيخصم من الأساسي زي ما هو، والبدلات دي بتتحسب حسب نوعها.') + '</div>' +
+      '<div class="muted">📌 <b>ثابت:</b> الموظف بياخده كامل كل شهر (إلا لو اتعين أو ساب في نص الشهر).<br>' +
+      '📌 <b>بالأيام:</b> المبلغ × أيام الحضور ÷ أيام الشغل في الشهر. الإجازات المعتمدة والإجازات الرسمية بتتحسب حضور في النوع ده بس. مثال: بدل 600، الشهر 26 يوم شغل، حضر 20 وخد إجازة معتمدة يومين ← 600 × 22 ÷ 26 = 507.69.<br>' +
+      '📌 <b>بحد أدنى:</b> لو حضر العدد اللي تكتبه أو أكتر ياخده كامل، ولو أقل ياخد صفر. هنا الإجازات مش بتتحسب حضور.</div>' +
+      '<table class="pytier"><thead><tr><th>اسم البدل</th><th>النوع</th><th>أقل عدد أيام</th><th></th></tr></thead><tbody id="pyAl">' + A.map(row).join('') + '</tbody></table>' +
+      '<div class="row" style="margin:6px 0"><button type="button" class="btn sec sm" onclick="PAY.alwAdd()">➕ بدل</button></div>' +
+      '<div class="muted">«بدلات ثابتة» القديمة اللي في جدول الموظفين بتفضل زي ما هي (بتتصرف كاملة). لو عايز تحوّلها لنوع تاني، اعمل بدل هنا واكتب مبلغه للموظفين وصفّر القديمة.</div></div>';
+  }
+  P.alwAdd = function () {
+    var b = $('pyAl'); if (!b || b.children.length >= 20) return;
+    var tr = document.createElement('tr'); tr.setAttribute('data-id', '');
+    tr.innerHTML = '<td><input data-al="n" maxlength="40" placeholder="مثلاً بدل انتقال" style="min-width:0;width:170px"></td><td><select data-al="t" onchange="PAY.alwT(this)">' +
+      ALT.map(function (o) { return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join('') + '</select></td>' +
+      '<td><input type="number" min="1" max="31" step="1" data-al="m" placeholder="أيام" style="min-width:0;width:80px" hidden></td><td><button type="button" class="btn sec sm" onclick="PAY.tierDel(this)" title="شيل البدل">🗑</button></td>';
+    b.appendChild(tr); var i = tr.querySelector('input'); if (i) i.focus();
+  };
+  P.alwT = function (sel) { var m = sel.closest('tr').querySelector('[data-al="m"]'); if (m) m.hidden = sel.value !== 'min'; };
   function stepBody() {
     if (STEP === 0) return '<div class="pyfs">' +
       sel('div', 'قيمة اليوم = المرتب ÷', 'المرتب الشهري بيتقسم على الرقم ده علشان يطلع أجر اليوم، وأجر الساعة = أجر اليوم ÷ ساعات الوردية. أغلب الشركات في مصر بتقسم على 30.',
@@ -245,7 +287,7 @@
         ck('site_no_ot', 'في أيام علاوة الموقع مايتدفعش إضافي', 'فيه شركات علاوة الموقع (الغربة) عندها بتغني عن الإضافي. باقي الأيام بتتحسب عادي.') +
         siteSel('site_wk', 'wk_rate', 'الشغل في الراحة الأسبوعية في موقع بعلاوة', 'إزاي يتحسب يوم الراحة الأسبوعية لو الموظف اشتغله في موقع عليه علاوة. المعامل هو «يوم الشغل في الراحة الأسبوعية بكام يوم» اللي فوق. المثال: يومية 200 وعلاوة الموقع 50%.') +
         siteSel('site_hol', 'hol_rate', 'الشغل في الإجازة الرسمية في موقع بعلاوة', 'إزاي يتحسب يوم الإجازة الرسمية لو الموظف اشتغله في موقع عليه علاوة. المعامل هو «يوم الشغل في الإجازة الرسمية بكام يوم» اللي فوق. المثال: يومية 200 وعلاوة الموقع 50%.') + '</div>') +
-      tiersBox() + '</div>';
+      tiersBox() + alwBox() + '</div>';
     if (STEP === 3) return '<div class="pyfs">' +
       ck('ins_on', 'احسب التأمينات الاجتماعية', 'نصيب الموظف بيتخصم من «أجر التأمينات» (الأجر التأميني) اللي بتكتبه لكل موظف في الخطوة الجاية — مش من المرتب كله. الموظف اللي أجر تأميناته فاضي يعني مش متأمن عليه ومابيتخصملوش.') +
       dep('ins_on', num('ins_emp', 'نسبة نصيب الموظف %', 'اللي بيتخصم من مرتبه. اكتب النسبة اللي بتطبقوها.') +
@@ -278,7 +320,7 @@
       '<div class="row noprint" style="margin:8px 0"><button class="btn sec sm" onclick="PAY.empXls()">⬇️ تنزيل إكسيل للتعبئة</button>' +
       '<label class="btn sec sm" style="cursor:pointer">⬆️ رفع إكسيل متعبّي<input type="file" accept=".xlsx,.xls,.csv" id="pyImp" onchange="PAY.empImp(this)" hidden></label>' +
       '<input class="search" id="pyEq" placeholder="🔍 بحث بالاسم أو الكود" oninput="PAY.empFilter()"></div>' +
-      '<div class="tw scrollbox"><table class="pyemp"><thead><tr><th>الكود</th><th>الاسم</th><th>نوع المرتب' + help('شهري: مرتب ثابت في الشهر. يومي: أجر لكل يوم حضور. «حسب القسم»: بياخد النوع المختار لقسمه في خطوة «الأساسيات».') + '</th><th>الأساسي' + help('للشهري: المرتب في الشهر. لليومي: أجر اليوم.') + '</th><th>بدلات ثابتة' + help('مبلغ ثابت في الشهر (مواصلات، سكن…).') + '</th>' +
+      '<div class="tw scrollbox"><table class="pyemp"><thead><tr><th>الكود</th><th>الاسم</th><th>نوع المرتب' + help('شهري: مرتب ثابت في الشهر. يومي: أجر لكل يوم حضور. «حسب القسم»: بياخد النوع المختار لقسمه في خطوة «الأساسيات».') + '</th><th>الأساسي' + help('للشهري: المرتب في الشهر. لليومي: أجر اليوم.') + '</th>' + alwDefs().map(function (a) { return '<th>' + esc(a.n) + help(ALT.filter(function (o) { return o[0] === a.t; }).map(function (o) { return o[1]; })[0] + (a.t === 'min' ? ' (' + a.m + ' يوم)' : '') + '. اكتب مبلغ البدل للموظف ده في الشهر، وسيبه فاضي لو مالوش.') + '</th>'; }).join('') + '<th>بدلات ثابتة' + help('مبلغ ثابت في الشهر (مواصلات، سكن…).') + '</th>' +
       (ins ? '<th>أجر التأمينات' + help('الأجر التأميني اللي بيتحسب عليه نصيب الموظف والشركة (مش لازم يساوي المرتب). فاضي = مش متأمن عليه.') + '</th>' : '') +
       (tax ? '<th>الضريبة' + help('مبلغ الضريبة الثابت في الشهر.') + '</th>' : '') +
       (pct ? '<th>وعاء الضريبة' + help('المبلغ اللي بتتحسب عليه نسبة الضريبة. فاضي = الإجمالي − التأمينات.') + '</th>' : '') +
@@ -287,7 +329,7 @@
       EMPS.map(function (e, i) {
         return '<tr data-i="' + i + '" data-q="' + esc(e.code + ' ' + e.name) + '"' + (e.active ? '' : ' style="opacity:.6"') + '><td>' + esc(e.code) + '</td><td>' + esc(e.name) + (e.active ? '' : ' <span class="muted">(متوقف)</span>') + '</td>' +
           '<td><select data-e="type">' + o('', e.type, 'حسب القسم (' + ((C.dept_type || {})[e.dept] === 'daily' ? 'يومي' : 'شهري') + ')') + o('monthly', e.type, 'شهري') + o('daily', e.type, 'يومي') + '</select></td>' +
-          '<td><input type="number" min="0" step="any" data-e="base" value="' + esc(e.base) + '"></td><td><input type="number" min="0" step="any" data-e="allow" value="' + esc(e.allow) + '"></td>' +
+          '<td><input type="number" min="0" step="any" data-e="base" value="' + esc(e.base) + '"></td>' + alwDefs().map(function (a) { var v = (e.alws || {})[a.id]; return '<td><input type="number" min="0" step="any" data-a="' + esc(a.id) + '" value="' + esc(v == null ? '' : v) + '"></td>'; }).join('') + '<td><input type="number" min="0" step="any" data-e="allow" value="' + esc(e.allow) + '"></td>' +
           (ins ? '<td><input type="number" min="0" step="any" data-e="ins" value="' + esc(e.ins) + '"></td>' : '') + (tax ? '<td><input type="number" min="0" step="any" data-e="tax" value="' + esc(e.tax) + '"></td>' : '') +
           (pct ? '<td><input type="number" min="0" step="any" data-e="taxb" value="' + esc(e.taxb) + '"></td>' : '') +
           (tby ? '<td><select data-e="tax_by">' + o('', e.tax_by, 'الافتراضي (' + (C.tax_by === 'co' ? 'الشركة' : 'الموظف') + ')') + o('emp', e.tax_by, 'الموظف') + o('co', e.tax_by, 'الشركة') + '</select></td>' : '') +
@@ -328,6 +370,7 @@
       '• التأخير: ' + (C.late_mode === 'none' ? 'مابيتخصمش' : (C.late_mode === 'block' ? 'بالبلوكات (' + C.late_block + ' دقيقة)' : 'بالدقيقة') + ' × ' + C.late_factor + (Number(C.late_grace) ? '، أول ' + C.late_grace + ' دقيقة في الشهر سماح' : '') + '، والإعفاء لكل يوم من الكشف') + '<br>' +
       '• الغياب: اليوم × ' + C.abs_factor + ' — الراحة المطلوبة ' + (C.rest_paid ? 'مدفوعة' : 'بتتخصم') + '<br>' +
       '• الإضافي: ' + (C.ot_on ? (Number(C.ot_min_h) ? 'أول ' + C.ot_min_h + ' ساعة في اليوم × ' + C.ot_pre_rate + ' وبعدها × ' + C.ot_rate : 'الساعة × ' + C.ot_rate) : 'مش بيتحسب') + ' — الراحة الأسبوعية × ' + C.wk_rate + ' — الإجازة الرسمية × ' + C.hol_rate + '<br>' +
+      '• البدلات بأنواعها: ' + (alwDefs().length ? alwDefs().map(function (a) { return esc(a.n) + ' (' + (a.t === 'days' ? 'بالأيام' : a.t === 'min' ? 'بحد أدنى ' + a.m + ' يوم' : 'ثابت') + ')'; }).join('، ') : 'مفيش') + '<br>' +
       '• علاوة المواقع: ' + (C.site_on ? 'بتتصرف — ' + nx.join('، ') : 'لأ') + '<br>' +
       '• حافز الانتظام: ' + (T.length ? tt + (C.att_late_breaks ? ' — التأخير بيكسر اليوم' : '') + (C.att_abs_cancel ? ' — الغياب بيلغيه' : '') : 'مفيش') + '<br>' +
       '• التأمينات: ' + (C.ins_on ? C.ins_emp + '% على الموظف و' + C.ins_co + '% على الشركة' : 'مش بتتحسب') + ' — الضرايب: ' + esc(tx[C.tax_mode]) + (C.tax_mode !== 'none' ? ' (على ' + (C.tax_by === 'co' ? 'الشركة' : 'الموظف') + ' إلا لو اتغيرت لموظف)' : '') + '<br>' +
@@ -375,13 +418,17 @@
   function rowVals(tr) {
     var e = EMPS[Number(tr.getAttribute('data-i'))], o = { code: e.code };
     EF.forEach(function (k) { var i = tr.querySelector('[data-e="' + k + '"]'); o[k] = i ? i.value : e[k]; });
+    var al = {}; Object.keys(e.alws || {}).forEach(function (k) { al[k] = e.alws[k]; });   // 25/12: البدلات بأنواعها
+    [].forEach.call(tr.querySelectorAll('[data-a]'), function (i) { var k = i.getAttribute('data-a'); if (i.value !== '' && Number(i.value) > 0) al[k] = Number(i.value); else delete al[k]; });
+    o.alws = al;
     return o;
   }
   function empChanged() {
     var out = [];
     [].forEach.call(document.querySelectorAll('#pyEb tr'), function (tr) {
       var e = EMPS[Number(tr.getAttribute('data-i'))], o = rowVals(tr);
-      if (EF.some(function (k) { return String(o[k] == null ? '' : o[k]) !== String(e[k] == null ? '' : e[k]); })) out.push(o);
+      var ak = function (x) { x = x || {}; return Object.keys(x).sort().map(function (k) { return k + ':' + Number(x[k]); }).join(','); };
+      if (EF.some(function (k) { return String(o[k] == null ? '' : o[k]) !== String(e[k] == null ? '' : e[k]); }) || ak(o.alws) !== ak(e.alws)) out.push(o);
     });
     return out;
   }
@@ -392,7 +439,7 @@
   P.empSave = function (then) {
     var ch = empChanged();
     if (!ch.length) { msg('pyEmsg', 'مفيش تغيير يتحفظ', true); if (then) then(); return; }
-    var bad = ch.filter(function (o) { return [o.base, o.allow, o.ins, o.tax, o.taxb].some(function (v) { return v !== '' && v != null && !(Number(v) >= 0); }); });
+    var bad = ch.filter(function (o) { return [o.base, o.allow, o.ins, o.tax, o.taxb].concat(Object.keys(o.alws || {}).map(function (k) { return o.alws[k]; })).some(function (v) { return v !== '' && v != null && !(Number(v) >= 0); }); });
     if (bad.length) { msg('pyEmsg', 'فيه أرقام غلط عند: ' + bad.map(function (o) { return o.code; }).join('، ')); return; }
     msg('pyEmsg', 'جاري حفظ ' + ch.length + ' موظف…', true);
     api({ action: 'admin_pay_emp_save', rows: ch }).then(function (r) {
@@ -578,9 +625,13 @@
     VC = VC || visCols();
     var k = x.calc || {}, o = !!OPEN[x.code], L = !!RUN.locked, code = esc(x.code);
     var acts = '<button class="btn sec sm" onclick="PAY.det(\'' + code + '\')">' + (o ? 'إخفاء' : 'تفاصيل') + '</button>';
+    // 25/12: «راجعته» ← بعد المراجعة «📤 إرسال» + «↩ تراجع» (لون ١) ← بعد الإرسال الزرار بيتقفل و«↩ تراجع عن الإرسال» (لون ٢، بيمسح كارت المرتب من عند العامل)
+    var sent = x.status === ST.sent || x.sent_net != null;
     if (x.status === ST.draft) acts += '<button class="btn sec sm" onclick="PAY.rev(\'' + code + '\')">✔ راجعته</button>';
-    if (x.status === ST.rev) acts += '<button class="btn pri sm" onclick="PAY.send(\'' + code + '\')">📤 إرسال</button><button class="btn sec sm" onclick="PAY.rev(\'' + code + '\',1)" title="يرجع مسودة">↩</button>';
-    if (x.status === ST.sent || x.sent_net != null) acts += '<button class="btn sec sm" onclick="PAY.unsend(\'' + code + '\')" title="يشيل الكشف من تطبيق العامل">سحب</button>';
+    if (x.status === ST.rev) acts += '<button class="btn pri sm" onclick="PAY.send(\'' + code + '\')">📤 إرسال</button>';
+    if (x.status === ST.sent) acts += '<button class="btn pri sm" disabled title="الكشف اتبعت للعامل">📤 اتبعت</button>';
+    if (x.status === ST.rev && !sent) acts += '<button class="btn sm pyu1" onclick="PAY.rev(\'' + code + '\',1)" title="يرجع السطر «مسودة» قبل الإرسال">↩ تراجع</button>';
+    if (sent) acts += '<button class="btn sm pyu2" onclick="PAY.unsend(\'' + code + '\')" title="يمسح كارت المرتب من تطبيق العامل ويرجّع السطر «مسودة»">↩ تراجع عن الإرسال</button>';
     var tr = '<tr' + (k.neg ? ' class="pyneg"' : '') + '>' + VC.map(function (cc) { return '<td class="pc' + cc[0] + '">' + cc[3](x, i) + '</td>'; }).join('') +
       '<td class="pcact"><div class="row" style="gap:4px;flex-wrap:nowrap">' + acts + '</div></td></tr>';
     return tr + '<tr class="pydet' + (o ? ' on' : ' hide') + '"><td colspan="' + (VC.length + 1) + '">' + (o ? detail(x, L) : '') + '</td></tr>';
@@ -661,7 +712,7 @@
   };
   P.unsend = function (c) {
     var x = rowOf(c);
-    UI.confirm('سحب الكشف من تطبيق ' + x.name + '؟', 'تاب «مرتبي» هيختفي من تطبيقه لحد ما تبعته تاني.', 'سحب الكشف', { danger: true })
+    UI.confirm('تراجع عن إرسال كشف ' + x.name + '؟', 'كارت المرتب هيتمسح من تطبيقه، وهيظهرله إن المحاسب بيراجع الكشف تاني. السطر هيرجع «مسودة»: راجعه وابعته من جديد.' + (RUN.locked ? ' (الشهر معتمد، والتراجع مسموح عادي وبيتسجل باسمك.)' : ''), '↩ تراجع عن الإرسال', { danger: true, facts: [['الصافي اللي اتبعت', money(x.sent_net != null ? x.sent_net : x.net)]] })
       .then(function (y) { if (y) api({ action: 'admin_pay_unsend', month: RUN.month, code: c }).then(after).catch(net); });
   };
   P.item = function (c, k) {
@@ -731,15 +782,18 @@
     var h = host('paybank'), onlyRev = !$('pbAll') || !$('pbAll').checked;
     var rows = RD().filter(function (x) { return x.calc && (!onlyRev || x.status !== ST.draft); });
     var grp = { bank: [], cash: [] }; rows.forEach(function (x) { grp[x.calc.method === 'bank' ? 'bank' : 'cash'].push(x); });
-    var tot = function (L) { return L.reduce(function (a, x) { return a + (x.net || 0); }, 0); };
+    var pn = function (x) { return Math.max(0, x.net || 0); };   // 25/12: الصافي بالسالب بيتصرف صفر (والسالب بيتخصم الشهر الجاي)
+    var tot = function (L) { return L.reduce(function (a, x) { return a + pn(x); }, 0); };
+    var negN = rows.filter(function (x) { return (x.net || 0) < 0; }).length;
     var i = 0, part = function (t, L) {
       if (!L.length) return '';
       return '<tr><th colspan="6" style="text-align:right;background:#f1f4f8">' + t + ' — ' + L.length + ' موظف — ' + money(tot(L)) + '</th></tr>' +
-        L.map(function (x) { i++; return '<tr><td>' + i + '</td><td>' + esc(x.code) + '</td><td>' + esc(x.name) + '</td><td>' + (x.calc.method === 'bank' ? 'تحويل' : 'كاش') + '</td><td dir="ltr" style="text-align:right">' + esc(x.calc.acct || '') + '</td><td><b>' + n2(x.net) + '</b></td></tr>'; }).join('');
+        L.map(function (x) { i++; return '<tr><td>' + i + '</td><td>' + esc(x.code) + '</td><td>' + esc(x.name) + '</td><td>' + (x.calc.method === 'bank' ? 'تحويل' : 'كاش') + '</td><td dir="ltr" style="text-align:right">' + esc(x.calc.acct || '') + '</td><td><b>' + n2(pn(x)) + '</b>' + ((x.net || 0) < 0 ? ' <span class="muted">(بالسالب ' + n2(x.net) + ' — هيتخصم الشهر الجاي)</span>' : '') + '</td></tr>'; }).join('');
     };
     var drafts = RD().filter(function (x) { return x.status === ST.draft; }).length;
     h.innerHTML = '<div class="card">' + runHead('كشف الصرف والتحويل', '<label class="opt"><input type="checkbox" id="pbAll"' + (onlyRev ? '' : ' checked') + ' onchange="PAY.bank()"> ومعاهم المسودات</label><button class="btn sec" onclick="PAY.bankXls()">Excel</button><button class="btn sec" onclick="printTab()">طباعة / PDF</button>') +
       '<div class="pyk"><div><b>' + money(tot(grp.bank)) + '</b><span>تحويل (' + grp.bank.length + ')</span></div><div><b>' + money(tot(grp.cash)) + '</b><span>كاش (' + grp.cash.length + ')</span></div><div><b>' + money(tot(rows)) + '</b><span>الإجمالي</span></div></div>' +
+      (negN ? '<div class="pywarn">' + negN + ' موظف صافيهم بالسالب: بيتصرفلهم صفر، والمبلغ بيتخصم من مرتب الشهر الجاي لوحده.</div>' : '') +
       (onlyRev && drafts ? '<div class="pywarn">' + drafts + ' موظف لسه مسودة ومش ظاهرين هنا — راجعهم من «كشف المرتبات».</div>' : '') +
       '<div class="tw scrollbox"><table><thead><tr><th>م</th><th>الكود</th><th>الاسم</th><th>الصرف</th><th>رقم الحساب أو المحفظة</th><th>الصافي</th></tr></thead><tbody>' +
       (rows.length ? part('🏦 تحويل', grp.bank) + part('💵 كاش', grp.cash) : '<tr><td colspan="6" class="ui-empty">مفيش موظفين متراجعين في الشهر ده لسه</td></tr>') +
@@ -750,7 +804,7 @@
     xlsxLib().then(function (X) {
       var onlyRev = !$('pbAll').checked, rows = RD().filter(function (x) { return x.calc && (!onlyRev || x.status !== ST.draft); })
         .sort(function (a, b) { return (a.calc.method === 'bank' ? 0 : 1) - (b.calc.method === 'bank' ? 0 : 1); });
-      var aoa = [['الكود', 'الاسم', 'طريقة الصرف', 'رقم الحساب أو المحفظة', 'الصافي', 'الحالة']].concat(rows.map(function (x) { return [x.code, x.name, x.calc.method === 'bank' ? 'تحويل' : 'كاش', x.calc.acct || '', x.net, x.status]; }));
+      var aoa = [['الكود', 'الاسم', 'طريقة الصرف', 'رقم الحساب أو المحفظة', 'الصافي', 'الحالة']].concat(rows.map(function (x) { return [x.code, x.name, x.calc.method === 'bank' ? 'تحويل' : 'كاش', x.calc.acct || '', Math.max(0, x.net || 0), x.status]; }));
       var ws = X.utils.aoa_to_sheet(aoa); ws['!cols'] = [{ wch: 10 }, { wch: 26 }, { wch: 12 }, { wch: 26 }, { wch: 14 }, { wch: 10 }]; ws['!views'] = [{ RTL: true }];
       var wb = X.utils.book_new(); wb.Workbook = { Views: [{ RTL: true }] }; X.utils.book_append_sheet(wb, ws, 'الصرف ' + RUN.month);
       X.writeFile(wb, 'كشف الصرف والتحويل ' + RUN.month + ' - ' + (CO.name || '') + '.xlsx');

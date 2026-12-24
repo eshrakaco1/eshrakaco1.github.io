@@ -243,6 +243,11 @@
     e.preventDefault(); var g = $$('aiGo'); if (g && !g.disabled) S24.aiAsk(g);
   };
   S24.L.askai = function(){ setTimeout(function(){ var q = $$('aiQ'); if (q) q.focus(); }, 80); };
+  /* 25/12: كارت «اسأل إشراقة» بيتنقل جوه صفحة المساعدة (النص الشمال) — نفس الكارت ونفس الإجابات اللي فاتت */
+  S24.aiMount = function(el){
+    var c = S24._aiC || document.querySelector('.tabp[data-tab="askai"] .card');
+    if (!c || !el) return; S24._aiC = c; el.appendChild(c);
+  };
 
   /* ---------- اتصل بنا (من إعدادات لوحة إشراقة) ---------- */
   var LIC = null; var lsh = W.licShow;
