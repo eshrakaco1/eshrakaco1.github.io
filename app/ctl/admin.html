@@ -1334,7 +1334,7 @@ function swrPut(k, j){
   if (j.length > SWR_MAX) return;
   try { var ix = JSON.parse(localStorage.getItem(KP + 'cix') || '[]').filter(function(x){ return x !== k; }); ix.push(k);
     var tot = 0; ix.forEach(function(x){ tot += x === k ? j.length : ((localStorage.getItem(x) || '').length); });
-    while (ix.length > 30 || (ix.length > 1 && tot > 1500000)) { var o = ix.shift(); tot -= (localStorage.getItem(o) || '').length; localStorage.removeItem(o); }   // 24/12: حد أقصى ١٫٥ مليون حرف
+    while (ix.length > 80 || (ix.length > 1 && tot > 1500000)) { var o = ix.shift(); tot -= (localStorage.getItem(o) || '').length; localStorage.removeItem(o); }   // 24/12: حد أقصى ١٫٥ مليون حرف
     localStorage.setItem(k, j); localStorage.setItem(KP + 'cix', JSON.stringify(ix));
   } catch (e) { swrClear(); }   // المساحة خلصت ← نمسح الكاش كله ونكمل عادي
 }
@@ -3888,13 +3888,41 @@ function loadSarki(silent){
   skFill();
   if (!$('skM').value) $('skM').value = cairo(new Date()).slice(0, 7);
   var code = $('skW').value;
-  if (!code) { SK_WAIT = !workers.length; $('sk').innerHTML = '<tr><td colspan="12" class="muted">' + (SK_WAIT ? 'جاري التحميل…' : 'مفيش موظفين لسه') + '</td></tr>'; return Promise.resolve(); }
+  if (!code) {
+    SK_WAIT = !workers.length;
+    $('sk').innerHTML = '<tr><td colspan="12" class="muted">' + (SK_WAIT ? 'جاري التحميل…' : 'مفيش موظفين لسه') + '</td></tr>';
+    if (SK_WAIT) { skTimer(); skList(); }   // 25/12: ما نستناش طلب الفتح — القايمة من المحفوظ أو بطلب لوحدها
+    return Promise.resolve();
+  }
   SK_WAIT = false;
-  if (!silent) $('sk').innerHTML = '<tr><td colspan="12" class="muted">جاري التحميل…</td></tr>';
-  return swr({ action: 'admin_sarki', code: code, month: $('skM').value }).then(function(r){
+  if (!silent) { $('sk').innerHTML = '<tr><td colspan="12" class="muted">جاري التحميل…</td></tr>'; skTimer(); }
+  var tk = SK_TK, sb = { action: 'admin_sarki', code: code, month: $('skM').value };
+  if (!silent) delete SWR_SEEN[swrKey(sb)];   // 25/12: كل ما تفتح موظف (حتى لو فتحته قبل كده) آخر نسخة محفوظة بتظهر على طول والجديد في الخلفية — بعد الحفظ بس بنجيب من السيرفر على طول
+  return swr(sb).then(function(r){
+    if (tk === SK_TK) skTimer(true);
     if (!r.ok) { msg('skMsg', r.error); return false; }
     msg('skMsg', ''); sarki = r; renderSarki();
-  }).catch(function(){ if (!silent) msg('skMsg', 'مفيش نت — دوس تحديث'); return false; });
+  }).catch(function(){ if (tk === SK_TK) skTimer(true); if (!silent) { msg('skMsg', 'مفيش نت — دوس تحديث'); skSlow('مفيش نت أو السيرفر ما ردّش'); } return false; });
+}
+/* 25/12: السركي ما يفضلش «جاري التحميل» على طول — بعد ٢٥ ثانية رسالة واضحة و«جرّب تاني» (والرد لو وصل بعدها بيتعرض عادي) */
+var SK_TK = 0, SK_TM = null, SK_LB = null;
+function skTimer(stop){
+  if (SK_TM) { clearTimeout(SK_TM); SK_TM = null; }
+  if (stop) return;
+  var tk = ++SK_TK;
+  SK_TM = setTimeout(function(){ SK_TM = null; if (tk === SK_TK && /جاري التحميل/.test($('sk').textContent)) skSlow('السيرفر بيتأخر في الرد أكتر من ٢٥ ثانية'); }, 25000);
+}
+function skSlow(why){
+  $('sk').innerHTML = '<tr><td colspan="12"><div class="msg err" style="display:block">⚠️ ' + esc(why) + '. ممكن النت ضعيف أو جوجل مشغول دلوقتي. البيانات هتظهر لوحدها لو الرد وصل، أو دوس «جرّب تاني».</div>' +
+    '<button type="button" class="btn pri" style="margin-top:8px" onclick="skRetry(this)">🔄 جرّب تاني</button></td></tr>';
+}
+function skRetry(b){ if (b) b.disabled = true; if (!workers.length) { SK_LB = null; skList(true); } loadSarki(); }
+function skList(force){   // قايمة الموظفين للسركي: من آخر نسخة محفوظة على الجهاز، ولو مفيش ← طلب صغير لوحده (من غير ما نستنى طلب الفتح)
+  if (workers.length) return;
+  if (!force) { var c = null; try { c = JSON.parse(localStorage.getItem(KP + 'boot') || 'null'); } catch (e) {}
+    if (c && ME && c.u === ME.u && c.r && c.r.list && c.r.list.ok && (c.r.list.workers || []).length) { load(c.r.list); return; } }
+  if (SK_LB) return;
+  SK_LB = load().then(function(){ SK_LB = null; }, function(){ SK_LB = null; });
 }
 /* 12/15: خانة ساعة الراحة: اشتغلها / اتخصمت / مش بتتخصم (أقل من ساعات الوردية) — من غير ما تتغير القاعدة */
 function brkCell(d){
@@ -4279,7 +4307,7 @@ function loadHelp(){
   if (window.HELP) return HELP.open(box, 'ctl', f, opt);
   box.innerHTML = '<div class="card"><span class="muted">جاري تحميل المساعدة…</span></div>';
   if (!HELP_JS) HELP_JS = new Promise(function(ok, bad){
-    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=10'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=11'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
   });
   HELP_JS.then(function(){ HELP.open(box, 'ctl', f, opt); }).catch(function(){
     TAB_LOADED.help = false; box.innerHTML = '<div class="card"><div class="msg err">المساعدة محتاجة نت. اتأكد من النت وافتحها تاني</div></div>';
