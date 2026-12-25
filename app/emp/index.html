@@ -570,7 +570,7 @@ function openHelp(){
   if (window.HELP) return HELP.open(box, 'emp', f);
   box.innerHTML = '<div class="card last">جاري تحميل المساعدة…</div>';
   if (!HELP_JS) HELP_JS = new Promise(function(ok, bad){
-    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=5'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=6'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
   });
   HELP_JS.then(function(){ HELP.open(box, 'emp', f); }).catch(function(){ box.innerHTML = '<div class="card last">المساعدة محتاجة نت. اتأكد من النت ودوس «مساعدة» تاني</div>'; });
 }
@@ -714,6 +714,13 @@ function snap(){
 }
 function go(type){
   PH = null;
+  var qd = qMine(type);   // 25/12 المسا: بصمة من نفس النوع لسه محفوظة على الموبايل ← ما تتسجلش تاني بوقت جديد
+  if (qd) {
+    beep(false); offShow();
+    toast('بصمة ال' + (type === 'IN' ? 'حضور' : 'انصراف') + ' بتاعة الساعة ' + hmOf(qd.at) + ' محفوظة على الموبايل ومستنية تتبعت', 'err',
+      'مش محتاج تبصم تاني، البصمة اتسجلت بوقتها. دوس «📤 ابعتها دلوقتي» تحت الزراير، أو استنى وهي هتتبعت لوحدها.');
+    return;
+  }
   if (!store(KP + 'intro') && !ckGet(KP + 'intro')) {   // 12/22 بند ١٣: شرح قبل الكاميرا والمكان — مرة واحدة لكل موبايل
     var sf = !!(boot && boot.selfie);
     ask({ title: 'قبل أول بصمة', noInput: true,
@@ -854,12 +861,12 @@ function offShow(){
   var bq = q.length && q.every(function(x){ return x.bq; });   // 12/20: مستنية علشان السيستم كان مشغول (مش النت)
   var stuck = q.filter(function(x){ return x.stuck; }).length;  // 12/20: الموبايل فضل يحاول ربع ساعة والسيستم لسه مشغول
   var lng = !stuck && q.some(function(x){ return (x.tr || 0) >= Q_TRIES; });   // 12/20: عدّى الـ5 محاولات وبيحاول لوحده بفاصل أطول
-  var n1 = q.length === 1 ? 'بصمة واحدة' : q.length + ' بصمات';
+  var n1 = q.length === 1 ? 'بصمة ' + (q[0].type === 'IN' ? 'حضور' : 'انصراف') + ' الساعة ' + hmOf(q[0].at) + (q[0].px ? ' لـ ' + q[0].px : '') : q.length + ' بصمات';   // 25/12 المسا: نوعها ووقتها
   if (q.length) h = stuck
-    ? '⚠️ ' + n1 + ' لسه ما اتسجلتش في الشركة — السيستم فضل مشغول ربع ساعة. البصمة محفوظة على الموبايل: دوس «ابعت تاني» (وكمان بتتبعت لوحدها أول ما تفتح الصفحة)'
-    : lng ? '⏳ ' + n1 + ' مستنية تتبعت — السيستم لسه مشغول، والموبايل بيحاول لوحده كل شوية لحد ربع ساعة'
-    : (bq ? '⏳ ' : '📴 ') + n1 + (bq ? ' مستنية تتبعت (السيستم كان مشغول)' : ' مستنية النت علشان تتبعت');
-  if (q.length && (stuck || q.some(function(x){ return x.wait; }))) h += ' <button type="button" class="wa sm" onclick="offFlush(true)">📤 ' + (stuck ? 'ابعت تاني' : 'كمّل وابعت') + '</button>';
+    ? '⚠️ ' + n1 + ' لسه ما اتسجلتش في الشركة — السيستم فضل مشغول ربع ساعة. البصمة محفوظة على الموبايل بوقتها: دوس «ابعتها دلوقتي» (وكمان بتتبعت لوحدها أول ما تفتح الصفحة)'
+    : lng ? '⏳ ' + n1 + ' محفوظة ومستنية تتبعت — السيستم لسه مشغول، والموبايل بيحاول لوحده كل شوية لحد ربع ساعة'
+    : (bq ? '⏳ ' : '📴 ') + n1 + ' محفوظة ومستنية تتبعت' + (bq ? ' (السيستم كان مشغول)' : ' (مستنية النت)') + ' — مش محتاج تبصم تاني';
+  if (q.length) h += ' <button type="button" class="wa sm" onclick="offNow()">📤 ' + (q.some(function(x){ return x.wait; }) && !stuck ? 'كمّل وابعت' : q.length > 1 ? 'ابعتهم دلوقتي' : 'ابعتها دلوقتي') + '</button>';
   var lost = offLost();   // 12/20: اللي السيرفر رفضها علشان قديمة (48 ساعة من غير نت، 24 لطابور «مشغول») ← تفضل ظاهرة لحد «تمام»
   if (lost.length) h += (h ? '<br>' : '') + lost.map(function(x){ return '<span class="err">✖ بصمة ' + escH(x.w) + ' ما اتسجلتش — ' + escH(x.m) + '</span>'; }).join('<br>') +
     ' <button type="button" class="sm" onclick="offLostOk()">تمام</button>';
@@ -909,6 +916,11 @@ function offFlush(manual){
   }); }).catch(function(){ OFF_BUSY = false; offShow(); });
 }
 window.addEventListener('online', function(){ setTimeout(offFlush, 1500); });
+function offNow(){   // 25/12 المسا: زرار «ابعتها دلوقتي»
+  if (navigator.onLine === false) { toast('مفيش نت دلوقتي', 'err', 'البصمة محفوظة على الموبايل بوقتها، وهتتبعت لوحدها أول ما النت يرجع.'); return; }
+  if (OFF_BUSY) { toast('جاري الإرسال…', 'ok'); return; }
+  toast('جاري الإرسال…', 'ok'); offFlush(true);
+}
 /* 12/20: أول ما الصفحة تتفتح (أو ترجعلها) ← نحاول نبعت فورًا من غير دوس، حتى اللي كانت واقفة بعد ربع ساعة */
 function offOpen(){
   var q = offList(), ch = false;
@@ -1053,7 +1065,18 @@ function rjOut(){   // 12/21: انصراف بدري اترفض النهارده 
   if (r && l && l.type === 'OUT' && !l.pending && new Date(l.iso).getTime() > new Date(r.iso).getTime()) r = null;
   return r;
 }
+/* 25/12 المسا: آخر بصمة ليك (مش بالنيابة) محفوظة على الموبايل ومستنية تتبعت — من نفس النوع لو اتحدد */
+function qMine(type){
+  var now = Date.now() + CLK, r = null;
+  offList().forEach(function(x){
+    if (x.px || (type && x.type !== type) || !(now - x.at < BLOCK_HOURS * 3600000)) return;
+    if (!r || x.at > r.at) r = x;
+  });
+  return r;
+}
 function lastLine(){
+  var ql = qMine();   // 25/12 المسا: بعد أي تحديث من السيرفر، البصمة اللي لسه على الموبايل بتفضل قافلة زرارها
+  if (boot && ql && (!boot.last || !boot.last.iso || ql.at > new Date(boot.last.iso).getTime())) boot.last = { type: ql.type, time: hmOf(ql.at), iso: new Date(ql.at).toISOString(), off: true };
   var l = boot && boot.last;
   codeLine(); devBar();
   $('last').textContent = ''; todayCard();   // 1أ
