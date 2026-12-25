@@ -4307,7 +4307,7 @@ function loadHelp(){
   if (window.HELP) return HELP.open(box, 'ctl', f, opt);
   box.innerHTML = '<div class="card"><span class="muted">جاري تحميل المساعدة…</span></div>';
   if (!HELP_JS) HELP_JS = new Promise(function(ok, bad){
-    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=11'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=12'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
   });
   HELP_JS.then(function(){ HELP.open(box, 'ctl', f, opt); }).catch(function(){
     TAB_LOADED.help = false; box.innerHTML = '<div class="card"><div class="msg err">المساعدة محتاجة نت. اتأكد من النت وافتحها تاني</div></div>';
