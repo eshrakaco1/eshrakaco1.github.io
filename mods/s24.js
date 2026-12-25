@@ -27,6 +27,9 @@
     '#eshBell b{position:absolute;top:-4px;left:-4px;background:#dc2626;color:#fff;font-size:13px;min-width:22px;height:22px;border-radius:11px;display:flex;align-items:center;justify-content:center;padding:0 5px;border:2px solid var(--brand);font-weight:800}',
     '#nooutBar{max-width:1400px;margin:8px auto 0;background:#b91c1c;color:#fff;border-radius:12px;padding:10px 14px;font-weight:700;cursor:pointer;display:flex;gap:10px;align-items:center;justify-content:space-between}',
     '#nooutBar:active{transform:scale(.99)} #nooutBar .bt{background:#fff;color:#b91c1c;border-radius:8px;padding:4px 12px;white-space:nowrap}',
+    '#nooutBar .nx{background:#fff3;border:0;color:#fff;font-size:20px;line-height:1;width:34px;height:34px;border-radius:9px;cursor:pointer;flex:none} #nooutBar .nx:active{transform:scale(.88);background:#fff5}',
+    '#nooutBar .nb{display:flex;gap:10px;align-items:center;flex:1;justify-content:space-between;flex-wrap:wrap}',
+    '@media(min-width:900px){.hlp .hcolA>.card{min-height:calc(100vh - var(--hh,0px) - 34px);display:flex;flex-direction:column;margin:0} .hlp .hcolA #aiA{flex:1}}',
     '.s24l{list-style:none;margin:0;padding:0;max-height:60vh;overflow:auto} .s24l li{border:1px solid #e5e7eb;border-radius:12px;padding:10px 12px;margin:8px 0;background:#fff}',
     '.s24l li.un{border-color:#3b82f6;background:#eff6ff} .s24l li.un .tx{font-weight:800;color:#0f172a} .s24l .tx{white-space:pre-wrap;line-height:1.7;cursor:pointer}',
     '.s24l .mt{font-size:12.5px;color:#4b5563;display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;margin-top:6px}',
@@ -105,8 +108,8 @@
       '<button class="btn sec" onclick="tableCsv(\'auRows\',\'سجل المتحكمين\')">Excel</button><button class="btn sec" onclick="printTab()">طباعة / PDF</button><button class="btn sec rfb" onclick="S24.auLoad()">🔄</button></div></div>' +
       '<div class="muted" style="margin:4px 0">مين من المتحكمين عمل إيه وإمتى (إضافة وإيقاف موظفين، ربط موبايلات، تعديل بصمات، موافقات…). آخر ٢٠٠٠ حركة.</div>' +
       '<div class="tw scrollbox"><table><thead><tr><th>الوقت</th><th>المتحكم</th><th>عمل إيه</th><th>التفاصيل</th></tr></thead><tbody id="auRows"><tr><td colspan="4" class="muted">جاري التحميل…</td></tr></tbody></table></div></div>',
-    askai: '<div class="card"><h2 style="margin:0 0 6px">✨ اسأل إشراقة</h2><div class="muted">اسأل عن أي حاجة في استخدام البرنامج: البصمة، التصاريح، التقارير، المرتبات، ضبط الموبايل… والرد من صفحة المساعدة.</div>' +
-      '<div class="aiw">⚠️ ما تكتبش أسماء أو مرتبات أو أرقام تليفونات هنا. السؤال بيتبعت لخدمة Google Gemini علشان تجاوب، وبيوصلها نص السؤال بس — مش بيانات شركتك.</div>' +
+    askai: '<div class="card"><h2 style="margin:0 0 6px">✨ اسأل إشراقة <span class="muted" style="font-size:13px;font-weight:400">(إشراقة AI)</span></h2><div class="muted">اسأل عن أي حاجة في استخدام البرنامج: البصمة، التصاريح، التقارير، المرتبات، ضبط الموبايل… والرد من صفحة المساعدة.</div>' +
+      '<div class="aiw">⚠️ ما تكتبش أسماء أو مرتبات أو أرقام تليفونات هنا</div>' +
       '<div class="aiq"><textarea id="aiQ" maxlength="600" placeholder="مثلاً: إزاي أوافق على موبايل جديد لعامل؟ (Enter يبعت — Alt+Enter سطر جديد)" onkeydown="S24.aiKey(event)"></textarea><button class="btn pri" id="aiGo" onclick="S24.aiAsk(this)">اسأل</button></div>' +
       '<div class="msg" id="aiMsg"></div><div id="aiA"></div></div>',
     contact: '<div class="card"><h2 style="margin:0 0 6px">📞 اتصل بنا</h2><div class="muted">لأي سؤال أو مشكلة أو طلب إضافة، كلّم فريق إشراقة:</div><div id="ctBox" class="ctc"></div></div>'
@@ -304,12 +307,14 @@
   }
 
   /* ---------- شريط «حضور من غير انصراف» ---------- */
-  var NO = { rows: [], n: 0 };
+  var NO = { rows: [], n: 0, hid: false };   // 25/12 المسا: hid = اتقفل بـ ✕ لحد ما الصفحة تتفتح تاني
   function nooutBar(){
     var b = $$('nooutBar');
-    if (!b) { b = document.createElement('div'); b.id = 'nooutBar'; b.className = 'hide noprint'; b.onclick = nooutOpen; var nb = $$('nbBar') || $$('licBar'); if (nb && nb.parentNode) nb.after(b); else document.body.prepend(b); }
-    b.innerHTML = '<span>⚠️ ' + NO.n + ' حضور من غير انصراف — لازم تتقفل</span><span class="bt">افتح القايمة</span>';
-    b.classList.toggle('hide', !S24.on || !NO.n || !document.body.classList.contains('in'));
+    if (!b) { b = document.createElement('div'); b.id = 'nooutBar'; b.className = 'hide noprint'; var nb = $$('nbBar') || $$('licBar'); if (nb && nb.parentNode) nb.after(b); else document.body.prepend(b); }
+    b.innerHTML = '<div class="nb"><span>⚠️ ' + NO.n + ' حضور من غير انصراف — لازم تتقفل</span><span class="bt">افتح القايمة</span></div><button type="button" class="nx" title="اقفل الشريط لحد ما تفتح الصفحة تاني" aria-label="اقفل الشريط">✕</button>';
+    b.querySelector('.nb').onclick = nooutOpen;
+    b.querySelector('.nx').onclick = function(e){ e.stopPropagation(); NO.hid = true; nooutBar(); if (W.toast) W.toast('الشريط اتقفل لحد ما تفتح الصفحة تاني، والسطور لسه مستنية تتقفل', 'ok'); };
+    b.classList.toggle('hide', NO.hid || !S24.on || !NO.n || !document.body.classList.contains('in'));
   }
   function nooutLoad(){ return W.api({ action: 'admin_noout' }).then(function(r){ if (r && r.ok) { NO.rows = r.rows || []; NO.n = r.n || 0; nooutBar(); nooutDraw(); } return r; }).catch(function(){}); }
   var NOW_ = null;
@@ -418,5 +423,10 @@
   sections(); tightDaily(); hco();
   if (typeof W.renderTabs === 'function' && $$('nav') && $$('nav').children.length) { W.renderTabs(); markNav(); }
   var cur = W.CUR_TAB; if (cur && S24.L[cur]) { W.TAB_LOADED[cur] = false; W.showTab(cur); }
+  S24.helpFix = function(){   // 25/12 المسا: لو المساعدة اتفتحت قبل ما الملف ده يخلص تحميل، تتبني تاني بنص «اسأل إشراقة»
+    if (W.CUR_TAB !== 'help' || !S24.on || document.querySelector('.hlp .hcolA') || !W.TAB_LOADED) return;
+    W.TAB_LOADED.help = false; W.showTab('help');
+  };
+  if (cur === 'help') setTimeout(S24.helpFix, 0);
   if (W.MOBS) S24.srv(true); else if (S24.on) start();
 })();

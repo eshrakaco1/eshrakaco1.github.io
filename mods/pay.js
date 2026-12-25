@@ -21,6 +21,18 @@
     /* 25/12: زرار التراجع — لون للتراجع عن المراجعة ولون للتراجع عن الإرسال */
     '.btn.pyu1{background:#fff4e0;color:#8a4b00;border:1px solid #f0c27a}.btn.pyu2{background:#fde8e8;color:#a61b1b;border:1px solid #f1a5a5}.btn.pyu1:active,.btn.pyu2:active{transform:scale(.96);filter:brightness(.93)}',
     '.pydet td{background:#fafbfc}.pydet .in{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:6px}',
+    /* 25/12 المسا: ألوان الماركر على صفوف الكشف + اللوحة الصغيرة اللي بتطلع بالزرار اليمين أو الضغطة الطويلة */
+    '@media screen{tr.pymk-r>td{background:#fde2e2!important}tr.pymk-g>td{background:#ddf5e3!important}tr.pymk-y>td{background:#fff3c4!important}tr.pymk-b>td{background:#dceafe!important}}',
+    'tr.pymk-r>td:first-child{box-shadow:inset -5px 0 0 #dc2626}tr.pymk-g>td:first-child{box-shadow:inset -5px 0 0 #16a34a}tr.pymk-y>td:first-child{box-shadow:inset -5px 0 0 #eab308}tr.pymk-b>td:first-child{box-shadow:inset -5px 0 0 #2563eb}',
+    '#pyRb>tr[data-c]{-webkit-touch-callout:none}',
+    '.pymkp{position:fixed;z-index:9999;background:#fff;border:1px solid #cbd5e1;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.22);padding:10px;width:228px;direction:rtl}',
+    '.pymkp .t{font-size:13px;color:#334155;margin-bottom:8px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.pymkp .cs{display:flex;gap:8px;justify-content:space-between;margin-bottom:8px}',
+    '.pymkp .cs button{width:44px;height:44px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #cbd5e1;cursor:pointer}.pymkp .cs button.on{box-shadow:0 0 0 3px #0f172a}',
+    '.pymkp .cs button:active,.pymkp .x:active{transform:scale(.88)}.pymkp .cs button:disabled{opacity:.3;cursor:not-allowed;transform:none}',
+    '.pymkp .x{width:100%;border:1px solid #cbd5e1;background:#f8fafc;border-radius:10px;padding:8px;font:inherit;font-size:14px;cursor:pointer}',
+    '.pymkp .n{font-size:12px;color:#64748b;margin-top:6px;line-height:1.5}',
+    '.pyred{font-size:12px;color:#b91c1c;font-weight:700;white-space:nowrap}',
     '@media(max-width:700px){.pydet .in{grid-template-columns:1fr}}',
     '.pyl{width:100%;border-collapse:collapse}.pyl td{padding:3px 6px;border-bottom:1px dashed #e3e8ef;font-size:14px}.pyl td.v{text-align:left;white-space:nowrap}',
     '.pyl tr.t td{font-weight:700;border-top:2px solid #c9d2de}.pyl .n{color:#475467;font-size:12px}',
@@ -519,13 +531,31 @@
   };
 
   /* =================== كشف المرتبات =================== */
-  function loadRun(ym, view) {
+  /* 25/12 المسا: فتح الكشف = آخر حساب متحفظ (من غير ما يتحسب تاني). الحساب بس من «احسب تاني» أو بعد أي تعديل،
+     ومفيش حساب تاني بيتبعت وفيه حساب لسه شغال. السيرفر القديم (عميل لسه ماتحدّثش) مابيعرفش «admin_pay_view» ← بنحسب زي الأول */
+  var CALC = 0;
+  function loadRun(ym, view, force, tries) {
     var id = view || 'payrun', h = host(id);
     ym = ym || ($('pyMonth') && $('pyMonth').value) || (RUN && RUN.month) || ymPrev();
-    if (!h.querySelector('.card')) h.innerHTML = '<div class="card"><span class="muted">جاري حساب المرتبات…</span></div>';
-    else { var m = h.querySelector('.msg'); if (m) msg(m.id, 'جاري حساب الشهر…', true); }
-    return api({ action: 'admin_pay_run', month: ym }).then(function (r) {
+    if (force && CALC) { toast('الكشف بيتحسب، استنى ثواني'); return Promise.resolve(false); }
+    if (!h.querySelector('.card')) h.innerHTML = '<div class="card"><span class="muted">' + (force ? 'جاري حساب المرتبات…' : 'جاري فتح آخر حساب…') + '</span></div>';
+    else { var m = h.querySelector('.msg'); if (m) msg(m.id, force ? 'جاري حساب الشهر…' : 'جاري فتح آخر حساب…', true); }
+    var calcNow = function () {
+      CALC = 1; P.calcBtn();
+      return api({ action: 'admin_pay_run', month: ym }).then(function (r) { CALC = 0; P.calcBtn(); return r; }, function (e) { CALC = 0; P.calcBtn(); throw e; });
+    };
+    var first = force ? calcNow() : api({ action: 'admin_pay_view', month: ym }).then(function (r) {
+      if (r && ((r.ok && r.empty) || (!r.ok && !r.setup && /طلب غلط/.test(r.error || '')))) return calcNow();   // شهر ماتحسبش قبل كده، أو سيرفر قديم
+      return r;
+    });
+    return first.then(function (r) {
       if (off(r)) return false;
+      if (r && r.calcing) {   // حد تاني (أو جهاز تاني) بيحسب نفس الشهر دلوقتي
+        var mm = h.querySelector('.msg'); if (mm) msg(mm.id, 'الكشف بيتحسب، استنى ثواني…', true); else h.innerHTML = '<div class="card"><span class="muted">الكشف بيتحسب، استنى ثواني…</span></div>';
+        tries = (tries || 0) + 1;
+        if (tries > 8) { if (mm) msg(mm.id, 'الحساب لسه شغال على جهاز تاني. دوس «احسب تاني» بعد شوية'); return false; }
+        return new Promise(function (ok) { setTimeout(ok, 6000); }).then(function () { return loadRun(ym, view, false, tries); });
+      }
       if (r && r.setup) { h.innerHTML = '<div class="card"><div class="pywarn">لازم تخلّص «ضبط المرتبات» الأول (مرة واحدة بس).</div><button class="btn pri" onclick="showTab(\'paycfg\')">⚙️ افتح ضبط المرتبات</button></div>'; return false; }
       if (!r || !r.ok) { h.innerHTML = '<div class="card"><div class="msg err">' + esc((r && r.error) || 'حصلت مشكلة') + '</div></div>'; return false; }
       RUN = r; CUR = (r.cfg && r.cfg.cur) || CUR;
@@ -534,8 +564,8 @@
   }
   P.month = function () { TAB_LOADED.payrun = false; TAB_LOADED.paybank = false; TAB_LOADED[CUR_TAB] = true; loadRun($('pyMonth').value, CUR_TAB === 'paybank' ? 'paybank' : 'payrun'); };
   function counts() {
-    var c = { n: 0, d: 0, r: 0, s: 0, net: 0, gross: 0, ded: 0, co: 0, ctax: 0 };
-    RD().forEach(function (x) { c.n++; c.net += x.net || 0; if (x.calc) { c.gross += x.calc.gross; c.ded += x.calc.dsum; c.co += x.calc.co_ins || 0; c.ctax += x.calc.co_tax || 0; } c[stCls(x.status)]++; });
+    var c = { n: 0, d: 0, r: 0, s: 0, net: 0, gross: 0, ded: 0, co: 0, ctax: 0, red: 0 };
+    RD().forEach(function (x) { c.n++; c.net += x.net || 0; if (isRed(x.code)) c.red++; if (x.calc) { c.gross += x.calc.gross; c.ded += x.calc.dsum; c.co += x.calc.co_ins || 0; c.ctax += x.calc.co_tax || 0; } c[stCls(x.status)]++; });
     return c;
   }
   /* 12/22 بند ١٨: فلتر القسم في كشوف المرتبات (الشاشة والطباعة والإكسيل) */
@@ -589,9 +619,10 @@
     if (q) rows = rows.filter(function (x) { return (x.code + ' ' + x.name).indexOf(q) >= 0; });
     var negs = RD().filter(function (x) { return x.calc && x.calc.neg; });
     var np = RD().filter(function (x) { return x.calc && x.calc.no_punch; });
-    var sendN = RUN.rows.filter(function (x) { return x.status === ST.rev; }).length;
+    var sendN = RUN.rows.filter(function (x) { return x.status === ST.rev && !isRed(x.code); }).length;
     var html = '<div class="card">' + runHead('كشف المرتبات',
-        '<button class="btn sec" onclick="PAY.recalc()">🔄 احسب تاني</button><button class="btn sec" onclick="PAY.xls()">Excel</button><button class="btn sec" onclick="printTab()">طباعة / PDF</button>') +
+        '<button class="btn sec" id="pyCalc" onclick="PAY.recalc()"' + (CALC ? ' disabled>⏳ بيتحسب…' : '>🔄 احسب تاني') + '</button><button class="btn sec" onclick="PAY.xls()">Excel</button><button class="btn sec" onclick="printTab()">طباعة / PDF</button>') +
+      '<div class="muted noprint" style="margin:2px 0 6px">آخر حساب للكشف: <b>' + esc(RUN.at || '') + '</b>. الكشف مابيتحسبش لوحده: لو الحضور اتغير من ساعتها دوس «🔄 احسب تاني».' + (RUN.marks ? ' لتلوين سطر: زرار الماوس اليمين على السطر (أو ضغطة طويلة على الموبايل).' : '') + '</div>' +
       '<div class="pyk"><div><b>' + c.n + '</b><span>موظف في الكشف</span></div><div><b>' + money(c.net) + '</b><span>إجمالي الصافي</span></div>' +
       '<div><b>' + c.d + '</b><span>مسودة</span></div><div><b>' + c.r + '</b><span>اتراجع</span></div><div><b>' + c.s + '</b><span>اتبعت للعمال</span></div>' +
       (c.co ? '<div><b>' + money(c.co) + '</b><span>تأمينات على الشركة</span></div>' : '') +
@@ -606,9 +637,10 @@
         return '<button class="btn sm ' + (FILT === s ? 'pri' : 'sec') + '" onclick="PAY.filt(\'' + s + '\')">' + (s || 'الكل') + '</button>'; }).join('') +
       '<input class="search" id="pyQ" placeholder="🔍 بحث" value="' + esc(q) + '" oninput="PAY.search()">' +
       '<span style="flex:1"></span>' +
-      '<button class="btn sec" onclick="PAY.revAll()"' + (c.d ? '' : ' disabled') + '>✔ مراجعة كل المسودات</button>' +
+      '<button class="btn sec" onclick="PAY.revAll()"' + (draftsOk().length ? '' : ' disabled') + '>✔ مراجعة كل المسودات</button>' +
       '<button class="btn pri" onclick="PAY.sendAll()"' + (sendN ? '' : ' disabled') + '>إرسال لكل اللي اتراجع' + (sendN ? ' (' + sendN + ')' : '') + '</button>' +
       (L ? '<button class="btn sec" onclick="PAY.lock(true)">🔓 فك الاعتماد</button>' : '<button class="btn sec" onclick="PAY.lock()"' + (cur ? ' disabled title="الشهر لسه ماخلصش"' : '') + '>🔒 اعتماد الشهر</button>') + '</div>' +
+      (c.red ? '<div class="pywarn">🔴 ' + c.red + ' سطر متعلّم بالأحمر: مش هيتراجعوا ولا هيتبعتوا (ولا مع «مراجعة الكل» و«إرسال للكل») لحد ما تغيّر لونهم.</div>' : '') +
       (RUN.pen_prop ? '<div class="pywarn">⏳ فيه ' + RUN.pen_prop + ' جزاء تلقائي مقترح للشهر ده من قواعد الجزاءات — مش داخلين الكشف لحد ما تعتمدهم. <a href="#" onclick="showTab(\'pen\');return false">راجعهم في «الجزاءات»</a> قبل اعتماد الشهر.</div>' : '') +
       '<div class="msg" id="pyRmsg"></div>' +
       (function () { var VC = visCols(), NC = VC.length + 1, fi = VC.findIndex(function (cc) { return cc[4]; });
@@ -617,8 +649,56 @@
         '</tbody>' + (rows.length ? '<tfoot><tr>' + (fi > 0 ? '<th colspan="' + fi + '">الإجمالي (' + rows.length + ')</th>' : '') +
           VC.slice(Math.max(fi, 0)).map(function (cc) { return '<th class="pc' + cc[0] + '">' + (cc[4] ? n2(cc[4](rows)) : '') + '</th>'; }).join('') + '<th class="pcact"></th></tr></tfoot>' : ''); })() +
       '</table></div><div class="muted" style="margin-top:6px">آخر حساب ' + esc(RUN.at) + '. العامل مابيشوفش أي حاجة عن مرتبه غير لما تدوس «إرسال» جنب سطره (بعد المراجعة)، والكشف بيختفي من تطبيقه بعد يوم ' + '7 من الشهر الجاي.</div></div>';
-    h.innerHTML = html; wire(h);
+    h.innerHTML = html; wire(h); mkWire(h);
     if (q) { var e = $('pyQ'); e.focus(); e.setSelectionRange(q.length, q.length); }
+  }
+  /* ---- ماركر الألوان: زرار الماوس اليمين (أو ضغطة طويلة على الموبايل) على سطر ← لوحة صغيرة جنبه ---- */
+  var MKC = [['r', 'أحمر', '#dc2626'], ['g', 'أخضر', '#16a34a'], ['y', 'أصفر', '#eab308'], ['b', 'أزرق', '#2563eb']], MKT = 0;
+  function mkClose() { var o = document.querySelector('.pymkp'); if (o) o.remove(); document.removeEventListener('pointerdown', mkOut, true); document.removeEventListener('keydown', mkEsc, true); window.removeEventListener('scroll', mkClose, true); }
+  function mkOut(e) { var o = document.querySelector('.pymkp'); if (o && !o.contains(e.target)) mkClose(); }
+  function mkEsc(e) { if (e.key === 'Escape') mkClose(); }
+  function mkOpen(code, X, Y) {
+    var x = rowOf(code); if (!x || !RUN.marks) return;
+    mkClose(); MKT = Date.now();
+    var cur = RUN.marks[code] || '', sent = x.status === ST.sent || x.sent_net != null;
+    var d = document.createElement('div'); d.className = 'pymkp noprint';
+    d.innerHTML = '<div class="t">لون سطر ' + esc(x.name) + '</div><div class="cs">' + MKC.map(function (m) {
+      var dis = m[0] === 'r' && sent;
+      return '<button type="button" data-k="' + m[0] + '" class="' + (cur === m[0] ? 'on' : '') + '" style="background:' + m[2] + '" title="' + (dis ? 'السطر ده اتبعت للعامل، فما ينفعش يبقى أحمر' : m[1]) + '" aria-label="' + m[1] + '"' + (dis ? ' disabled' : '') + '></button>';
+    }).join('') + '</div><button type="button" class="x" data-k=""' + (cur ? '' : ' disabled') + '>شيل اللون</button>' +
+      '<div class="n">' + (sent ? 'السطر اتبعت قبل كده، فالأحمر مقفول عليه.' : 'الأحمر بيمنع مراجعة السطر وإرساله لحد ما تغيّر لونه.') + ' اللون بيظهر عند كل المتحكمين.</div>';
+    document.body.appendChild(d);
+    var w = d.offsetWidth, hh = d.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
+    d.style.left = Math.max(6, Math.min(X - w / 2, vw - w - 6)) + 'px';
+    d.style.top = Math.max(6, (Y + hh + 14 < vh ? Y + 10 : Y - hh - 10)) + 'px';
+    d.onclick = function (e) {
+      var b = e.target.closest('button'); if (!b || b.disabled) return;
+      var col = b.getAttribute('data-k'); mkClose();
+      api({ action: 'admin_pay_mark', month: RUN.month, code: code, color: col }).then(function (r) {
+        if (fail(r, 'pyRmsg')) return;
+        RUN.marks = r.marks || RUN.marks; renderRun(); if (r.msg) toast(r.msg);
+      }).catch(net);
+    };
+    setTimeout(function () { document.addEventListener('pointerdown', mkOut, true); document.addEventListener('keydown', mkEsc, true); window.addEventListener('scroll', mkClose, true); }, 0);
+  }
+  function mkWire(h) {
+    var tb = h.querySelector('#pyRb'); if (!tb || !RUN.marks) return;
+    var rowAt = function (t) { var tr = t && t.closest && t.closest('tr[data-c]'); return tr && tb.contains(tr) ? tr : null; };
+    tb.addEventListener('contextmenu', function (e) {
+      var tr = rowAt(e.target); if (!tr) return;
+      if (e.target.closest('input,textarea,select')) return;
+      e.preventDefault(); if (Date.now() - MKT < 700) return;
+      mkOpen(tr.getAttribute('data-c'), e.clientX, e.clientY);
+    });
+    var tm = 0, sx = 0, sy = 0;   // ضغطة طويلة (للموبايل اللي مابيبعتش contextmenu)
+    tb.addEventListener('touchstart', function (e) {
+      var tr = rowAt(e.target); if (!tr || e.touches.length > 1 || e.target.closest('button,a,input,select,textarea')) return;
+      var t = e.touches[0]; sx = t.clientX; sy = t.clientY; clearTimeout(tm);
+      tm = setTimeout(function () { if (Date.now() - MKT < 700) return; if (navigator.vibrate) try { navigator.vibrate(15); } catch (x) {} mkOpen(tr.getAttribute('data-c'), sx, sy); }, 600);
+    }, { passive: true });
+    tb.addEventListener('touchmove', function (e) { var t = e.touches[0]; if (Math.abs(t.clientX - sx) > 10 || Math.abs(t.clientY - sy) > 10) clearTimeout(tm); }, { passive: true });
+    tb.addEventListener('touchend', function () { clearTimeout(tm); }, { passive: true });
+    tb.addEventListener('touchcancel', function () { clearTimeout(tm); }, { passive: true });
   }
   function sum(rows, k) { return rows.reduce(function (a, x) { return a + (x.calc ? x.calc[k] || 0 : 0); }, 0); }
   function runRow(x, i, VC) {
@@ -626,13 +706,15 @@
     var k = x.calc || {}, o = !!OPEN[x.code], L = !!RUN.locked, code = esc(x.code);
     var acts = '<button class="btn sec sm" onclick="PAY.det(\'' + code + '\')">' + (o ? 'إخفاء' : 'تفاصيل') + '</button>';
     // 25/12: «راجعته» ← بعد المراجعة «📤 إرسال» + «↩ تراجع» (لون ١) ← بعد الإرسال الزرار بيتقفل و«↩ تراجع عن الإرسال» (لون ٢، بيمسح كارت المرتب من عند العامل)
-    var sent = x.status === ST.sent || x.sent_net != null;
-    if (x.status === ST.draft) acts += '<button class="btn sec sm" onclick="PAY.rev(\'' + code + '\')">✔ راجعته</button>';
-    if (x.status === ST.rev) acts += '<button class="btn pri sm" onclick="PAY.send(\'' + code + '\')">📤 إرسال</button>';
+    var sent = x.status === ST.sent || x.sent_net != null, red = isRed(x.code), mk = (RUN.marks && RUN.marks[x.code]) || '';
+    if (red && x.status !== ST.sent) acts += '<span class="pyred" title="غيّر اللون الأول (زرار الماوس اليمين على السطر أو ضغطة طويلة)">🔴 متعلّم أحمر</span>';
+    if (x.status === ST.draft && !red) acts += '<button class="btn sec sm" onclick="PAY.rev(\'' + code + '\')">✔ راجعته</button>';
+    if (x.status === ST.rev && !red) acts += '<button class="btn pri sm" onclick="PAY.send(\'' + code + '\')">📤 إرسال</button>';
     if (x.status === ST.sent) acts += '<button class="btn pri sm" disabled title="الكشف اتبعت للعامل">📤 اتبعت</button>';
     if (x.status === ST.rev && !sent) acts += '<button class="btn sm pyu1" onclick="PAY.rev(\'' + code + '\',1)" title="يرجع السطر «مسودة» قبل الإرسال">↩ تراجع</button>';
     if (sent) acts += '<button class="btn sm pyu2" onclick="PAY.unsend(\'' + code + '\')" title="يمسح كارت المرتب من تطبيق العامل ويرجّع السطر «مسودة»">↩ تراجع عن الإرسال</button>';
-    var tr = '<tr' + (k.neg ? ' class="pyneg"' : '') + '>' + VC.map(function (cc) { return '<td class="pc' + cc[0] + '">' + cc[3](x, i) + '</td>'; }).join('') +
+    var cls = [k.neg ? 'pyneg' : '', mk ? 'pymk-' + mk : ''].filter(function (z) { return z; }).join(' ');
+    var tr = '<tr data-c="' + code + '"' + (cls ? ' class="' + cls + '"' : '') + '>' + VC.map(function (cc) { return '<td class="pc' + cc[0] + '">' + cc[3](x, i) + '</td>'; }).join('') +
       '<td class="pcact"><div class="row" style="gap:4px;flex-wrap:nowrap">' + acts + '</div></td></tr>';
     return tr + '<tr class="pydet' + (o ? ' on' : ' hide') + '"><td colspan="' + (VC.length + 1) + '">' + (o ? detail(x, L) : '') + '</td></tr>';
   }
@@ -686,18 +768,22 @@
   P.filt = function (s) { FILT = s; renderRun(); };
   P.search = function () { clearTimeout(P._qt); P._qt = setTimeout(renderRun, 250); };
   P.det = function (c) { OPEN[c] = !OPEN[c]; renderRun(); };
-  P.recalc = function () { loadRun(RUN && RUN.month, 'payrun'); };
+  P.recalc = function () { loadRun(RUN && RUN.month, 'payrun', true); };
+  P.calcBtn = function () { var b = $('pyCalc'); if (b) { b.disabled = !!CALC; b.textContent = CALC ? '⏳ بيتحسب…' : '🔄 احسب تاني'; } };
   function after(r) {
     if (fail(r, 'pyRmsg')) return;
     if (r.rows && r.month) RUN = r; else if (r.rows) RUN.rows = r.rows;
+    if (r.marks && RUN !== r) RUN.marks = r.marks;
     renderRun(); if (r.msg) { msg('pyRmsg', r.msg, true); toast(r.msg); }
   }
   function rowOf(c) { return RUN.rows.filter(function (x) { return x.code === c; })[0]; }
   P.rev = function (c, undo) { api({ action: 'admin_pay_review', month: RUN.month, codes: [c], undo: !!undo }).then(after).catch(net); };
+  function isRed(c) { return !!(RUN && RUN.marks && RUN.marks[c] === 'r'); }
+  function draftsOk() { return RUN.rows.filter(function (x) { return x.status === ST.draft && !isRed(x.code); }); }
   P.revAll = function () {
-    var n = RUN.rows.filter(function (x) { return x.status === ST.draft; }).length;
-    UI.confirm('مراجعة ' + n + ' مسودة مرة واحدة؟', 'كأنك راجعت كل سطر بنفسك — اسمك هيتسجل كمراجع. اتأكد إن الأرقام مظبوطة الأول.', '✔ مراجعة ' + n, { facts: [['إجمالي الصافي', money(RUN.rows.filter(function (x) { return x.status === ST.draft; }).reduce(function (a, x) { return a + x.net; }, 0))]] })
-      .then(function (y) { if (y) api({ action: 'admin_pay_review', month: RUN.month, codes: RUN.rows.filter(function (x) { return x.status === ST.draft; }).map(function (x) { return x.code; }) }).then(after).catch(net); });
+    var n = draftsOk().length;
+    UI.confirm('مراجعة ' + n + ' مسودة مرة واحدة؟', 'كأنك راجعت كل سطر بنفسك — اسمك هيتسجل كمراجع. اتأكد إن الأرقام مظبوطة الأول.', '✔ مراجعة ' + n, { facts: [['إجمالي الصافي', money(draftsOk().reduce(function (a, x) { return a + x.net; }, 0))]] })
+      .then(function (y) { if (y) api({ action: 'admin_pay_review', month: RUN.month, codes: draftsOk().map(function (x) { return x.code; }) }).then(after).catch(net); });
   };
   P.send = function (c) {
     var x = rowOf(c);
@@ -705,7 +791,7 @@
       .then(function (y) { if (y) api({ action: 'admin_pay_send', month: RUN.month, codes: [c] }).then(after).catch(net); });
   };
   P.sendAll = function () {
-    var L = RUN.rows.filter(function (x) { return x.status === ST.rev; });
+    var L = RUN.rows.filter(function (x) { return x.status === ST.rev && !isRed(x.code); });
     UI.confirm('إرسال لكل اللي اتراجع؟', 'كل موظف هيشوف كشفه هو بس في تطبيقه. اللي لسه مسودة مش هيتبعتله.', 'إرسال لكل اللي اتراجع',
       { facts: [['عدد الموظفين', L.length], ['إجمالي الصافي', money(L.reduce(function (a, x) { return a + x.net; }, 0))]] })
       .then(function (y) { if (y) api({ action: 'admin_pay_send', month: RUN.month, all: true }).then(after).catch(net); });
