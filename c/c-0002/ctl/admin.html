@@ -1132,7 +1132,7 @@ input:disabled,select:disabled,textarea:disabled{color:#4b5563;background:#f3f4f
         <span class="navarr"><button class="btn sec" title="اللي قبله (PageUp)" onclick="empStep('skW',-1)">▲</button><button class="btn sec" title="اللي بعده (PageDown)" onclick="empStep('skW',1)">▼</button></span>
         <label>رقم الموظف<input id="skQ" style="min-width:0;width:120px" dir="ltr" placeholder="E-001" onkeydown="if(event.key==='Enter')skFind()" onchange="skFind()"></label>
         <label>الشهر<input type="month" id="skM" onchange="loadSarki()" style="min-width:0"></label>
-        <button class="btn sec hide" id="skEpB" onclick="skEpAll()" title="«قبض مبكر» للي الفلاتر مختاراهم: الأيام الباقية في الشهر تتحسب أيام حضور (تقدير)">📅 قبض مبكر</button>
+        <button class="btn sec hide" id="skEpB" onclick="skEpAll()" title="«قبض مبكر» للي الفلاتر مختاراهم: الأيام الباقية في الشهر تتحسب أيام حضور (تقدير)">📅 قبض مبكر</button><button type="button" class="qbtn noprint hide" id="skEpQ" onclick="skEpHelp()" title="إيه هو «قبض مبكر»؟ دوس للشرح" aria-label="شرح قبض مبكر">؟</button>
         <button class="btn sec" onclick="tableCsv('sk','سركي ' + ($('skW').value||'') + ' ' + $('skM').value, skEpCsv())">Excel</button>
         <button class="btn sec" onclick="printSarki()">طباعة / PDF</button>
         <button class="btn sec rfb noprint" onclick="refreshTab(this)" title="تحديث">🔄</button>
@@ -3974,7 +3974,15 @@ var EP_HOW = 'أيام «قبض مبكر» أيام لسه ما جتش (ومعا
 function skEpUi(){
   var r = sarki, e = r && r.ep, b = $('skEpB'), n = $('skEpN');
   if (b) b.classList.toggle('hide', !(e && e.open && !e.locked));
-  if (n) { var s = (r && r.sum) || {}; n.innerHTML = e && (e.open || s.ep) ? '<b>📅 قبض مبكر:</b> ' + (s.ep ? 'الموظف ده عليه ' + s.ep + ' يوم «قبض مبكر». ' : '') + EP_HOW + (e.open ? ' علشان تعمله أو تشيله ليوم: كليك يمين على اليوم (أو ضغطة طويلة على الموبايل). ولكل اللي الفلاتر مختاراهم: زرار «📅 قبض مبكر» فوق.' : '') + (e.sent ? ' ⚠️ كشف مرتبه اتبعت — علشان تغيّر أيامه دوس «تراجع عن الإرسال» في «كشف المرتبات» الأول.' : '') : ''; n.classList.toggle('hide', !n.innerHTML); }
+  if (n) { var s = (r && r.sum) || {}; n.innerHTML = e && (e.open || s.ep) ? '<b>📅 قبض مبكر:</b> ' + (s.ep ? 'الموظف ده عليه ' + s.ep + ' يوم «قبض مبكر». ' : '') + EP_HOW + (e.open ? ' علشان تعمله أو تشيله ليوم: كليك يمين على اليوم (أو ضغطة طويلة على الموبايل). ولكل اللي الفلاتر مختاراهم: زرار «📅 قبض مبكر» فوق.' : '') + (e.sent ? ' ⚠️ كشف مرتبه اتبعت — علشان تغيّر أيامه دوس «تراجع عن الإرسال» في «كشف المرتبات» الأول.' : '') : ''; n.classList.add('hide'); var q = $('skEpQ'); if (q) q.classList.toggle('hide', !n.innerHTML); }   // 25/12: الشرح ورا «؟» جنب الزرار بدل الشريط
+}
+function skEpHelp(){   // 25/12: شرح «قبض مبكر» في نافذة صغيرة من «؟»
+  var w = document.createElement('div'); w.className = 'mdl';
+  w.innerHTML = '<div class="mbox rpbox" role="dialog"><h3>📅 قبض مبكر</h3><div class="mm" style="white-space:normal">' + ($('skEpN').innerHTML.replace('<b>📅 قبض مبكر:</b> ', '') || EP_HOW) + '<br><br>الشرح الكامل بالأمثلة في «مساعدة»، وتقدر تسأل «اسأل إشراقة».</div><div class="mb"><button class="btn pri ok">تمام</button></div></div>';
+  var key = function(e){ if (e.key === 'Escape' || e.key === 'Enter') close(); };
+  var close = function(){ w.remove(); document.removeEventListener('keydown', key); };
+  w.querySelector('.ok').onclick = close; w.onclick = function(e){ if (e.target === w) close(); };
+  document.addEventListener('keydown', key); document.body.appendChild(w);
 }
 function skEpCsv(){ return sarki && sarki.sum && sarki.sum.ep ? [EP_HOW] : null; }
 function skEpSend(o, done){
@@ -4271,7 +4279,7 @@ function loadHelp(){
   if (window.HELP) return HELP.open(box, 'ctl', f, opt);
   box.innerHTML = '<div class="card"><span class="muted">جاري تحميل المساعدة…</span></div>';
   if (!HELP_JS) HELP_JS = new Promise(function(ok, bad){
-    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=9'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=10'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
   });
   HELP_JS.then(function(){ HELP.open(box, 'ctl', f, opt); }).catch(function(){
     TAB_LOADED.help = false; box.innerHTML = '<div class="card"><div class="msg err">المساعدة محتاجة نت. اتأكد من النت وافتحها تاني</div></div>';
