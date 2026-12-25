@@ -3970,7 +3970,7 @@ document.addEventListener('click', function(e){   // 14 بند (٣): الملا�
 });
 function accTog(b){ var a = b.parentNode, was = a.classList.contains('open'); Array.prototype.forEach.call(a.parentNode.children, function(x){ x.classList.remove('open'); }); if (!was) a.classList.add('open'); try { window.dispatchEvent(new Event('resize')); } catch (e) {} }   // 12/22 بند ١٦
 /* ---- 25/12 بالليل: «قبض مبكر» — في آخر 7 أيام في الشهر، الأيام اللي لسه ما جتش تتحسب أيام حضور (تقدير) لحد ما ييجي يومها ---- */
-var EP_HOW = 'أيام «قبض مبكر» أيام لسه ما جتش (ومعاها النهارده للي لسه ما بصمش) اتحسبت حضور كتقدير علشان الصرف قبل آخر الشهر: بتتحسب على الأساسي (أو الأجر اليومي) بس كيوم عادي كامل من غير تأخير ولا غياب ولا إضافي، ومن غير البدلات بالأيام وعلاوة الموقع، ومش بتتعد في البدل اللي بحد أدنى أيام، والبدل الثابت بيتصرف كامل. لما اليوم ييجي بيتحول لحالته الحقيقية (حضور أو غياب أو راحة أو إجازة)، والفرق بيتسوّى في الشهر الجاي.';
+var EP_HOW = 'أيام «قبض مبكر» أيام لسه ما جتش (ومعاها النهارده للي لسه ما بصمش) اتحسبت حضور كتقدير علشان الصرف قبل آخر الشهر: بتتحسب على الأساسي (أو الأجر اليومي) بس كيوم عادي كامل من غير تأخير ولا غياب ولا إضافي، ومن غير البدلات بالأيام وعلاوة الموقع، ومش بتتعد في البدل اللي بحد أدنى أيام ولا في حافز الانتظام، والبدل الثابت بيتصرف كامل. لما اليوم ييجي بيتحول لحالته الحقيقية (حضور أو غياب أو راحة أو إجازة)، والفرق بيتسوّى في الشهر الجاي.';
 function skEpUi(){
   var r = sarki, e = r && r.ep, b = $('skEpB'), n = $('skEpN');
   if (b) b.classList.toggle('hide', !(e && e.open && !e.locked));
@@ -4253,7 +4253,7 @@ function payOpen(id){
   if (window.PAY) return PAY.open(id);
   if (host) host.innerHTML = '<div class="card"><span class="muted">جاري تحميل المرتبات…</span></div>';
   if (!PAY_JS) PAY_JS = new Promise(function(ok, bad){
-    var sc = document.createElement('script'); sc.src = '/mods/pay.js?v=14'; sc.onload = ok; sc.onerror = function(){ PAY_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = '/mods/pay.js?v=15'; sc.onload = ok; sc.onerror = function(){ PAY_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
   });
   return PAY_JS.then(function(){ return window.PAY ? PAY.open(id) : false; }).catch(function(){
     TAB_LOADED[id] = false; if (host) host.innerHTML = '<div class="card"><div class="msg err">مش قادر أحمّل صفحة المرتبات — اتأكد من النت وافتح التاب تاني</div></div>'; return false;
@@ -4271,7 +4271,7 @@ function loadHelp(){
   if (window.HELP) return HELP.open(box, 'ctl', f, opt);
   box.innerHTML = '<div class="card"><span class="muted">جاري تحميل المساعدة…</span></div>';
   if (!HELP_JS) HELP_JS = new Promise(function(ok, bad){
-    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=8'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=9'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
   });
   HELP_JS.then(function(){ HELP.open(box, 'ctl', f, opt); }).catch(function(){
     TAB_LOADED.help = false; box.innerHTML = '<div class="card"><div class="msg err">المساعدة محتاجة نت. اتأكد من النت وافتحها تاني</div></div>';
