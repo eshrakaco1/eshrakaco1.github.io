@@ -570,7 +570,7 @@ function openHelp(){
   if (window.HELP) return HELP.open(box, 'emp', f);
   box.innerHTML = '<div class="card last">جاري تحميل المساعدة…</div>';
   if (!HELP_JS) HELP_JS = new Promise(function(ok, bad){
-    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=6'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=9'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
   });
   HELP_JS.then(function(){ HELP.open(box, 'emp', f); }).catch(function(){ box.innerHTML = '<div class="card last">المساعدة محتاجة نت. اتأكد من النت ودوس «مساعدة» تاني</div>'; });
 }
@@ -1554,10 +1554,14 @@ function yRender(r){
   $('yTitle').textContent = 'كشف مرتبك لشهر ' + mn;
   $('yAt').textContent = r.until ? 'ظاهر لحد ' + r.until.split('-').reverse().join('/') : '';
   var ln = function(L){ return (L || []).map(function(x){ return '<div class="yl"><span>' + escH(x.t) + (x.n ? ' <small>' + escH(x.n) + '</small>' : '') + '</span><b>' + yNum(x.v) + '</b></div>'; }).join(''); };
+  var est = s.est && s.est.upto ? s.est : null, dm = function(d){ return String(d || '').split('-').reverse().join('/'); };
+  var mEndD = ym ? new Date(+ym.slice(0, 4), +ym.slice(5, 7), 0).getDate() + '/' + ym.slice(5, 7) + '/' + ym.slice(0, 4) : '';
   $('yBody').innerHTML =
-    '<div class="card ynet"><span>الصافي المستحق</span><b>' + yNum(s.net) + ' ' + cur + '</b></div>' +
+    (est && est.ep > 0 ? '<div class="card" style="background:#fff7e6;border:1px solid #f3d08a;color:#7a4b00;font-weight:700;text-align:center">📊 ده تقدير لحد ' + mEndD + '، والحساب الفعلي لحد ' + dm(est.upto) + '. فيه ' + est.ep + ' يوم «قبض مبكر» (أيام لسه ما جتش اتحسبت حضور علشان تقبض بدري). الرقم الحقيقي هيظهر مع نهاية الشهر، ولو فيه فرق هيتسوّى في مرتب الشهر الجاي.</div>' :
+      est ? '<div class="card" style="background:#f1f5f9;border:1px solid #cbd5e1;color:#334155;font-weight:700;text-align:center">ده الحساب لحد ' + dm(est.upto) + '، والأيام اللي بعده هتتسوّى في مرتب الشهر الجاي.</div>' : '') +
+    '<div class="card ynet"><span>الصافي المستحق' + (est && est.ep > 0 ? ' (تقدير)' : '') + '</span><b>' + yNum(s.net) + ' ' + cur + '</b></div>' +
     (Number(s.net) < 0 ? '<div class="card last" style="text-align:center">الصافي بالسالب، يعني الخصومات أكبر من المستحق الشهر ده. المبلغ ده هيتخصم من مرتب الشهر الجاي.</div>' : '') +
-    '<div class="mstats" style="grid-template-columns:repeat(4,1fr)"><div><span>أيام الحضور</span><b>' + (st.days || 0) + '</b></div><div><span>أيام الغياب</span><b>' + (st.absent || 0) + '</b></div><div><span>دقايق التأخير</span><b>' + (st.late_min || 0) + '</b></div><div><span>ساعات الإضافي</span><b>' + (st.ot || 0) + '</b></div></div>' +
+    '<div class="mstats" style="grid-template-columns:repeat(4,1fr)"><div><span>أيام الحضور</span><b>' + ((st.days || 0) + (st.est || 0)) + (st.est ? '<small style="display:block;font-size:11px">منها ' + st.est + ' قبض مبكر</small>' : '') + '</b></div><div><span>أيام الغياب</span><b>' + (st.absent || 0) + '</b></div><div><span>دقايق التأخير</span><b>' + (st.late_min || 0) + '</b></div><div><span>ساعات الإضافي</span><b>' + (st.ot || 0) + '</b></div></div>' +
     '<div class="card ysec"><div class="yh">الاستحقاقات</div>' + ln(s.ear) + '<div class="yl yt"><span>الإجمالي</span><b>' + yNum(s.gross) + '</b></div></div>' +
     '<div class="card ysec"><div class="yh">الخصومات</div>' + (s.ded && s.ded.length ? ln(s.ded) : '<div class="yl"><span>مفيش خصومات</span><b></b></div>') + '<div class="yl yt"><span>الإجمالي</span><b>' + yNum(s.dsum) + '</b></div></div>' +
     '<div class="last" style="text-align:center">لو عندك سؤال عن الحساب كلّم المسؤول عن المرتبات</div>';
