@@ -29,6 +29,7 @@
     '.pymkp .t{font-size:13px;color:#334155;margin-bottom:8px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
     '.pymkp .cs{display:flex;gap:8px;justify-content:space-between;margin-bottom:8px}',
     '.pymkp .cs button{width:44px;height:44px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #cbd5e1;cursor:pointer}.pymkp .cs button.on{box-shadow:0 0 0 3px #0f172a}',
+    '.pyepb{display:inline-block;background:#dcfce7;color:#14532d;border:1px solid #86efac;border-radius:8px;padding:0 6px;font-size:11.5px;font-weight:700;margin-inline-start:4px}',
     '.pymkp .cs button:active,.pymkp .x:active{transform:scale(.88)}.pymkp .cs button:disabled{opacity:.3;cursor:not-allowed;transform:none}',
     '.pymkp .x{width:100%;border:1px solid #cbd5e1;background:#f8fafc;border-radius:10px;padding:8px;font:inherit;font-size:14px;cursor:pointer}',
     '.pymkp .n{font-size:12px;color:#64748b;margin-top:6px;line-height:1.5}',
@@ -583,9 +584,15 @@
   /* 25/12 بالليل: الشهر الجاري «تقدير لآخر الشهر» — بيتكتب في كل مكان الرقم ده بيظهر فيه */
   function dmy(d) { d = String(d || ''); return d.length === 10 ? d.slice(8) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4) : d; }
   function mEnd(ym) { var y = +ym.slice(0, 4), m = +ym.slice(5, 7); return ym + '-' + ('0' + new Date(y, m, 0).getDate()).slice(-2); }
-  function estTxt(o, ym) { return o && o.upto ? 'تقدير لحد ' + dmy(mEnd(ym)) + '، والحساب الفعلي لحد ' + dmy(o.upto) + '. الرقم الحقيقي هيظهر مع نهاية الشهر.' : ''; }
+  function isEst(k) { return !!(k && k.est && k.est.ep > 0); }   // السطر ده فيه أيام «قبض مبكر» ← تقدير
+  function estTxt(o, ym) { return o && o.upto ? 'فيه أيام «قبض مبكر»: الرقم ده تقدير لحد ' + dmy(mEnd(ym)) + '، والحساب الفعلي لحد ' + dmy(o.upto) + '. الرقم الحقيقي هيظهر مع نهاية الشهر.' : ''; }
   function estBadge(o) { return o && o.upto ? ' <span class="pyst" style="background:#fff4dc;color:#7a4b00;border:1px solid #f3d08a">📊 تقدير</span>' : ''; }
-  function estBox(o, ym) { return o && o.upto ? '<div class="pywarn" style="font-weight:700">📊 ' + esc(estTxt(o, ym)) + ' الأيام اللي لسه ما جتش متحسوبة حضور، والبدلات بالأيام وبحد أدنى على نفس الأساس.</div>' : ''; }
+  function estBox(o, ym) { return o && o.upto ? '<div class="pywarn" style="font-weight:700">📊 ' + esc(estTxt(o, ym)) + ' يوم «قبض مبكر» بيتحسب على الأساسي يوم عادي كامل (من غير تأخير ولا غياب ولا إضافي)، ومن غير البدلات بالأيام وعلاوة الموقع، ومش بيتعد في البدل اللي بحد أدنى. الأيام الجاية من غير علامة متحسوبة لحد النهارده بس. «قبض مبكر» بيتعمل من صفحة «سركي الموظف».' + (o.n ? ' (' + o.n + ' موظف عليهم قبض مبكر)' : '') + '</div>' : ''; }
+  function partBox() {   // الشهر لسه ماخلصش ومفيش قبض مبكر
+    var u = RUN.part && RUN.part.upto; if (!u || RUN.est) return '';
+    return '<div class="pywarn">الشهر ده لسه ماخلصش: الحساب لحد ' + dmy(u) + ' بس، والأيام اللي لسه ما جتش بتتحسب لما تيجي.' + (RUN.epw && RUN.epw.open ? ' لو هتصرف قبل آخر الشهر، اعمل «📅 قبض مبكر» على الأيام الجاية من صفحة «سركي الموظف» (الزرار اللي جنب الفلاتر، أو كليك يمين على اليوم).' : RUN.epw && RUN.epw.days && RUN.epw.days.length ? ' «📅 قبض مبكر» بيتفتح يوم ' + dmy(RUN.epw.from) + ' (آخر 7 أيام في الشهر).' : '') + '</div>';
+  }
+  function epN(c) { return (RUN.ep && RUN.ep[c] && RUN.ep[c].length) || 0; }
   function swinBox() {
     var W = RUN.swin; if (!W || RUN.locked && false) return '';
     if (W.open) return '<div class="muted noprint" style="margin:2px 0">📤 الإرسال للعمال مفتوح من ' + dmy(W.from) + ' لحد ' + dmy(W.to) + '.</div>';
@@ -611,7 +618,7 @@
     ['stamp', 'الدمغات', 1, function (x) { return n2(dv(x.calc, 'stamp')); }, function (r) { return r.reduce(function (a, x) { return a + dv(x.calc, 'stamp'); }, 0); }],
     ['pen', 'الجزاءات', 1, function (x) { return n2(dv(x.calc, 'pen')); }, function (r) { return r.reduce(function (a, x) { return a + dv(x.calc, 'pen'); }, 0); }],
     ['dsum', 'كل الخصومات', 1, function (x) { return n2(x.calc && x.calc.dsum); }, function (r) { return sum(r, 'dsum'); }],
-    ['net', 'الصافي', 0, function (x) { return '<b>' + n2(x.net) + '</b>' + (x.calc && x.calc.est ? '<div class="muted" style="font-size:11px">تقدير</div>' : ''); }, function (r) { return r.reduce(function (a, x) { return a + (x.net || 0); }, 0); }],
+    ['net', 'الصافي', 0, function (x) { return '<b>' + n2(x.net) + '</b>' + (isEst(x.calc) ? '<div class="muted" style="font-size:11px">تقدير</div>' : x.calc && x.calc.est && x.calc.est.upto ? '<div class="muted" style="font-size:11px">لحد ' + dmy(x.calc.est.upto).slice(0, 5) + '</div>' : ''); }, function (r) { return r.reduce(function (a, x) { return a + (x.net || 0); }, 0); }],
     ['st', 'الحالة', 1, function (x) { return badge(x.status) + (x.note ? '<div class="pybad" style="font-size:12px">' + esc(x.note) + '</div>' : ''); }],
     ['sign', 'التوقيع', 1, function () { return ''; }]
   ];
@@ -639,7 +646,7 @@
       '<div><b>' + c.d + '</b><span>مسودة</span></div><div><b>' + c.r + '</b><span>اتراجع</span></div><div><b>' + c.s + '</b><span>اتبعت للعمال</span></div>' +
       (c.co ? '<div><b>' + money(c.co) + '</b><span>تأمينات على الشركة</span></div>' : '') +
       (c.ctax ? '<div><b>' + money(c.ctax) + '</b><span>ضرايب على الشركة</span></div>' : '') + '</div>' +
-      (RUN.est ? estBox(RUN.est, RUN.month) : cur && !('swin' in RUN) ? '<div class="pywarn">الشهر ده لسه ماخلصش — الحساب لحد النهارده بس، وهيتغير كل ما الحضور يزيد.</div>' : '') + swinBox() +
+      (RUN.est ? estBox(RUN.est, RUN.month) : 'part' in RUN ? partBox() : cur && !('swin' in RUN) ? '<div class="pywarn">الشهر ده لسه ماخلصش — الحساب لحد النهارده بس، وهيتغير كل ما الحضور يزيد.</div>' : '') + swinBox() + epdBox() +
       (L ? '<div class="pywarn">🔒 الشهر اتعتمد يوم ' + esc(L.at) + ' بواسطة ' + esc(L.by) + '. أي تعديل في الحضور بعد كده بيظهر «تسوية» في الشهر الجاي، والإضافات اليدوية بتتعمل في الشهر الجاي.</div>' : '') +
       (RUN.missing.length ? '<div class="pywarn">' + RUN.missing.length + ' موظف مش في الكشف علشان مالهمش مرتب: ' + RUN.missing.slice(0, 12).map(function (m) { return esc(m.name); }).join('، ') + (RUN.missing.length > 12 ? '…' : '') + ' — <a href="#" onclick="PAY.goEmp();return false">اكتب مرتباتهم</a></div>' : '') +
       (negs.length ? '<div class="pywarn pybad">⚠️ ' + negs.length + ' موظف صافيهم بالسالب: ' + negs.map(function (x) { return esc(x.name); }).join('، ') + '</div>' : '') +
@@ -720,7 +727,10 @@
     // 25/12: «راجعته» ← بعد المراجعة «📤 إرسال» + «↩ تراجع» (لون ١) ← بعد الإرسال الزرار بيتقفل و«↩ تراجع عن الإرسال» (لون ٢، بيمسح كارت المرتب من عند العامل)
     var sent = x.status === ST.sent || x.sent_net != null, red = isRed(x.code), mk = (RUN.marks && RUN.marks[x.code]) || '';
     if (red && x.status !== ST.sent) acts += '<span class="pyred" title="غيّر اللون الأول (زرار الماوس اليمين على السطر أو ضغطة طويلة)">🔴 متعلّم أحمر</span>';
-    if (x.status === ST.draft && !red) acts += '<button class="btn sec sm" onclick="PAY.rev(\'' + code + '\')">✔ راجعته</button>';
+    var epdW = !!(x.man && x.man.epd && !x.man.epd.ok);   // 25/12 بالليل: فروق قبض مبكر مستنية موافقة المحاسب
+    if (epN(x.code)) acts = '<span class="pyepb" title="أيام «قبض مبكر» للموظف ده — بتتعدل من صفحة «سركي الموظف»">📅 ' + epN(x.code) + ' قبض مبكر</span>' + acts;
+    if (epdW && x.status === ST.draft) acts += '<button class="btn sm pyu1" onclick="PAY.det(\'' + code + '\')" title="افتح التفاصيل ووافق على الفروق أو عدّلها">⚖️ فروق مستنية موافقتك</button>';
+    if (x.status === ST.draft && !red && !epdW) acts += '<button class="btn sec sm" onclick="PAY.rev(\'' + code + '\')">✔ راجعته</button>';
     if (x.status === ST.rev && !red) acts += '<button class="btn pri sm" onclick="PAY.send(\'' + code + '\')">📤 إرسال</button>';
     if (x.status === ST.sent) acts += '<button class="btn pri sm" disabled title="الكشف اتبعت للعامل">📤 اتبعت</button>';
     if (x.status === ST.rev && !sent) acts += '<button class="btn sm pyu1" onclick="PAY.rev(\'' + code + '\',1)" title="يرجع السطر «مسودة» قبل الإرسال">↩ تراجع</button>';
@@ -744,7 +754,7 @@
       '<div class="muted" style="padding:0 6px">أجر اليوم ' + n2(k.day) + ' — أجر الساعة ' + n2(k.hour) + ' — أيام الشغل في الشهر ' + ((k.st && k.st.workdays) || '') +
       (k.co_ins ? ' — تأمينات على الشركة ' + n2(k.co_ins) : '') + (k.co_tax ? ' — ضرايب على الشركة ' + n2(k.co_tax) + ' (مش متخصمة من الموظف)' : '') + (x.rev_by ? ' — راجعه ' + esc(x.rev_by) + ' ' + esc(x.rev_at) : '') + (x.sent_by ? ' — بعته ' + esc(x.sent_by) + ' ' + esc(x.sent_at) : '') + '</div>';
     if (k.site_x) h += '<div class="muted" style="padding:0 6px">مااتدفعش علشان أيام فيها علاوة موقع: ' + [k.site_x.ot ? k.site_x.ot + ' ساعة إضافي' : '', k.site_x.wk ? k.site_x.wk + ' يوم شغل في الراحة' : '', k.site_x.hol ? k.site_x.hol + ' يوم شغل في إجازة رسمية' : ''].filter(function (t) { return t; }).join('، ') + '</div>';
-    h += lateDays(x, locked);
+    h += lateDays(x, locked) + epdDet(x, locked) + epDet(x);
     if (man.length) h += '<div style="padding:4px 6px"><b>الإضافات اليدوية:</b> ' + man.map(function (m) {
       return (m.k === 'bonus' ? 'مكافأة ' : 'خصم ') + n2(m.amt) + ' — ' + esc(m.why) + ' <span class="muted">(' + esc(m.by) + ')</span>' + (locked ? '' : '<button class="pyx noprint" title="مسح" onclick="PAY.itemDel(\'' + code + '\',\'' + esc(m.id) + '\')">✕</button>');
     }).join(' · ') + '</div>';
@@ -789,6 +799,35 @@
     renderRun(); if (r.msg) { msg('pyRmsg', r.msg, true); toast(r.msg); }
   }
   function rowOf(c) { return RUN.rows.filter(function (x) { return x.code === c; })[0]; }
+  /* ---- 25/12 بالليل: «قبض مبكر» بيتعمل من «سركي الموظف»؛ هنا بيظهر بس، ومعاه «فروق قبض مبكر» ---- */
+  function epDet(x) {
+    var L = (RUN.ep && RUN.ep[x.code]) || []; if (!L.length) return '';
+    return '<div style="padding:4px 6px"><b>📅 أيام «قبض مبكر»:</b> ' + L.map(function (d) { return d.slice(8) + '/' + d.slice(5, 7); }).join('، ') +
+      ' <span class="muted">(تقديري لاحتساب أجر آخر الشهر — كل يوم بيتحول لحالته الحقيقية لما ييجي. بتتعدل من صفحة «سركي الموظف»)</span></div>';
+  }
+  function epdBox() {
+    var w = RUN.rows.filter(function (x) { return x.man && x.man.epd && !x.man.epd.ok; });
+    return w.length ? '<div class="pywarn" style="font-weight:700">⚖️ ' + w.length + ' موظف عندهم «فروق قبض مبكر» من الشهر اللي فات مستنية موافقتك: ' + w.slice(0, 10).map(function (x) { return esc(x.name); }).join('، ') + (w.length > 10 ? '…' : '') + '. افتح «تفاصيل» السطر ووافق أو عدّل، وبعدين راجعه.</div>' : '';
+  }
+  function epdDet(x, locked) {
+    var e = x.man && x.man.epd; if (!e) return '';
+    var code = esc(x.code), v = Number(e.v) || 0, sent = x.status === ST.sent || x.sent_net != null;
+    var t = '<div class="pywarn" style="margin:6px"><b>⚖️ فروق قبض مبكر شهر ' + esc(ymTxt(e.ym)) + ':</b> ' + (v >= 0 ? 'زيادة ' : 'خصم ') + money(Math.abs(v)) +
+      ' <span class="muted">(الحقيقي بعد آخر الشهر ناقص اللي اتبعت للعامل قبل آخره — تأخير أو غياب أو إضافي أو أيام اتغيرت)</span>';
+    if (e.ok) t += '<br>✔ اتوافق' + (e.by ? ' — ' + esc(e.by) + ' ' + esc(e.at || '') : '') + (e.amt != null ? ' — المبلغ بعد التعديل ' + (e.amt >= 0 ? 'زيادة ' : 'خصم ') + money(Math.abs(e.amt)) : '') +
+      (locked || sent ? '' : ' <button class="btn sec sm noprint" onclick="PAY.epd(\'' + code + '\',\'undo\')">↩ تراجع عن الموافقة</button>');
+    else t += '<br>لسه مستني موافقتك، ومش داخل في الصافي.' + (locked || sent ? '' : ' <button class="btn pri sm noprint" onclick="PAY.epd(\'' + code + '\',\'ok\')">✔ موافق</button> <button class="btn sec sm noprint" onclick="PAY.epd(\'' + code + '\',\'edit\')">✏️ عدّل المبلغ</button>');
+    return t + '</div>';
+  }
+  P.epd = function (c, how) {
+    var x = rowOf(c), e = x && x.man && x.man.epd; if (!e) return;
+    if (how === 'undo') return UI.confirm('ترجّع الفروق مستنية موافقتك؟', 'السطر هيترجع مسودة، والفروق مش هتدخل في الصافي لحد ما توافق تاني.', '↩ تراجع').then(function (y) { if (y) api({ action: 'admin_pay_epd', month: RUN.month, code: c, undo: 1 }).then(after).catch(net); });
+    if (how === 'ok') return UI.confirm('توافق على فروق القبض المبكر؟', 'المبلغ هيدخل في كشف ' + x.name + ' الشهر ده كسطر «فروق قبض مبكر ' + e.ym + '»، والسطر هيرجع مسودة علشان تراجعه.', '✔ موافق', { facts: [[Number(e.v) >= 0 ? 'زيادة' : 'خصم', money(Math.abs(Number(e.v) || 0))]] })
+      .then(function (y) { if (y) api({ action: 'admin_pay_epd', month: RUN.month, code: c }).then(after).catch(net); });
+    UI.ask({ title: 'تعديل فروق القبض المبكر — ' + x.name, ok: '✔ موافق بالمبلغ ده', msg: 'المحسوب ' + (Number(e.v) >= 0 ? 'زيادة ' : 'خصم ') + money(Math.abs(Number(e.v) || 0)) + '. اكتب المبلغ اللي هيتصرف: رقم موجب = زيادة للعامل، ورقم بالسالب = خصم منه، و0 = مفيش فروق.',
+      fields: [{ k: 'amt', label: 'المبلغ (' + CUR + ')', type: 'number', value: e.amt != null ? e.amt : e.v, req: true }] })
+      .then(function (v) { if (v) api({ action: 'admin_pay_epd', month: RUN.month, code: c, amt: v.amt }).then(after).catch(net); });
+  };
   P.rev = function (c, undo) { api({ action: 'admin_pay_review', month: RUN.month, codes: [c], undo: !!undo }).then(after).catch(net); };
   function isRed(c) { return !!(RUN && RUN.marks && RUN.marks[c] === 'r'); }
   function draftsOk() { return RUN.rows.filter(function (x) { return x.status === ST.draft && !isRed(x.code); }); }
@@ -800,14 +839,14 @@
   P.send = function (c) {
     var x = rowOf(c);
     if (!canSend()) { swinErr(); return; }
-    UI.confirm('إرسال كشف ' + x.name + '؟', 'الكشف هيظهر في تطبيقه في تاب «مرتبي» لحد يوم 7 من الشهر الجاي.' + (x.calc && x.calc.est ? ' ⚠️ ده ' + estTxt(x.calc.est, RUN.month) + ' العامل هيشوف كلمة «تقدير» على الكارت.' : ''), '📤 إرسال', { facts: [['الصافي' + (x.calc && x.calc.est ? ' (تقدير)' : ''), money(x.net)]] })
+    UI.confirm('إرسال كشف ' + x.name + '؟', 'الكشف هيظهر في تطبيقه في تاب «مرتبي» لحد يوم 7 من الشهر الجاي.' + (isEst(x.calc) ? ' ⚠️ ' + estTxt(x.calc.est, RUN.month) + ' العامل هيشوف كلمة «تقدير» على الكارت.' : x.calc && x.calc.est && x.calc.est.upto ? ' ⚠️ الكشف محسوب لحد ' + dmy(x.calc.est.upto) + ' بس (من غير قبض مبكر).' : '') + (x.calc && x.calc.est ? ' بعد آخر الشهر الحقيقي بيتقارن باللي اتبعت، والفرق بيظهر في كشف الشهر الجاي كسطر «فروق قبض مبكر» مستني موافقتك.' : ''), '📤 إرسال', { facts: [['الصافي' + (isEst(x.calc) ? ' (تقدير)' : ''), money(x.net)]] })
       .then(function (y) { if (y) api({ action: 'admin_pay_send', month: RUN.month, codes: [c] }).then(after).catch(net); });
   };
   function swinErr() { var W = RUN.swin || {}; UI.err('شباك الإرسال مقفول', W.early ? 'الإرسال للعمال بيتفتح يوم ' + dmy(W.from) + ' (قبل آخر الشهر بـ7 أيام).' : 'الشهر ده بقى أرشيف: الإرسال اتقفل يوم ' + dmy(W.to) + '.'); }
   P.sendAll = function () {
     if (!canSend()) { swinErr(); return; }
     var L = RUN.rows.filter(function (x) { return x.status === ST.rev && !isRed(x.code); });
-    UI.confirm('إرسال لكل اللي اتراجع؟', 'كل موظف هيشوف كشفه هو بس في تطبيقه. اللي لسه مسودة مش هيتبعتله.' + (RUN.est ? ' ⚠️ الكشف ' + estTxt(RUN.est, RUN.month) + ' العمال هيشوفوا كلمة «تقدير» على الكارت.' : ''), 'إرسال لكل اللي اتراجع',
+    UI.confirm('إرسال لكل اللي اتراجع؟', 'كل موظف هيشوف كشفه هو بس في تطبيقه. اللي لسه مسودة مش هيتبعتله.' + (RUN.est ? ' ⚠️ ' + estTxt(RUN.est, RUN.month) + ' اللي عليهم قبض مبكر هيشوفوا كلمة «تقدير» على الكارت.' : '') + (RUN.part ? ' الشهر لسه ماخلصش: بعد آخره الحقيقي بيتقارن باللي اتبعت، والفرق بيظهر في كشف الشهر الجاي كسطر «فروق قبض مبكر».' : ''), 'إرسال لكل اللي اتراجع',
       { facts: [['عدد الموظفين', L.length], ['إجمالي الصافي', money(L.reduce(function (a, x) { return a + x.net; }, 0))]] })
       .then(function (y) { if (y) api({ action: 'admin_pay_send', month: RUN.month, all: true }).then(after).catch(net); });
   };
@@ -853,11 +892,11 @@
       '.m{color:#333;font-size:13px}@page{size:A4 portrait;margin:12mm}</style></head><body>' +
       '<h1>' + esc(coApp()) + '</h1><div class="m">كشف مرتب شهر ' + ymTxt(RUN.month) + ' — طُبع ' + cairo(new Date()).split('-').reverse().join('/') + '</div>' +
       '<h2>' + esc(x.name) + ' — ' + esc(x.code) + (k.dept ? ' — ' + esc(k.dept) : '') + '</h2>' +
-      (k.est ? '<div style="border:2px solid #b7791f;background:#fff7e6;padding:8px;margin:8px 0;font-weight:700">📊 ' + esc(estTxt(k.est, RUN.month)) + '</div>' : '') +
+      (isEst(k) ? '<div style="border:2px solid #b7791f;background:#fff7e6;padding:8px;margin:8px 0;font-weight:700">📊 ' + esc(estTxt(k.est, RUN.month)) + '</div>' : k.est && k.est.upto ? '<div style="border:1px solid #cbd5e1;padding:6px;margin:8px 0">محسوب لحد ' + dmy(k.est.upto) + ' بس — الشهر لسه ماخلصش.</div>' : '') +
       '<div class="m">حضور ' + (s.days || 0) + ' يوم — غياب ' + (s.absent || 0) + ' — تأخير ' + (s.late_min || 0) + ' دقيقة — إضافي ' + (s.ot || 0) + ' ساعة' + (s.leave ? ' — إجازات ' + s.leave : '') + '</div>' +
       '<div class="g"><div><h2>الاستحقاقات</h2><table>' + tbl(k.ear) + '<tr class="t"><td>الإجمالي</td><td class="v">' + n2(k.gross) + '</td></tr></table></div>' +
       '<div><h2>الخصومات</h2><table>' + tbl(k.ded) + '<tr class="t"><td>الإجمالي</td><td class="v">' + n2(k.dsum) + '</td></tr></table></div></div>' +
-      '<div class="net">الصافي المستحق' + (k.est ? ' (تقدير)' : '') + ': ' + n2(k.net) + ' ' + esc(CUR) + '</div>' +
+      '<div class="net">الصافي المستحق' + (isEst(k) ? ' (تقدير)' : '') + ': ' + n2(k.net) + ' ' + esc(CUR) + '</div>' +
       '<div class="m" style="margin-top:30px">توقيع الموظف: ....................................</div></body></html>');
     w.document.close(); setTimeout(function () { try { w.focus(); w.print(); } catch (e) {} }, 300);
   };
