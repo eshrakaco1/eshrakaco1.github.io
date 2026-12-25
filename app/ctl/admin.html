@@ -342,6 +342,14 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
   tr.c-black td { background: #000; color: #fff; }
   tr.c-black td .muted, tr.c-black td .tg { color: #d1d5db; }
   tr.c-blue td { background: #dbeafe; color: #1e3a8a; }
+  /* 25/12 بالليل: «قبض مبكر» في السركي */
+  tr.c-fut td { background: #f8fafc; color: #64748b; } tr.c-ep td { background: #dcfce7; color: #14532d; }
+  .eppill { display: inline-block; background: #16a34a; color: #fff; border-radius: 8px; padding: 0 7px; font-size: 12.5px; font-weight: 700; }
+  .epnote { border: 2px solid #86efac; background: #f0fdf4; color: #14532d; border-radius: 10px; padding: 8px 10px; margin: 6px 0; font-size: 14px; line-height: 1.7; }
+  .epmenu { position: fixed; z-index: 9999; background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.2); padding: 6px; min-width: 240px; direction: rtl; }
+  .epmenu button { display: block; width: 100%; text-align: right; border: 0; background: none; padding: 9px 10px; border-radius: 8px; font: inherit; font-size: 14px; cursor: pointer; color: #0f172a; }
+  .epmenu button:hover { background: #f1f5f9; } .epmenu button:active { transform: scale(.96); background: #e2e8f0; } .epmenu button:disabled { opacity: .45; cursor: not-allowed; }
+  .epmenu .eph { font-size: 12.5px; color: #475569; padding: 4px 10px 6px; border-bottom: 1px solid #e2e8f0; margin-bottom: 4px; }
   .legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 13px; margin: 6px 0 10px; }
   .legend span { display: inline-flex; align-items: center; gap: 5px; }
   .legend i { width: 16px; height: 16px; border-radius: 4px; display: inline-block; border: 1px solid #c7ced8; }
@@ -1078,6 +1086,7 @@ input:disabled,select:disabled,textarea:disabled{color:#4b5563;background:#f3f4f
       </div>
     </div>
     <div id="rpInfo" class="hide"></div>
+    <div id="rpEpN" class="epnote hide"></div>
     <div class="msg" id="rpMsg"></div>
     <div class="tw scrollbox"><table>
       <thead id="rpHead"></thead>
@@ -1115,7 +1124,7 @@ input:disabled,select:disabled,textarea:disabled{color:#4b5563;background:#f3f4f
     <div class="row sktop" style="justify-content:space-between;margin-bottom:6px">
       <div class="skinfo"><h2 class="noprint" style="margin:0">سركي الموظف</h2>
         <div id="skHead" class="skhead"></div>
-        <div class="legend"><span><i style="background:#eef1f5"></i>الإجازة الأسبوعية</span><span><i style="background:#dbeafe"></i>يوم راحة</span><span><i style="background:#fdecec"></i>موقع مش متسجل</span><span><i style="background:#000"></i>إجازة رسمية</span><span><i style="background:#fff3b0"></i>تصريح مستني أو مرفوض</span><span><i style="background:#ede9fe"></i>تعديل يدوي (ونوعه)</span></div>
+        <div class="legend"><span><i style="background:#eef1f5"></i>الإجازة الأسبوعية</span><span><i style="background:#dbeafe"></i>يوم راحة</span><span><i style="background:#fdecec"></i>موقع مش متسجل</span><span><i style="background:#000"></i>إجازة رسمية</span><span><i style="background:#fff3b0"></i>تصريح مستني أو مرفوض</span><span><i style="background:#ede9fe"></i>تعديل يدوي (ونوعه)</span><span><i style="background:#dcfce7"></i>قبض مبكر (تقدير)</span></div>
       </div>
       <div class="row noprint">
         <label>القسم<select id="skD" class="dfsel" onchange="skFill();loadSarki()" style="min-width:0"><option value="">كل الأقسام</option></select></label>
@@ -1123,12 +1132,14 @@ input:disabled,select:disabled,textarea:disabled{color:#4b5563;background:#f3f4f
         <span class="navarr"><button class="btn sec" title="اللي قبله (PageUp)" onclick="empStep('skW',-1)">▲</button><button class="btn sec" title="اللي بعده (PageDown)" onclick="empStep('skW',1)">▼</button></span>
         <label>رقم الموظف<input id="skQ" style="min-width:0;width:120px" dir="ltr" placeholder="E-001" onkeydown="if(event.key==='Enter')skFind()" onchange="skFind()"></label>
         <label>الشهر<input type="month" id="skM" onchange="loadSarki()" style="min-width:0"></label>
-        <button class="btn sec" onclick="tableCsv('sk','سركي ' + ($('skW').value||'') + ' ' + $('skM').value)">Excel</button>
+        <button class="btn sec hide" id="skEpB" onclick="skEpAll()" title="«قبض مبكر» للي الفلاتر مختاراهم: الأيام الباقية في الشهر تتحسب أيام حضور (تقدير)">📅 قبض مبكر</button>
+        <button class="btn sec" onclick="tableCsv('sk','سركي ' + ($('skW').value||'') + ' ' + $('skM').value, skEpCsv())">Excel</button>
         <button class="btn sec" onclick="printSarki()">طباعة / PDF</button>
         <button class="btn sec rfb noprint" onclick="refreshTab(this)" title="تحديث">🔄</button>
       </div>
     </div>
     <div class="msg" id="skMsg"></div>
+    <div id="skEpN" class="epnote hide"></div>
     <div class="accs" id="skAcc">
     <div class="acc open"><button type="button" class="acch" onclick="accTog(this)">السركي</button><div class="accb">
     <div class="tw scrollbox"><table>
@@ -3831,6 +3842,7 @@ HC.rp = { cols: function(){ return rpCols(true).map(function(o){ return { k: o.k
 /* 12/23 بند ٦: دبل كليك على يوم في السركي ← إلغاء اليوم / تغيير الحضور / تغيير الانصراف / ربط اليوم بموقع (الأصل بيفضل، ومين وإمتى بيتسجلوا) */
 function skDay(i){
   var d = sarki && sarki.days && sarki.days[i], code = $('skW').value; if (!d || !code) return;
+  if (d.fut && !d.tdy) { skEpMenu(i); return; }   // 25/12 بالليل: يوم لسه ما جاش ← قايمة «قبض مبكر» (النهارده بيتعدل عادي بدبل كليك، و«قبض مبكر» بكليك يمين)
   var has = (d.ids || []).length, w = document.createElement('div'); w.className = 'mdl';
   var ops = [['in', 'تغيير الحضور'], ['out', 'تغيير الانصراف'], ['site', 'ربط اليوم بموقع'], ['cancel', 'إلغاء اليوم']];
   w.innerHTML = '<div class="mbox" role="dialog"><h3>تعديل يوم ' + esc(d.dm || d.date) + ' — ' + esc(d.day || '') + '</h3>' +
@@ -3903,15 +3915,15 @@ function renderSarki(){
   var noBrk = r.brk_allow === false;
   $('sk').innerHTML = !days.length ? '<tr><td colspan="' + cols.length + '" class="muted">مفيش أيام في الشهر ده</td></tr>' : days.map(function(d, di){
     var worked = !!d.in_time, real = worked && !d.in_tag;
-    var cls = d.color ? 'c-' + d.color : d.hol ? 'c-black' : d.rest ? 'c-blue' : d.off && !worked ? 'c-off' : '';
+    var cls = d.fut ? (d.ep ? 'c-ep' : d.hol ? 'c-black' : 'c-fut') : d.color ? 'c-' + d.color : d.hol ? 'c-black' : d.rest ? 'c-blue' : d.off && !worked ? 'c-off' : '';
     var E = d.edits || [], ed = !E.length ? '' : E.length === 1 ? skEd(E[0]) :   // 12/23 بند ١١: أكتر من تعديل ← قايمة
       '<details class="edd"><summary>' + E.length + ' تعديلات' + (E[E.length - 1].by ? ' — آخرها ' + esc(E[E.length - 1].by) : '') + '</summary>' + E.map(function(e, k){ return '<div>' + (k + 1) + '. ' + skEd(e) + '</div>'; }).join('') + '</details>';
     var C = {
       date: '<td class="nw">' + esc(d.dm || d.date) + '</td>', day: '<td class="nw">' + esc(d.day || '') + '</td>',
-      in: '<td class="nw">' + (worked ? esc(d.in_time) + dTag(d.in_tag) :
+      in: '<td class="nw">' + (d.fut ? (d.ep ? '<span class="eppill">📅 قبض مبكر</span> <span class="tg">تقدير — يوم حضور كامل لحد ما ييجي</span>' : d.off ? 'إجازة أسبوعية' : (d.hol ? 'إجازة رسمية: ' + esc(d.hol) + ' — ' : '') + '<span class="muted">' + (d.tdy ? 'النهارده — لسه ما بصمش' : 'لسه ما جاش') + '</span>') : worked ? esc(d.in_time) + dTag(d.in_tag) :
         d.leave ? '<span class="pill lv">' + esc(d.leave) + '</span>' : d.absent ? '<span class="bad">غياب</span>' : d.hol ? 'إجازة رسمية' + (typeof d.hol === 'string' ? ': ' + esc(d.hol) : '') : d.off ? 'إجازة أسبوعية' : d.rest ? 'راحة' : '') + '</td>',
-      out: '<td class="nw">' + esc(d.out_time || '') + dTag(d.out_tag) + '</td>',
-      cnt: '<td class="num">' + (!real ? '' : d.short ? '<span class="skshort" title="الحضور أقل من ' + esc(r.min_day || '') + ' ساعات، فاليوم بيتحسب بساعاته مش يوم">' + fmtHM(d.tot_h) + ' س</span>' : '1') + '</td>',
+      out: '<td class="nw">' + (d.epc && d.ep && !d.out_time ? '<span class="eppill">انصراف مستني (قبض مبكر)</span>' : esc(d.out_time || '') + dTag(d.out_tag)) + '</td>',
+      cnt: '<td class="num">' + (d.fut && d.ep ? '1 <span class="tg">تقدير</span>' : !real ? '' : d.short ? '<span class="skshort" title="الحضور أقل من ' + esc(r.min_day || '') + ' ساعات، فاليوم بيتحسب بساعاته مش يوم">' + fmtHM(d.tot_h) + ' س</span>' : '1') + '</td>',
       late: '<td class="nw">' + (d.late_min > 0 ? '<span class="bad">' + fmtHM(d.late_min / 60) + '</span>' : '') + (d.late_off > 0 ? '<span class="tg">اتعوّض ' + d.late_off + ' د بالبقاء بعد الميعاد</span>' : '') + '</td>',
       brk: '<td class="nw ctr">' + (noBrk && d.brk ? '' : brkCell(d)) + (d.brk_h > 0 ? '<span class="tg">' + fmtHM(d.brk_h) + ' س راحة</span>' : '') + '</td>',
       site: '<td>' + esc(d.site || '') + (d.site_out && d.site_out !== d.site ? '<span class="tg">انصرف من: ' + esc(d.site_out) + '</span>' : '') + '</td>',
@@ -3920,12 +3932,12 @@ function renderSarki(){
       ot: '<td class="num">' + (Number(d.ot) ? fmtHM(d.ot) : '') + '</td>',
       ed: '<td' + (ed ? ' class="ed"' : '') + '>' + ed + '</td>'
     };
-    var tip = (d.why && d.why.length ? d.why.join(' — ') + ' — ' : '') + 'دبل كليك لتعديل اليوم';
+    var tip = d.fut ? (r.ep && r.ep.open && !d.off ? 'كليك يمين (أو ضغطة طويلة) لـ «قبض مبكر»' + (d.tdy ? ' — دبل كليك لتعديل اليوم' : '') : 'يوم لسه ما جاش') : d.epc ? 'بصم حضور ولسه ما انصرفش — كليك يمين (أو ضغطة طويلة) لـ «قبض مبكر» (الانصراف يبقى مستني)، ودبل كليك لتعديل اليوم' : (d.why && d.why.length ? d.why.join(' — ') + ' — ' : '') + 'دبل كليك لتعديل اليوم';
     return '<tr class="' + cls + '" data-i="' + di + '" title="' + esc(tip) + '" ondblclick="skDay(' + di + ')">' + cols.map(function(c){ return C[c[0]]; }).join('') + '</tr>';
   }).join('');
   var s = r.sum || {};
   var tile = function(n, label, cls){ return '<div class="kpi ' + (cls || '') + '"><b>' + n + '</b><span>' + label + '</span></div>'; };
-  $('skSum').innerHTML = tile(s.work || 0, 'أيام العمل', 'g') + tile(fmtHM(s.hrs), 'ساعات العمل') + tile(fmtHM(s.ot), 'ساعات إضافي') +
+  $('skSum').innerHTML = tile(s.work || 0, 'أيام العمل' + (s.ep ? ' (منها ' + s.ep + ' قبض مبكر — تقدير)' : ''), 'g') + (s.ep ? tile(s.ep, 'أيام قبض مبكر (تقدير)', 'g') : '') + tile(fmtHM(s.hrs), 'ساعات العمل') + tile(fmtHM(s.ot), 'ساعات إضافي') +
     tile(s.absent || 0, 'أيام غياب', 'r') + tile(s.rest || 0, 'أيام راحة') + (s.leave ? tile(s.leave, 'أيام إجازة') : '') + tile(s.wk_work || 0, 'شغل يوم إجازة أسبوعية', 'v') + tile(s.hol_work || 0, 'شغل يوم إجازة رسمية', 'v') +
     tile(s.late || 0, 'مرات تأخير', 'o') + tile(s.alw_days || 0, 'أيام بعلاوة موقع') +
     (s.short ? tile(s.short, 'أيام اتحسبت بالساعات', 'o') : '') + (s.brk_h ? tile(fmtHM(s.brk_h), 'ساعات راحة اشتغلها') : '');
@@ -3939,8 +3951,10 @@ function renderSarki(){
   if (s.hol_work) n.push('اشتغل ' + s.hol_work + ' يوم في إجازة رسمية.');
   if (s.unreg) n.push('بصم ' + s.unreg + ' مرة من مكان مش متسجل — راجع «الأماكن والمواقع».');
   if (s.manual) n.push('فيه ' + s.manual + ' تعديل يدوي من المتحكم في الشهر ده.');
+  if (s.ep) n.push('فيه ' + s.ep + ' يوم «قبض مبكر» محسوبين في أيام العمل كتقدير، وكل يوم منهم بيتحول لحالته الحقيقية لما ييجي.');
   if (s.short) n.push(s.short + ' يوم الحضور فيهم أقل من ' + (r.min_day || 6) + ' ساعات، فاتحسبوا بساعاتهم (' + fmtHM(s.short_h) + ' س) مش أيام.');   // 12/23 بند ٧
   if (s.brk_h) n.push('اشتغل ساعة الراحة ' + fmtHM(s.brk_h) + ' س، ودي بتتحسب لوحدها مش في الإضافي.');
+  skEpUi();
   $('skNotes').innerHTML = n.length ? '<b>ملاحظات:</b> ' + n.map(esc).join(' ') : '';
   var ps = r.perms || [];
   $('skP').innerHTML = !ps.length ? '<tr><td colspan="6" class="muted">مفيش تصاريح في الشهر ده</td></tr>' : ps.map(function(p){
@@ -3955,6 +3969,70 @@ document.addEventListener('click', function(e){   // 14 بند (٣): الملا�
   w.classList.toggle('open');
 });
 function accTog(b){ var a = b.parentNode, was = a.classList.contains('open'); Array.prototype.forEach.call(a.parentNode.children, function(x){ x.classList.remove('open'); }); if (!was) a.classList.add('open'); try { window.dispatchEvent(new Event('resize')); } catch (e) {} }   // 12/22 بند ١٦
+/* ---- 25/12 بالليل: «قبض مبكر» — في آخر 7 أيام في الشهر، الأيام اللي لسه ما جتش تتحسب أيام حضور (تقدير) لحد ما ييجي يومها ---- */
+var EP_HOW = 'أيام «قبض مبكر» أيام لسه ما جتش (ومعاها النهارده للي لسه ما بصمش) اتحسبت حضور كتقدير علشان الصرف قبل آخر الشهر: بتتحسب على الأساسي (أو الأجر اليومي) بس كيوم عادي كامل من غير تأخير ولا غياب ولا إضافي، ومن غير البدلات بالأيام وعلاوة الموقع، ومش بتتعد في البدل اللي بحد أدنى أيام، والبدل الثابت بيتصرف كامل. لما اليوم ييجي بيتحول لحالته الحقيقية (حضور أو غياب أو راحة أو إجازة)، والفرق بيتسوّى في الشهر الجاي.';
+function skEpUi(){
+  var r = sarki, e = r && r.ep, b = $('skEpB'), n = $('skEpN');
+  if (b) b.classList.toggle('hide', !(e && e.open && !e.locked));
+  if (n) { var s = (r && r.sum) || {}; n.innerHTML = e && (e.open || s.ep) ? '<b>📅 قبض مبكر:</b> ' + (s.ep ? 'الموظف ده عليه ' + s.ep + ' يوم «قبض مبكر». ' : '') + EP_HOW + (e.open ? ' علشان تعمله أو تشيله ليوم: كليك يمين على اليوم (أو ضغطة طويلة على الموبايل). ولكل اللي الفلاتر مختاراهم: زرار «📅 قبض مبكر» فوق.' : '') + (e.sent ? ' ⚠️ كشف مرتبه اتبعت — علشان تغيّر أيامه دوس «تراجع عن الإرسال» في «كشف المرتبات» الأول.' : '') : ''; n.classList.toggle('hide', !n.innerHTML); }
+}
+function skEpCsv(){ return sarki && sarki.sum && sarki.sum.ep ? [EP_HOW] : null; }
+function skEpSend(o, done){
+  msg('skMsg', '⏳ بيتحفظ…', true);
+  return api(Object.assign({ action: 'admin_pay_ep', month: $('skM').value }, o)).then(function(r){
+    if (!r || r.ok === false) { msg('skMsg', (r && r.error) || 'حصلت مشكلة'); return; }
+    msg('skMsg', ''); toast(r.msg || 'اتحفظ ✔', 'ok'); if (done) done(r); loadSarki(true);
+  }).catch(function(){ msg('skMsg', 'مفيش نت — جرّب تاني'); });
+}
+function skEpMenu(i, x, y){
+  var d = sarki && sarki.days && sarki.days[i], e = sarki && sarki.ep, code = $('skW').value; if (!d || !(d.fut || d.epc) || !e) return;
+  var old = document.querySelector('.epmenu'); if (old) old.remove();
+  var can = e.open && !e.locked && !e.sent && !d.off, has = !!(sarki.sum && sarki.sum.ep);
+  var m = document.createElement('div'); m.className = 'epmenu noprint';
+  m.innerHTML = '<div class="eph">' + esc((d.day || '') + ' ' + (d.dm || d.date)) + ' — ' + esc(sarki.name || code) + (!e.open ? '<br>«قبض مبكر» بيتفتح يوم ' + esc((e.from || '').split('-').reverse().join('/')) + ' (آخر 7 أيام في الشهر)' : e.sent ? '<br>كشف مرتبه اتبعت — دوس «تراجع عن الإرسال» في «كشف المرتبات» الأول' : d.off ? '<br>يوم إجازة أسبوعية — مش محتاج قبض مبكر' : d.epc ? '<br>بصم حضور النهارده: اليوم بيتحسب حقيقي بالبصمة (والتأخير لو فيه)، و«قبض مبكر» بيخلّي الانصراف بس مستني: الانصراف بدري والإضافي بينزلوا في فروق الشهر الجاي' : d.tdy ? '<br>النهارده: لو بصم بعد كده، البصمة الحقيقية هي اللي بتتحسب' : '') + '</div>' +
+    '<button type="button" data-a="one"' + (can ? '' : ' disabled') + '>' + (d.ep ? '✖ شيل «قبض مبكر» من اليوم ده' : '📅 قبض مبكر لليوم ده') + '</button>' +
+    '<button type="button" data-a="rest"' + (e.open && !e.locked && !e.sent ? '' : ' disabled') + '>📅 قبض مبكر لكل الأيام الباقية للموظف ده</button>' +
+    '<button type="button" data-a="none"' + (e.open && !e.locked && !e.sent && has ? '' : ' disabled') + '>✖ شيل «قبض مبكر» من كل أيامه</button>';
+  document.body.appendChild(m);
+  var tr = document.querySelector('#sk tr[data-i="' + i + '"]'), rc = tr ? tr.getBoundingClientRect() : { left: 20, bottom: 100 };
+  var px = x != null ? x : rc.left + 40, py = y != null ? y : rc.bottom;
+  m.style.left = Math.max(6, Math.min(px, innerWidth - m.offsetWidth - 6)) + 'px'; m.style.top = Math.max(6, Math.min(py, innerHeight - m.offsetHeight - 6)) + 'px';
+  var close = function(){ m.remove(); document.removeEventListener('mousedown', out, true); document.removeEventListener('keydown', key, true); };
+  var out = function(ev){ if (!m.contains(ev.target)) close(); }, key = function(ev){ if (ev.key === 'Escape') close(); };
+  setTimeout(function(){ document.addEventListener('mousedown', out, true); document.addEventListener('keydown', key, true); }, 0);
+  m.onclick = function(ev){
+    var b = ev.target.closest('button'); if (!b || b.disabled) return; var a = b.getAttribute('data-a'); close();
+    if (a === 'one') skEpSend({ code: code, days: [d.date], on: !d.ep });
+    else if (a === 'rest') skEpSend({ code: code, rest: true, on: true });
+    else if (a === 'none') skEpSend({ code: code, rest: true, on: false });
+  };
+}
+function skEpAll(){
+  var e = sarki && sarki.ep; if (!e || !e.open) return;
+  var codes = [].map.call($('skW').options, function(o){ return o.value; }).filter(function(c){ var w = workers.find(function(x){ return x.code === c; }); return w && w.active; });
+  var left = (sarki.days || []).filter(function(d){ return d.fut && !d.off; }).length, dk = $('skD').value;
+  if (!codes.length) { msg('skMsg', 'مفيش موظفين شغالين في الاختيار ده'); return; }
+  var w = document.createElement('div'); w.className = 'mdl';
+  w.innerHTML = '<div class="mbox" role="dialog"><h3>📅 قبض مبكر' + (dk ? ' — قسم ' + esc(dk) : ' — كل الأقسام') + '</h3>' +
+    '<div class="mm" style="white-space:normal">هيتعمل على <b>' + codes.length + ' موظف</b> (اللي الفلاتر مختاراهم) و<b>' + left + ' يوم</b> باقيين في الشهر من النهارده (من غير الإجازة الأسبوعية). النهارده بيتعلّم للي لسه ما بصمش، واللي بصم حضور بس اليوم بيتحسب حقيقي والانصراف يبقى مستني، واللي بصم حضور وانصراف ما بيتلمسش. الأيام اللي فاتت ما بتتلمسش. ' + EP_HOW +
+    '<br>اللي كشف مرتبه اتبعت مش هيتغير. وتقدر بعدين تشيل «قبض مبكر» من يوم أو من كل أيام موظف معيّن بكليك يمين على اليوم في سركيه.</div>' +
+    '<div class="mb"><button class="btn pri ok">📅 قبض مبكر لكل الأيام الباقية</button><button class="btn sec rm">✖ شيل القبض المبكر من الكل</button><button class="btn sec cn">رجوع</button></div></div>';
+  var key = function(ev){ if (ev.key === 'Escape') close(); };
+  var close = function(){ w.remove(); document.removeEventListener('keydown', key); };
+  var go = function(on, btn){ btn.disabled = true; skEpSend({ codes: codes, rest: true, on: on }).then(close, close); };
+  w.querySelector('.cn').onclick = close; w.onclick = function(ev){ if (ev.target === w) close(); };
+  w.querySelector('.ok').onclick = function(){ go(true, this); }; w.querySelector('.rm').onclick = function(){ go(false, this); };
+  document.addEventListener('keydown', key); document.body.appendChild(w);
+}
+(function(){   // كليك يمين / ضغطة طويلة على يوم لسه ما جاش في السركي
+  var lp = null, sx = 0, sy = 0;
+  var rowOf = function(t){ var tr = t && t.closest && t.closest('#sk tr[data-i]'); if (!tr) return null; var d = sarki && sarki.days && sarki.days[+tr.getAttribute('data-i')]; return d && (d.fut || d.epc) ? tr : null; };
+  document.addEventListener('contextmenu', function(ev){ var tr = rowOf(ev.target); if (!tr) return; ev.preventDefault(); skEpMenu(+tr.getAttribute('data-i'), ev.clientX, ev.clientY); });
+  document.addEventListener('touchstart', function(ev){ var tr = rowOf(ev.target); if (!tr) return; var t = ev.touches[0]; sx = t.clientX; sy = t.clientY;
+    clearTimeout(lp); lp = setTimeout(function(){ lp = null; skEpMenu(+tr.getAttribute('data-i'), sx, sy); }, 550); }, { passive: true });
+  ['touchend', 'touchcancel'].forEach(function(k){ document.addEventListener(k, function(){ clearTimeout(lp); lp = null; }, { passive: true }); });
+  document.addEventListener('touchmove', function(ev){ if (!lp) return; var t = ev.touches[0]; if (Math.abs(t.clientX - sx) > 10 || Math.abs(t.clientY - sy) > 10) { clearTimeout(lp); lp = null; } }, { passive: true });
+})();
 function printSarki(){ if (!sarki) { msg('skMsg', 'استنى السركي يحمّل الأول'); return; } printTab(); }
 
 /* ---- تقرير 3: التقرير الشهري (أيام وإضافي حسب العلاوة) ---- */
@@ -3975,7 +4053,8 @@ function rpCols(all){
   var TG = 'الإجماليات';
   c('absent', 'أيام الغياب', function(x){ return x.absent || 0; }, '', TG);
   if ((ME && ME.leave_on) || report.some(function(x){ return x.leave; })) c('leave', 'أيام الإجازة', function(x){ return x.leave || 0; }, '', TG);   // 12/16
-  c('days', 'إجمالي أيام الحضور', function(x){ return x.days || 0; }, '', TG); c('ot', 'إجمالي الإضافي', function(x){ return x.ot || 0; }, 'h', TG);
+  c('days', 'إجمالي أيام الحضور', function(x){ return x.days || 0; }, '', TG);
+  if (report.some(function(x){ return x.ep; })) c('ep', 'منها قبض مبكر (تقدير)', function(x){ return x.ep || 0; }, '', TG);   // 25/12 بالليل c('ot', 'إجمالي الإضافي', function(x){ return x.ot || 0; }, 'h', TG);
   c('late_hm', 'إجمالي ساعات التأخير', function(x){ return (x.late_min || 0) / 60; }, 'h', TG);
   if (report.some(function(x){ return x.short; })) c('short', 'أيام اتحسبت بالساعات', function(x){ return x.short || 0; }, '', TG);   // 12/23 بند ٧
   if (report.some(function(x){ return x.brk_h; })) c('brk_h', 'ساعات راحة اشتغلها', function(x){ return x.brk_h || 0; }, 'h', TG);   // 12/23 بند ١٧
@@ -4013,6 +4092,7 @@ function renderReport(){
     '<br>اليوم اللي الحضور فيه أقل من «أقل عدد ساعات يتحسب يوم» (من «ضبط») بيتحسب بساعاته مش يوم، في التقرير والسركي والمرتبات.' +
     '<br>الغياب بيتحسب من أول بصمة للموظف. البصمات اللي اتأرشفت مش داخلة.' +
     '<br>الترس ⚙️ على شمال راس الجدول بيخفي الأعمدة اللي مش عايزها، والمخفي مش بيطلع في الطباعة ولا الإكسل.';
+  var epn = $('rpEpN'); if (epn) { epn.innerHTML = r.ep_n ? EP_HOW + ' العمود «منها قبض مبكر (تقدير)» بيوضح عددها لكل موظف، وهي داخلة في «إجمالي أيام الحضور».' : ''; epn.classList.toggle('hide', !r.ep_n); }
   var cols = rpCols();
   $('rpErp').classList.toggle('hide', !(ME && ME.erp_on));   // 12/23 بند ١٦
   $('rpHead').innerHTML = rpHeadHtml(cols);
@@ -4060,11 +4140,11 @@ function erpExport(){
     document.body.appendChild(w);
   }).catch(function(){ toast('مفيش نت — جرّب تاني', 'err'); });
 }
-function csvReport(){ if (!report.length) { msg('rpMsg', 'مفيش حاجة تتنزل'); return; } tableCsv('rep', 'التقرير الشهري ' + $('rpMonth').value); }
+function csvReport(){ if (!report.length) { msg('rpMsg', 'مفيش حاجة تتنزل'); return; } tableCsv('rep', 'التقرير الشهري ' + $('rpMonth').value, reportInfo && reportInfo.ep_n ? [EP_HOW] : null); }
 function printReport(){ if (!reportInfo) { msg('rpMsg', 'استنى التقرير يتحسب الأول'); return; } printTab(); }
 
 /* ---- التصدير: Excel (CSV) من الجدول نفسه، والطباعة/PDF لأي صفحة ---- */
-function tableCsv(tbodyId, name){
+function tableCsv(tbodyId, name, notes){
   var tb = $(tbodyId), tbl = tb && tb.closest('table'); if (!tbl) return;
   var txt = function(el){ var c = el.cloneNode(true); [].forEach.call(c.querySelectorAll('.ar, .hcg'), function(a){ a.remove(); }); [].forEach.call(c.querySelectorAll('br'), function(b){ b.replaceWith(' | '); }); return c.textContent.replace(/\s+/g, ' ').trim(); };
   var q = function(v){ return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
@@ -4073,7 +4153,8 @@ function tableCsv(tbodyId, name){
   if (!rows.length) return;
   var grp = tbl.querySelector('thead tr.grp'), top = [];   /* 12/22 تصليح ٢٦: سطر عناوين المجموعات فوق الأعمدة في الإكسل */
   if (grp) { [].forEach.call(grp.cells, function(th){ var n = th.colSpan || 1; top.push(q(txt(th))); for (var k = 1; k < n; k++) top.push(''); }); top = [top.join(',')]; }
-  var blob = new Blob(['﻿' + top.concat([head.map(q).join(',')]).concat(rows).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  var tail = (notes || []).filter(Boolean).map(function(t){ return q(String(t)); });   // 25/12 بالليل: ملاحظة «قبض مبكر» تحت الجدول
+  var blob = new Blob(['﻿' + top.concat([head.map(q).join(',')]).concat(rows).concat(tail.length ? [''].concat(tail) : []).join('\r\n')], { type: 'text/csv;charset=utf-8' });
   var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = coApp() + ' — ' + name + '.csv';
   document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 }
@@ -4172,7 +4253,7 @@ function payOpen(id){
   if (window.PAY) return PAY.open(id);
   if (host) host.innerHTML = '<div class="card"><span class="muted">جاري تحميل المرتبات…</span></div>';
   if (!PAY_JS) PAY_JS = new Promise(function(ok, bad){
-    var sc = document.createElement('script'); sc.src = '/mods/pay.js?v=13'; sc.onload = ok; sc.onerror = function(){ PAY_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = '/mods/pay.js?v=14'; sc.onload = ok; sc.onerror = function(){ PAY_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
   });
   return PAY_JS.then(function(){ return window.PAY ? PAY.open(id) : false; }).catch(function(){
     TAB_LOADED[id] = false; if (host) host.innerHTML = '<div class="card"><div class="msg err">مش قادر أحمّل صفحة المرتبات — اتأكد من النت وافتح التاب تاني</div></div>'; return false;
@@ -4190,7 +4271,7 @@ function loadHelp(){
   if (window.HELP) return HELP.open(box, 'ctl', f, opt);
   box.innerHTML = '<div class="card"><span class="muted">جاري تحميل المساعدة…</span></div>';
   if (!HELP_JS) HELP_JS = new Promise(function(ok, bad){
-    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=7'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=8'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
   });
   HELP_JS.then(function(){ HELP.open(box, 'ctl', f, opt); }).catch(function(){
     TAB_LOADED.help = false; box.innerHTML = '<div class="card"><div class="msg err">المساعدة محتاجة نت. اتأكد من النت وافتحها تاني</div></div>';
