@@ -580,10 +580,22 @@
   }
   P.dept = function (v) { DPF = v || ''; if (CUR_TAB === 'paybank') renderBank(); else renderRun(); };
   var RFB = '<button class="btn sec rfb noprint" onclick="refreshTab(this)" title="تحديث">🔄</button>';   // 14 بند (١–٤): زرار التحديث جوه الكارت بدل اللي فوق
+  /* 25/12 بالليل: الشهر الجاري «تقدير لآخر الشهر» — بيتكتب في كل مكان الرقم ده بيظهر فيه */
+  function dmy(d) { d = String(d || ''); return d.length === 10 ? d.slice(8) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4) : d; }
+  function mEnd(ym) { var y = +ym.slice(0, 4), m = +ym.slice(5, 7); return ym + '-' + ('0' + new Date(y, m, 0).getDate()).slice(-2); }
+  function estTxt(o, ym) { return o && o.upto ? 'تقدير لحد ' + dmy(mEnd(ym)) + '، والحساب الفعلي لحد ' + dmy(o.upto) + '. الرقم الحقيقي هيظهر مع نهاية الشهر.' : ''; }
+  function estBadge(o) { return o && o.upto ? ' <span class="pyst" style="background:#fff4dc;color:#7a4b00;border:1px solid #f3d08a">📊 تقدير</span>' : ''; }
+  function estBox(o, ym) { return o && o.upto ? '<div class="pywarn" style="font-weight:700">📊 ' + esc(estTxt(o, ym)) + ' الأيام اللي لسه ما جتش متحسوبة حضور، والبدلات بالأيام وبحد أدنى على نفس الأساس.</div>' : ''; }
+  function swinBox() {
+    var W = RUN.swin; if (!W || RUN.locked && false) return '';
+    if (W.open) return '<div class="muted noprint" style="margin:2px 0">📤 الإرسال للعمال مفتوح من ' + dmy(W.from) + ' لحد ' + dmy(W.to) + '.</div>';
+    return '<div class="pywarn noprint">📤 ' + (W.early ? 'الإرسال للعمال بيتفتح يوم ' + dmy(W.from) + ' (قبل آخر الشهر بـ7 أيام). المراجعة شغالة عادي من دلوقتي.' : 'الشهر ده بقى أرشيف: الإرسال للعمال اتقفل يوم ' + dmy(W.to) + ' (بعد آخر الشهر بـ7 أيام).') + '</div>';
+  }
+  function canSend() { return !RUN.swin || !!RUN.swin.open; }
   function runHead(title, extra) {
     var L = RUN.locked;
     return '<div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">' + title + ' <span class="muted">' + ymTxt(RUN.month) + '</span>' +
-      (L ? ' <span class="pyst s">🔒 معتمد</span>' : '') + '</h2><div class="row noprint">' + monthPicker('pyMonth', RUN.month, 'PAY.month()') + dpSel() + (extra || '') + RFB + '</div></div>';
+      (L ? ' <span class="pyst s">🔒 معتمد</span>' : '') + estBadge(RUN.est) + '</h2><div class="row noprint">' + monthPicker('pyMonth', RUN.month, 'PAY.month()') + dpSel() + (extra || '') + RFB + '</div></div>';
   }
   /* 24/12 (أ ب د): أعمدة الكشف — السلف والتأمينات والضرايب والدمغات والجزاءات لوحدها، والترس بيخفي اللي مش عايزه */
   function dv(k, key) { return ((k && k.ded) || []).filter(function (l) { return l.k === key; }).reduce(function (a, l) { return a + (Number(l.v) || 0); }, 0); }
@@ -599,7 +611,7 @@
     ['stamp', 'الدمغات', 1, function (x) { return n2(dv(x.calc, 'stamp')); }, function (r) { return r.reduce(function (a, x) { return a + dv(x.calc, 'stamp'); }, 0); }],
     ['pen', 'الجزاءات', 1, function (x) { return n2(dv(x.calc, 'pen')); }, function (r) { return r.reduce(function (a, x) { return a + dv(x.calc, 'pen'); }, 0); }],
     ['dsum', 'كل الخصومات', 1, function (x) { return n2(x.calc && x.calc.dsum); }, function (r) { return sum(r, 'dsum'); }],
-    ['net', 'الصافي', 0, function (x) { return '<b>' + n2(x.net) + '</b>'; }, function (r) { return r.reduce(function (a, x) { return a + (x.net || 0); }, 0); }],
+    ['net', 'الصافي', 0, function (x) { return '<b>' + n2(x.net) + '</b>' + (x.calc && x.calc.est ? '<div class="muted" style="font-size:11px">تقدير</div>' : ''); }, function (r) { return r.reduce(function (a, x) { return a + (x.net || 0); }, 0); }],
     ['st', 'الحالة', 1, function (x) { return badge(x.status) + (x.note ? '<div class="pybad" style="font-size:12px">' + esc(x.note) + '</div>' : ''); }],
     ['sign', 'التوقيع', 1, function () { return ''; }]
   ];
@@ -627,7 +639,7 @@
       '<div><b>' + c.d + '</b><span>مسودة</span></div><div><b>' + c.r + '</b><span>اتراجع</span></div><div><b>' + c.s + '</b><span>اتبعت للعمال</span></div>' +
       (c.co ? '<div><b>' + money(c.co) + '</b><span>تأمينات على الشركة</span></div>' : '') +
       (c.ctax ? '<div><b>' + money(c.ctax) + '</b><span>ضرايب على الشركة</span></div>' : '') + '</div>' +
-      (cur ? '<div class="pywarn">الشهر ده لسه ماخلصش — الحساب لحد النهارده بس، وهيتغير كل ما الحضور يزيد.</div>' : '') +
+      (RUN.est ? estBox(RUN.est, RUN.month) : cur && !('swin' in RUN) ? '<div class="pywarn">الشهر ده لسه ماخلصش — الحساب لحد النهارده بس، وهيتغير كل ما الحضور يزيد.</div>' : '') + swinBox() +
       (L ? '<div class="pywarn">🔒 الشهر اتعتمد يوم ' + esc(L.at) + ' بواسطة ' + esc(L.by) + '. أي تعديل في الحضور بعد كده بيظهر «تسوية» في الشهر الجاي، والإضافات اليدوية بتتعمل في الشهر الجاي.</div>' : '') +
       (RUN.missing.length ? '<div class="pywarn">' + RUN.missing.length + ' موظف مش في الكشف علشان مالهمش مرتب: ' + RUN.missing.slice(0, 12).map(function (m) { return esc(m.name); }).join('، ') + (RUN.missing.length > 12 ? '…' : '') + ' — <a href="#" onclick="PAY.goEmp();return false">اكتب مرتباتهم</a></div>' : '') +
       (negs.length ? '<div class="pywarn pybad">⚠️ ' + negs.length + ' موظف صافيهم بالسالب: ' + negs.map(function (x) { return esc(x.name); }).join('، ') + '</div>' : '') +
@@ -638,7 +650,7 @@
       '<input class="search" id="pyQ" placeholder="🔍 بحث" value="' + esc(q) + '" oninput="PAY.search()">' +
       '<span style="flex:1"></span>' +
       '<button class="btn sec" onclick="PAY.revAll()"' + (draftsOk().length ? '' : ' disabled') + '>✔ مراجعة كل المسودات</button>' +
-      '<button class="btn pri" onclick="PAY.sendAll()"' + (sendN ? '' : ' disabled') + '>إرسال لكل اللي اتراجع' + (sendN ? ' (' + sendN + ')' : '') + '</button>' +
+      '<button class="btn pri" onclick="PAY.sendAll()"' + (sendN && canSend() ? '' : ' disabled') + (canSend() ? '' : ' title="شباك الإرسال مقفول"') + '>إرسال لكل اللي اتراجع' + (sendN ? ' (' + sendN + ')' : '') + '</button>' +
       (L ? '<button class="btn sec" onclick="PAY.lock(true)">🔓 فك الاعتماد</button>' : '<button class="btn sec" onclick="PAY.lock()"' + (cur ? ' disabled title="الشهر لسه ماخلصش"' : '') + '>🔒 اعتماد الشهر</button>') + '</div>' +
       (c.red ? '<div class="pywarn">🔴 ' + c.red + ' سطر متعلّم بالأحمر: مش هيتراجعوا ولا هيتبعتوا (ولا مع «مراجعة الكل» و«إرسال للكل») لحد ما تغيّر لونهم.</div>' : '') +
       (RUN.pen_prop ? '<div class="pywarn">⏳ فيه ' + RUN.pen_prop + ' جزاء تلقائي مقترح للشهر ده من قواعد الجزاءات — مش داخلين الكشف لحد ما تعتمدهم. <a href="#" onclick="showTab(\'pen\');return false">راجعهم في «الجزاءات»</a> قبل اعتماد الشهر.</div>' : '') +
@@ -787,12 +799,15 @@
   };
   P.send = function (c) {
     var x = rowOf(c);
-    UI.confirm('إرسال كشف ' + x.name + '؟', 'الكشف هيظهر في تطبيقه في تاب «مرتبي» لحد يوم 7 من الشهر الجاي.', '📤 إرسال', { facts: [['الصافي', money(x.net)]] })
+    if (!canSend()) { swinErr(); return; }
+    UI.confirm('إرسال كشف ' + x.name + '؟', 'الكشف هيظهر في تطبيقه في تاب «مرتبي» لحد يوم 7 من الشهر الجاي.' + (x.calc && x.calc.est ? ' ⚠️ ده ' + estTxt(x.calc.est, RUN.month) + ' العامل هيشوف كلمة «تقدير» على الكارت.' : ''), '📤 إرسال', { facts: [['الصافي' + (x.calc && x.calc.est ? ' (تقدير)' : ''), money(x.net)]] })
       .then(function (y) { if (y) api({ action: 'admin_pay_send', month: RUN.month, codes: [c] }).then(after).catch(net); });
   };
+  function swinErr() { var W = RUN.swin || {}; UI.err('شباك الإرسال مقفول', W.early ? 'الإرسال للعمال بيتفتح يوم ' + dmy(W.from) + ' (قبل آخر الشهر بـ7 أيام).' : 'الشهر ده بقى أرشيف: الإرسال اتقفل يوم ' + dmy(W.to) + '.'); }
   P.sendAll = function () {
+    if (!canSend()) { swinErr(); return; }
     var L = RUN.rows.filter(function (x) { return x.status === ST.rev && !isRed(x.code); });
-    UI.confirm('إرسال لكل اللي اتراجع؟', 'كل موظف هيشوف كشفه هو بس في تطبيقه. اللي لسه مسودة مش هيتبعتله.', 'إرسال لكل اللي اتراجع',
+    UI.confirm('إرسال لكل اللي اتراجع؟', 'كل موظف هيشوف كشفه هو بس في تطبيقه. اللي لسه مسودة مش هيتبعتله.' + (RUN.est ? ' ⚠️ الكشف ' + estTxt(RUN.est, RUN.month) + ' العمال هيشوفوا كلمة «تقدير» على الكارت.' : ''), 'إرسال لكل اللي اتراجع',
       { facts: [['عدد الموظفين', L.length], ['إجمالي الصافي', money(L.reduce(function (a, x) { return a + x.net; }, 0))]] })
       .then(function (y) { if (y) api({ action: 'admin_pay_send', month: RUN.month, all: true }).then(after).catch(net); });
   };
@@ -838,10 +853,11 @@
       '.m{color:#333;font-size:13px}@page{size:A4 portrait;margin:12mm}</style></head><body>' +
       '<h1>' + esc(coApp()) + '</h1><div class="m">كشف مرتب شهر ' + ymTxt(RUN.month) + ' — طُبع ' + cairo(new Date()).split('-').reverse().join('/') + '</div>' +
       '<h2>' + esc(x.name) + ' — ' + esc(x.code) + (k.dept ? ' — ' + esc(k.dept) : '') + '</h2>' +
+      (k.est ? '<div style="border:2px solid #b7791f;background:#fff7e6;padding:8px;margin:8px 0;font-weight:700">📊 ' + esc(estTxt(k.est, RUN.month)) + '</div>' : '') +
       '<div class="m">حضور ' + (s.days || 0) + ' يوم — غياب ' + (s.absent || 0) + ' — تأخير ' + (s.late_min || 0) + ' دقيقة — إضافي ' + (s.ot || 0) + ' ساعة' + (s.leave ? ' — إجازات ' + s.leave : '') + '</div>' +
       '<div class="g"><div><h2>الاستحقاقات</h2><table>' + tbl(k.ear) + '<tr class="t"><td>الإجمالي</td><td class="v">' + n2(k.gross) + '</td></tr></table></div>' +
       '<div><h2>الخصومات</h2><table>' + tbl(k.ded) + '<tr class="t"><td>الإجمالي</td><td class="v">' + n2(k.dsum) + '</td></tr></table></div></div>' +
-      '<div class="net">الصافي المستحق: ' + n2(k.net) + ' ' + esc(CUR) + '</div>' +
+      '<div class="net">الصافي المستحق' + (k.est ? ' (تقدير)' : '') + ': ' + n2(k.net) + ' ' + esc(CUR) + '</div>' +
       '<div class="m" style="margin-top:30px">توقيع الموظف: ....................................</div></body></html>');
     w.document.close(); setTimeout(function () { try { w.focus(); w.print(); } catch (e) {} }, 300);
   };
@@ -857,7 +873,9 @@
           return [x.code, x.name, k.dept || '', s.days, s.absent, s.late_min, s.ot].concat(ear.map(function (t) { return v(k.ear, t); }), [k.gross], ded.map(function (t) { return v(k.ded, t); }),
             [k.dsum, x.net, x.status, k.method === 'bank' ? 'تحويل' : 'كاش', k.acct || '', k.co_ins || '', k.co_tax || '']);
         }));
-      var ws = X.utils.aoa_to_sheet(aoa); ws['!cols'] = aoa[0].map(function (h, i) { return { wch: i === 1 ? 24 : 13 }; }); ws['!views'] = [{ RTL: true }];
+      var cw = aoa[0].map(function (h, i) { return { wch: i === 1 ? 24 : 13 }; });
+      if (RUN.est) aoa.unshift(['📊 ' + estTxt(RUN.est, RUN.month)], []);   // 25/12 بالليل
+      var ws = X.utils.aoa_to_sheet(aoa); ws['!cols'] = cw; ws['!views'] = [{ RTL: true }];
       var wb = X.utils.book_new(); wb.Workbook = { Views: [{ RTL: true }] }; X.utils.book_append_sheet(wb, ws, 'كشف ' + RUN.month);
       X.writeFile(wb, 'كشف المرتبات ' + RUN.month + ' - ' + (CO.name || '') + '.xlsx');
     }).catch(function () { UI.err('مش قادر أحمّل أداة الإكسيل', 'اتأكد من النت'); });
@@ -879,6 +897,7 @@
     var drafts = RD().filter(function (x) { return x.status === ST.draft; }).length;
     h.innerHTML = '<div class="card">' + runHead('كشف الصرف والتحويل', '<label class="opt"><input type="checkbox" id="pbAll"' + (onlyRev ? '' : ' checked') + ' onchange="PAY.bank()"> ومعاهم المسودات</label><button class="btn sec" onclick="PAY.bankXls()">Excel</button><button class="btn sec" onclick="printTab()">طباعة / PDF</button>') +
       '<div class="pyk"><div><b>' + money(tot(grp.bank)) + '</b><span>تحويل (' + grp.bank.length + ')</span></div><div><b>' + money(tot(grp.cash)) + '</b><span>كاش (' + grp.cash.length + ')</span></div><div><b>' + money(tot(rows)) + '</b><span>الإجمالي</span></div></div>' +
+      estBox(RUN.est, RUN.month) +
       (negN ? '<div class="pywarn">' + negN + ' موظف صافيهم بالسالب: بيتصرفلهم صفر، والمبلغ بيتخصم من مرتب الشهر الجاي لوحده.</div>' : '') +
       (onlyRev && drafts ? '<div class="pywarn">' + drafts + ' موظف لسه مسودة ومش ظاهرين هنا — راجعهم من «كشف المرتبات».</div>' : '') +
       '<div class="tw scrollbox"><table><thead><tr><th>م</th><th>الكود</th><th>الاسم</th><th>الصرف</th><th>رقم الحساب أو المحفظة</th><th>الصافي</th></tr></thead><tbody>' +
@@ -891,6 +910,7 @@
       var onlyRev = !$('pbAll').checked, rows = RD().filter(function (x) { return x.calc && (!onlyRev || x.status !== ST.draft); })
         .sort(function (a, b) { return (a.calc.method === 'bank' ? 0 : 1) - (b.calc.method === 'bank' ? 0 : 1); });
       var aoa = [['الكود', 'الاسم', 'طريقة الصرف', 'رقم الحساب أو المحفظة', 'الصافي', 'الحالة']].concat(rows.map(function (x) { return [x.code, x.name, x.calc.method === 'bank' ? 'تحويل' : 'كاش', x.calc.acct || '', Math.max(0, x.net || 0), x.status]; }));
+      if (RUN.est) aoa.unshift(['📊 ' + estTxt(RUN.est, RUN.month)], []);   // 25/12 بالليل
       var ws = X.utils.aoa_to_sheet(aoa); ws['!cols'] = [{ wch: 10 }, { wch: 26 }, { wch: 12 }, { wch: 26 }, { wch: 14 }, { wch: 10 }]; ws['!views'] = [{ RTL: true }];
       var wb = X.utils.book_new(); wb.Workbook = { Views: [{ RTL: true }] }; X.utils.book_append_sheet(wb, ws, 'الصرف ' + RUN.month);
       X.writeFile(wb, 'كشف الصرف والتحويل ' + RUN.month + ' - ' + (CO.name || '') + '.xlsx');
@@ -917,6 +937,7 @@
       '<div class="row noprint">' + monthPicker('pdMonth', D.month, 'PAY.distMonth()') +
       '<label>حسب<select onchange="PAY.distBy(this.value)" style="min-width:0"><option value="dept"' + (site ? '' : ' selected') + '>القسم</option><option value="site"' + (site ? ' selected' : '') + '>الموقع</option></select></label>' +
       '<button class="btn sec" onclick="PAY.distXls()">Excel</button><button class="btn sec" onclick="printTab()">طباعة / PDF</button>' + RFB + '</div></div>' +
+      estBox(D.est, D.month) +
       (D.has ? '' : '<div class="pywarn">مفيش كشف مرتبات محسوب للشهر ده — افتح «كشف المرتبات» للشهر ده الأول.</div>') +
       (site ? '<div class="muted">موقع اليوم = موقع بصمة الانصراف. علاوة الموقع وإضافي اليوم بيروحوا للموقع بتاعهم بالكامل، والباقي بيتقسم بنسبة الأيام.</div>' : '') +
       '<div class="pyk"><div><b>' + money(tot.cost) + '</b><span>تكلفة الشركة</span></div><div><b>' + money(tot.net) + '</b><span>إجمالي الصافي</span></div><div><b>' + D.rows.length + '</b><span>' + (site ? 'موقع' : 'قسم') + '</span></div></div>' +
