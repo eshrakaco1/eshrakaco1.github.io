@@ -432,6 +432,7 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
   #app #wbox { overscroll-behavior: contain; }   /* 12/17: العجلة على جدول الموظفين مابتحركش الصفحة */   /* 12/15: العجلة تكمّل للصفحة لما الجدول يخلص */
   /* 12/15: شريط تمرير عريض بلون البرنامج + الشريط العلوي ثابت + مسافة تحت + زرار ⬆ */
   html { overflow-y: scroll; }
+  html, body { overscroll-behavior-y: contain; }   /* 25/12 المسا: شد الشاشة لتحت على الموبايل مايعملش تحديث للصفحة */
   header { position: -webkit-sticky; position: sticky; top: 0; }
   ::-webkit-scrollbar { width: 14px; height: 14px; }
   ::-webkit-scrollbar-track { background: #e6eaf0; }
@@ -1495,7 +1496,7 @@ function nbRestore(i, ok){
   }).catch(function(){ msg('nbFMsg', 'مفيش نت'); });
 }
 /* 12/17: بعد أي حفظ أو قرار ← الصفحة المفتوحة تتحدث، وباقي الصفحات والتقارير تتحسب من جديد أول ما تتفتح (من غير ريفرش) */
-var AS_READ = /^admin_(pk_hold|pk_test|archives|backups|boot|ctl_list|ctl_req|daily|dash|hols|leave_det|leave_sum|list|log_open|logview|me|punches|report|reqs|sarki|erp_export|sites|unknown|cal\w*|login|join|forgot|owner_link|map_link|chpw|set_email|reset_req|restore_req|delbk_req|settings_req|logo|short|req_hide|req_hide_all|unk_hide|photo|digest|trial_rpt|nb|nb_now|nb_files|nb_peek|nb_restore_req|pay_\w+)$/;   // 12/18: المرتبات مالهاش دعوة بصفحات الحضور
+var AS_READ = /^admin_(noout|msg_list|msg_det|pen_list|audit|ai_ask|esh_msgs|esh_read|esh_del|pk_hold|pk_test|archives|backups|boot|ctl_list|ctl_req|daily|dash|hols|leave_det|leave_sum|list|log_open|logview|me|punches|report|reqs|sarki|erp_export|sites|unknown|cal\w*|login|join|forgot|owner_link|map_link|chpw|set_email|reset_req|restore_req|delbk_req|settings_req|logo|short|req_hide|req_hide_all|unk_hide|photo|digest|trial_rpt|nb|nb_now|nb_files|nb_peek|nb_restore_req|pay_\w+)$/;   // 12/18: المرتبات مالهاش دعوة بصفحات الحضور · 25/12 المسا: قراية الشريط والرسائل والمساعد كانت بتعمل دايرة تحديث كل ثانيتين
 var AS_SELF = { workers: 1, reqs: 1, punches: 1, places: 1, hols: 1, company: 1, archctl: 1 };   // دول بيحدّثوا نفسهم بعد الحفظ
 var AS_T = null;
 function afterSave(){
@@ -3112,7 +3113,7 @@ var NAV = [
   { g: 'set', t: 'الإعدادات', i: 'gear', items: [
     { id: 'hols', t: 'الأجازات الرسمية' }, { id: 'company', t: 'إعدادات الشركة' },
     { id: 'archctl', t: 'الأرشفة والتحكم' }, { id: 'cal', t: 'تقويم السنة' }, { id: 'paycfg', t: 'ضبط المرتبات', pay: 1 } ] },
-  { id: 'askai', t: 'اسأل إشراقة', i: 'spark', s24: 1 }, { id: 'contact', t: 'اتصل بنا', i: 'phone', s24: 1 },   // 24/12
+  { id: 'contact', t: 'اتصل بنا', i: 'phone', s24: 1 },   // 24/12 · 25/12 المسا: «اسأل إشراقة» اتشال من القايمة (هو جوه «مساعدة»)
   { id: 'help', t: 'مساعدة', i: 'help' }   // 12/22: آخر اختيار تحت
 ];
 var TABS = []; NAV.forEach(function(n){ (n.items || [n]).forEach(function(x){ TABS.push(x); }); });
@@ -4171,7 +4172,7 @@ function payOpen(id){
   if (window.PAY) return PAY.open(id);
   if (host) host.innerHTML = '<div class="card"><span class="muted">جاري تحميل المرتبات…</span></div>';
   if (!PAY_JS) PAY_JS = new Promise(function(ok, bad){
-    var sc = document.createElement('script'); sc.src = '/mods/pay.js?v=11'; sc.onload = ok; sc.onerror = function(){ PAY_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = '/mods/pay.js?v=12'; sc.onload = ok; sc.onerror = function(){ PAY_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
   });
   return PAY_JS.then(function(){ return window.PAY ? PAY.open(id) : false; }).catch(function(){
     TAB_LOADED[id] = false; if (host) host.innerHTML = '<div class="card"><div class="msg err">مش قادر أحمّل صفحة المرتبات — اتأكد من النت وافتح التاب تاني</div></div>'; return false;
@@ -4189,7 +4190,7 @@ function loadHelp(){
   if (window.HELP) return HELP.open(box, 'ctl', f, opt);
   box.innerHTML = '<div class="card"><span class="muted">جاري تحميل المساعدة…</span></div>';
   if (!HELP_JS) HELP_JS = new Promise(function(ok, bad){
-    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=5'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=6'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
   });
   HELP_JS.then(function(){ HELP.open(box, 'ctl', f, opt); }).catch(function(){
     TAB_LOADED.help = false; box.innerHTML = '<div class="card"><div class="msg err">المساعدة محتاجة نت. اتأكد من النت وافتحها تاني</div></div>';
@@ -4720,6 +4721,6 @@ function cosAdd(){
 document.addEventListener('DOMContentLoaded', cosBtns);
 (window.COS_PEND || []).forEach(function(p){ cosMark(p[0], p[1]); }); window.COS_PEND = [];
 </script>
-<script src="/mods/s24.js?v=3"></script><!-- 24/12: الرسائل والجزاءات والجرس وشريط «من غير انصراف» وتعديل البصمة الموحّد -->
+<script src="/mods/s24.js?v=4"></script><!-- 24/12: الرسائل والجزاءات والجرس وشريط «من غير انصراف» وتعديل البصمة الموحّد -->
 </body>
 </html>
