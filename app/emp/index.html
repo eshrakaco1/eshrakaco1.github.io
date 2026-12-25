@@ -570,7 +570,7 @@ function openHelp(){
   if (window.HELP) return HELP.open(box, 'emp', f);
   box.innerHTML = '<div class="card last">جاري تحميل المساعدة…</div>';
   if (!HELP_JS) HELP_JS = new Promise(function(ok, bad){
-    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=8'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=9'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
   });
   HELP_JS.then(function(){ HELP.open(box, 'emp', f); }).catch(function(){ box.innerHTML = '<div class="card last">المساعدة محتاجة نت. اتأكد من النت ودوس «مساعدة» تاني</div>'; });
 }
