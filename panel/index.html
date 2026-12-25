@@ -67,7 +67,7 @@
 <body>
 <header><b>لوحة إشراقة</b><span class="muted" style="color:#cfe0f2">نظام إشراقة لتتبع الحضور والانصراف</span>
   <span style="flex:1"></span><span id="tools" class="hide"><input id="search" placeholder="بحث بالاسم أو الموبايل" oninput="draw()">
-  <button class="a" onclick="load()">↻ تحديث القايمة</button> <button class="a g" onclick="showAdd()">➕ عميل جديد</button> <button class="a g" onclick="showInvite()">📣 دعوة على واتساب</button> <button class="a p" onclick="updAll()">🔄 حدّث كل العملاء</button> <button class="a" onclick="showEm()">📨 رسائل للعملاء</button> <button class="a" onclick="showAi()">🤖 اسأل إشراقة</button> <button class="a" onclick="showSettings()">⚙️ الإعدادات</button> <button class="a" onclick="showHelp()">❓ مساعدة</button>
+  <button class="a" onclick="load()">↻ تحديث القايمة</button> <button class="a g" onclick="showAdd()">➕ عميل جديد</button> <button class="a g" onclick="showInvite()">📣 دعوة على واتساب</button> <button class="a p" onclick="updAll()">🔄 حدّث كل العملاء</button> <button class="a" onclick="showEm()">📨 رسائل للعملاء</button> <button class="a" onclick="showSettings()">⚙️ الإعدادات</button> <button class="a" onclick="showHelp()">❓ مساعدة</button>
   <button class="a" id="sndBtn" onclick="sndToggle()">🔔 الصوت شغال</button> <button class="a" onclick="sndTest()">🔊 جرّب صوت التنبيه</button> <button class="a" onclick="logout()">🚪 خروج</button></span></header>
 <form id="login" class="hide" onsubmit="event.preventDefault();doLogin()">
   <h3 style="margin-top:0;color:#12365a" id="lgT">دخول اللوحة</h3>
@@ -422,7 +422,7 @@ function showHelp(tab) {
   // 25/12: المساعدة يمين و«اسأل إشراقة» شمال (وعلى الموبايل تابين)
   var go = function () { window.PHELP.open($('phHost'), { ai: function (el) { el.innerHTML = aiHtml(); }, tab: tab }); var q = $(tab === 'ai' ? 'aiQ' : 'hlpQ'); if (q && (tab === 'ai' || innerWidth >= 900)) q.focus(); };
   if (window.PHELP) return go();
-  var sc = document.createElement('script'); sc.src = 'help.js?v=4'; sc.onload = go;
+  var sc = document.createElement('script'); sc.src = 'help.js?v=5'; sc.onload = go;
   sc.onerror = function () { $('phHost').textContent = 'المساعدة مافتحتش. اتأكد من النت وجرّب تاني.'; };
   document.head.appendChild(sc);
 }
@@ -469,7 +469,7 @@ function emDel(id) { dlg({ title: 'حذف الرسالة؟', msg: 'هتختفي 
 /* ===== 24/12: «🤖 اسأل إشراقة» في اللوحة (من مساعدة اللوحة ومساعدة العملاء) ===== */
 function showAi() { showHelp('ai'); }
 function aiHtml() {
-  return '<div class="card"><b>✨ اسأل إشراقة</b><div class="muted"><div class="muted">اسأل عن أي حاجة في اللوحة أو البرنامج: ربط عميل جديد خطوة بخطوة، مد المدة، زيادة الموظفين، تحويل تجربة لاشتراك، نقل عميل من الحساب التاني، الزراير زي «🔄 حدّث كل العملاء». الإجابة من المساعدة المكتوبة بس.</div>' +
+  return '<div class="card"><b>✨ اسأل إشراقة</b> <span class="muted" style="font-size:13px">(إشراقة AI)</span><div class="muted"><div class="muted">اسأل عن أي حاجة في اللوحة أو البرنامج: ربط عميل جديد خطوة بخطوة، مد المدة، زيادة الموظفين، تحويل تجربة لاشتراك، نقل عميل من الحساب التاني، الزراير زي «🔄 حدّث كل العملاء». الإجابة من المساعدة المكتوبة بس.</div>' +
     (CFG.gem ? '' : '<div class="msg err" style="display:block">المساعد مقفول لحد ما تكتب مفتاح Gemini في «⚙️ الإعدادات».</div>') +
     '<textarea id="aiQ" rows="3" maxlength="600" dir="rtl" style="width:100%;font-size:18px;line-height:1.6;text-align:right" placeholder="مثلاً: إزاي أربط عميل جديد؟ (Enter يبعت — Alt+Enter سطر جديد)" onkeydown="aiKey(event,aiAsk)"></textarea><button class="a p" onclick="aiAsk()">🤖 اسأل</button></div><div id="aiA"></div>';
 }
