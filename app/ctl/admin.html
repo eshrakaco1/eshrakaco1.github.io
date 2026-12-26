@@ -1563,7 +1563,7 @@ function autoCred(){
 function meRefresh(){
   api({ action: 'admin_me' }).then(function(r){
     if (!r || !r.ok) return;
-    ME = { name: r.name, u: r.u || '', email: r.email || '', owner: !!r.owner, leave_on: !!r.leave_on, digest: r.digest || null }; saveMe(); showMe(); ctlMaint(r.maint); if ($('cnBtn')) $('cnBtn').classList.toggle('hide', !r.owner); setTimeout(function(){ ctlTour(false); }, 1200);
+    ME = { name: r.name, u: r.u || '', email: r.email || '', owner: !!r.owner, leave_on: !!r.leave_on, digest: r.digest || null }; saveMe(); showMe(); ctlMaint(r.maint); if (r.terms_need) termsAsk(r.terms_need.v); if ($('cnBtn')) $('cnBtn').classList.toggle('hide', !r.owner); setTimeout(function(){ ctlTour(false); }, 1200);
   }).catch(function(){});
 }
 function showMe(){
@@ -4973,6 +4973,12 @@ new MutationObserver(function(ms){ var seen = []; ms.forEach(function(m){ if (pg
   .observe(document.body, { childList: true, subtree: true });
 window.addEventListener('beforeprint', function(){ document.body.classList.add('pgAll'); });
 window.addEventListener('afterprint', function(){ document.body.classList.remove('pgAll'); });
+function termsAsk(v){   // 26/12: الموافقة مرة واحدة على شروط الاستخدام (بتشتغل لما السيرفر يبعت terms_need)
+  if (!window.UI) return;
+  UI.ask({ title: '📄 شروط الاستخدام', msg: 'قبل ما تكمل: اقرا شروط الاستخدام وسياسة الخصوصية، ودوس «موافق». الموافقة بتتسجل باسمك وتاريخها مرة واحدة.', facts: [['شروط الاستخدام', location.origin + '/terms/'], ['سياسة الخصوصية', location.origin + '/privacy/']],
+    ok: 'قرأت وموافق', fields: [] }).then(function(x){ if (x == null) { setTimeout(function(){ termsAsk(v); }, 60000); return; }
+      api({ action: 'admin_terms_ok', v: v }).then(function(r){ if (r.ok) alertOk('اتسجلت موافقتك ✔'); else msg('acMsg', r.error); }); });
+}
 function ctlMaint(m){ var b = document.getElementById('maintBar');
   if (!m) { if (b) b.remove(); return; }
   if (!b) { b = document.createElement('div'); b.id = 'maintBar'; var h = document.querySelector('header'); (h && h.parentNode ? h.parentNode : document.body).insertBefore(b, h ? h.nextSibling : document.body.firstChild); }
