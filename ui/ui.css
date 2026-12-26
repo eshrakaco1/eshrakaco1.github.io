@@ -49,3 +49,23 @@
 .ui-mdl { bottom: var(--kb, 0px); transition: bottom .12s; }
 .ui-box { max-height: calc(100% - 8px) !important; }
 .ui-box .ui-mb { position: sticky; bottom: -16px; background: #fff; padding: 10px 0 6px; margin-bottom: -6px; z-index: 2; box-shadow: 0 -6px 10px -8px rgba(0,0,0,.25); }
+/* 26/12 بند ١٣ و١٦: كل الزراير في المشروع نفس الارتفاع، والكلام أغمق وأوضح (تباين أعلى) */
+html body .btn { min-height: 40px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 4px; line-height: 1.25; vertical-align: middle; }
+html body .btn[hidden] { display: none; }
+html body { --ink: #0f172a; }
+html body .muted, html body .tg, html body .mm, html body .ui-empty td, html body td.ui-empty, html body .ui-steps li, html body .dsub { color: #374151; }
+html body th { color: #111827; }
+
+/* 26/12: الوضع الليلي (لكل الصفحات) — بيتفعّل بـ html.dark من زرار «🌙» */
+html.dark { filter: invert(.9) hue-rotate(180deg); background: #111; }
+html.dark img, html.dark video, html.dark canvas, html.dark iframe, html.dark .noinv, html.dark [style*="background-image"] { filter: invert(1) hue-rotate(180deg); }
+/* 26/12: الجولة التعريفية */
+.esx-tour-bk { position: fixed; inset: 0; z-index: 9998; background: rgba(5,12,24,.55); }
+.esx-tour-hl { position: fixed; z-index: 9999; border-radius: 12px; box-shadow: 0 0 0 4px #f5a623, 0 0 0 9999px rgba(5,12,24,.55); pointer-events: none; transition: all .2s; }
+.esx-tour-tip { position: fixed; z-index: 10000; left: 12px; right: 12px; max-width: 440px; margin: auto; background: #fff; color: #0f1620; border-radius: 14px; padding: 14px 16px; box-shadow: 0 8px 30px rgba(0,0,0,.35); font-size: 16px; line-height: 1.8; }
+.esx-tour-tip b { display: block; font-size: 17px; color: #12365a; margin-bottom: 4px; }
+.esx-tour-tip .r { display: flex; gap: 8px; justify-content: flex-start; margin-top: 10px; align-items: center; }
+.esx-tour-tip button { min-height: 40px; padding: 8px 16px; border-radius: 10px; border: 0; font: inherit; font-weight: 700; cursor: pointer; transition: transform .08s; }
+.esx-tour-tip button:active { transform: scale(.94); }
+.esx-tour-tip .n { background: #12365a; color: #fff; } .esx-tour-tip .s { background: #eef1f5; color: #2b3442; }
+.esx-tour-tip .c { margin-inline-start: auto; color: #4a5566; font-size: 14px; }

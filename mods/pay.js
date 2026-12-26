@@ -6,7 +6,7 @@
   var P = window.PAY = {};
   var ST = { draft: 'مسودة', rev: 'اتراجع', sent: 'اتبعت' };
   var STEPS = ['أساس الحساب', 'الخصومات', 'الإضافي والبدلات', 'التأمينات والضرايب', 'مرتبات الموظفين', 'مراجعة وحفظ'];
-  var C = null, DEF = null, EMPS = [], STEP = 0, RUN = null, FILT = '', OPEN = {}, ADV = null, LOGS = [], PEND = { saved: 0, req: [] };
+  var ALH = '', C = null, DEF = null, EMPS = [], STEP = 0, RUN = null, FILT = '', OPEN = {}, ADV = null, LOGS = [], PEND = { saved: 0, req: [] };
   var CUR = 'ج.م';
 
   /* ---------- شكل ---------- */
@@ -59,6 +59,7 @@
     '.pyrg .pyex{background:#eef4fb;border:1px solid #cfe0f3;border-radius:8px;padding:6px 10px;font-size:14px;color:#1f2937}.pyrg .pyex b{color:#0b5cad}',
     '.pyrg .pywarn{background:#fff4dc;border:1px solid #f3d08a;border-radius:8px;padding:6px 10px;font-size:14px;color:#7a4b00;font-weight:600}.pyrg .pywarn[hidden]{display:none}',
     '@media print{.pydet{display:none}.pydet.on{display:table-row}.pyk div{border-color:#999}}',
+    '.pydall .pydet.on td{padding-bottom:18px;border-bottom:3px solid #888}.pyalb{background:#c62828!important;color:#fff!important;border-color:#c62828!important}',
     /* 24/12: أعمدة الكشف — الترس بيخفي أعمدة (بيتفتكر على الجهاز ده)، وعمود «التوقيع» بيظهر في الطباعة بس */
     '.pyrun td,.pyrun th{white-space:nowrap}.pyrun .pcsign{display:none}@media print{.pyrun .pcsign{display:table-cell;min-width:110px}.pyrun .pcact{display:none}}',
     '.pygear{position:relative;display:inline-block}.pygear>button{border:0;background:none;cursor:pointer;font-size:18px;padding:0 4px}.pygear>button:active{transform:scale(.9)}',
@@ -83,7 +84,7 @@
   function help(t) { return '<span class="pyh" data-help="' + esc(t) + '"></span>'; }
   function wire(el) { if (window.UI) UI.helpAll(el); }
   function monthPicker(id, val, fn) { return '<label>الشهر<input type="month" id="' + id + '" value="' + esc(val) + '" max="' + ymNow() + '" onchange="' + fn + '" style="min-width:0"></label>'; }
-  function selMonth() { var m = $('pyMonth') && $('pyMonth').value; return m || (RUN && RUN.month) || ymPrev(); }
+  function selMonth() { var m = $('pyMonth') && $('pyMonth').value; return m || (RUN && RUN.month) || ymNow(); }   // 26/12: الكشف بيفتح على الشهر الحالي
 
   var LOAD = { payrun: function () { return loadRun(null, 'payrun'); }, paybank: function () { return loadRun(null, 'paybank'); },
     payadv: function () { return loadAdv(); }, paydist: function () { return loadDist(); }, paylog: function () { return loadLog(); }, paycfg: function () { return loadCfg(); } };
@@ -537,7 +538,7 @@
   var CALC = 0;
   function loadRun(ym, view, force, tries) {
     var id = view || 'payrun', h = host(id);
-    ym = ym || ($('pyMonth') && $('pyMonth').value) || (RUN && RUN.month) || ymPrev();
+    ym = ym || ($('pyMonth') && $('pyMonth').value) || (RUN && RUN.month) || ymNow();
     if (force && CALC) { toast('الكشف بيتحسب، استنى ثواني'); return Promise.resolve(false); }
     if (!h.querySelector('.card')) h.innerHTML = '<div class="card"><span class="muted">' + (force ? 'جاري حساب المرتبات…' : 'جاري فتح آخر حساب…') + '</span></div>';
     else { var m = h.querySelector('.msg'); if (m) msg(m.id, force ? 'جاري حساب الشهر…' : 'جاري فتح آخر حساب…', true); }
@@ -639,28 +640,31 @@
     var negs = RD().filter(function (x) { return x.calc && x.calc.neg; });
     var np = RD().filter(function (x) { return x.calc && x.calc.no_punch; });
     var sendN = RUN.rows.filter(function (x) { return x.status === ST.rev && !isRed(x.code); }).length;
-    var html = '<div class="card">' + runHead('كشف المرتبات',
-        '<button class="btn sec" id="pyCalc" onclick="PAY.recalc()"' + (CALC ? ' disabled>⏳ بيتحسب…' : '>🔄 احسب تاني') + '</button><button class="btn sec" onclick="PAY.xls()">Excel</button><button class="btn sec" onclick="printTab()">طباعة / PDF</button>') +
-      '<div class="muted noprint" style="margin:2px 0 6px">آخر حساب للكشف: <b>' + esc(RUN.at || '') + '</b>. الكشف مابيتحسبش لوحده: لو الحضور اتغير من ساعتها دوس «🔄 احسب تاني».' + (RUN.marks ? ' لتلوين سطر: زرار الماوس اليمين على السطر (أو ضغطة طويلة على الموبايل).' : '') + '</div>' +
-      '<div class="pyk"><div><b>' + c.n + '</b><span>موظف في الكشف</span></div><div><b>' + money(c.net) + '</b><span>إجمالي الصافي</span></div>' +
-      '<div><b>' + c.d + '</b><span>مسودة</span></div><div><b>' + c.r + '</b><span>اتراجع</span></div><div><b>' + c.s + '</b><span>اتبعت للعمال</span></div>' +
-      (c.co ? '<div><b>' + money(c.co) + '</b><span>تأمينات على الشركة</span></div>' : '') +
-      (c.ctax ? '<div><b>' + money(c.ctax) + '</b><span>ضرايب على الشركة</span></div>' : '') + '</div>' +
+    /* 26/12 بند ١٤: الملاحظات الصفرا بقت في نافذة بزرار أحمر «تنبيهات» قبل فلتر «الكل» */
+    ALH = '' +
       (RUN.est ? estBox(RUN.est, RUN.month) : 'part' in RUN ? partBox() : cur && !('swin' in RUN) ? '<div class="pywarn">الشهر ده لسه ماخلصش — الحساب لحد النهارده بس، وهيتغير كل ما الحضور يزيد.</div>' : '') + swinBox() + epdBox() +
       (L ? '<div class="pywarn">🔒 الشهر اتعتمد يوم ' + esc(L.at) + ' بواسطة ' + esc(L.by) + '. أي تعديل في الحضور بعد كده بيظهر «تسوية» في الشهر الجاي، والإضافات اليدوية بتتعمل في الشهر الجاي.</div>' : '') +
       (RUN.missing.length ? '<div class="pywarn">' + RUN.missing.length + ' موظف مش في الكشف علشان مالهمش مرتب: ' + RUN.missing.slice(0, 12).map(function (m) { return esc(m.name); }).join('، ') + (RUN.missing.length > 12 ? '…' : '') + ' — <a href="#" onclick="PAY.goEmp();return false">اكتب مرتباتهم</a></div>' : '') +
       (negs.length ? '<div class="pywarn pybad">⚠️ ' + negs.length + ' موظف صافيهم بالسالب: ' + negs.map(function (x) { return esc(x.name); }).join('، ') + '</div>' : '') +
       (np.length ? '<div class="pywarn">⚠️ ' + np.length + ' موظف مالهمش ولا بصمة من أول الشهر (اتحسبوا غياب): ' + np.slice(0, 12).map(function (x) { return esc(x.name); }).join('، ') + '</div>' : '') +
-      ((RUN.warn || []).length ? '<div class="pywarn">' + RUN.warn.map(esc).join('<br>') + '</div>' : '') +
-      '<div class="row noprint" style="margin:6px 0;gap:6px">' + ['', ST.draft, ST.rev, ST.sent].map(function (s) {
+      ((RUN.warn || []).length ? '<div class="pywarn">' + RUN.warn.map(esc).join('<br>') + '</div>' : '')  +
+      (c.red ? '<div class="pywarn">🔴 ' + c.red + ' سطر متعلّم بالأحمر: مش هيتراجعوا ولا هيتبعتوا (ولا مع «مراجعة الكل» و«إرسال للكل») لحد ما تغيّر لونهم.</div>' : '') +
+      (RUN.pen_prop ? '<div class="pywarn">⏳ فيه ' + RUN.pen_prop + ' جزاء تلقائي مقترح للشهر ده من قواعد الجزاءات — مش داخلين الكشف لحد ما تعتمدهم. <a href="#" onclick="showTab(\'pen\');return false">راجعهم في «الجزاءات»</a> قبل اعتماد الشهر.</div>' : '') ;
+    var aln = (ALH.match(/class="pywarn/g) || []).length;
+    var html = '<div class="card">' + runHead('كشف المرتبات',
+        '<button class="btn pri" id="pyCalc" onclick="PAY.recalc()"' + (CALC ? ' disabled>⏳ بيتحسب…' : '>🔄 احسب تاني (تحديث)') + '</button><button class="btn sec" onclick="PAY.xls()">Excel</button><button class="btn sec" onclick="printTab()">طباعة / PDF</button>') +
+      '<div class="muted noprint" style="margin:2px 0 6px">آخر حساب للكشف: <b>' + esc(RUN.at || '') + '</b>. الكشف مابيتحسبش لوحده: لو الحضور اتغير من ساعتها دوس «🔄 احسب تاني».' + (RUN.marks ? ' لتلوين سطر: زرار الماوس اليمين على السطر (أو ضغطة طويلة على الموبايل).' : '') + '</div>' +
+      '<div class="pyk"><div><b>' + c.n + '</b><span>موظف في الكشف</span></div><div><b>' + money(c.net) + '</b><span>إجمالي الصافي</span></div>' +
+      '<div><b>' + c.d + '</b><span>مسودة</span></div><div><b>' + c.r + '</b><span>اتراجع</span></div><div><b>' + c.s + '</b><span>اتبعت للعمال</span></div>' +
+      (c.co ? '<div><b>' + money(c.co) + '</b><span>تأمينات على الشركة</span></div>' : '') +
+      (c.ctax ? '<div><b>' + money(c.ctax) + '</b><span>ضرايب على الشركة</span></div>' : '') + '</div>' +
+      '<div class="row noprint" style="margin:6px 0;gap:6px">' + (aln ? '<button class="btn sm danger pyalb" onclick="PAY.alerts()">⚠️ تنبيهات (' + aln + ')</button><span style="width:14px"></span>' : '') + ['', ST.draft, ST.rev, ST.sent].map(function (s) {
         return '<button class="btn sm ' + (FILT === s ? 'pri' : 'sec') + '" onclick="PAY.filt(\'' + s + '\')">' + (s || 'الكل') + '</button>'; }).join('') +
       '<input class="search" id="pyQ" placeholder="🔍 بحث" value="' + esc(q) + '" oninput="PAY.search()">' +
       '<span style="flex:1"></span>' +
       '<button class="btn sec" onclick="PAY.revAll()"' + (draftsOk().length ? '' : ' disabled') + '>✔ مراجعة كل المسودات</button>' +
       '<button class="btn pri" onclick="PAY.sendAll()"' + (sendN && canSend() ? '' : ' disabled') + (canSend() ? '' : ' title="شباك الإرسال مقفول"') + '>إرسال لكل اللي اتراجع' + (sendN ? ' (' + sendN + ')' : '') + '</button>' +
       (L ? '<button class="btn sec" onclick="PAY.lock(true)">🔓 فك الاعتماد</button>' : '<button class="btn sec" onclick="PAY.lock()"' + (cur ? ' disabled title="الشهر لسه ماخلصش"' : '') + '>🔒 اعتماد الشهر</button>') + '</div>' +
-      (c.red ? '<div class="pywarn">🔴 ' + c.red + ' سطر متعلّم بالأحمر: مش هيتراجعوا ولا هيتبعتوا (ولا مع «مراجعة الكل» و«إرسال للكل») لحد ما تغيّر لونهم.</div>' : '') +
-      (RUN.pen_prop ? '<div class="pywarn">⏳ فيه ' + RUN.pen_prop + ' جزاء تلقائي مقترح للشهر ده من قواعد الجزاءات — مش داخلين الكشف لحد ما تعتمدهم. <a href="#" onclick="showTab(\'pen\');return false">راجعهم في «الجزاءات»</a> قبل اعتماد الشهر.</div>' : '') +
       '<div class="msg" id="pyRmsg"></div>' +
       (function () { var VC = visCols(), NC = VC.length + 1, fi = VC.findIndex(function (cc) { return cc[4]; });
         return '<div class="tw scrollbox"><table class="pyrun"><thead><tr>' + VC.map(function (cc, ci) { return '<th class="pc' + cc[0] + '">' + cc[1] + (ci === VC.length - 1 ? '' : '') + '</th>'; }).join('') + '<th class="pcact">إجراءات ' + gearBox() + '</th></tr></thead><tbody id="pyRb">' +
@@ -790,6 +794,29 @@
   P.filt = function (s) { FILT = s; renderRun(); };
   P.search = function () { clearTimeout(P._qt); P._qt = setTimeout(renderRun, 250); };
   P.det = function (c) { OPEN[c] = !OPEN[c]; renderRun(); };
+  P.alerts = function () {
+    var w = document.createElement('div'); w.className = 'mdl';
+    w.innerHTML = '<div class="mbox" role="dialog" style="max-width:720px"><h3>⚠️ تنبيهات كشف ' + esc(ymTxt(RUN.month)) + '</h3><div style="max-height:65vh;overflow:auto">' + (ALH || '<div class="muted">مفيش تنبيهات</div>') + '</div><div class="mb"><button class="btn pri cn">تمام</button></div></div>';
+    var close = function () { w.remove(); };
+    w.querySelector('.cn').onclick = close; w.onclick = function (e) { if (e.target === w) close(); };
+    document.body.appendChild(w);
+  };
+  /* 26/12 بند ١٣: الطباعة/PDF — إجماليات بس، ولا تفصيلي (تفاصيل كل موظف تحت سطره وبينهم مسافة) */
+  var PR_OPEN = null;
+  P.prMode = function (go) {
+    var w = document.createElement('div'); w.className = 'mdl';
+    w.innerHTML = '<div class="mbox" role="dialog" style="max-width:460px"><h3>تطبع إيه؟</h3><div class="mm">«إجماليات»: سطر لكل موظف. «تفصيلي»: تحت كل موظف استحقاقاته وخصوماته بالتفصيل، وبين كل موظف والتاني مسافة.</div>' +
+      '<div class="mb"><button class="btn pri t">إجماليات</button><button class="btn pri d">تفصيلي</button><button class="btn sec cn">رجوع</button></div></div>';
+    var close = function () { w.remove(); };
+    w.querySelector('.cn').onclick = close; w.onclick = function (e) { if (e.target === w) close(); };
+    w.querySelector('.t').onclick = function () { close(); go(); };
+    w.querySelector('.d').onclick = function () {
+      close(); PR_OPEN = OPEN; OPEN = {}; RD().forEach(function (x) { OPEN[x.code] = true; }); document.body.classList.add('pydall'); renderRun();
+      var back = function () { window.removeEventListener('afterprint', back); if (PR_OPEN) { OPEN = PR_OPEN; PR_OPEN = null; } document.body.classList.remove('pydall'); renderRun(); };
+      window.addEventListener('afterprint', back); setTimeout(go, 50);
+    };
+    document.body.appendChild(w);
+  };
   P.recalc = function () { loadRun(RUN && RUN.month, 'payrun', true); };
   P.calcBtn = function () { var b = $('pyCalc'); if (b) { b.disabled = !!CALC; b.textContent = CALC ? '⏳ بيتحسب…' : '🔄 احسب تاني'; } };
   function after(r) {

@@ -9,7 +9,7 @@ function cosOk(c){ window.COS_OK = !!(c && c.multi); window.COS_CT = String((c &
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>الحضور والانصراف</title>
 <script src="../config.js"></script>
-<link rel="stylesheet" href="/ui/ui.css?v=2"><script src="/ui/ui.js?v=2" defer></script><!-- 12/18: مكتبة الواجهة المشتركة -->
+<link rel="stylesheet" href="/ui/ui.css?v=4"><script src="/ui/extra.js?v=1"></script><script src="/ui/ui.js?v=2" defer></script><!-- 12/18: مكتبة الواجهة المشتركة -->
 <script>/* إشراقة: إعدادات العميل من config.js (اللينك والاسم والألوان) — الصفحات نفسها واحدة لكل العملاء */
 var ISH = self.ISH || { slug: 'x', exec: '', name: 'شركتك', title: 'شركتك', colors: {} };
 var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين باسم العميل (كل العملاء على نفس الدومين)
@@ -77,6 +77,12 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
   .go { background: var(--brand); color: #fff; border: 0; border-radius: 14px; padding: 16px; font-size: 22px;
         font-family: inherit; width: 100%; font-weight: bold; margin-top: 12px; }
   .hide { display: none !important; }
+  .hbar { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 12px; }
+  .hb { flex:1 1 140px; min-height:42px; border:0; border-radius:12px; background:#e9eef5; color:#0f1620; font:inherit; font-size:15px; font-weight:700; cursor:pointer; transition:transform .08s; }
+  .hb:active { transform:scale(.95); } .hb.rp { background:#fdecec; color:#9b1c1c; }
+  .maint { background:#fff4d6; color:#5a3b00; font-weight:700; text-align:center; padding:8px 12px; font-size:15px; border-bottom:1px solid #f0d58a; }
+  .ndl { display:block; text-align:center; margin:10px auto 0; padding:8px 10px; font-size:15px; font-weight:700; color:#8a5a00; text-decoration:underline; border-radius:10px; transition:transform .08s, background .15s; }
+  .ndl:active { transform:scale(.96); background:rgba(245,166,35,.18); }   /* 26/12 */
   /* المرحلة 3: التصاريح */
   .pend { color: #b7791f; }
   .mine { text-align: center; font-size: 15px; margin-top: 6px; }
@@ -306,6 +312,7 @@ html,body{overscroll-behavior-y:contain}
     <div class="btns" style="margin-top:12px">
       <button class="btn in"  id="bIn"  onclick="go('IN')"><span class="ar">➜</span><span class="t">حضور<span class="sub" id="sIn"></span></span></button>
       <button class="btn out" id="bOut" onclick="go('OUT')"><span class="t">انصراف<span class="sub" id="sOut"></span></span><span class="ar">➜</span></button>
+      <a href="#" id="ndL" class="ndl hide" onclick="ndGo(event)">نسيت أبصم انصراف امبارح؟ سجّل حضور النهارده</a>
     </div>
     <button class="restBtn" id="bRest" onclick="openRest()"><i data-ic="rest"></i><span id="bRestT">راحة / إذن</span></button>
   </div>
@@ -423,7 +430,10 @@ html,body{overscroll-behavior-y:contain}
   </div>
 
   <!-- 12/22: مساعدة مختصرة (المحتوى من /mods/help.js وبيتحمّل بس لما يفتحها) -->
-  <div id="hlp" class="hide"><div id="hlpBox"></div></div>
+  <div id="hlp" class="hide">
+    <div class="hbar"><button class="hb" onclick="ESX.dark();this.textContent=ESX.isDark()?'☀️ الوضع العادي':'🌙 الوضع الليلي'" id="dkB">🌙 الوضع الليلي</button>
+      <button class="hb" onclick="empTour(true)">🧭 جولة في الصفحة</button><button class="hb rp" onclick="empReport()">⚠️ بلّغ عن مشكلة</button></div>
+    <div id="hlpBox"></div></div>
 
   <!-- المصرح: الحاضرين النهارده -->
   <div id="present" class="hide">
@@ -566,11 +576,12 @@ function openAppr(){ show('appr'); }
 /* 12/22: مساعدة مختصرة للعامل */
 var HELP_JS = null;
 function openHelp(){
+  if (window.ESX) $('dkB').textContent = ESX.isDark() ? '☀️ الوضع العادي' : '🌙 الوضع الليلي';
   show('hlp'); var box = $('hlpBox'), f = { leave: !!(boot && boot.leave), pay: !!(boot && boot.pay), appr: !!(boot && boot.approver), selfie: !!(boot && boot.selfie), s24: !!(boot && typeof boot.msgs === 'number') };
   if (window.HELP) return HELP.open(box, 'emp', f);
   box.innerHTML = '<div class="card last">جاري تحميل المساعدة…</div>';
   if (!HELP_JS) HELP_JS = new Promise(function(ok, bad){
-    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=12'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=13'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
   });
   HELP_JS.then(function(){ HELP.open(box, 'emp', f); }).catch(function(){ box.innerHTML = '<div class="card last">المساعدة محتاجة نت. اتأكد من النت ودوس «مساعدة» تاني</div>'; });
 }
@@ -607,7 +618,7 @@ function persistAsk(){ try { if (navigator.storage && navigator.storage.persist)
 function badShow(kind, msg){
   // 12/22 بند ١٣: شاشة هادية (من غير ✖ ولا أحمر) — لوجو الشركة أو أول حرف، وعنوان بيقول يعمل إيه
   var T = { lost: 'افتح اللينك اللي الإدارة بعتتهولك', stop: 'الكود بتاعك اتوقف', net: 'مفيش نت' };
-  var M = { lost: 'الكود مش محفوظ على الموبايل ده. افتح اللينك من رسالة الواتساب، أو انسخه والصقه هنا:',
+  var M = { lost: 'الكود مش محفوظ على الموبايل ده. افتح اللينك من رسالة الواتساب، أو انسخه والصقه هنا. لو فتحت من أيقونة قديمة: امسح الأيقونة دي من الشاشة الرئيسية، وافتح اللينك في Chrome وثبّت التطبيق تاني من الزرار اللي هيظهر، علشان الأيقونة الجديدة بتشيل الكود معاها:',
             stop: 'كلّم المتحكم علشان يشغّله أو يبعتلك لينك جديد. لو معاك لينك جديد الصقه هنا:',
             net: 'شغّل النت وافتح التطبيق تاني' };
   var cc = null; try { cc = JSON.parse(store(KP + 'co') || 'null'); } catch (e) {}
@@ -778,6 +789,36 @@ function weakLoc(c){
 
 function noLoc(why){ $('nolocWhy').textContent = why; beep(false); show('noloc'); }
 
+var ND_ = false;
+/* 26/12: الجولة + البلاغ + إشعار الصيانة */
+function empTour(force){
+  if (!window.ESX || (!force && $('pick').classList.contains('hide'))) return;
+  if (force) home();
+  ESX.tour([
+    { t: 'أهلاً بيك في صفحة البصمة 👋', m: 'جولة سريعة في أهم حاجات الصفحة. تقدر تشوفها تاني من «مساعدة».' },
+    { el: $('bIn').classList.contains('hide') ? '#bOut' : '#bIn', t: 'زرار البصمة', m: 'هتلاقي زرار واحد بس: «حضور» أول اليوم، وبعد ما تبصم حضور يظهر «انصراف». لما تدوسه الموبايل هيسجّل مكانك.' },
+    { el: '#etM', t: 'سجل الشهر', m: 'هنا كل أيامك في الشهر: ساعة الحضور والانصراف والتأخير والغياب.' },
+    { el: '#bRest', t: 'راحة / إجازة / إذن', m: 'من هنا تطلب راحة أو إجازة أو إذن، والطلب بيروح للمسؤول يوافق.' },
+    { el: '#etH', t: 'المساعدة', m: 'أي سؤال هتلاقي إجابته هنا، ومنها كمان الوضع الليلي وزرار «بلّغ عن مشكلة».' }
+  ], 'emp', force);
+}
+function empReport(){
+  ask({ title: 'بلّغ عن مشكلة', msg: 'اكتب المشكلة اللي قابلتك بالتفصيل (إيه اللي عملته وإيه اللي ظهر). البلاغ بيوصل لإشراقة على طول.', placeholder: 'مثلاً: دوست حضور وظهرلي…', min: 5, ok: 'ابعت البلاغ' }).then(function(v){
+    if (v == null) return;
+    toast('جاري الإرسال…');
+    api({ action: 'report', t: token, text: v, page: 'صفحة العامل', ua: navigator.userAgent.slice(0, 150) }).then(function(r){
+      toast(r && r.ok ? r.msg : ((r && r.error) || 'ما اتبعتش — جرّب تاني'), r && r.ok ? 'ok' : 'err');
+    }).catch(function(){ toast('ما اتبعتش — اتأكد من النت وجرّب تاني', 'err'); });
+  });
+}
+function maintShow(m){
+  var el = $('maint'); if (!el) { el = document.createElement('div'); el.id = 'maint'; el.className = 'maint hide'; document.body.insertBefore(el, document.body.firstChild); }
+  el.textContent = m ? '🛠️ ' + (m.msg || 'إشراقة بتعمل صيانة دلوقتي. البصمة شغالة عادي، وبعض الشاشات ممكن تتأخر شوية.') : '';
+  el.classList.toggle('hide', !m);
+}
+function ndGo(e){ e.preventDefault();
+  if (!confirm('هيتسجل حضورك النهارده، والحضور اللي فات من غير انصراف هيوصل للمتحكم يقرر فيه. تكمّل؟')) return;
+  ND_ = true; go('IN'); }
 var LAST_REASON = '', LAST_ROK = false, SENT1 = false, BOOT_OLD = false;
 function send(type, c, place, reason, rok){
   pending = type; SENT1 = true; LAST_REASON = reason || ''; LAST_ROK = !!rok;
@@ -788,6 +829,7 @@ function send(type, c, place, reason, rok){
   var body = { action: 'punch', t: token, type: type,
         lat: c ? c.latitude : null, lng: c ? c.longitude : null, acc: c ? c.accuracy : null, dev: deviceId(),
         place: place || '', reason: reason || '' };
+  if (ND_ && type === 'IN') body.nd = 1; ND_ = false;   // 26/12: حضور النهارده والحضور القديم يفضل مفتوح للمتحكم
   if (rok) body.rok = 1;   // 12/19: اتسأل عن السبب — يتبعت حتى لو فاضي
   if (PH) { body.photo = PH.photo; body.thumb = PH.thumb; }
   var t0 = Date.now() + CLK;                       // 12/20: وقت ما الموظف داس — هو اللي بيتسجل لو البصمة اتأخرت
@@ -1085,13 +1127,17 @@ function lastLine(){
   // اللي اتسجل (أو اتطلب) من أقل من 14 ساعة يتقفل، والتاني يفضل مفتوح.
   // المرحلة 6: الطلب المستني عمره ما يقفل الزرار التاني — الانصراف مسموح حتى لو الحضور لسه مستني
   var recent = l && l.iso && (Date.now() - new Date(l.iso).getTime()) < BLOCK_HOURS * 3600000;
-  var lockIn  = !!(recent && l.type === 'IN');
-  var lockOut = !l || !!(recent && l.type === 'OUT');
+  // 26/12: زرار واحد بس — الحضور المفتوح بيفضل مفتوح لحد الانصراف (مهما طال)، فالظاهر «انصراف» بس. وإلا «حضور» بس
+  var lockIn  = !!(l && l.type === 'IN');
+  var lockOut = !lockIn;
   var tag = l && l.off ? '📴 اتسجل على الموبايل ' : l && l.pending ? '⏳ مستني موافقة ' : '✔ اتسجل ';
   $('bIn').disabled = lockIn;   $('sIn').textContent  = lockIn  ? tag + l.time : '';
   $('bOut').disabled = lockOut; $('sOut').textContent = (lockOut && l) ? tag + l.time : '';
   // 12/22 بند ١٣: الزرار اللي اتقفل بعد البصمة بيستخبى، ومكانه كارت البصمة (todayCard) — الزرار المفتوح يفضل تحته
-  $('bIn').classList.toggle('hide', lockIn); $('bOut').classList.toggle('hide', !!(lockOut && l));
+  $('bIn').classList.toggle('hide', lockIn); $('bOut').classList.toggle('hide', lockOut);
+  // 26/12: الحضور المفتوح من يوم قبل النهارده ← لينك صغير «نسيت أبصم انصراف امبارح؟ سجّل حضور النهارده»
+  var ndOld = !!(lockIn && l.iso && new Date(new Date(l.iso).getTime() - 6 * 3600000).toDateString() !== new Date(Date.now() + CLK - 6 * 3600000).toDateString());
+  $('ndL').classList.toggle('hide', !ndOld);
   var mine = (boot && boot.mine) || [];
   var dec = mine.filter(function(q){ return q.status !== 'مستني'; })[0];
   var pend = '';
@@ -1706,13 +1752,15 @@ function toast(t, kind, fix){
   persistAsk();   // 12/21 بند ٤٥: نطلب من Chrome مايمسحش تخزين التطبيق لما المساحة تقل
   var SP = new URLSearchParams(location.search), q = SP.get('t'), dq = SP.get('d');
   var INST = SP.get('inst') === '1';   // 25/12: صفحة التثبيت — الرابط بيفضل فيه الكود ورقم الموبايل لحد ما الأيقونة تتثبت (الأيقونة بتاخد الرابط ده)
-  if (q) { keep(KEY, q); if (!(INST && !isInstalled())) history.replaceState(null, '', location.pathname); }
+  var SA0 = isInstalled();   // 26/12: فاتح من الأيقونة — الكود يفضل في رابطها (Chrome بيحدّث بيانات الأيقونة كل فترة من الرابط اللي مفتوح)
+  if (q) { keep(KEY, q); if (!SA0 && !(INST && !isInstalled())) history.replaceState(null, '', location.pathname); }
   if (dq && /^D[a-z0-9]{6,30}$/.test(dq) && !store(KP + 'dev') && !ckGet(KP + 'dev')) store(KP + 'dev', dq);   // 12/21 بند ٤٨: جاي من «افتح في Chrome» بنفس رقم الموبايل
   Promise.all([q ? Promise.resolve(q) : kGet(KEY), kGet(KP + 'dev'), kGet(KP + 'name'), kGet(KP + 'code'), kGet(KP + 'ctl')]).then(function(a){
   token = a[0];
   if (token) keep(KEY, token);
   if (a[1]) keep(KP + 'dev', a[1]);
   if (token && (IOS || OLDAND) && !navigator.standalone) history.replaceState(null, '', location.pathname + '?t=' + encodeURIComponent(token) + (APPM ? '&app=1' : ''));   // 12/20 آيفون: الكود يفضل في الرابط علشان الأيقونة تتحفظ بيه
+  if (token && SA0 && !q) history.replaceState(null, '', location.pathname + '?t=' + encodeURIComponent(token) + (APPM ? '&app=1' : ''));   // 26/12: أيقونة قديمة من غير كود ← الكود يرجع لرابطها
   if (!token) { badShow('lost'); return; }   // 12/21 بند ٤٥: «الكود مش محفوظ على الموبايل ده» (مش «اتوقف»)
   chrTip(); rinstTip(q);
 
@@ -1736,6 +1784,8 @@ function toast(t, kind, fix){
     if (b.block_hours) BLOCK_HOURS = Number(b.block_hours) || 14;
     $('nm').textContent = b.name; lastLine();
     if (!$('pick').classList.contains('hide') || !cached) show('pick');
+    setTimeout(function(){ empTour(false); }, 900);   // 26/12: جولة أول مرة بس
+    maintShow(b.maint);
     setupInstall();
   }).catch(function(){
     if (!cached) badShow('net');
