@@ -67,7 +67,7 @@
 <body>
 <header><b>لوحة إشراقة</b><span class="muted" style="color:#cfe0f2">نظام إشراقة لتتبع الحضور والانصراف</span>
   <span style="flex:1"></span><span id="tools" class="hide"><input id="search" placeholder="بحث بالاسم أو الموبايل" oninput="draw()">
-  <button class="a" onclick="load()">↻ تحديث القايمة</button> <button class="a g" onclick="showAdd()">➕ عميل جديد</button> <button class="a g" onclick="showInvite()">📣 دعوة على واتساب</button> <button class="a p" onclick="updAll()">🔄 حدّث كل العملاء</button> <button class="a" onclick="showEm()">📨 رسائل للعملاء</button> <button class="a" onclick="showSettings()">⚙️ الإعدادات</button> <button class="a" onclick="showHelp()">❓ مساعدة</button>
+  <button class="a" onclick="load()">↻ تحديث القايمة</button> <button class="a g" onclick="showAdd()">➕ عميل جديد</button> <button class="a g" onclick="showInvite()">📣 دعوة على واتساب</button> <button class="a p" onclick="updAll()">🔄 حدّث كل العملاء</button> <button class="a" onclick="showEm()">📨 رسائل للعملاء</button> <button class="a" id="outsBtn" onclick="showOuts()">📮 البلاغات والإلغاء</button> <button class="a" id="mtBtn" onclick="showMaint()">🛠️ الصيانة</button> <button class="a" onclick="showSettings()">⚙️ الإعدادات</button> <button class="a" onclick="showHelp()">❓ مساعدة</button>
   <button class="a" id="sndBtn" onclick="sndToggle()">🔔 الصوت شغال</button> <button class="a" onclick="sndTest()">🔊 جرّب صوت التنبيه</button> <button class="a" onclick="logout()">🚪 خروج</button></span></header>
 <form id="login" class="hide" onsubmit="event.preventDefault();doLogin()">
   <h3 style="margin-top:0;color:#12365a" id="lgT">دخول اللوحة</h3>
@@ -422,7 +422,7 @@ function showHelp(tab) {
   // 25/12: المساعدة يمين و«اسأل إشراقة» شمال (وعلى الموبايل تابين)
   var go = function () { window.PHELP.open($('phHost'), { ai: function (el) { el.innerHTML = aiHtml(); }, tab: tab }); var q = $(tab === 'ai' ? 'aiQ' : 'hlpQ'); if (q && (tab === 'ai' || innerWidth >= 900)) q.focus(); };
   if (window.PHELP) return go();
-  var sc = document.createElement('script'); sc.src = 'help.js?v=8'; sc.onload = go;
+  var sc = document.createElement('script'); sc.src = 'help.js?v=9'; sc.onload = go;
   sc.onerror = function () { $('phHost').textContent = 'المساعدة مافتحتش. اتأكد من النت وجرّب تاني.'; };
   document.head.appendChild(sc);
 }
@@ -436,6 +436,26 @@ function emOv(title, html) {
   document.body.style.overflow = 'hidden'; return o;
 }
 function emClose() { var o = $('emOv'); if (o) o.remove(); document.body.style.overflow = ''; }
+/* ===== 26/12: البلاغات وطلبات الإلغاء + وضع الصيانة ===== */
+function outsMark() { var n = (CFG && CFG.outs_open) || 0, b = $('outsBtn'); if (b) b.textContent = '📮 البلاغات والإلغاء' + (n ? ' (' + n + ')' : '');
+  var m = CFG && CFG.maint, mb = $('mtBtn'); if (mb) { mb.textContent = m && m.on ? '🛠️ الصيانة شغالة' : '🛠️ الصيانة'; mb.style.background = m && m.on ? '#ffe08a' : ''; } }
+function showOuts() { emOv('📮 البلاغات وطلبات الإلغاء', '<div class="muted">البلاغات اللي العملاء والموظفين بعتوها من «⚠️ بلّغ عن مشكلة»، وطلبات «🛑 إلغاء الحساب» من أصحاب الحسابات. كل واحد بيوصلك إيميل كمان على eshraka.co1.</div><div id="outsL">جاري التحميل…</div>');
+  call({ action: 'outs' }, outsDraw, function () { $('outsL').textContent = 'ماقدرناش نجيب القايمة'; }); }
+function outsDraw(r) { if (CFG) CFG.outs_open = r.open; outsMark(); var L = r.rows || [];
+  $('outsL').innerHTML = !L.length ? '<div class="card">مفيش بلاغات ولا طلبات ✔</div>' : L.map(function (x) {
+    return '<div class="card" style="' + (x.done ? 'opacity:.55' : (x.kind === 'cancel' ? 'border-right:5px solid #c62828' : 'border-right:5px solid #f0a000')) + '"><b>' + (x.kind === 'cancel' ? '🛑 طلب إلغاء حساب' : '⚠️ بلاغ مشكلة') + '</b> — ' + esc(x.company) + ' (' + esc(x.id) + ')<div class="muted">' + esc(x.at) + ' — من ' + esc(x.from || '') + ': ' + esc(x.name) + (x.code ? ' (' + esc(x.code) + ')' : '') + (x.page ? ' — الصفحة: ' + esc(x.page) : '') + '</div>' +
+      '<div style="white-space:pre-wrap;margin:6px 0">' + esc(x.text || '—') + '</div>' +
+      '<button class="a" onclick="outAct(\'outdone\',\'' + x.rid + '\')">' + (x.done ? '↩️ رجّعه مفتوح' : '✔ اتحل') + '</button> <button class="a" onclick="outAct(\'outdel\',\'' + x.rid + '\')">🗑️ مسح</button>' + (x.done ? ' <span class="muted">اتقفل ' + esc(x.done) + '</span>' : '') + '</div>'; }).join(''); }
+function outAct(a, rid) { var go = function () { call({ action: a, rid: rid }, outsDraw, function () {}); };
+  if (a === 'outdel') dlg({ title: 'مسح البلاغ؟', msg: 'هيتشال من القايمة بس (الإيميل اللي وصلك بيفضل).', ok: 'امسح' }).then(function (y) { if (y) go(); }); else go(); }
+function showMaint() { var m = (CFG && CFG.maint) || {};
+  emOv('🛠️ وضع الصيانة', '<div class="card"><div>لما الصيانة تشتغل، صفحة المتحكم وصفحة الموظف عند <b>كل العملاء الشغالين</b> بيظهر فيهم شريط أصفر «إشراقة في صيانة دلوقتي» ومعاه رسالتك. <b>البصمة بتتسجل عادي</b> ومفيش حاجة بتقف.</div>' +
+    '<div class="muted" style="margin-top:6px">بعد ما تدوس، اللوحة بتبلّغ سيرفر كل عميل على طول، والشريط بيظهر أول ما الصفحة تتفتح أو تتحدّث. اقفلها بنفس الطريقة لما تخلص.</div>' +
+    '<label style="display:block;margin-top:10px">رسالة للعملاء (اختياري، 200 حرف)<input id="mtMsg" maxlength="200" value="' + esc(m.msg || '') + '" placeholder="مثلاً: بنحدّث البرنامج، ممكن يبقى أبطأ نص ساعة"></label>' +
+    '<div style="margin-top:10px">الحالة دلوقتي: <b>' + (m.on ? '🟡 شغالة من ' + esc(m.at || '') : '🟢 مقفولة') + '</b></div>' +
+    '<div style="margin-top:10px"><button class="a p" onclick="maintGo(true)">🛠️ شغّل الصيانة</button> <button class="a g" onclick="maintGo(false)">✅ اقفل الصيانة</button></div><div id="mtRes" class="muted"></div></div>'); }
+function maintGo(on) { $('mtRes').textContent = 'جاري التبليغ…';
+  call({ action: 'maint', on: on, msg: $('mtMsg').value }, function (r) { if (CFG) CFG.maint = r.maint; outsMark(); $('mtRes').textContent = (on ? 'الصيانة اشتغلت' : 'الصيانة اتقفلت') + ' ✔ — اتبلّغ ' + r.pinged + ' من ' + r.total + ' عميل (اللي مااتبلّغش بيعرف في التحديث اليومي).'; setTimeout(showMaint, 1500); }, function () { $('mtRes').textContent = 'ماقدرناش — جرّب تاني'; }); }
 function showEm() {
   var live = ROWS.filter(function (v) { return v.status === 'تجربة' || v.status === 'مفعّل' || v.status === 'منتهي'; });
   emOv('📨 رسائل للعملاء', '<div class="card"><b>رسالة جديدة</b><div class="muted">بتظهر للمتحكمين في جرس «🔔 رسائل من إشراقة» في صفحة المتحكم. مكتوب جنب كل رسالة مين فتحها.</div>' +
@@ -485,7 +505,7 @@ function aiAsk() {
   call({ action: 'ai', q: q }, function (r) { var w = $('aiW'); if (w) { w.removeAttribute('id'); w.innerHTML = '<b>' + esc(q) + '</b><div dir="rtl" style="white-space:pre-wrap;margin-top:6px;font-size:17px;line-height:1.7;text-align:right">' + esc(r.a) + '</div>'; } $('aiQ').value = ''; },
     function (r) { var w = $('aiW'); if (w) { w.removeAttribute('id'); w.innerHTML = '<b>' + esc(q) + '</b><div class="msg err" style="display:block;margin-top:6px">' + esc((r && r.error) || 'حصلت مشكلة، جرّب تاني') + '</div>'; } });   // 24/12: الخطأ يبان جوه الصندوق مش يختفي
 }
-function load() { call({ action: 'list' }, function (r) { ROWS = r.rows; CFG = r.cfg; RATES = r.rates || []; drawCfg(); draw(); alerts(r.rows, r.cfg); setTimeout(sndBar, 1500); }); }
+function load() { call({ action: 'list' }, function (r) { ROWS = r.rows; CFG = r.cfg; RATES = r.rates || []; drawCfg(); outsMark(); draw(); alerts(r.rows, r.cfg); setTimeout(sndBar, 1500); }); }
 /* 12/17: تنبيهات اللوحة — (1) طلب تجربة جديد: شاشة كبيرة + صوت (والإيميل بيوصل من السيرفر)
    (2) مرة كل يوم: شاشة واحدة بكل العملاء اللي فاضلهم أسبوع أو أقل أو اشتراكهم خلص، لحد ما يتجدد أو يتلغي */
 var AL_SEEN = 'pnl_seen_new', AL_DAY = 'pnl_sub_day', ACX = null;
