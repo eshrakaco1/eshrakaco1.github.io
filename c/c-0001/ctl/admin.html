@@ -1731,7 +1731,7 @@ function ctlReport(){   // 26/12: بلّغ عن مشكلة
   if (!window.UI) return;
   UI.ask({ title: '⚠️ بلّغ عن مشكلة', msg: 'اكتب اللي حصل بالتفصيل (في أنهي صفحة، دوست على إيه، وظهرلك إيه). البلاغ بيوصل لفريق إشراقة.', ok: 'ابعت', fields: [{ k: 't', label: 'المشكلة', area: 1, rows: 5 }] }).then(function(v){
     if (!v || !String(v.t || '').trim()) return;
-    api({ action: 'admin_report', text: String(v.t).trim(), page: location.hash || '' }).then(function(r){ if (r.ok) alertOk('البلاغ وصل ✔ هنرد عليك في أقرب وقت'); else msg('acMsg', r.error); }).catch(function(){ msg('acMsg', 'مفيش نت'); });
+    api({ action: 'admin_bugrep', text: String(v.t).trim(), page: location.hash || '' }).then(function(r){ if (r.ok) alertOk('البلاغ وصل ✔ هنرد عليك في أقرب وقت'); else msg('acMsg', r.error); }).catch(function(){ msg('acMsg', 'مفيش نت'); });
   });
 }
 function cancelAcct(){   // 26/12: طلب إلغاء الحساب (صاحب الحساب بس)
