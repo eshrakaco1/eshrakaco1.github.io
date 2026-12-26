@@ -98,7 +98,7 @@ window.addEventListener('load', function () {
   Object.keys(C).forEach(function (k) { UI.check(document.getElementById(k), function (x) { return C[k](String(x).trim()); }); });
 });
 function say(t, bad) { if (window.UI && bad) UI.toast(t, 'err', 'صلّح المكتوب أو جرّب تاني بعد شوية'); var m = document.getElementById('msg'); m.className = 'msg ' + (bad ? 'err' : 'ok'); m.textContent = t; }
-var TERMS_V = '';   // 26/12: اكتب رقم نسخة الشروط (مثلاً '1') لما الشروط تتنشر → الخانة تظهر وتبقى إجبارية
+var TERMS_V = '1';   // 26/12: اكتب رقم نسخة الشروط (مثلاً '1') لما الشروط تتنشر → الخانة تظهر وتبقى إجبارية
 if (TERMS_V) document.getElementById('trmL').style.display = 'flex';
 function send(e) {
   e.preventDefault();
