@@ -1796,6 +1796,7 @@ function applyBoot(r){
   if (r.rad) DEF_RAD = Number(r.rad) || DEF_RAD;
   if (r.co && r.co.name) { CO = { name: r.co.name, title: r.co.title || r.co.name, short: r.co.short || '', multi: !!r.co.multi, ct: r.co.ct || '' }; cosOk(CO); try { localStorage.setItem(KP + 'co', JSON.stringify(CO)); } catch (e) {} coApply(); (window.cosMark || cosPend)('c', CO.name); }
   if (r.me && r.me.lic) licShow(r.me.lic);
+  if (r.me) ctlMaint(r.me.maint);   // 26/12: شريط الصيانة من فتحة الصفحة
   if (r.me && 'nb' in r.me) nbShow(r.me.nb);   // 12/20: النسخة الليلية
   if (r.me && ME) { ME.erp_on = !!r.me.erp_on; ME.log_on = !!r.me.log_on; ME.owner = !!r.me.owner; ME.leave_on = !!r.me.leave_on; ME.pay_on = !!r.me.pay_on; if (r.me.digest !== undefined) ME.digest = r.me.digest; if (r.me.name) ME.name = r.me.name; if (r.me.email !== undefined) ME.email = r.me.email || ''; ME.appr_who = r.me.appr_who || ''; ME.appr_me = !!r.me.appr_me; ME.appr_n = Number(r.me.appr_n) || 0; saveMe(); showMe(); aprApply(); }
   // 12/19: الجزء اللي ماتغيرش مابيترسمش تاني
@@ -1815,7 +1816,7 @@ function bootLoad(){
   BOOT_BUSY = api({ action: 'admin_boot', days: 30 }).then(function(r){
     BOOT_BUSY = null; if (shown) { shown = false; swrInd(-1); }
     if (!r || !r.ok) { if (r && (r.auth === false || r.locked)) return false; meRefresh(); return Promise.all([load(), loadSites(), loadReqs(), loadDash()]); }   // نسخة سيرفر قديمة
-    applyBoot(r);
+    applyBoot(r); if (r.me && r.me.terms_need) termsAsk(r.me.terms_need.v);   // 26/12
     var bj = JSON.stringify({ u: ME && ME.u, r: r });   // 24/12: نسخة الفتح محمية — لو المساحة خلصت بنمسح كاش التابات الأول
     try { localStorage.setItem(KP + 'boot', bj); } catch (e) { swrClear(); try { localStorage.setItem(KP + 'boot', bj); } catch (e2) {} }
     return true;
@@ -4974,7 +4975,7 @@ new MutationObserver(function(ms){ var seen = []; ms.forEach(function(m){ if (pg
 window.addEventListener('beforeprint', function(){ document.body.classList.add('pgAll'); });
 window.addEventListener('afterprint', function(){ document.body.classList.remove('pgAll'); });
 function termsAsk(v){   // 26/12: الموافقة مرة واحدة على شروط الاستخدام (بتشتغل لما السيرفر يبعت terms_need)
-  if (!window.UI) return;
+  if (!window.UI || window.__trmAsk) return; window.__trmAsk = 1;
   UI.ask({ title: '📄 شروط الاستخدام', msg: 'قبل ما تكمل: اقرا شروط الاستخدام وسياسة الخصوصية، ودوس «موافق». الموافقة بتتسجل باسمك وتاريخها مرة واحدة.', facts: [['شروط الاستخدام', location.origin + '/terms/'], ['سياسة الخصوصية', location.origin + '/privacy/']],
     ok: 'قرأت وموافق', fields: [] }).then(function(x){ if (x == null) { setTimeout(function(){ termsAsk(v); }, 60000); return; }
       api({ action: 'admin_terms_ok', v: v }).then(function(r){ if (r.ok) alertOk('اتسجلت موافقتك ✔'); else msg('acMsg', r.error); }); });
