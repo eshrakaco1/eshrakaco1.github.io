@@ -4047,7 +4047,7 @@ function renderSarki(){
     var C = {
       date: '<td class="nw">' + esc(d.dm || d.date) + '</td>', day: '<td class="nw">' + esc(d.day || '') + '</td>',
       in: '<td class="nw">' + (d.fut ? (d.ep ? '<span class="eppill">📅 قبض مبكر</span> <span class="tg">تقدير — يوم حضور كامل لحد ما ييجي</span>' : d.off ? 'إجازة أسبوعية' : (d.hol ? 'إجازة رسمية: ' + esc(d.hol) + ' — ' : '') + '<span class="muted">' + (d.tdy ? 'النهارده — لسه ما بصمش' : 'لسه ما جاش') + '</span>') : worked ? esc(d.in_time) + dTag(d.in_tag) :
-        d.leave ? '<span class="pill lv">' + esc(d.leave) + '</span>' : d.absent ? '<span class="bad">غياب</span>' : d.hol ? 'إجازة رسمية' + (typeof d.hol === 'string' ? ': ' + esc(d.hol) : '') : d.off ? 'إجازة أسبوعية' : d.rest ? 'راحة' : '') + '</td>',
+        d.leave ? '<span class="pill lv">' + esc(d.leave) + '</span>' : d.susp ? '<span class="pill">موقوف</span>' : d.absent ? '<span class="bad">غياب</span>' : d.hol ? 'إجازة رسمية' + (typeof d.hol === 'string' ? ': ' + esc(d.hol) : '') : d.off ? 'إجازة أسبوعية' : d.rest ? 'راحة' : '') + '</td>',
       out: '<td class="nw">' + (d.epc && d.ep && !d.out_time ? '<span class="eppill">انصراف مستني (قبض مبكر)</span>' : esc(d.out_time || '') + dTag(d.out_tag)) + '</td>',
       cnt: '<td class="num">' + (d.fut && d.ep ? '1 <span class="tg">تقدير</span>' : !real ? '' : d.short ? '<span class="skshort" title="الحضور أقل من ' + esc(r.min_day || '') + ' ساعات، فاليوم بيتحسب بساعاته مش يوم">' + fmtHM(d.tot_h) + ' س</span>' : '1') + '</td>',
       late: '<td class="nw">' + (d.late_min > 0 ? '<span class="bad">' + fmtHM(d.late_min / 60) + '</span>' : '') + (d.late_off > 0 ? '<span class="tg">اتعوّض ' + d.late_off + ' د بالبقاء بعد الميعاد</span>' : '') + '</td>',
@@ -4064,7 +4064,7 @@ function renderSarki(){
   var s = r.sum || {};
   var tile = function(n, label, cls){ return '<div class="kpi ' + (cls || '') + '"><b>' + n + '</b><span>' + label + '</span></div>'; };
   $('skSum').innerHTML = tile(s.work || 0, 'أيام العمل' + (s.ep ? ' (منها ' + s.ep + ' قبض مبكر — تقدير)' : ''), 'g') + (s.ep ? tile(s.ep, 'أيام قبض مبكر (تقدير)', 'g') : '') + tile(fmtHM(s.hrs), 'ساعات العمل') + tile(fmtHM(s.ot), 'ساعات إضافي') +
-    tile(s.absent || 0, 'أيام غياب', 'r') + tile(s.rest || 0, 'أيام راحة') + (s.leave ? tile(s.leave, 'أيام إجازة') : '') + tile(s.wk_work || 0, 'شغل يوم إجازة أسبوعية', 'v') + tile(s.hol_work || 0, 'شغل يوم إجازة رسمية', 'v') +
+    tile(s.absent || 0, 'أيام غياب', 'r') + tile(s.rest || 0, 'أيام راحة') + (s.leave ? tile(s.leave, 'أيام إجازة') : '') + (s.susp ? tile(s.susp, 'أيام إيقاف') : '') + tile(s.wk_work || 0, 'شغل يوم إجازة أسبوعية', 'v') + tile(s.hol_work || 0, 'شغل يوم إجازة رسمية', 'v') +
     tile(s.late || 0, 'مرات تأخير', 'o') + tile(s.alw_days || 0, 'أيام بعلاوة موقع') +
     (s.short ? tile(s.short, 'أيام اتحسبت بالساعات', 'o') : '') + (s.brk_h ? tile(fmtHM(s.brk_h), 'ساعات راحة اشتغلها') : '');
   var n = [], att = (s.work || 0) + (s.absent || 0);
@@ -4187,6 +4187,7 @@ function rpCols(all){
   var TG = 'الإجماليات';
   c('absent', 'أيام الغياب', function(x){ return x.absent || 0; }, '', TG);
   if ((ME && ME.leave_on) || report.some(function(x){ return x.leave; })) c('leave', 'أيام الإجازة', function(x){ return x.leave || 0; }, '', TG);   // 12/16
+  if (report.some(function(x){ return x.susp; })) c('susp', 'أيام الإيقاف', function(x){ return x.susp || 0; }, '', TG);   // 26/12
   c('days', 'إجمالي أيام الحضور', function(x){ return x.days || 0; }, '', TG);
   if (report.some(function(x){ return x.ep; })) c('ep', 'منها قبض مبكر (تقدير)', function(x){ return x.ep || 0; }, '', TG);   // 25/12 بالليل c('ot', 'إجمالي الإضافي', function(x){ return x.ot || 0; }, 'h', TG);
   c('late_hm', 'إجمالي ساعات التأخير', function(x){ return (x.late_min || 0) / 60; }, 'h', TG);
@@ -4406,7 +4407,7 @@ function loadHelp(){
   if (window.HELP) return HELP.open(box, 'ctl', f, opt);
   box.innerHTML = '<div class="card"><span class="muted">جاري تحميل المساعدة…</span></div>';
   if (!HELP_JS) HELP_JS = new Promise(function(ok, bad){
-    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=14'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=15'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
   });
   HELP_JS.then(function(){ HELP.open(box, 'ctl', f, opt); }).catch(function(){
     TAB_LOADED.help = false; box.innerHTML = '<div class="card"><div class="msg err">المساعدة محتاجة نت. اتأكد من النت وافتحها تاني</div></div>';

@@ -1550,7 +1550,7 @@ function mRender(r){
     var side = (x.ot ? '<span class="bd">+' + fmtH(x.ot) + ' س</span>' : '') + (x.late ? '<span class="bd lt">متأخر</span>' : '') + (x.brk ? '<span class="bd">☕ الراحة</span>' : '') + (x.short ? '<span class="bd lt">بالساعات (' + fmtH(x.tot_h) + ' س)</span>' : '');   // 12/23 بند ٧: أقل من الحد ← مايتحسبش يوم
     return '<div class="dr' + (x.color ? ' c-' + x.color : '') + '"' + (x.why && x.why.length ? ' title="' + escH(x.why.join(' — ')) + '"' : '') + '>' +
       '<div class="dd"><b>' + escH(x.dn || x.dm) + '</b><span>' + escH(x.day) + '</span></div>' +
-      '<div class="mn"><div class="l1">' + (x.absent ? '❌ ' + escH(x.absent) : (M_ICON[x.color] ? IC(M_ICON[x.color]) + ' ' : '') + l1) + '</div>' +
+      '<div class="mn"><div class="l1">' + (x.absent ? (x.susp ? '⏸ ' : '❌ ') + escH(x.absent) : (M_ICON[x.color] ? IC(M_ICON[x.color]) + ' ' : '') + l1) + '</div>' +
       (l2 ? '<div class="l2">' + l2 + '</div>' : '') + '</div>' +
       (side ? '<div class="sd">' + side + '</div>' : '') + '</div>';
   }).join('');
