@@ -1946,8 +1946,8 @@ function render(){
       '<td class="nw"><select class="dsel" onchange="setDept(' + idx + ', this)"><option value="">—</option>' +
         (w.dept && DEPTS.indexOf(w.dept) < 0 ? '<option value="' + esc(w.dept) + '" selected>⚠️ ' + esc(w.dept) + ' (قديم — اختار الجديد)</option>' : '') +
         DEPTS.map(function(d){ return '<option' + (w.dept === d ? ' selected' : '') + '>' + esc(d) + '</option>'; }).join('') + '</select>' + shiftSel(w, idx) + '</td>' +
-      '<td class="nw" style="text-align:center"><input type="checkbox" class="chk" title="البصمة بتتقبل من غير لوكيشن أو بره المواقع (المواعيد زي ما هي)"' + (w.noloc ? ' checked' : '') + ' onchange="setNoloc(' + idx + ', this)"> <small class="nlab">مدير بدون تصريح</small>' +
-        (MOBS ? '<label class="mobl" title="«متنقّل من غير موقع»: يبصم من أي مكان والمكان بيتسجل، بس المواعيد والتصاريح زي ما هي، وتصاريحه بتروح للمتحكم بس"><input type="checkbox" class="chk"' + (MOBS.indexOf(w.code) >= 0 ? ' checked' : '') + (w.noloc ? ' disabled' : '') + ' onchange="setMob(' + idx + ', this)"> <small class="nlab">متنقل أو مندوب</small></label>' : '') + '</td>' +
+      '<td class="nw nlc"><label class="nlr"><input type="checkbox" class="chk" title="البصمة بتتقبل من غير لوكيشن أو بره المواقع (المواعيد زي ما هي)"' + (w.noloc ? ' checked' : '') + ' onchange="setNoloc(' + idx + ', this)"><small class="nlab">مدير بدون تصريح</small></label>' +
+        (MOBS ? '<label class="mobl nlr" title="«متنقّل من غير موقع»: يبصم من أي مكان والمكان بيتسجل، بس المواعيد والتصاريح زي ما هي، وتصاريحه بتروح للمتحكم بس"><input type="checkbox" class="chk"' + (MOBS.indexOf(w.code) >= 0 ? ' checked' : '') + (w.noloc ? ' disabled' : '') + ' onchange="setMob(' + idx + ', this)"><small class="nlab">متنقل أو مندوب</small></label>' : '') + '</td>' +
       (lvc ? '<td class="nw"><input class="qin" inputmode="numeric" id="wqa_' + idx + '" value="' + esc(w.qa || '') + '" placeholder="' + esc(LVDEF.a) + '"> / <input class="qin" inputmode="numeric" id="wqc_' + idx + '" value="' + esc(w.qc || '') + '" placeholder="' + esc(LVDEF.c) + '"> <button class="btn sec sm" onclick="wQuota(' + idx + ')">حفظ</button></td>' : '') +
       (sfc ? '<td class="nw" style="text-align:center"><input type="checkbox" class="chk" title="لازم يتصور مع البصمة"' + (w.selfie ? ' checked' : '') + ' onchange="setSelfie(' + idx + ', this)"></td>' : '') +
       (erc ? '<td class="nw"><input class="qin erpin" dir="ltr" maxlength="60" id="werp_' + idx + '" value="' + esc(w.erp || '') + '" placeholder="HR-EMP-0001" onkeydown="if(event.key===\'Enter\')wErp(' + idx + ')"> <button class="btn sec sm" onclick="wErp(' + idx + ')" title="حفظ كود الـ ERP">💾</button></td>' : '') +
@@ -2017,7 +2017,9 @@ function fitBoxes(){
     var room = vh - (lr.top + (window.pageYOffset || 0)) - ltail - 16;
     if (room > lb.offsetHeight + 20) lb.style.minHeight = Math.round(room) + 'px';
   }
-  var mn = document.getElementById('main'), over = mn ? Math.round(mn.getBoundingClientRect().bottom - (parseFloat(getComputedStyle(mn).paddingBottom) || 0) + (window.pageYOffset || 0) - vh) : 0;   // 12/19: الزيادة بتتحسب من المحتوى نفسه مش من الصفحة كلها (كانت بتقصّ آخر صف)
+  var mn = document.getElementById('main'), cb = 0;
+  if (mn) [].forEach.call(mn.children, function(c){ if (c.offsetParent && getComputedStyle(c).position !== 'fixed') cb = Math.max(cb, c.getBoundingClientRect().bottom + (parseFloat(getComputedStyle(c).marginBottom) || 0)); });   // 27/12-ب: من آخر محتوى ظاهر، مش من طول #main (اللي بيتمد على قد القايمة الجانبية فكان بيقصّر جدول المواقع)
+  var over = mn && cb ? Math.round(cb + (window.pageYOffset || 0) - vh) : 0;   // 12/19: الزيادة بتتحسب من المحتوى نفسه مش من الصفحة كلها (كانت بتقصّ آخر صف)
   if (over > 0 && lb && lb.style.minHeight) { var mh = parseFloat(lb.style.minHeight) - over - 2; lb.style.minHeight = mh > lb.scrollHeight ? Math.round(mh) + 'px' : ''; }
   if (last) {                                                      // لو الصفحة لسه بتنزل شوية، نصغّر آخر جدول بالفرق
     var cur = parseFloat(last.style.getPropertyValue('--fh')) || 0;
@@ -4395,7 +4397,7 @@ function payOpen(id){
   if (window.PAY) return PAY.open(id);
   if (host) host.innerHTML = '<div class="card"><span class="muted">جاري تحميل المرتبات…</span></div>';
   if (!PAY_JS) PAY_JS = new Promise(function(ok, bad){
-    var sc = document.createElement('script'); sc.src = '/mods/pay.js?v=17'; sc.onload = ok; sc.onerror = function(){ PAY_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = '/mods/pay.js?v=19'; sc.onload = ok; sc.onerror = function(){ PAY_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
   });
   return PAY_JS.then(function(){ return window.PAY ? PAY.open(id) : false; }).catch(function(){
     TAB_LOADED[id] = false; if (host) host.innerHTML = '<div class="card"><div class="msg err">مش قادر أحمّل صفحة المرتبات — اتأكد من النت وافتح التاب تاني</div></div>'; return false;
@@ -4413,7 +4415,7 @@ function loadHelp(){
   if (window.HELP) return HELP.open(box, 'ctl', f, opt);
   box.innerHTML = '<div class="card"><span class="muted">جاري تحميل المساعدة…</span></div>';
   if (!HELP_JS) HELP_JS = new Promise(function(ok, bad){
-    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=17'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=18'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
   });
   HELP_JS.then(function(){ HELP.open(box, 'ctl', f, opt); }).catch(function(){
     TAB_LOADED.help = false; box.innerHTML = '<div class="card"><div class="msg err">المساعدة محتاجة نت. اتأكد من النت وافتحها تاني</div></div>';
@@ -4944,7 +4946,7 @@ function cosAdd(){
 document.addEventListener('DOMContentLoaded', cosBtns);
 (window.COS_PEND || []).forEach(function(p){ cosMark(p[0], p[1]); }); window.COS_PEND = [];
 </script>
-<script src="/mods/s26.js?v=2"></script><script src="/mods/s27.js?v=3"></script><!-- 24/12: الرسائل والجزاءات والجرس وشريط «من غير انصراف» وتعديل البصمة الموحّد -->
+<script src="/mods/s26.js?v=3"></script><script src="/mods/s27.js?v=5"></script><!-- 24/12: الرسائل والجزاءات والجرس وشريط «من غير انصراف» وتعديل البصمة الموحّد -->
 <style>.undoBar{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#263238;color:#fff;padding:10px 14px;border-radius:12px;display:flex;gap:12px;align-items:center;z-index:9999;box-shadow:0 6px 20px #0005}
 .undoBar .btn{background:#ffca28;color:#222}.undoBar .btn:active{transform:scale(.94)}
 tr.pgHide{display:none}body.pgAll tr.pgHide{display:table-row}body.pgAll tr.pgMore{display:none}tr.pgMore td{text-align:center;padding:10px}
