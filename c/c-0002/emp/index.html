@@ -14,7 +14,8 @@ function cosOk(c){ window.COS_OK = !!(c && c.multi); window.COS_CT = String((c &
 var ISH = self.ISH || { slug: 'x', exec: '', name: 'شركتك', title: 'شركتك', colors: {} };
 var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين باسم العميل (كل العملاء على نفس الدومين)
 (function(){ var c = ISH.colors || {}, r = document.documentElement.style;
-  Object.keys(c).forEach(function(k){ if (/^#[0-9a-fA-F]{3,8}$/.test(String(c[k]))) r.setProperty('--' + k, c[k]); });
+  Object.keys(c).forEach(function(k){ if (k === 'head' && /^#3b97d3$/i.test(String(c[k]))) return;   /* 27/12 بند ١: اللون القديم الافتراضي ← الأزرق الصلب */
+    if (/^#[0-9a-fA-F]{3,8}$/.test(String(c[k]))) r.setProperty('--' + k, c[k]); });
   if (c.brand) document.write('<meta name="theme-color" content="' + c.brand + '">'); })();
 </script>
 
@@ -26,7 +27,7 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
 <meta name="apple-mobile-web-app-title" content="الحضور">
 <style>
   /* الألوان الافتراضية — ألوان كل عميل بتيجي من config.js */
-  :root { --brand: #12365a; --ok: #1f9d55; --bad: #d64545; --bg: #f3f5f8; --ink: #0f1620; --head: #3b97d3; }
+  :root { --brand: #12365a; --ok: #1f9d55; --bad: #d64545; --bg: #f3f5f8; --ink: #0f1620; --head: #4a7aab; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; }
   body { font-family: Tahoma, "Segoe UI", Arial, sans-serif; background: var(--bg); color: var(--ink);
@@ -581,7 +582,7 @@ function openHelp(){
   if (window.HELP) return HELP.open(box, 'emp', f);
   box.innerHTML = '<div class="card last">جاري تحميل المساعدة…</div>';
   if (!HELP_JS) HELP_JS = new Promise(function(ok, bad){
-    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=13'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=17'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
   });
   HELP_JS.then(function(){ HELP.open(box, 'emp', f); }).catch(function(){ box.innerHTML = '<div class="card last">المساعدة محتاجة نت. اتأكد من النت ودوس «مساعدة» تاني</div>'; });
 }
@@ -756,7 +757,7 @@ function locate(type){
   show('busy');
   if (!navigator.geolocation) { noLoc('الموبايل مش بيدعم تحديد المكان'); return; }
   navigator.geolocation.getCurrentPosition(function(p){
-    if (!(p.coords.accuracy > GOOD_ACC)) { send(type, p.coords); return; }
+    if (!(p.coords.accuracy > GOOD_ACC) || (window.QRM && QRM.tok())) { send(type, p.coords); return; }   // 27/12: مع الـQR الدقة مش شرط
     improveLoc(type, p.coords);                              // الدقة ضعيفة: نستنى الـ GPS شوية
   }, function(err){
     noLoc(err.code === 1 ? 'إذن الموقع مقفول. افتحه كده: ١) دوس على القفل جنب اللينك فوق، أو الإعدادات ← التطبيقات ← Chrome ← الأذونات ٢) الموقع ← سماح ٣) ارجع ودوس «حاول تاني»'
@@ -787,7 +788,8 @@ function weakLoc(c){
   $('weakAcc').textContent = Math.round(c.accuracy); beep(false); show('weak');
 }
 
-function noLoc(why){ $('nolocWhy').textContent = why; beep(false); show('noloc'); }
+function noLoc(why){ if (window.QRM && QRM.tok() && pending) { send(pending, null); return; }   // 27/12: الـQR بيكفي من غير مكان
+  $('nolocWhy').textContent = why; beep(false); show('noloc'); }
 
 var ND_ = false;
 /* 26/12: الجولة + البلاغ + إشعار الصيانة */
@@ -832,6 +834,7 @@ function send(type, c, place, reason, rok){
   if (ND_ && type === 'IN') body.nd = 1; ND_ = false;   // 26/12: حضور النهارده والحضور القديم يفضل مفتوح للمتحكم
   if (rok) body.rok = 1;   // 12/19: اتسأل عن السبب — يتبعت حتى لو فاضي
   if (PH) { body.photo = PH.photo; body.thumb = PH.thumb; }
+  if (window.QRM && QRM.tok()) body.qr = QRM.tok();   // 27/12 بند ٧: كود الـQR اللي اتمسح (صالح دقيقتين)
   var t0 = Date.now() + CLK;                       // 12/20: وقت ما الموظف داس — هو اللي بيتسجل لو البصمة اتأخرت
   body.oid = newOid();                              // 12/20: مفتاح فريد للبصمة (12/21 بند ١٣: دايماً، مش بس لما pk شغال)
   if (navigator.onLine === false) { offQueue(body, false, t0); return; }   // 12/18: من غير نت ← تتسجل على الموبايل
@@ -1001,6 +1004,7 @@ function sendReason(){
 }
 
 function done(r){
+  if (r && (r.need_qr || r.qr_bad) && window.QRM) { QRM.need(r); return; }   // 27/12 بند ٧: الموقع بالـQR / الكود قديم
   if (r && r.need_place) { askPlace(r); return; }
   if (r && r.need_reason) { askReason(r); return; }
   if (r && r.need_photo) {   // 12/18: الإدارة لسه مفعّلة الصورة للموظف ده
@@ -1011,7 +1015,7 @@ function done(r){
     });
     return;
   }
-  PH = null;
+  PH = null; if (window.QRM) QRM.clear();
   if (r && r.ok && r.pending) {
     $('placeIn').value = ''; $('reasonIn').value = '';
     $('resI').innerHTML = IC('wait'); $('resI').className = 'huge pend';
@@ -1157,6 +1161,7 @@ function lastLine(){
     $('presN').textContent = boot.present_count || 0;
     $('presentBtn').classList.toggle('hide', !(boot.my_sites && boot.my_sites.length));
   }
+  if (window.QRM) QRM.boot(boot);   // 27/12 بند ٧: زرار «بصمة QR» و«اعرض QR الموقع»
   $('bRestT').textContent = (boot && boot.leave) ? 'راحة / إجازة / إذن' : 'راحة / إذن';
   preShow();
   offShow();
@@ -1935,5 +1940,6 @@ document.addEventListener('DOMContentLoaded', cosBtns);
   paint();
 })();
 </script>
+<script src="/mods/qr.js?v=1"></script><!-- 27/12 بند ٧: بصمة الـQR -->
 </body>
 </html>
