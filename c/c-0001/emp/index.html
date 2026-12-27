@@ -14,7 +14,8 @@ function cosOk(c){ window.COS_OK = !!(c && c.multi); window.COS_CT = String((c &
 var ISH = self.ISH || { slug: 'x', exec: '', name: 'شركتك', title: 'شركتك', colors: {} };
 var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين باسم العميل (كل العملاء على نفس الدومين)
 (function(){ var c = ISH.colors || {}, r = document.documentElement.style;
-  Object.keys(c).forEach(function(k){ if (/^#[0-9a-fA-F]{3,8}$/.test(String(c[k]))) r.setProperty('--' + k, c[k]); });
+  Object.keys(c).forEach(function(k){ if (k === 'head' && /^#3b97d3$/i.test(String(c[k]))) return;   /* 27/12 بند ١: اللون القديم الافتراضي ← الأزرق الصلب */
+    if (/^#[0-9a-fA-F]{3,8}$/.test(String(c[k]))) r.setProperty('--' + k, c[k]); });
   if (c.brand) document.write('<meta name="theme-color" content="' + c.brand + '">'); })();
 </script>
 
