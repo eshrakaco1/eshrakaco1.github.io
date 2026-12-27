@@ -72,4 +72,7 @@ html.dark img, html.dark video, html.dark canvas, html.dark iframe, html.dark .n
 /* 27/12 بند ٢: كل الزراير والفلاتر (خانات الكتابة والقوائم) في المشروع كله نفس الارتفاع */
 html body input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]):not([type=hidden]), html body select { min-height: 40px; height: 40px; box-sizing: border-box; padding-top: 6px; padding-bottom: 6px; line-height: 1.3; vertical-align: middle; }
 html body td input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]), html body td select, html body td .btn { min-height: 34px; height: 34px; }
+/* 27/12-ب: الحقول والقوايم المنسدلة بارتفاع ثابت كانت بتقص الكلام (padding 12px من .fld) — نقلّل الحشو فوق وتحت بس عشان الكلام يبان كله، والارتفاع زي ما هو */
+html body input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]):not([type=hidden]), html body select { padding-top: 2px !important; padding-bottom: 2px !important; line-height: 1.3 !important; }
+html body select { text-overflow: ellipsis; }
 html body td .btn { height: auto; }
