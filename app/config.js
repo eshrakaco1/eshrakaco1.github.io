@@ -5,6 +5,6 @@ self.ISH = {
   exec: 'https://script.google.com/macros/s/CLIENT_DEPLOYMENT_ID/exec',   // لينك سيرفر العميل
   name: 'شركة تجريبية',               // اسم الشركة
   title: 'شركة تجريبية',              // العنوان اللي بيظهر فوق
-  colors: { brand: '#12365a', head: '#3b97d3' },
+  colors: { brand: '#12365a', head: '#4a7aab' },
   v: 1
 };
