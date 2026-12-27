@@ -1,5 +1,5 @@
 /* إشراقة — مرحلة 27/12 بند ٧: بصمة الـQR (صفحة الموظف والمصرح)
-   المصرح: «📱 اعرض QR الموقع» ← كود بيتغيّر كل 20 ثانية، متوقّع من مفتاح اليوم (بيشتغل حتى لو النت قطع، والشاشة ما بتطفيش).
+   المصرح: «📱 اعرض QR الموقع» ← كود بيتغيّر كل دقيقة (27/12-ب: كان 20 ثانية)، متوقّع من مفتاح اليوم (بيشتغل حتى لو النت قطع، والشاشة ما بتطفيش).
    الموظف: «📷 بصمة QR» أو لما السيرفر يقول «الموقع ده بالـQR» ← الكاميرا الخلفية تمسح الكود ← البصمة بتمشي بنفس قواعدها
    (الصورة، الطابور لو السيستم مشغول، البصمة من غير نت بوقت الضغطة). الكود صالح دقيقتين من وقت ظهوره علشان وقت التحميل والزحمة. */
 (function(){
@@ -7,7 +7,8 @@
   var W = window, Q = W.QRM = {};
   var $$ = function(id){ return document.getElementById(id); };
   var KP = W.KP || 'ish_';
-  var SLOT = 20000, RX = /^ESQ1\.[A-Za-z0-9]{8}\.\d{6,}\.[A-Za-z0-9_-]{8,}$/;
+  var SLOT = 60000,   // 27/12-ب: دقيقة؛ والسيرفر بيبعت slot_ms فبنمشي عليه
+      RX = /^ESQ1\.[A-Za-z0-9]{8}\.\d{6,}\.[A-Za-z0-9_-]{8,}$/;
   var lib = function(src, g){
     if (W[g]) return Promise.resolve(W[g]);
     return new Promise(function(ok, bad){ var s = document.createElement('script'); s.src = src; s.onload = function(){ W[g] ? ok(W[g]) : bad(); }; s.onerror = function(){ s.remove(); bad(); }; document.head.appendChild(s); });
@@ -73,7 +74,7 @@
     var ov = document.createElement('div'); ov.className = 'qrov show'; ov.setAttribute('role', 'dialog');
     ov.innerHTML = '<h3>كود البصمة</h3>' + (sites.length > 1 ? '<select class="qsel">' + sites.map(function(s){ return '<option' + (s === site ? ' selected' : '') + '>' + (W.escH ? W.escH(s) : s) + '</option>'; }).join('') + '</select>' : '') +
       '<div class="qsite"></div><canvas class="qc" width="10" height="10"></canvas><div class="qbar"><i></i></div>' +
-      '<div class="qn">الكود بيتغيّر كل 20 ثانية. سيب الشاشة مفتوحة وعلّي الإضاءة — الموظف يدوس «📷 بصمة QR» ويوجّه الكاميرا على الكود. <span class="qw"></span></div>' +
+      '<div class="qn">الكود بيتغيّر كل دقيقة. سيب الشاشة مفتوحة وعلّي الإضاءة — الموظف يدوس «📷 بصمة QR» ويوجّه الكاميرا على الكود. <span class="qw"></span></div>' +
       '<div class="qbt"><button type="button" class="qx">✕ قفل الشاشة</button></div>';
     document.body.appendChild(ov);
     SH = { ov: ov, site: site, k: null, tm: 0, wl: null, last: '' };
@@ -95,8 +96,8 @@
       if (!SH || SH.ov !== ov) return;
       var k = SH.k;
       if (k) {
-        var now = Date.now() + (k.off || 0), slot = Math.floor(now / SLOT), ymd = ymdCairo(slot * SLOT), dk = k.keys && k.keys[ymd];
-        ov.querySelector('.qbar i').style.width = (100 - ((now % SLOT) / SLOT) * 100) + '%';
+        var SL = +k.slot_ms > 0 ? +k.slot_ms : SLOT, now = Date.now() + (k.off || 0), slot = Math.floor(now / SL), ymd = ymdCairo(slot * SL), dk = k.keys && k.keys[ymd];
+        ov.querySelector('.qbar i').style.width = (100 - ((now % SL) / SL) * 100) + '%';
         if (!dk) warn('مفتاح النهارده مش موجود — افتح النت دقيقة علشان الكود يتحدّث');
         else if (SH.last !== k.id + slot) {
           var want = k.id + slot; SH.last = want;
@@ -222,11 +223,12 @@
     var tools = $$('tools');
     if (tools) {
       var s = $$('qrShowBtn');
-      if (!s) { s = document.createElement('button'); s.id = 'qrShowBtn'; s.type = 'button'; s.className = 'tool2'; s.innerHTML = '<span>📱 اعرض QR الموقع</span>'; s.onclick = function(){ Q.show(); };
+      if (!s) { s = document.createElement('button'); s.id = 'qrShowBtn'; s.type = 'button'; s.className = 'tool2'; s.innerHTML = (typeof W.IC === 'function' && W.ICP ? (W.ICP.qr || (W.ICP.qr = QR_IC), W.IC('qr')) : '<span style="font-size:24px;line-height:1">📱</span>') + '<span>اعرض QR الموقع</span>';   // 27/12-ب بند ٧: أيقونة + كلام في سطر واحد زي باقي أزرار المصرح s.onclick = function(){ Q.show(); };
         tools.appendChild(s); }
       s.classList.toggle('hide', !(b.qr_sites && b.qr_sites.length));
       if (b.qr_sites && b.qr_sites.length) tools.classList.remove('hide');
     }
   };
+  var QR_IC = '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4M20 17v3"/>';
   if (W.boot) Q.boot(W.boot);
 })();

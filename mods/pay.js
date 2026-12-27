@@ -64,8 +64,11 @@
     /* 24/12: أعمدة الكشف — الترس بيخفي أعمدة (بيتفتكر على الجهاز ده)، وعمود «التوقيع» بيظهر في الطباعة بس */
     '.pyrun td,.pyrun th{white-space:nowrap}.pyrun .pcsign{display:none}@media print{.pyrun .pcsign{display:table-cell;min-width:110px}.pyrun .pcact{display:none}}',
     '.pygear{position:relative;display:inline-block}.pygear>button{border:0;background:none;cursor:pointer;font-size:18px;padding:0 4px}.pygear>button:active{transform:scale(.9)}',
-    '.pygm{position:absolute;top:100%;inset-inline-start:0;z-index:20;background:#fff;border:1px solid #d0d7e2;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.15);padding:8px 10px;min-width:210px;max-height:60vh;overflow:auto;font-weight:500;color:#111827;text-align:right}',
-    '.pygm label{display:flex;gap:8px;align-items:center;padding:4px 0;cursor:pointer;white-space:nowrap}.pygm label input{min-width:0;width:auto;margin:0}'
+    /* 27/12-ب: قايمة الترس — لوحة عريضة ثابتة جوه الشاشة، كل خانة جنب اسمها في سطر واحد، وبتسكرول جواها */
+    '.pygm{position:fixed;z-index:60;background:#fff;border:1px solid #d0d7e2;border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.18);padding:10px 12px;width:280px;max-width:calc(100vw - 16px);overflow-y:auto;overflow-x:hidden;font-weight:500;color:#111827;text-align:right;box-sizing:border-box}',
+    '.pygm .muted{white-space:normal;margin-bottom:6px!important}.pygm label{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:10px;align-items:center;justify-content:flex-start;padding:7px 4px;margin:0;border-radius:8px;cursor:pointer;white-space:normal;line-height:1.35;font-size:15px;width:100%;box-sizing:border-box}.pygm label:hover{background:#f1f5fb}.pygm label:active{background:#e3ecf8}.pygm label input{flex:0 0 18px!important;width:18px!important;height:18px!important;min-width:0!important;margin:0!important;display:inline-block!important}.pygm label span{flex:1 1 auto}',
+    /* 27/12-ب: طباعة الكشف على قد عرض الورقة (scale to fit) — بيتظبط لوحده قبل الطباعة */
+    'body.pyfit .pyrun{font-size:12px}body.pyfit .pyrun td,body.pyfit .pyrun th{padding:3px 4px!important}body.pyfit .pyrun th{white-space:normal;line-height:1.25}body.pyfit .tw{overflow:visible!important;max-height:none!important}'
   ].join('\n');
   document.head.appendChild(css);
 
@@ -626,12 +629,34 @@
   ];
   function hidCols() { try { return JSON.parse(localStorage.getItem((window.KP || '') + 'pyhid') || '[]') || []; } catch (e) { return []; } }
   function visCols() { var H = hidCols(); return COLS.filter(function (c) { return !(c[2] && H.indexOf(c[0]) >= 0); }); }
-  P.colTog = function (k, on) { var H = hidCols().filter(function (x) { return x !== k; }); if (!on) H.push(k); try { localStorage.setItem((window.KP || '') + 'pyhid', JSON.stringify(H)); } catch (e) {} renderRun(); var g = document.querySelector('.pygm'); if (g) g.classList.remove('hide'); };
-  P.gear = function (e) { e.stopPropagation(); var m = e.currentTarget.nextElementSibling; m.classList.toggle('hide'); if (!m.classList.contains('hide')) setTimeout(function () { document.addEventListener('click', function cl(ev) { if (!m.contains(ev.target)) { m.classList.add('hide'); document.removeEventListener('click', cl); } }); }, 0); };
+  P.colTog = function (k, on) { var H = hidCols().filter(function (x) { return x !== k; }); if (!on) H.push(k); try { localStorage.setItem((window.KP || '') + 'pyhid', JSON.stringify(H)); } catch (e) {} var g0 = document.querySelector('.pygm:not(.hide)'), st = g0 ? g0.scrollTop : 0; if (GEAR_OFF) GEAR_OFF(); renderRun(); var b = document.querySelector('.pygear>button'); if (b) { P.gear({ currentTarget: b }, true); var g = b.nextElementSibling; if (g) g.scrollTop = st; } };
+  /* 27/12-ب: مكان القايمة من مكان الترس، وما تطلعش برة الشاشة (لو مفيش مكان تحت تفتح لفوق) */
+  function gearPlace(b, m) {
+    var r = b.getBoundingClientRect(), W = window.innerWidth, Hh = window.innerHeight, w = Math.min(280, W - 16);
+    m.style.width = w + 'px';
+    var left = r.right - w; if (left < 8) left = 8; if (left + w > W - 8) left = W - 8 - w; m.style.left = left + 'px';
+    var below = Hh - r.bottom - 12, above = r.top - 12, up = below < 220 && above > below, room = Math.max(160, up ? above : below);
+    m.style.maxHeight = Math.min(room, Hh * 0.7) + 'px';
+    m.style.top = ''; m.style.bottom = '';
+    if (up) m.style.bottom = (Hh - r.top + 4) + 'px'; else m.style.top = (r.bottom + 4) + 'px';
+  }
+  var GEAR_OFF = null;
+  P.gear = function (e, force) {
+    if (e.stopPropagation) e.stopPropagation(); var b = e.currentTarget, m = b.nextElementSibling;
+    var wasOpen = !m.classList.contains('hide');
+    if (GEAR_OFF) GEAR_OFF();
+    if (wasOpen && !force) return;
+    m.classList.remove('hide'); gearPlace(b, m);
+    var cl = function (ev) { if (!m.contains(ev.target) && ev.target !== b) off(); };
+    var sc = function (ev) { if (!m.contains(ev.target)) off(); };
+    var off = function () { m.classList.add('hide'); document.removeEventListener('click', cl); window.removeEventListener('scroll', sc, true); window.removeEventListener('resize', off); GEAR_OFF = null; };
+    GEAR_OFF = off;
+    setTimeout(function () { if (GEAR_OFF !== off) return; document.addEventListener('click', cl); window.addEventListener('scroll', sc, true); window.addEventListener('resize', off); }, 0);
+  };
   function gearBox() {
     var H = hidCols();
     return '<span class="pygear noprint"><button type="button" title="اختار الأعمدة اللي تظهر" onclick="PAY.gear(event)">⚙️</button><div class="pygm hide"><div class="muted" style="margin-bottom:4px">الأعمدة اللي تظهر (على الجهاز ده):</div>' +
-      COLS.filter(function (c) { return c[2]; }).map(function (c) { return '<label><input type="checkbox"' + (H.indexOf(c[0]) < 0 ? ' checked' : '') + ' onchange="PAY.colTog(\'' + c[0] + '\',this.checked)"> ' + c[1] + (c[0] === 'sign' ? ' (في الطباعة بس)' : '') + '</label>'; }).join('') + '</div></span>';
+      COLS.filter(function (c) { return c[2]; }).map(function (c) { return '<label><input type="checkbox"' + (H.indexOf(c[0]) < 0 ? ' checked' : '') + ' onchange="PAY.colTog(\'' + c[0] + '\',this.checked)"><span>' + c[1] + (c[0] === 'sign' ? ' (في الطباعة بس)' : '') + '</span></label>'; }).join('') + '</div></span>';
   }
   function renderRun() {
     var h = host('payrun'), c = counts(), L = RUN.locked, cur = RUN.month === ymNow();
@@ -816,6 +841,17 @@
     w.querySelector('.cn').onclick = close; w.onclick = function (e) { if (e.target === w) close(); };
     document.body.appendChild(w);
   };
+  /* 27/12-ب: قبل طباعة الكشف — بنصغّره على قد عرض الورقة (scale to fit) ونرجّعه بعدها */
+  function pyFitOn() {
+    var sec = document.querySelector('.tabp.on'); if (!sec) return; var T = sec.querySelectorAll('table.pyrun'); if (!T.length) return;
+    document.body.classList.add('pyfit'); [].forEach.call(T, function (t) { t.style.zoom = ''; });
+    var st = document.getElementById('pageDir'), land = !st || !st.textContent || /landscape/.test(st.textContent), avail = land ? 1030 : 705, w = 0;
+    [].forEach.call(T, function (t) { w = Math.max(w, t.scrollWidth); });
+    var z = w > avail ? Math.max(0.35, avail / w) : 1;
+    if (z < 1) [].forEach.call(T, function (t) { t.style.zoom = z.toFixed(3); });
+  }
+  function pyFitOff() { document.body.classList.remove('pyfit'); [].forEach.call(document.querySelectorAll('table.pyrun'), function (t) { t.style.zoom = ''; }); }
+  window.addEventListener('beforeprint', pyFitOn); window.addEventListener('afterprint', pyFitOff);
   /* 26/12 بند ١٣: الطباعة/PDF — إجماليات بس، ولا تفصيلي (تفاصيل كل موظف تحت سطره وبينهم مسافة) */
   var PR_OPEN = null;
   P.prMode = function (go) {

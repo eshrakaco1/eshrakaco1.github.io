@@ -335,7 +335,7 @@
       var o = x.type === 'OUT', bz = NOBUSY[x.id];
       return '<li class="nor ' + (o ? 'o' : 'i') + (bz ? ' bz' : '') + '"><label class="nck"><input type="checkbox" data-c="' + x.id + '"' + (NOSEL[x.id] ? ' checked' : '') + (bz ? ' disabled' : '') + '></label><div class="nbd">' +
         '<div><b>' + E(x.code + ' — ' + x.name) + '</b></div><div class="muted">' + dmy(x.day) + ' — ' + (o ? '🔴 انصراف ' : '🟢 حضور ') + E(x.time) + (o ? ' من غير حضور' : ' من غير انصراف') + (x.site ? ' — ' + E(x.site) : '') + '</div>' +
-        (x.today ? '<div class="ntd">النهارده — لسه ممكن يبصم، وتقدر تأجّل القرار</div>' : '') + (x.alert ? '<div class="nal">⚠️ الحضور بتاعه كان اتلغى منك، والعامل بصم انصراف</div>' : '') +
+        (x.today ? '<div class="ntd">' + (x.ended ? 'النهارده — ميعاد انصرافه عدّى ولسه ما بصمش انصراف. لو بيسهر، السطر هيختفي لوحده أول ما يبصم انصراف' : 'النهارده — لسه ممكن يبصم، وتقدر تأجّل القرار') + '</div>' : '') + (x.alert ? '<div class="nal">⚠️ الحضور بتاعه كان اتلغى منك، والعامل بصم انصراف</div>' : '') +
         (bz ? '<div class="muted">⏳ جاري التنفيذ…</div>' : '<div class="pe-st"><button class="btn pri sm" data-i="' + i + '" data-op="' + (o ? 'in' : 'out') + '">' + (o ? 'سجّل حضور' : 'سجّل انصراف') + '</button>' +
         '<button class="btn sec sm" data-i="' + i + '" data-op="cancel">الغي البصمة</button><button class="btn sec sm" data-i="' + i + '" data-op="keep">سيبها بملاحظة</button></div>') + '</div></li>';
     }).join('') : '<li class="muted">✅ كله اتقفل.</li>';

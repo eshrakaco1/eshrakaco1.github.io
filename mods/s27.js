@@ -13,6 +13,8 @@
   var css = document.createElement('style');
   css.textContent = [
     '.nlab{color:#1f2937;font-size:12.5px;font-weight:600;white-space:nowrap}',
+    /* 27/12-ب بند ٨: خانتين «من غير موقع أو تصريح» نفس الحجم، على اليمين، وكل كلام جنب مربعه في سطر */
+    'td.nlc{text-align:right!important;vertical-align:middle}.nlr{display:flex!important;align-items:center;justify-content:flex-start;gap:8px;margin:4px 0;cursor:pointer;white-space:nowrap}.nlr input.chk,#app table.mc .nlr input.chk{width:20px!important;height:20px!important;min-width:0!important;margin:0!important;flex:0 0 20px}.nlr .nlab{font-size:13px}',
     /* البحث في القوايم */
     '.cbx{position:relative;display:inline-block;min-width:220px;vertical-align:middle}',
     '.cbx>select.cbs{display:none!important}',
@@ -24,9 +26,10 @@
     '.cbl div.sel{font-weight:700}',
     '.cbl .cbn{color:#6b7280;cursor:default;background:none!important}',
     /* QR في المواقع */
-    '.qrl{display:inline-flex;align-items:center;gap:5px;margin-inline-start:8px;font-size:13px;font-weight:700;color:#1f2937;cursor:pointer;white-space:nowrap;border:1px solid #c7ced8;border-radius:8px;padding:3px 8px;background:#fff}',
+    'th.qrth,td.qrc{text-align:center;white-space:nowrap;width:1%}td.qrc .qrl{margin:0}',
+    '.qrl{display:inline-flex;align-items:center;gap:6px;margin-inline-start:8px;font-size:13px;font-weight:700;color:#1f2937;cursor:pointer;white-space:nowrap;border:1px solid #c7ced8;border-radius:8px;padding:3px 8px;background:#fff}',
     '.qrl.on{background:#4a7aab;color:#fff;border-color:#4a7aab}',
-    '.qrl input{width:18px;height:18px;margin:0}',
+    '.qrl input{width:18px!important;height:18px!important;min-width:0!important;margin:0!important;flex:0 0 18px}',
     /* لصق السركي */
     '.skpt{width:100%;min-height:140px;font:inherit;font-size:14px;direction:rtl;border:2px dashed #4a7aab;border-radius:10px;padding:10px;box-sizing:border-box}',
     '.skpv{max-height:46vh;overflow:auto;margin-top:8px;border:1px solid #e5e7eb;border-radius:8px}',
@@ -122,25 +125,32 @@
     if (++qrTries > 5) return;
     setTimeout(function(){ if (!QR.st) qrLoad(); }, 3000 * qrTries);
   }
+  /* 27/12-ب بند ٤: «بصمة بالـQR» بقت في عمود لوحدها جنب اسم الموقع، تحت بعضها في نفس المكان في كل سطر */
   function qrDecor(){
     if (QR.st !== 2 || !$$('sites') || !W.sites) return;
-    var tb = $$('sites');
+    var tb = $$('sites'), tbl = tb.closest('table'), hr = tbl && tbl.tHead && tbl.tHead.rows[0];
+    if (hr && !hr.querySelector('.qrth')) {
+      var th = document.createElement('th'); th.className = 'qrth noprint'; th.textContent = 'بصمة QR';
+      th.title = 'علّم الموقع اللي البصمة فيه تبقى بمسح كود QR بيتغيّر كل دقيقة على موبايل مصرح الموقع، بدل اللوكيشن (GPS)';
+      hr.insertBefore(th, hr.cells[1] || null);
+    }
     W.sites.forEach(function(s, i){
-      var tr = tb.rows[i]; if (!tr || !tr.cells[0]) return;
-      var on = QR.list.indexOf(s.name) >= 0, lb = tr.cells[0].querySelector('.qrl');
-      if (!lb) {
-        lb = document.createElement('label'); lb.className = 'qrl noprint';
-        lb.title = 'لما تعلّم هنا: البصمة في الموقع ده بتبقى بمسح كود QR بيتغيّر كل 20 ثانية على موبايل مصرح الموقع، بدل اللوكيشن (GPS)';
-        lb.innerHTML = '<input type="checkbox"> 📱 بصمة بالـQR';
+      var tr = tb.rows[i]; if (!tr || !tr.cells[0] || tr.cells[0].colSpan > 1) return;
+      var on = QR.list.indexOf(s.name) >= 0, td = tr.querySelector('td.qrc'), lb = td && td.querySelector('.qrl');
+      if (!td) {
+        td = document.createElement('td'); td.className = 'qrc noprint';
+        lb = document.createElement('label'); lb.className = 'qrl';
+        lb.title = 'لما تعلّم هنا: البصمة في الموقع ده بتبقى بمسح كود QR بيتغيّر كل دقيقة على موبايل مصرح الموقع، بدل اللوكيشن (GPS). مصرح الموقع نفسه بيبصم باللوكيشن عادي';
+        lb.innerHTML = '<input type="checkbox"><span>📱 بالـQR</span>';
         lb.querySelector('input').onchange = function(){ qrSet(s.name, this); };
-        tr.cells[0].appendChild(lb);
+        td.appendChild(lb); tr.insertBefore(td, tr.cells[1] || null);
       }
       lb.classList.toggle('on', on); lb.querySelector('input').checked = on;
     });
   }
   function qrSet(name, cb){
     var on = cb.checked;
-    var txt = on ? 'موقع «' + name + '» هيبقى البصمة فيه بالـQR بس:\n• مصرح الموقع (أو المصرح العام) يفتح «📱 اعرض QR الموقع» من تطبيقه ويسيب الشاشة مفتوحة.\n• الموظف يضغط «📷 بصمة QR» ويمسح الكود.\n• البصمة باللوكيشن جوه الموقع ده مش هتتقبل.\nتكمّل؟'
+    var txt = on ? 'موقع «' + name + '» هيبقى البصمة فيه بالـQR بس:\n• مصرح الموقع (أو المصرح العام) يفتح «اعرض QR الموقع» من تطبيقه ويسيب الشاشة مفتوحة — الكود بيتغيّر كل دقيقة.\n• مصرح الموقع نفسه بيبصم باللوكيشن (GPS) عادي، لأن موبايله هو اللي عارض الكود.\n• الموظف يضغط «📷 بصمة QR» ويمسح الكود.\n• البصمة باللوكيشن جوه الموقع ده مش هتتقبل.\nتكمّل؟'
       : 'موقع «' + name + '» هيرجع للبصمة باللوكيشن (GPS) زي الأول. تكمّل؟';
     var go = function(){
       cb.disabled = true; say('sitesMsg', 'جاري الحفظ…', true);
