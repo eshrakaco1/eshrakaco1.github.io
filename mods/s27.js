@@ -14,7 +14,7 @@
   css.textContent = [
     '.nlab{color:#1f2937;font-size:12.5px;font-weight:600;white-space:nowrap}',
     /* 27/12-ب بند ٨: خانتين «من غير موقع أو تصريح» نفس الحجم، على اليمين، وكل كلام جنب مربعه في سطر */
-    'td.nlc{text-align:right!important;vertical-align:middle}.nlr{display:flex!important;align-items:center;justify-content:flex-start;gap:8px;margin:4px 0;cursor:pointer;white-space:nowrap}.nlr input.chk,#app table.mc .nlr input.chk{width:20px!important;height:20px!important;min-width:0!important;margin:0!important;flex:0 0 20px}.nlr .nlab{font-size:13px}',
+    'td.nlc{text-align:right!important;vertical-align:middle}.nlr{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-start!important;gap:8px;margin:4px 0;width:auto!important;cursor:pointer;white-space:nowrap}.nlr .nlab{display:inline!important;width:auto!important}.nlr input.chk,#app table.mc .nlr input.chk{width:20px!important;height:20px!important;min-width:0!important;margin:0!important;flex:0 0 20px}.nlr .nlab{font-size:13px}',
     /* البحث في القوايم */
     '.cbx{position:relative;display:inline-block;min-width:220px;vertical-align:middle}',
     '.cbx>select.cbs{display:none!important}',
@@ -26,7 +26,7 @@
     '.cbl div.sel{font-weight:700}',
     '.cbl .cbn{color:#6b7280;cursor:default;background:none!important}',
     /* QR في المواقع */
-    'th.qrth,td.qrc{text-align:center;white-space:nowrap;width:1%}td.qrc .qrl{margin:0}',
+    'th.qrth,td.qrc{text-align:center;white-space:nowrap;width:1%}td.qrc .qrl{margin:0;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;width:auto!important}td.qrc .qrl span{display:inline!important}',
     '.qrl{display:inline-flex;align-items:center;gap:6px;margin-inline-start:8px;font-size:13px;font-weight:700;color:#1f2937;cursor:pointer;white-space:nowrap;border:1px solid #c7ced8;border-radius:8px;padding:3px 8px;background:#fff}',
     '.qrl.on{background:#4a7aab;color:#fff;border-color:#4a7aab}',
     '.qrl input{width:18px!important;height:18px!important;min-width:0!important;margin:0!important;flex:0 0 18px}',
