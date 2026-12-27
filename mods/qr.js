@@ -223,7 +223,8 @@
     var tools = $$('tools');
     if (tools) {
       var s = $$('qrShowBtn');
-      if (!s) { s = document.createElement('button'); s.id = 'qrShowBtn'; s.type = 'button'; s.className = 'tool2'; s.innerHTML = (typeof W.IC === 'function' && W.ICP ? (W.ICP.qr || (W.ICP.qr = QR_IC), W.IC('qr')) : '<span style="font-size:24px;line-height:1">📱</span>') + '<span>اعرض QR الموقع</span>';   // 27/12-ب بند ٧: أيقونة + كلام في سطر واحد زي باقي أزرار المصرح s.onclick = function(){ Q.show(); };
+      if (!s) { s = document.createElement('button'); s.id = 'qrShowBtn'; s.type = 'button'; s.className = 'tool2'; s.innerHTML = (typeof W.IC === 'function' && W.ICP ? (W.ICP.qr || (W.ICP.qr = QR_IC), W.IC('qr')) : '<span style="font-size:24px;line-height:1">📱</span>') + '<span>اعرض QR الموقع</span>';
+        s.onclick = function(){ Q.show(); };   // 27/12-ب بند ٧: أيقونة + كلام في سطر واحد زي باقي أزرار المصرح
         tools.appendChild(s); }
       s.classList.toggle('hide', !(b.qr_sites && b.qr_sites.length));
       if (b.qr_sites && b.qr_sites.length) tools.classList.remove('hide');
