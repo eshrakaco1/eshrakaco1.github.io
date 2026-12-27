@@ -846,7 +846,7 @@
     var sec = document.querySelector('.tabp.on'); if (!sec) return; var T = sec.querySelectorAll('table.pyrun'); if (!T.length) return;
     document.body.classList.add('pyfit'); [].forEach.call(T, function (t) { t.style.zoom = ''; });
     var st = document.getElementById('pageDir'), land = !st || !st.textContent || /landscape/.test(st.textContent), avail = land ? 1030 : 705, w = 0;
-    [].forEach.call(T, function (t) { w = Math.max(w, t.scrollWidth); });
+    [].forEach.call(T, function (t) { var ow = t.style.width, om = t.style.minWidth; t.style.minWidth = '0'; t.style.width = 'min-content'; w = Math.max(w, t.scrollWidth); t.style.width = ow; t.style.minWidth = om; });   // أقل عرض الجدول يقدر يتلم فيه
     var z = w > avail ? Math.max(0.35, avail / w) : 1;
     if (z < 1) [].forEach.call(T, function (t) { t.style.zoom = z.toFixed(3); });
   }
