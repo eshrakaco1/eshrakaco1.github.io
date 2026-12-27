@@ -29,7 +29,7 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
 <link rel="stylesheet" href="/ui/ui.css?v=4"><script src="/ui/ui.js?v=2" defer></script><script src="/ui/extra.js?v=1" defer></script><!-- 12/18: مكتبة الواجهة المشتركة -->
 <style>
   /* الألوان الافتراضية — ألوان كل عميل بتيجي من config.js */
-  :root { --brand: #12365a; --ok: #1f9d55; --bad: #d64545; --bg: #f3f5f8; --ink: #0f1620; --head: #3b97d3; }
+  :root { --brand: #12365a; --ok: #1f9d55; --bad: #d64545; --bg: #f3f5f8; --ink: #0f1620; --head: #4a7aab; }
   * { box-sizing: border-box; }
   .licbar { max-width: 1400px; margin: 12px auto 0; padding: 10px 16px; border-radius: 12px; background: #eef6ff; color: #12365a; font-size: 14px; line-height: 1.8; }
   .licbar.bad { background: #fdecec; color: #9b1c1c; font-weight: bold; }
@@ -406,7 +406,8 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
   #nav .ni, #nav .nh { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: transparent; font-family: inherit; font-size: 14.5px; color: #374151;
     padding: 9px 12px; border-radius: 8px; cursor: pointer; text-align: right; transition: background .12s, color .12s; }
   #nav .ni:hover, #nav .nh:hover { background: #f3f4f6; }
-  #nav .ni.on { background: #eef3f9; color: var(--brand); font-weight: 700; box-shadow: inset -3px 0 0 var(--brand); }
+  #nav .ni.on { background: var(--head); color: #fff; font-weight: 700; box-shadow: inset -3px 0 0 #2f557d; }   /* 27/12 بند ١: نفس لون بار الجداول */
+  #nav .ni.on:hover { background: #3f6c9a; }
   #nav .ic { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   #nav .nh { font-weight: 700; color: #111827; margin-top: 8px; }
   #nav .nh .cv { margin-inline-start: auto; width: 15px; height: 15px; transition: transform .15s; transform: rotate(-90deg); color: #5f6b7a; }
@@ -450,14 +451,14 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
   #side::-webkit-scrollbar { width: 8px; }
   @supports not selector(::-webkit-scrollbar) { html, .scrollbox { scrollbar-color: var(--brand) #e6eaf0; } }
   #main.wrap { padding-bottom: 90px; }
-  #app th { background: var(--head); color: #fff; font-weight: 700; border-bottom: 1px solid #2f7fb5; text-shadow: 0 1px 1px rgba(0,0,0,.18); }
+  #app th { background: var(--head); color: #fff; font-weight: 700; border-bottom: 1px solid #3d6894; text-shadow: 0 1px 1px rgba(0,0,0,.18); }
   #app th.srt .ar { color: #ffffffd9; }
   .bk { display: inline-block; padding: 1px 9px; border-radius: 20px; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
   .bk-w { background: #e7f6ee; color: #146c3c; } .bk-d { background: #fdecec; color: #b42318; } .bk-n { background: #eef1f5; color: #4b5563; }
   @media print { #app th { background: #eee !important; color: #000 !important; text-shadow: none; } .bk { padding: 0; background: none !important; } }
   /* 12/15: خطوط فواصل في جداول التقارير (خفيفة على الشاشة، واضحة في الطباعة) + ملخص السركي بيتطبع */
   #app .tw td { border: 1px solid #e3e8ef; }
-  #app .tw th { border: 1px solid #2f7fb5; }
+  #app .tw th { border: 1px solid #3d6894; }
   @media print {
     #app .tw table { border-collapse: collapse; }
     #app .tw th, #app .tw td { border: 1px solid #777 !important; }
@@ -848,7 +849,7 @@ input:disabled,select:disabled,textarea:disabled{color:#4b5563;background:#f3f4f
     </div>
     <div class="msg" id="listMsg"></div>
     <div class="tw scrollbox" id="wbox"><table>
-      <thead><tr><th class="srt" onclick="sortBy('workers','code')">الكود<span class="ar" data-t="workers" data-k="code">⇅</span></th><th class="srt" onclick="sortBy('workers','name')">الاسم<span class="ar" data-t="workers" data-k="name">⇅</span></th><th class="srt" onclick="sortBy('workers','phone')">الموبايل<span class="ar" data-t="workers" data-k="phone">⇅</span></th><th class="srt" onclick="sortBy('workers','last')">آخر تسجيل<span class="ar" data-t="workers" data-k="last">⇅</span></th><th class="srt" onclick="sortBy('workers','st')">الحالة<span class="ar" data-t="workers" data-k="st">⇅</span></th><th title="الغياب و«مبصمش» بيتحسبوا من اليوم ده بس. الموظف الجديد بياخد يوم إضافته">تاريخ البداية</th><th class="srt" onclick="sortBy('workers','appr')">مسؤول تصاريح<span class="ar" data-t="workers" data-k="appr">⇅</span></th><th class="srt" onclick="sortBy('workers','dept')">القسم<span class="ar" data-t="workers" data-k="dept">⇅</span></th><th class="srt" onclick="sortBy('workers','noloc')" title="البصمة بتتقبل من غير لوكيشن أو بره المواقع، ومن غير أي تصريح (تأخير أو انصراف أو إجازة)">من غير موقع ولا تصريح<span class="ar" data-t="workers" data-k="noloc">⇅</span></th><th id="thLv" class="hide" title="فاضي = رصيد الشركة">رصيد الإجازة<br>اعتيادي / عارض</th><th id="thSf" class="hide" title="لازم يتصور بكاميرا الموبايل الأمامية مع كل بصمة">📸 صورة مع البصمة<br><button class="btn sec sm" onclick="sfAll(true)">الكل ✔</button> <button class="btn sec sm" onclick="sfAll(false)">الكل ✖</button></th><th id="thErp" class="hide" title="الكود بتاع نفس الموظف في برنامج الحسابات (ERP)">كود الموظف في الـ ERP</th><th>إجراءات</th></tr></thead>
+      <thead><tr><th class="srt" onclick="sortBy('workers','code')">الكود<span class="ar" data-t="workers" data-k="code">⇅</span></th><th class="srt" onclick="sortBy('workers','name')">الاسم<span class="ar" data-t="workers" data-k="name">⇅</span></th><th class="srt" onclick="sortBy('workers','phone')">الموبايل<span class="ar" data-t="workers" data-k="phone">⇅</span></th><th class="srt" onclick="sortBy('workers','last')">آخر تسجيل<span class="ar" data-t="workers" data-k="last">⇅</span></th><th class="srt" onclick="sortBy('workers','st')">الحالة<span class="ar" data-t="workers" data-k="st">⇅</span></th><th title="الغياب بيتحسبوا من اليوم ده بس. الموظف الجديد بياخد يوم إضافته">تاريخ البداية</th><th class="srt" onclick="sortBy('workers','appr')">مسؤول تصاريح<span class="ar" data-t="workers" data-k="appr">⇅</span></th><th class="srt" onclick="sortBy('workers','dept')">القسم<span class="ar" data-t="workers" data-k="dept">⇅</span></th><th class="srt" onclick="sortBy('workers','noloc')" title="البصمة بتتقبل من غير لوكيشن أو بره المواقع، ومن غير أي تصريح (تأخير أو انصراف أو إجازة)">من غير موقع أو تصريح<span class="ar" data-t="workers" data-k="noloc">⇅</span></th><th id="thLv" class="hide" title="فاضي = رصيد الشركة">رصيد الإجازة<br>اعتيادي / عارض</th><th id="thSf" class="hide" title="لازم يتصور بكاميرا الموبايل الأمامية مع كل بصمة">📸 صورة مع البصمة<br><button class="btn sec sm" onclick="sfAll(true)">الكل ✔</button> <button class="btn sec sm" onclick="sfAll(false)">الكل ✖</button></th><th id="thErp" class="hide" title="الكود بتاع نفس الموظف في برنامج الحسابات (ERP)">كود الموظف في الـ ERP</th><th>إجراءات</th></tr></thead>
       <tbody id="tbody"><tr><td colspan="9" class="muted">جاري التحميل…</td></tr></tbody>
     </table></div>
   </div>
@@ -861,7 +862,7 @@ input:disabled,select:disabled,textarea:disabled{color:#4b5563;background:#f3f4f
     <h2>✍️ البصمات — مراجعة وتعديل يدوي</h2>
     <div class="row">
       <label>الموظف<select id="pWorker" onchange="loadPunches()"><option value="">كل الموظفين</option></select></label>
-      <label>القسم<select id="df_punches" class="dfsel" onchange="renderPunches()" style="min-width:0"><option value="">كل الأقسام</option></select></label>
+      <label>القسم<select id="df_punches" class="dfsel" onchange="pDeptCh()" style="min-width:0"><option value="">كل الأقسام</option></select></label>
       <label>من يوم<input type="date" id="pFrom" onchange="loadPunches()"></label>
       <label>لحد يوم<input type="date" id="pTo" onchange="loadPunches()"></label>
       <button class="btn pri" onclick="openForm()">➕ بصمة يدوي</button>
@@ -1044,10 +1045,10 @@ input:disabled,select:disabled,textarea:disabled{color:#4b5563;background:#f3f4f
     <div class="row" style="margin-top:12px">
       <label>هتمسح إيه؟<select id="rsScope" onchange="rsScope()">
         <option value="">— اختار —</option>
-        <option value="log">السجل والأرشيف والتصاريح</option>
+        <option value="log">تصفير الحضور (السجل والأرشيف والتصاريح والإجازات) — الموظفين وأجورهم بيفضلوا</option>
         <option value="sites">المواقع</option>
         <option value="workers">الموظفين بأكوادهم</option>
-        <option value="all">كل حاجة (البرنامج كالجديد)</option>
+        <option value="all">تصفير كامل (البرنامج كالجديد)</option>
       </select></label>
     </div>
     <div id="rsNum" class="hide" style="margin-top:10px">
@@ -1653,10 +1654,10 @@ function resetReq(ok){
   var scope = $('rsScope').value;
   if (!scope) { msg('rsMsg', 'اختار هتمسح إيه'); return; }
   var rn = document.querySelector('input[name="rsn"]:checked').value;
-  var txt = $('rsScope').options[$('rsScope').selectedIndex].text;
+  var txt = $('rsScope').options[$('rsScope').selectedIndex].text; if (window.S27 && S27.payArc && S27.payArc()) txt += ' + أرشيف كشوف المرتبات القديمة';   // 27/12 بند ١٧
   if (ok !== true) { uiConfirm(aprSelf() ? 'هيتمسح على طول: ' + txt + ' (وبتتاخد نسخة احتياطية قبلها). تكمّل؟' : 'هيتبعت طلب ' + aprTo() + ' لمسح: ' + txt + '. مفيش حاجة هتتمسح غير بعد موافقته. تبعت؟').then(function(y){ if (y) resetReq(true); }); return; }
   $('rsBtn').disabled = true; msg('rsMsg', 'جاري الإرسال…', true);
-  api({ action: 'admin_reset_req', scope: scope, renumber: rn }).then(function(r){
+  api({ action: 'admin_reset_req', scope: scope, renumber: rn, pay_arc: !!(window.S27 && S27.payArc && S27.payArc()) }).then(function(r){
     $('rsBtn').disabled = false;
     if (!r.ok) { msg('rsMsg', r.error); return; }
     if (r.done) { msg('rsMsg', r.msg + ' اعمل 🔄 تحديث.', true); return; }
@@ -1902,7 +1903,7 @@ function wErp(i){   // 12/23 بند ١٥
     w.erp = r.erp; toast('اتحفظ كود الـ ERP لـ ' + w.name, 'ok');
   }).catch(function(){ toast('مفيش نت — جرّب تاني', 'err'); });
 }
-/* 25/12: تاريخ البداية — الغياب و«مبصمش» بيتحسبوا من اليوم ده بس */
+/* 25/12: تاريخ البداية — الغياب بيتحسبوا من اليوم ده بس */
 function wStart(i){
   var w = workers[i], el = $('wst_' + i); if (!w || !el) return;
   if (!el.value) { el.value = w.start || ''; toast('اختار تاريخ البداية', 'err'); return; }
@@ -1944,8 +1945,8 @@ function render(){
       '<td class="nw"><select class="dsel" onchange="setDept(' + idx + ', this)"><option value="">—</option>' +
         (w.dept && DEPTS.indexOf(w.dept) < 0 ? '<option value="' + esc(w.dept) + '" selected>⚠️ ' + esc(w.dept) + ' (قديم — اختار الجديد)</option>' : '') +
         DEPTS.map(function(d){ return '<option' + (w.dept === d ? ' selected' : '') + '>' + esc(d) + '</option>'; }).join('') + '</select>' + shiftSel(w, idx) + '</td>' +
-      '<td class="nw" style="text-align:center"><input type="checkbox" class="chk" title="البصمة بتتقبل من غير لوكيشن أو بره المواقع (المواعيد زي ما هي)"' + (w.noloc ? ' checked' : '') + ' onchange="setNoloc(' + idx + ', this)">' +
-        (MOBS ? '<label class="mobl" title="«متنقّل من غير موقع»: يبصم من أي مكان والمكان بيتسجل، بس المواعيد والتصاريح زي ما هي، وتصاريحه بتروح للمتحكم بس"><input type="checkbox" class="chk"' + (MOBS.indexOf(w.code) >= 0 ? ' checked' : '') + (w.noloc ? ' disabled' : '') + ' onchange="setMob(' + idx + ', this)"> 🚶 متنقّل</label>' : '') + '</td>' +
+      '<td class="nw" style="text-align:center"><input type="checkbox" class="chk" title="البصمة بتتقبل من غير لوكيشن أو بره المواقع (المواعيد زي ما هي)"' + (w.noloc ? ' checked' : '') + ' onchange="setNoloc(' + idx + ', this)"> <small class="nlab">مدير بدون تصريح</small>' +
+        (MOBS ? '<label class="mobl" title="«متنقّل من غير موقع»: يبصم من أي مكان والمكان بيتسجل، بس المواعيد والتصاريح زي ما هي، وتصاريحه بتروح للمتحكم بس"><input type="checkbox" class="chk"' + (MOBS.indexOf(w.code) >= 0 ? ' checked' : '') + (w.noloc ? ' disabled' : '') + ' onchange="setMob(' + idx + ', this)"> <small class="nlab">متنقل أو مندوب</small></label>' : '') + '</td>' +
       (lvc ? '<td class="nw"><input class="qin" inputmode="numeric" id="wqa_' + idx + '" value="' + esc(w.qa || '') + '" placeholder="' + esc(LVDEF.a) + '"> / <input class="qin" inputmode="numeric" id="wqc_' + idx + '" value="' + esc(w.qc || '') + '" placeholder="' + esc(LVDEF.c) + '"> <button class="btn sec sm" onclick="wQuota(' + idx + ')">حفظ</button></td>' : '') +
       (sfc ? '<td class="nw" style="text-align:center"><input type="checkbox" class="chk" title="لازم يتصور مع البصمة"' + (w.selfie ? ' checked' : '') + ' onchange="setSelfie(' + idx + ', this)"></td>' : '') +
       (erc ? '<td class="nw"><input class="qin erpin" dir="ltr" maxlength="60" id="werp_' + idx + '" value="' + esc(w.erp || '') + '" placeholder="HR-EMP-0001" onkeydown="if(event.key===\'Enter\')wErp(' + idx + ')"> <button class="btn sec sm" onclick="wErp(' + idx + ')" title="حفظ كود الـ ERP">💾</button></td>' : '') +
@@ -1953,8 +1954,9 @@ function render(){
         (w.active ? '<a class="btn wa sm" target="_blank" rel="noopener noreferrer" href="' + esc(waUrl(w)) + '">📲 ابعت</a>' +
                     '<button class="btn sec sm" onclick="copyMsg(workers[' + idx + '])">📋 نسخ</button>' : '') +
         (w.device ? '<button class="btn sec sm" onclick="resetDev(' + idx + ')" title="فك ربط الموبايل — لو الموظف غيّر موبايله">📵 فك الربط</button>' : '') +
-        (w.device && w.dstop && !w.dcur_stop ? '<button class="btn sec sm" onclick="devStop(' + idx + ')" title="لو الموبايل ضاع أو اتسرق: أي بصمة منه هتترفض فورًا">🚫 وقّف الموبايل ده</button>' : '') +
-        (w.dstop && w.dstop.length ? '<button class="btn sec sm" onclick="devBack(' + idx + ')" title="يرجّع آخر موبايل اتوقف للموظف ده">↩ رجّع الموبايل ده</button>' : '') +
+        /* 27/12 بند ٩: زرار واحد بيتقلب — الموبايل الحالي موقوف ← «رجّع»، شغال ← «وقّف». ده للبصمة بس (الإيقاف عن الشغل = «⛔ إيقاف») */
+        (w.dcur_stop || (!w.device && w.dstop && w.dstop.length) ? '<button class="btn sec sm devtg" onclick="devBack(' + idx + ')" title="الموبايل ده موقوف عن البصمة — دوس علشان يرجع يبصم منه">↩ رجّع الموبايل ده</button>'
+          : w.device ? '<button class="btn sec sm devtg" onclick="devStop(' + idx + ')" title="يوقف البصمة من الموبايل ده بس (لو ضاع أو اتسرق) — الموظف نفسه مايتوقفش عن الشغل">🚫 وقّف الموبايل ده</button>' : '') +
         '<button class="btn sec sm" onclick="toggle(' + idx + ')">' + (w.active ? '⛔ إيقاف' : '▶️ استئناف') + '</button>' +
         (w.last ? '' : '<button class="btn sec sm" onclick="delWorker(' + idx + ')" title="مسح نهائي (للي ملهوش بصمات بس)">🗑️ مسح</button>') +
       '</div></td></tr>';
@@ -2277,15 +2279,18 @@ function cairo(d, part){   // تاريخ/ساعة القاهرة: 'yyyy-mm-dd' �
 function initPunches(){
   var now = new Date();
   $('pTo').value = cairo(now);
-  $('pFrom').value = cairo(new Date(now.getTime() - 6 * 86400000));   // آخر 7 أيام
+  $('pFrom').value = cairo(now).slice(0, 8) + '01';   // 27/12 بند ٦: من أول الشهر الحالي لحد النهارده (المتحكم يغيّرها)
 }
 function needBy(){ return (ME && String(ME.name || '').trim().split(/\s+/)[0]) || 'المتحكم'; }   // المرحلة 7: الاسم من الحساب (السيرفر بياخده من الجلسة)
+function pDeptCh(){ var k = $('pWorker').value; fillWorkers(); if (k && $('pWorker').value !== k) loadPunches(); else renderPunches(); }   // 27/12 بند ٥
 function fillWorkers(){
   var keep1 = $('pWorker').value, keep2 = $('fWorker').value;
   var opts = workers.slice().sort(function(a, b){ return (b.active - a.active); }).map(function(w){
     return '<option value="' + esc(w.code) + '">' + esc(w.code + ' — ' + w.name) + (w.active ? '' : ' (متوقف)') + '</option>';
   }).join('');
-  $('pWorker').innerHTML = '<option value="">كل الموظفين</option>' + opts;
+  var pd = $('df_punches') ? $('df_punches').value : '';   // 27/12 بند ٥: القسم بيحدد أسامي «كل الموظفين» كمان
+  $('pWorker').innerHTML = '<option value="">كل الموظفين</option>' + (pd ? workers.slice().sort(function(a, b){ return (b.active - a.active); }).filter(function(w){ return (w.dept || '') === pd; }).map(function(w){
+    return '<option value="' + esc(w.code) + '">' + esc(w.code + ' — ' + w.name) + (w.active ? '' : ' (متوقف)') + '</option>'; }).join('') : opts);
   $('fWorker').innerHTML = '<option value="">— اختار الموظف —</option>' + opts;
   $('pWorker').value = keep1; $('fWorker').value = keep2;
   if (!$('pForm').classList.contains('hide')) filterFW();   // المرحلة 9
@@ -3742,7 +3747,7 @@ if (QP.get('demo') === '1') {
     R.admin_daily.late_from = '08:30';
     R.admin_daily.rows.forEach(function(x, i){ x.brk = i % 2 === 0; });
     R.admin_daily.rows[2].late = true; R.admin_daily.rows[2].late_min = 70;
-    R.admin_daily.rows.push({ code: 'E-006', name: 'موظف تجربة رقم 6', dept: 'الصاج', absent: 'مبصمش', color: '' }, { code: 'E-007', name: 'موظف تجربة رقم 7', dept: 'المقاولات', absent: 'راحة', color: 'blue' });
+    R.admin_daily.rows.push({ code: 'E-006', name: 'موظف تجربة رقم 6', dept: 'الصاج', absent: 'غياب', color: '' }, { code: 'E-007', name: 'موظف تجربة رقم 7', dept: 'المقاولات', absent: 'راحة', color: 'blue' });
     var SD = []; ['الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد', 'الاتنين'].forEach(function(d, i){
       var n = i + 1, fri = d === 'الجمعة', ab = n === 5, hol = n === 3;
       SD.push({ date: '2026-12-0' + n, dm: '0' + n + '/12', day: d, off: fri, hol: hol ? 'إجازة تجربة' : '', rest: false,
@@ -3850,7 +3855,7 @@ document.addEventListener('toggle', function(e){
 function renderDaily(){
   var r = dailyInfo; if (!r) return;
   var DL = dpF('df_daily', daily);
-  var pres = DL.filter(function(x){ return x.in_time; }), abs = DL.filter(function(x){ return !x.in_time && x.absent === 'مبصمش'; }),
+  var pres = DL.filter(function(x){ return x.in_time; }), abs = DL.filter(function(x){ return !x.in_time && (x.absent === 'غياب' || x.absent === 'مبصمش'); }),
       late = DL.filter(function(x){ return x.late; }), lf = r.late_from || '08:30';
   $('dTitle').textContent = '— ' + r.day + ' ' + r.dmy + (r.hol ? ' — إجازة رسمية: ' + r.hol : r.off ? ' — إجازة أسبوعية' : '') + (r.at ? ' — لحد ' + r.at : '');
   var open = {}; document.querySelectorAll('#dCats details').forEach(function(d){ open[d.id] = d.open; });
@@ -3877,7 +3882,7 @@ function renderDaily(){
   $('daily').innerHTML = DL.map(function(x, i){
     return '<tr class="' + (x.color ? 'c-' + x.color : '') + '"' + (x.why && x.why.length ? ' title="' + esc(x.why.join(' — ')) + '"' : '') + '>' +
       '<td class="nw">' + (i + 1) + '</td><td class="nw">' + esc(x.code) + '</td>' +
-      '<td class="nw">' + esc(x.name) + (x.absent ? ' <span class="tg">' + esc(x.absent === 'مبصمش' ? 'غايب' : x.absent) + '</span>' : '') + (x.late ? ' <span class="tg">متأخر ' + (x.late_min || 0) + ' د</span>' : '') + '</td>' +
+      '<td class="nw">' + esc(x.name) + (x.absent ? ' <span class="tg">' + esc(x.absent === 'مبصمش' ? 'غياب' : x.absent) + '</span>' : '') + (x.late ? ' <span class="tg">متأخر ' + (x.late_min || 0) + ' د</span>' : '') + '</td>' +
       '<td>' + esc(x.site || '') + (x.site_out ? '<span class="tg">انصرف من: ' + esc(x.site_out) + '</span>' : '') + '</td>' +
       '<td class="nw">' + esc(x.dept || '') + '</td>' + (ms ? '<td class="nw">' + esc(x.shift || '') + '</td>' : '') +
       '<td class="nw">' + esc(x.in_time || '') + dTag(x.in_tag) + '</td>' +
@@ -4389,7 +4394,7 @@ function payOpen(id){
   if (window.PAY) return PAY.open(id);
   if (host) host.innerHTML = '<div class="card"><span class="muted">جاري تحميل المرتبات…</span></div>';
   if (!PAY_JS) PAY_JS = new Promise(function(ok, bad){
-    var sc = document.createElement('script'); sc.src = '/mods/pay.js?v=16'; sc.onload = ok; sc.onerror = function(){ PAY_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = '/mods/pay.js?v=17'; sc.onload = ok; sc.onerror = function(){ PAY_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
   });
   return PAY_JS.then(function(){ return window.PAY ? PAY.open(id) : false; }).catch(function(){
     TAB_LOADED[id] = false; if (host) host.innerHTML = '<div class="card"><div class="msg err">مش قادر أحمّل صفحة المرتبات — اتأكد من النت وافتح التاب تاني</div></div>'; return false;
@@ -4407,7 +4412,7 @@ function loadHelp(){
   if (window.HELP) return HELP.open(box, 'ctl', f, opt);
   box.innerHTML = '<div class="card"><span class="muted">جاري تحميل المساعدة…</span></div>';
   if (!HELP_JS) HELP_JS = new Promise(function(ok, bad){
-    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=15'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=17'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
   });
   HELP_JS.then(function(){ HELP.open(box, 'ctl', f, opt); }).catch(function(){
     TAB_LOADED.help = false; box.innerHTML = '<div class="card"><div class="msg err">المساعدة محتاجة نت. اتأكد من النت وافتحها تاني</div></div>';
@@ -4938,7 +4943,7 @@ function cosAdd(){
 document.addEventListener('DOMContentLoaded', cosBtns);
 (window.COS_PEND || []).forEach(function(p){ cosMark(p[0], p[1]); }); window.COS_PEND = [];
 </script>
-<script src="/mods/s26.js?v=1"></script><!-- 24/12: الرسائل والجزاءات والجرس وشريط «من غير انصراف» وتعديل البصمة الموحّد -->
+<script src="/mods/s26.js?v=2"></script><script src="/mods/s27.js?v=1"></script><!-- 24/12: الرسائل والجزاءات والجرس وشريط «من غير انصراف» وتعديل البصمة الموحّد -->
 <style>.undoBar{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#263238;color:#fff;padding:10px 14px;border-radius:12px;display:flex;gap:12px;align-items:center;z-index:9999;box-shadow:0 6px 20px #0005}
 .undoBar .btn{background:#ffca28;color:#222}.undoBar .btn:active{transform:scale(.94)}
 tr.pgHide{display:none}body.pgAll tr.pgHide{display:table-row}body.pgAll tr.pgMore{display:none}tr.pgMore td{text-align:center;padding:10px}

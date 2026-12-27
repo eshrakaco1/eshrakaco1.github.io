@@ -59,7 +59,8 @@
     '.pyrg .pyex{background:#eef4fb;border:1px solid #cfe0f3;border-radius:8px;padding:6px 10px;font-size:14px;color:#1f2937}.pyrg .pyex b{color:#0b5cad}',
     '.pyrg .pywarn{background:#fff4dc;border:1px solid #f3d08a;border-radius:8px;padding:6px 10px;font-size:14px;color:#7a4b00;font-weight:600}.pyrg .pywarn[hidden]{display:none}',
     '@media print{.pydet{display:none}.pydet.on{display:table-row}.pyk div{border-color:#999}}',
-    '.pydall .pydet.on td{padding-bottom:18px;border-bottom:3px solid #888}.pyalb{background:#c62828!important;color:#fff!important;border-color:#c62828!important}',
+    '.pyblks .pyb{break-inside:avoid;page-break-inside:avoid;margin-bottom:4px}.pyblks .pyb.pg2{break-after:page;page-break-after:always}.pyblks .pyb:last-of-type{break-after:auto;page-break-after:auto}.pyblks .pyrun{width:100%}.pyblks th,.pysep td,.pytot th{-webkit-print-color-adjust:exact;print-color-adjust:exact}.pysep td{background:#000!important;height:7px;padding:0!important;border:0!important;line-height:0;font-size:0}.pytot{margin-top:8px;width:100%}'+
+    '.pydall .pydet.on td{padding-bottom:18px;border-bottom:3px solid #888}.pyalb{background:#c62828!important;color:#fff!important;border-color:#c62828!important}.pyalb.pyaloff,.pyalb.pyaloff:hover{background:#374151!important;color:#9ca3af!important;border-color:#374151!important;cursor:not-allowed;opacity:1}',
     /* 24/12: أعمدة الكشف — الترس بيخفي أعمدة (بيتفتكر على الجهاز ده)، وعمود «التوقيع» بيظهر في الطباعة بس */
     '.pyrun td,.pyrun th{white-space:nowrap}.pyrun .pcsign{display:none}@media print{.pyrun .pcsign{display:table-cell;min-width:110px}.pyrun .pcact{display:none}}',
     '.pygear{position:relative;display:inline-block}.pygear>button{border:0;background:none;cursor:pointer;font-size:18px;padding:0 4px}.pygear>button:active{transform:scale(.9)}',
@@ -658,7 +659,7 @@
       '<div><b>' + c.d + '</b><span>مسودة</span></div><div><b>' + c.r + '</b><span>اتراجع</span></div><div><b>' + c.s + '</b><span>اتبعت للعمال</span></div>' +
       (c.co ? '<div><b>' + money(c.co) + '</b><span>تأمينات على الشركة</span></div>' : '') +
       (c.ctax ? '<div><b>' + money(c.ctax) + '</b><span>ضرايب على الشركة</span></div>' : '') + '</div>' +
-      '<div class="row noprint" style="margin:6px 0;gap:6px">' + (aln ? '<button class="btn sm danger pyalb" onclick="PAY.alerts()">⚠️ تنبيهات (' + aln + ')</button><span style="width:14px"></span>' : '') + ['', ST.draft, ST.rev, ST.sent].map(function (s) {
+      '<div class="row noprint" style="margin:6px 0;gap:6px">' + (!cur ? '<button class="btn sm pyalb pyaloff" disabled title="التنبيهات بتشتغل في الشهر الحالي بس">⚠️ تنبيهات</button><span style="width:14px"></span>' : aln ? '<button class="btn sm danger pyalb" onclick="PAY.alerts()">⚠️ تنبيهات (' + aln + ')</button><span style="width:14px"></span>' : '') + ['', ST.draft, ST.rev, ST.sent].map(function (s) {
         return '<button class="btn sm ' + (FILT === s ? 'pri' : 'sec') + '" onclick="PAY.filt(\'' + s + '\')">' + (s || 'الكل') + '</button>'; }).join('') +
       '<input class="search" id="pyQ" placeholder="🔍 بحث" value="' + esc(q) + '" oninput="PAY.search()">' +
       '<span style="flex:1"></span>' +
@@ -667,10 +668,17 @@
       (L ? '<button class="btn sec" onclick="PAY.lock(true)">🔓 فك الاعتماد</button>' : '<button class="btn sec" onclick="PAY.lock()"' + (cur ? ' disabled title="الشهر لسه ماخلصش"' : '') + '>🔒 اعتماد الشهر</button>') + '</div>' +
       '<div class="msg" id="pyRmsg"></div>' +
       (function () { var VC = visCols(), NC = VC.length + 1, fi = VC.findIndex(function (cc) { return cc[4]; });
-        return '<div class="tw scrollbox"><table class="pyrun"><thead><tr>' + VC.map(function (cc, ci) { return '<th class="pc' + cc[0] + '">' + cc[1] + (ci === VC.length - 1 ? '' : '') + '</th>'; }).join('') + '<th class="pcact">إجراءات ' + gearBox() + '</th></tr></thead><tbody id="pyRb">' +
+        var TH = '<thead><tr>' + VC.map(function (cc, ci) { return '<th class="pc' + cc[0] + '">' + cc[1] + (ci === VC.length - 1 ? '' : '') + '</th>'; }).join('') + '<th class="pcact">إجراءات ' + gearBox() + '</th></tr></thead>';
+        var TF = rows.length ? '<tfoot><tr>' + (fi > 0 ? '<th colspan="' + fi + '">الإجمالي (' + rows.length + ')</th>' : '') +
+          VC.slice(Math.max(fi, 0)).map(function (cc) { return '<th class="pc' + cc[0] + '">' + (cc[4] ? n2(cc[4](rows)) : '') + '</th>'; }).join('') + '<th class="pcact"></th></tr></tfoot>' : '';
+        /* 27/12 بند ١٣: الطباعة التفصيلية — كل موظف جدول لوحده برأس الأعمدة، موظفين في الصفحة، ما يتقسمش على صفحتين، وسطر أسود بينهم */
+        if (document.body.classList.contains('pydall') && rows.length)
+          return '<div class="tw pyblks">' + rows.map(function (x, i) {
+            return '<div class="pyb' + (i % 2 ? ' pg2' : '') + '"><table class="pyrun pyblk">' + TH + '<tbody>' + runRow(x, i, VC) + (i < rows.length - 1 ? '<tr class="pysep"><td colspan="' + NC + '"></td></tr>' : '') + '</tbody></table></div>';
+          }).join('') + '<table class="pyrun pytot">' + TF;
+        return '<div class="tw scrollbox"><table class="pyrun">' + TH + '<tbody id="pyRb">' +
         (rows.length ? rows.map(function (x, i) { return runRow(x, i, VC); }).join('') : '<tr><td colspan="' + NC + '" class="ui-empty">' + (RUN.rows.length ? 'مفيش موظفين في الفلتر ده' : 'مفيش موظفين ليهم مرتب لسه — اكتب المرتبات من «ضبط المرتبات»') + '</td></tr>') +
-        '</tbody>' + (rows.length ? '<tfoot><tr>' + (fi > 0 ? '<th colspan="' + fi + '">الإجمالي (' + rows.length + ')</th>' : '') +
-          VC.slice(Math.max(fi, 0)).map(function (cc) { return '<th class="pc' + cc[0] + '">' + (cc[4] ? n2(cc[4](rows)) : '') + '</th>'; }).join('') + '<th class="pcact"></th></tr></tfoot>' : ''); })() +
+        '</tbody>' + TF; })() +
       '</table></div><div class="muted" style="margin-top:6px">آخر حساب ' + esc(RUN.at) + '. العامل مابيشوفش أي حاجة عن مرتبه غير لما تدوس «إرسال» جنب سطره (بعد المراجعة)، والكشف بيختفي من تطبيقه بعد يوم ' + '7 من الشهر الجاي.</div></div>';
     h.innerHTML = html; wire(h); mkWire(h);
     if (q) { var e = $('pyQ'); e.focus(); e.setSelectionRange(q.length, q.length); }
@@ -757,6 +765,13 @@
       '<div style="margin-top:6px;font-weight:700">الصافي: ' + money(k.net) + '</div></div></div>' +
       '<div class="muted" style="padding:0 6px">أجر اليوم ' + n2(k.day) + ' — أجر الساعة ' + n2(k.hour) + ' — أيام الشغل في الشهر ' + ((k.st && k.st.workdays) || '') +
       (k.co_ins ? ' — تأمينات على الشركة ' + n2(k.co_ins) : '') + (k.co_tax ? ' — ضرايب على الشركة ' + n2(k.co_tax) + ' (مش متخصمة من الموظف)' : '') + (x.rev_by ? ' — راجعه ' + esc(x.rev_by) + ' ' + esc(x.rev_at) : '') + (x.sent_by ? ' — بعته ' + esc(x.sent_by) + ' ' + esc(x.sent_at) : '') + '</div>';
+    /* 27/12 بند ١٥: أيام الشغل في كل موقع ونسبة علاوته — علشان يبان العلاوة جت منين أو ليه ماجتش */
+    if (k.sites) { var sk = Object.keys(k.sites).filter(function (z) { return k.sites[z] && k.sites[z].d > 0; });
+      if (sk.length) { var hasA = k.ear.some(function (l) { return l.t === 'علاوة المواقع'; }), anyA = sk.some(function (z) { return k.sites[z].alw > 0; });
+        h += '<div class="muted" style="padding:0 6px">أيام الشغل حسب الموقع: ' + sk.map(function (z) { var o = k.sites[z];
+          return esc(z || 'من غير موقع') + ' ' + o.d + ' يوم' + (o.alw > 0 ? ' (علاوة ' + n2(o.alw / o.d) + '% في اليوم)' : ' (من غير علاوة)'); }).join('، ') +
+          (!hasA ? '<br>مفيش «علاوة المواقع» في الكشف ده: ' + (anyA ? 'يا إما خانة «ادفع علاوة المواقع» في «ضبط المرتبات» مقفولة، يا إما أيام العلاوة كانت راحة أو إجازة رسمية ومستثناة من «ضبط المرتبات».' :
+            'العلاوة بتتحسب بس على البصمات اللي جوه نطاق موقع ليه نسبة علاوة وقت البصمة (لو النسبة اتحطت للموقع بعد البصمة، البصمات القديمة مابتاخدهاش)، ولازم خانة «ادفع علاوة المواقع» في «ضبط المرتبات» تكون شغالة.') : '') + '</div>'; } }
     if (k.site_x) h += '<div class="muted" style="padding:0 6px">مااتدفعش علشان أيام فيها علاوة موقع: ' + [k.site_x.ot ? k.site_x.ot + ' ساعة إضافي' : '', k.site_x.wk ? k.site_x.wk + ' يوم شغل في الراحة' : '', k.site_x.hol ? k.site_x.hol + ' يوم شغل في إجازة رسمية' : ''].filter(function (t) { return t; }).join('، ') + '</div>';
     h += lateDays(x, locked) + epdDet(x, locked) + epDet(x);
     if (man.length) h += '<div style="padding:4px 6px"><b>الإضافات اليدوية:</b> ' + man.map(function (m) {
@@ -805,7 +820,7 @@
   var PR_OPEN = null;
   P.prMode = function (go) {
     var w = document.createElement('div'); w.className = 'mdl';
-    w.innerHTML = '<div class="mbox" role="dialog" style="max-width:460px"><h3>تطبع إيه؟</h3><div class="mm">«إجماليات»: سطر لكل موظف. «تفصيلي»: تحت كل موظف استحقاقاته وخصوماته بالتفصيل، وبين كل موظف والتاني مسافة.</div>' +
+    w.innerHTML = '<div class="mbox" role="dialog" style="max-width:460px"><h3>تطبع إيه؟</h3><div class="mm">«إجماليات»: سطر لكل موظف. «تفصيلي»: كل موظف لوحده برأس الأعمدة فوقه وتحته استحقاقاته وخصوماته بالتفصيل، موظفين في كل صفحة، الموظف ما بيتقسمش على صفحتين، وبين كل موظف والتاني خط أسود.</div>' +
       '<div class="mb"><button class="btn pri t">إجماليات</button><button class="btn pri d">تفصيلي</button><button class="btn sec cn">رجوع</button></div></div>';
     var close = function () { w.remove(); };
     w.querySelector('.cn').onclick = close; w.onclick = function (e) { if (e.target === w) close(); };
@@ -927,25 +942,95 @@
       '<div class="m" style="margin-top:30px">توقيع الموظف: ....................................</div></body></html>');
     w.document.close(); setTimeout(function () { try { w.focus(); w.print(); } catch (e) {} }, 300);
   };
+  /* 27/12 بند ١٤: Excel الكشف — اختيار «إجماليات» أو «تفصيلي»، وبنفس ألوان وشكل الطباعة (رأس الأعمدة أزرق، خط أسود بين الموظفين) */
+  function xjsLib() {
+    if (window.ExcelJS) return Promise.resolve(window.ExcelJS);
+    return new Promise(function (ok, bad) {
+      var sc = document.createElement('script'); sc.src = '/ui/lib/exceljs.min.js?v=4.4.0';
+      sc.onload = function () { window.ExcelJS ? ok(window.ExcelJS) : bad(); }; sc.onerror = function () { sc.remove(); bad(); }; document.head.appendChild(sc);
+    });
+  }
   P.xls = function () {
     if (!RUN || !RUN.rows.length) return;
-    xlsxLib().then(function (X) {
-      var ear = [], ded = [];
-      RD().forEach(function (x) { if (!x.calc) return; x.calc.ear.forEach(function (l) { if (ear.indexOf(l.t) < 0) ear.push(l.t); }); x.calc.ded.forEach(function (l) { if (ded.indexOf(l.t) < 0) ded.push(l.t); }); });
-      var v = function (L, t) { return L.filter(function (l) { return l.t === t; }).reduce(function (a, l) { return a + l.v; }, 0) || ''; };
-      var aoa = [['الكود', 'الاسم', 'القسم', 'حضور', 'غياب', 'تأخير (دقيقة)', 'إضافي (ساعة)'].concat(ear, ['الإجمالي'], ded, ['الخصومات', 'الصافي', 'الحالة', 'طريقة الصرف', 'رقم الحساب', 'تأمينات على الشركة', 'ضرايب على الشركة'])]
-        .concat(RD().map(function (x) {
-          var k = x.calc || { ear: [], ded: [], st: {} }, s = k.st || {};
-          return [x.code, x.name, k.dept || '', s.days, s.absent, s.late_min, s.ot].concat(ear.map(function (t) { return v(k.ear, t); }), [k.gross], ded.map(function (t) { return v(k.ded, t); }),
-            [k.dsum, x.net, x.status, k.method === 'bank' ? 'تحويل' : 'كاش', k.acct || '', k.co_ins || '', k.co_tax || '']);
-        }));
-      var cw = aoa[0].map(function (h, i) { return { wch: i === 1 ? 24 : 13 }; });
-      if (RUN.est) aoa.unshift(['📊 ' + estTxt(RUN.est, RUN.month)], []);   // 25/12 بالليل
-      var ws = X.utils.aoa_to_sheet(aoa); ws['!cols'] = cw; ws['!views'] = [{ RTL: true }];
-      var wb = X.utils.book_new(); wb.Workbook = { Views: [{ RTL: true }] }; X.utils.book_append_sheet(wb, ws, 'كشف ' + RUN.month);
-      X.writeFile(wb, 'كشف المرتبات ' + RUN.month + ' - ' + (CO.name || '') + '.xlsx');
-    }).catch(function () { UI.err('مش قادر أحمّل أداة الإكسيل', 'اتأكد من النت'); });
+    var w = document.createElement('div'); w.className = 'mdl';
+    w.innerHTML = '<div class="mbox" role="dialog" style="max-width:460px"><h3>ملف Excel إيه؟</h3><div class="mm">«إجماليات»: سطر لكل موظف وسطر الإجمالي تحت. «تفصيلي»: كل موظف لوحده برأس الأعمدة وتحته استحقاقاته وخصوماته بالتفصيل، وبين كل موظف والتاني خط أسود — زي الطباعة التفصيلية بالظبط.</div>' +
+      '<div class="mb"><button class="btn pri t">إجماليات</button><button class="btn pri d">تفصيلي</button><button class="btn sec cn">رجوع</button></div></div>';
+    var close = function () { w.remove(); };
+    w.querySelector('.cn').onclick = close; w.onclick = function (e) { if (e.target === w) close(); };
+    w.querySelector('.t').onclick = function () { close(); xlsMake(false); };
+    w.querySelector('.d').onclick = function () { close(); xlsMake(true); };
+    document.body.appendChild(w);
   };
+  function xlsMake(det) {
+    toast('جاري تجهيز ملف الإكسيل…');
+    xjsLib().then(function (X) {
+      var rows = RD().filter(function (x) { return x.calc; });
+      var ear = [], ded = [];
+      rows.forEach(function (x) { x.calc.ear.forEach(function (l) { if (ear.indexOf(l.t) < 0) ear.push(l.t); }); x.calc.ded.forEach(function (l) { if (ded.indexOf(l.t) < 0) ded.push(l.t); }); });
+      var v = function (L, t) { var z = L.filter(function (l) { return l.t === t; }); return z.length ? z.reduce(function (a, l) { return a + l.v; }, 0) : null; };
+      var H = ['الكود', 'الاسم', 'القسم', 'حضور', 'غياب', 'تأخير (دقيقة)', 'إضافي (ساعة)'].concat(ear, ['الإجمالي'], ded, ['الخصومات', 'الصافي', 'الحالة', 'طريقة الصرف', 'رقم الحساب', 'تأمينات على الشركة', 'ضرايب على الشركة']);
+      var NUM0 = 3, TXT = { 0: 1, 1: 1, 2: 1 }; TXT[H.length - 5] = 1; TXT[H.length - 4] = 1; TXT[H.length - 3] = 1;
+      var line = function (x) { var k = x.calc, s = k.st || {};
+        return [x.code, x.name, k.dept || '', s.days, s.absent, s.late_min, s.ot].concat(ear.map(function (t) { return v(k.ear, t); }), [k.gross], ded.map(function (t) { return v(k.ded, t); }),
+          [k.dsum, x.net, x.status, k.method === 'bank' ? 'تحويل' : 'كاش', k.acct || '', k.co_ins || null, k.co_tax || null]); };
+      var wb = new X.Workbook(), NC = H.length;
+      var ws = wb.addWorksheet((det ? 'تفصيلي ' : 'كشف ') + RUN.month, { views: [{ rightToLeft: true, state: 'frozen', ySplit: det ? 2 : 3 }],
+        pageSetup: { orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, paperSize: 9, margins: { left: .3, right: .3, top: .4, bottom: .4, header: .2, footer: .2 } } });
+      ws.columns = H.map(function (h, i) { return { width: i === 1 ? 26 : i === H.length - 3 ? 20 : Math.max(11, Math.min(18, String(h).length + 3)) }; });
+      var BL = 'FF4A7AAB', thin = { style: 'thin', color: { argb: 'FFB8C4D2' } }, BOX = { top: thin, bottom: thin, left: thin, right: thin };
+      var fill = function (c) { return { type: 'pattern', pattern: 'solid', fgColor: { argb: c } }; };
+      var head = function (r) { var R = ws.getRow(r); R.values = H; R.height = 30;
+        R.eachCell(function (c) { c.font = { bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = fill(BL); c.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true }; c.border = BOX; }); };
+      var body = function (r, vals, o) { o = o || {}; var R = ws.getRow(r); R.values = vals;
+        for (var i = 1; i <= NC; i++) { var c = R.getCell(i); c.border = BOX; c.alignment = { horizontal: TXT[i - 1] ? 'right' : 'center', vertical: 'middle' };
+          if (!TXT[i - 1] && i - 1 > NUM0 + 3) c.numFmt = '#,##0.00';
+          if (o.b) c.font = { bold: true }; if (o.f) c.fill = fill(o.f); }
+        var nc = R.getCell(H.indexOf('الصافي') + 1); if (typeof nc.value === 'number' && nc.value < 0) nc.font = { bold: true, color: { argb: 'FFC62828' } }; else nc.font = { bold: true };
+        return R; };
+      ws.mergeCells(1, 1, 1, Math.min(NC, 10));
+      var t = ws.getCell(1, 1); t.value = 'كشف المرتبات — ' + (CO.name || '') + ' — شهر ' + RUN.month.slice(5) + '/' + RUN.month.slice(0, 4) + (det ? ' (تفصيلي)' : '') + (RUN.est ? ' — ' + estTxt(RUN.est, RUN.month) : '');
+      t.font = { bold: true, size: 14, color: { argb: 'FF12365A' } }; ws.getRow(1).height = 24;
+      var tot = function (r) { var vals = H.map(function (h, i) {
+          if (i === 1) return 'الإجمالي (' + rows.length + ')'; if (TXT[i] || i < NUM0) return '';
+          var s = 0, any = false; rows.forEach(function (x) { var z = line(x)[i]; if (typeof z === 'number') { s += z; any = true; } }); return any ? Math.round(s * 100) / 100 : null; });
+        body(r, vals, { b: true, f: 'FFE5EAF1' }); };
+      if (!det) {
+        head(3); var r = 4;
+        rows.forEach(function (x) { body(r++, line(x)); });
+        tot(r);
+      } else {
+        var r = 3;
+        rows.forEach(function (x, n) {
+          var k = x.calc;
+          head(r++); body(r++, line(x));
+          var sub = ws.getRow(r++); sub.getCell(1).value = 'الاستحقاقات'; sub.getCell(4).value = 'الخصومات';
+          [1, 2, 4, 5].forEach(function (i) { var c = sub.getCell(i); c.font = { bold: true, color: { argb: 'FF12365A' } }; c.fill = fill('FFDBE7F3'); c.border = BOX; });
+          ws.mergeCells(sub.number, 1, sub.number, 2); ws.mergeCells(sub.number, 4, sub.number, 5);
+          var m = Math.max(k.ear.length, k.ded.length, 1);
+          for (var i = 0; i < m; i++) { var R = ws.getRow(r++), e = k.ear[i], d = k.ded[i];
+            if (e) { R.getCell(1).value = e.t + (e.n ? ' (' + e.n + ')' : ''); R.getCell(2).value = e.v; }
+            if (d) { R.getCell(4).value = d.t + (d.n ? ' (' + d.n + ')' : ''); R.getCell(5).value = d.v; }
+            if (!i && !d && !k.ded.length) R.getCell(4).value = 'مفيش';
+            [1, 2, 4, 5].forEach(function (j) { var c = R.getCell(j); c.border = BOX; if (j === 2 || j === 5) c.numFmt = '#,##0.00'; }); }
+          var T = ws.getRow(r++); T.getCell(1).value = 'إجمالي الاستحقاقات'; T.getCell(2).value = k.gross; T.getCell(4).value = 'إجمالي الخصومات'; T.getCell(5).value = k.dsum;
+          [1, 2, 4, 5].forEach(function (j) { var c = T.getCell(j); c.font = { bold: true }; c.fill = fill('FFF1F4F8'); c.border = BOX; if (j === 2 || j === 5) c.numFmt = '#,##0.00'; });
+          var N = ws.getRow(r++); N.getCell(1).value = 'الصافي'; N.getCell(2).value = x.net; N.getCell(2).numFmt = '#,##0.00';
+          N.getCell(1).font = N.getCell(2).font = { bold: true, size: 12, color: { argb: x.net < 0 ? 'FFC62828' : 'FF000000' } };
+          var st = k.st || {}; N.getCell(4).value = 'أجر اليوم ' + n2(k.day) + ' — أجر الساعة ' + n2(k.hour) + (st.workdays ? ' — أيام الشغل ' + st.workdays : ''); N.getCell(4).font = { color: { argb: 'FF374151' } };
+          if (n < rows.length - 1) {
+            var S = ws.getRow(r++); S.height = 6; for (var j = 1; j <= NC; j++) S.getCell(j).fill = fill('FF000000');
+            if (n % 2) S.addPageBreak();
+          }
+        });
+        r++; head(r++); tot(r);
+      }
+      return wb.xlsx.writeBuffer().then(function (buf) {
+        var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+        a.download = 'كشف المرتبات ' + (det ? 'تفصيلي ' : '') + RUN.month + ' - ' + (CO.name || '') + '.xlsx'; document.body.appendChild(a); a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+      });
+    }).catch(function () { UI.err('مش قادر أعمل ملف الإكسيل', 'اتأكد من النت وجرّب تاني'); });
+  }
 
   /* =================== كشف الصرف والتحويل =================== */
   function renderBank() {

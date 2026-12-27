@@ -390,9 +390,13 @@
   }
   S24.nooutOpen = nooutOpen;
   function noTabDraw(){ var tb = $$('noRows'); if (!tb) return;
-    tb.innerHTML = NO.rows.length ? NO.rows.map(function(x){ var o = x.type === 'OUT';
-      return '<tr style="background:' + (o ? '#fef2f2' : '#f0fdf4') + '"><td>' + dmy(x.day) + '</td><td>' + E(x.code) + '</td><td>' + E(x.name) + '</td><td style="color:' + (o ? '#b91c1c' : '#15803d') + ';font-weight:800">' + (o ? 'انصراف من غير حضور' : 'حضور من غير انصراف') + '</td><td>' + E(x.time) + '</td><td>' + E(x.site || '') + '</td><td>' + (x.today ? 'النهارده' : '') + (x.alert ? ' ⚠️ الحضور كان اتلغى' : '') + '</td></tr>'; }).join('')
-      : '<tr><td colspan="7" class="muted">✅ مفيش بصمات غير مكتملة.</td></tr>'; }
+    tb.innerHTML = NO.rows.length ? NO.rows.map(function(x, i){ var o = x.type === 'OUT';
+      return '<tr data-ni="' + i + '" title="دبل كليك لتعديل البصمة دي" style="cursor:pointer;background:' + (o ? '#fef2f2' : '#f0fdf4') + '"><td>' + dmy(x.day) + '</td><td>' + E(x.code) + '</td><td>' + E(x.name) + '</td><td style="color:' + (o ? '#b91c1c' : '#15803d') + ';font-weight:800">' + (o ? 'انصراف من غير حضور' : 'حضور من غير انصراف') + '</td><td>' + E(x.time) + '</td><td>' + E(x.site || '') + '</td><td>' + (x.today ? 'النهارده' : '') + (x.alert ? ' ⚠️ الحضور كان اتلغى' : '') + '</td></tr>'; }).join('')
+      : '<tr><td colspan="7" class="muted">✅ مفيش بصمات غير مكتملة.</td></tr>';
+    /* 27/12 بند ١١: دبل كليك على سطر = شاشة تعديل البصمة دي بس */
+    [].forEach.call(tb.querySelectorAll('tr[data-ni]'), function(tr){ tr.ondblclick = function(){ var x = NO.rows[Number(tr.getAttribute('data-ni'))]; if (!x || NOBUSY[x.id]) return;
+      if (W.getSelection) try { W.getSelection().removeAllRanges(); } catch (e) {}
+      if (x.type === 'IN') S24.punchEdit({ noout: x, mode: 'out', done: function(){ S24.noTab(); } }); else nooutAct([x], 'in'); }; }); }
   S24.noTab = function(btn){ if (btn) btn.disabled = true; return nooutLoad().then(function(){ if (btn) btn.disabled = false; noTabDraw(); }); };
   S24.L.noout = function(){ noTabDraw(); return S24.noTab(); };
 
