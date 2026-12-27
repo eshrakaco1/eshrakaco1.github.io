@@ -157,6 +157,13 @@
     var oRS = W.renderSites;
     W.renderSites = function(){ var r = oRS.apply(this, arguments); if (!QR.st) qrLoad(); else qrDecor(); return r; };
   }
+  /* 27/12: جدول المواقع ممكن يكون اترسم قبل الملف ده ما يحمّل، أو يترسم من مكان تاني ← نراقب الجدول نفسه */
+  (function qrWatch(){
+    var tb = document.getElementById('sites');
+    if (!tb) return setTimeout(qrWatch, 1000);
+    new MutationObserver(function(){ if (!QR.st) qrLoad(); else qrDecor(); }).observe(tb, { childList: true });
+    if (tb.rows.length) { if (!QR.st) qrLoad(); else qrDecor(); }
+  })();
 
   /* ---------- بند ١٦: نموذج السركي الفاضي + لصق السركي من إكسيل ---------- */
   var DAYS = ['الأحد', 'الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت'];
