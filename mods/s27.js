@@ -111,9 +111,16 @@
   function qrLoad(){
     QR.st = 1;
     return W.api({ action: 'admin_qr_list' }).then(function(r){
-      if (r && r.ok) { QR.st = 2; QR.list = r.sites || []; } else QR.st = 3;
+      if (r && r.ok) { QR.st = 2; QR.list = r.sites || []; }
+      else if (r && r.auth === false) { QR.st = 0; return qrRetry(); }   // لسه بيدخل ← نجرّب تاني
+      else QR.st = 3;   // سيرفر قديم مايعرفش الأمر
       qrDecor();
-    }).catch(function(){ QR.st = 0; });
+    }).catch(function(){ QR.st = 0; qrRetry(); });
+  }
+  var qrTries = 0;
+  function qrRetry(){   // 27/12: أول تحميل للصفحة ممكن يفشل (نت/دخول) ← نجرّب تاني لوحدنا لحد 5 مرات
+    if (++qrTries > 5) return;
+    setTimeout(function(){ if (!QR.st) qrLoad(); }, 3000 * qrTries);
   }
   function qrDecor(){
     if (QR.st !== 2 || !$$('sites') || !W.sites) return;
