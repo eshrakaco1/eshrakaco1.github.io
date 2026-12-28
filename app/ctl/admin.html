@@ -551,11 +551,11 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
   #app.shell > #main { padding-bottom: 18px !important; }
   }
   /* 12/17: السركي: العنوان واسم الموظف والدليل جنب خانات الاختيار، والجدول ياخد المساحة */
-  .sktop { flex-wrap: nowrap; align-items: flex-start; gap: 14px; }
-  .sktop > .skinfo { flex: 1 1 auto; min-width: 0; }
+  .sktop { flex-wrap: wrap; align-items: flex-start; gap: 10px 14px; }
+  .sktop > .skinfo { flex: 1 1 260px; min-width: 260px; }
   .sktop > .skinfo .skhead { margin: 4px 0 4px; }
   .sktop > .skinfo .legend { margin: 0; }
-  .sktop > .row { flex: 0 0 auto; }
+  .sktop > .row { flex: 0 1 auto; flex-wrap: wrap; }
   @media (max-width: 1200px) { .sktop { flex-wrap: wrap; } .sktop > .row { flex: 1 1 100%; } }
   /* 12/17: عنوان الصفحة ثابت تحت الشريط اللي فوق في كل الصفحات، واللي تحته بس اللي بيتحرك */
   @media (min-width: 901px) {
