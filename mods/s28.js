@@ -76,6 +76,8 @@
   /* cfg: { dept: id خانة القسم (اختياري), when: function → true لو المنتقي شغال (غير كده بيظهر الـselect العادي) } */
   function pick(sel, cfg){
     if (!sel || sel.__ep) return; sel.__ep = cfg = cfg || {};
+    sel._cb = 1;   // s27 مايعملش خانة بحث تانية عليها
+    var cb0 = sel.closest('.cbx'); if (cb0) cb0.classList.add('s28h');   // خانة s27 القديمة تستخبى (الخانة دي مكانها)
     var wrap = D.createElement('span'); wrap.className = 'epk';
     var inp = D.createElement('input'); inp.type = 'text'; inp.className = 'epi'; inp.placeholder = PH; inp.autocomplete = 'off';
     inp.setAttribute('enterkeyhint', 'search'); inp.setAttribute('role', 'combobox'); inp.setAttribute('aria-label', 'الموظف — ' + PH);
@@ -274,6 +276,7 @@
     '.epo{padding:9px 12px;border-radius:8px;cursor:pointer;font-size:16px;color:#000;white-space:nowrap;font-weight:600}' +
     '.epo.on{background:#4a7aab;color:#fff}.epo.cur:not(.on){background:#eef4ff}.epo.all{color:#12365a;border-bottom:1px solid #eef1f5}.epo:active{filter:brightness(.92)}' +
     '.epn{padding:10px 12px;color:#7a2a12;font-size:15px}' +
+    '.cbx.s28h > .cbi,.cbx.s28h > .cbl,.cbx.s28h > .cbc{display:none !important}.cbx.s28h{display:inline-flex;min-width:0;width:auto}' +
     /* سركي: الدليل جوه «؟» */
     '@media screen{#skLg,#skEpN{display:none !important}}@media print{#skLg{display:flex !important}}' +
     '.s28m{max-width:min(620px,94vw)}.s28m h4{margin:12px 0 6px;font-size:17px}.s28m ol{margin:0;padding-inline-start:20px}.s28m li{margin:4px 0;line-height:1.7}.s28m p{line-height:1.8;margin:6px 0}.s28lg{display:flex;flex-wrap:wrap;gap:8px 14px}' +
