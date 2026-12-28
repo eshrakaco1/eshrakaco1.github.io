@@ -240,7 +240,7 @@
       var b = $$(x[0]); if (!b || $$(x[0] + 'Q')) return;
       var q = D.createElement('button'); q.type = 'button'; q.className = 'qbtn noprint'; q.id = x[0] + 'Q'; q.textContent = '؟'; q.title = 'الخطوات'; q.setAttribute('aria-label', x[1]);
       q.onclick = function(){ modal(x[1], x[2]); };
-      b.parentNode.insertBefore(q, b.nextSibling);
+      var g = D.createElement('span'); g.className = 's28g noprint'; b.parentNode.insertBefore(g, b); g.appendChild(b); g.appendChild(q);   // الزرار وعلامته ؟ مع بعض دايمًا
     });
   }
   var T = 0;
@@ -276,6 +276,7 @@
     '.epo{padding:9px 12px;border-radius:8px;cursor:pointer;font-size:16px;color:#000;white-space:nowrap;font-weight:600}' +
     '.epo.on{background:#4a7aab;color:#fff}.epo.cur:not(.on){background:#eef4ff}.epo.all{color:#12365a;border-bottom:1px solid #eef1f5}.epo:active{filter:brightness(.92)}' +
     '.epn{padding:10px 12px;color:#7a2a12;font-size:15px}' +
+    '.s28g{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto}.s28g>.btn{flex:1 1 auto}' +
     '.cbx.s28h > .cbi,.cbx.s28h > .cbl,.cbx.s28h > .cbc{display:none !important}.cbx.s28h{display:inline-flex;min-width:0;width:auto}' +
     /* سركي: الدليل جوه «؟» */
     '@media screen{#skLg,#skEpN{display:none !important}}@media print{#skLg{display:flex !important}}' +
