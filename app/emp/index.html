@@ -84,6 +84,14 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
   .maint { background:#fff4d6; color:#5a3b00; font-weight:700; text-align:center; padding:8px 12px; font-size:15px; border-bottom:1px solid #f0d58a; }
   .ndl { display:block; text-align:center; margin:10px auto 0; padding:8px 10px; font-size:15px; font-weight:700; color:#8a5a00; text-decoration:underline; border-radius:10px; transition:transform .08s, background .15s; }
   .ndl:active { transform:scale(.96); background:rgba(245,166,35,.18); }   /* 26/12 */
+  /* 28/12: حضور مفتوح من يوم قبل النهارده */
+  .ndh { text-align:center; font-size:15px; font-weight:700; color:#b42318; margin-bottom:-8px; }
+  .ndw { text-align:center; }
+  .ndb { display:block; width:100%; min-height:52px; padding:10px 14px; border:2px solid #d97706; background:#fff7e6; color:#8a4b00; border-radius:14px; font:inherit; font-size:16px; font-weight:700; cursor:pointer; transition:transform .08s, background .15s; }
+  .ndb:active { transform:scale(.96); background:#fde7bf; }
+  .ndn { font-size:13px; color:#5b6472; margin-top:6px; line-height:1.6; }
+  .today.ndc { border-right:5px solid #d97706; background:#fff4e0; }
+  .today.ndc .t1 { color:#8a4b00; } .today.ndc .ic svg.ic { color:#d97706; }
   /* المرحلة 3: التصاريح */
   .pend { color: #b7791f; }
   .mine { text-align: center; font-size: 15px; margin-top: 6px; }
@@ -115,6 +123,15 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
   .fld { display: flex; flex-direction: column; gap: 6px; text-align: right; margin-top: 12px; font-size: 16px; color: #3a4352; }
   .fld input { font-family: inherit; font-size: 20px; padding: 12px; border: 2px solid #c7ced8; border-radius: 12px; }
   .sitehd { font-size: 20px; font-weight: bold; color: var(--brand); margin: 14px 4px 8px; text-align: right; }
+  .opnhd { font-size: 15px; font-weight: 700; color: #8a4b00; margin: 10px 4px 6px; text-align: right; }   /* 28/12 بند ٤ */
+  .pr.opn { background: #fff7e6; border-right: 4px solid #d97706; }
+  .pr.out { border-right: 4px solid #6b7280; }
+  .pills { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+  .pills span { font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #eef2f7; color: #1f2937; }
+  .pills .ps.ok { background: #e6f6ec; color: #116b36; } .pills .ps.wait { background: #fff4d6; color: #8a5a00; }
+  .pills .ps.no { background: #fde8e8; color: #a11a1a; } .pills .ps.yday { background: #fff0dc; color: #8a4b00; }
+  .maplnk { display: inline-block; margin-top: 8px; padding: 8px 14px; border-radius: 10px; background: #eef4ff; color: #1d4ed8; font-weight: 700; text-decoration: none; transition: transform .08s, background .15s; }
+  .maplnk:active { transform: scale(.95); background: #dbe7ff; }
   .pr { background: #fff; border-radius: 14px; padding: 12px 14px; box-shadow: 0 2px 8px rgba(0,0,0,.08); margin-bottom: 10px; text-align: right; }
   .pr .nm2 { font-size: 19px; font-weight: bold; }
   .pr .tm { font-size: 16px; margin-top: 4px; }
@@ -312,8 +329,10 @@ html,body{overscroll-behavior-y:contain}
     <div class="pcard hide" id="pCard"></div>
     <div class="btns" style="margin-top:12px">
       <button class="btn in"  id="bIn"  onclick="go('IN')"><span class="ar">➜</span><span class="t">حضور<span class="sub" id="sIn"></span></span></button>
+      <div class="ndh hide" id="ndH">لو لسه في الشغل من امبارح، دوس «انصراف»</div>
       <button class="btn out" id="bOut" onclick="go('OUT')"><span class="t">انصراف<span class="sub" id="sOut"></span></span><span class="ar">➜</span></button>
-      <a href="#" id="ndL" class="ndl hide" onclick="ndGo(event)">نسيت أبصم انصراف امبارح؟ سجّل حضور النهارده</a>
+      <div class="ndw hide" id="ndL"><button type="button" class="ndb" onclick="ndGo(event)">نسيت أبصم انصراف امبارح؟ سجّل حضور النهارده</button>
+        <div class="ndn">بصمة امبارح اللي من غير انصراف هتروح للمتحكم يسوّيها (يحط ميعاد الانصراف أو يقرر فيها).</div></div>
     </div>
     <button class="restBtn" id="bRest" onclick="openRest()"><i data-ic="rest"></i><span id="bRestT">راحة / إذن</span></button>
   </div>
@@ -582,7 +601,7 @@ function openHelp(){
   if (window.HELP) return HELP.open(box, 'emp', f);
   box.innerHTML = '<div class="card last">جاري تحميل المساعدة…</div>';
   if (!HELP_JS) HELP_JS = new Promise(function(ok, bad){
-    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=18'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=19'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
   });
   HELP_JS.then(function(){ HELP.open(box, 'emp', f); }).catch(function(){ box.innerHTML = '<div class="card last">المساعدة محتاجة نت. اتأكد من النت ودوس «مساعدة» تاني</div>'; });
 }
@@ -1140,8 +1159,8 @@ function lastLine(){
   // 12/22 بند ١٣: الزرار اللي اتقفل بعد البصمة بيستخبى، ومكانه كارت البصمة (todayCard) — الزرار المفتوح يفضل تحته
   $('bIn').classList.toggle('hide', lockIn); $('bOut').classList.toggle('hide', lockOut);
   // 26/12: الحضور المفتوح من يوم قبل النهارده ← لينك صغير «نسيت أبصم انصراف امبارح؟ سجّل حضور النهارده»
-  var ndOld = !!(lockIn && l.iso && new Date(new Date(l.iso).getTime() - 6 * 3600000).toDateString() !== new Date(Date.now() + CLK - 6 * 3600000).toDateString());
-  $('ndL').classList.toggle('hide', !ndOld);
+  var nd = lockIn && ndOld();
+  $('ndL').classList.toggle('hide', !nd); $('ndH').classList.toggle('hide', !nd);   // 28/12
   var mine = (boot && boot.mine) || [];
   var dec = mine.filter(function(q){ return q.status !== 'مستني'; })[0];
   var pend = '';
@@ -1280,9 +1299,28 @@ function openPresent(){
             (x.by ? '<div class="by">بصمة بواسطة ' + escH(x.by) + '</div>' : x.manual ? '<div class="by">بصمة يدوي من المتحكم</div>' : '') +
             (r.brk_allow === false && !x.brk ? '' : '<label class="brk' + (x.brk ? ' on' : '') + '"><input type="checkbox"' + (x.brk ? ' checked' : '') + ' onchange="setBreak(' + i + ', this)"> اشتغل ساعة الراحة</label>') +   // 12/23 بند ١٧
             '<button onclick="cancelPresent(' + i + ')">✖ إلغاء الحضور</button></div>';
-        }).join('') : '<div class="card last">لسه محدش حضر</div>');
-    }).join('');
+        }).join('') : '<div class="card last">لسه محدش حضر</div>') +
+        ((s.open && s.open.length) ? '<div class="opnhd">⏳ من امبارح ولسه ما انصرفوش (' + s.open.length + ') — مش محسوبين في عدد النهارده</div>' +   // 28/12 بند ٤
+          s.open.map(function(x){ return '<div class="pr opn"><div class="nm2">' + escH(x.name) + ' <span class="last">(' + escH(x.code) + ')</span></div>' +
+            '<div class="tm"><span class="i">حضر امبارح ' + escH(x.in_time) + '</span> — من غير انصراف</div></div>'; }).join('') : '');
+    }).join('') + presOutside(r.outside);
   }).catch(function(){ $('presentList').innerHTML = '<div class="card err">مفيش نت — دوس تحديث</div>'; });
+}
+/* 28/12 بند ٤: بصمات بره المواقع المسجّلة (للمصرح العام) */
+function presOutside(L){
+  if (!L) return '';
+  var h = '<div class="sitehd">📍 بره المواقع المسجّلة — ' + L.length + '</div>';
+  if (!L.length) return h + '<div class="card last">مفيش بصمات بره المواقع النهارده</div>';
+  return h + L.map(function(x){
+    var map = (x.lat !== '' && x.lat != null && x.lng !== '' && x.lng != null) ? 'https://maps.google.com/?q=' + Number(x.lat) + ',' + Number(x.lng) : '';
+    return '<div class="pr out"><div class="nm2">' + escH(x.name) + ' <span class="last">(' + escH(x.code) + ')</span></div>' +
+      '<div class="tm"><span class="i">' + (x.yday ? 'حضر امبارح ' : 'حضر ') + escH(x.in_time) + '</span>' + (x.out_time ? ' — <span class="o">انصرف ' + escH(x.out_time) + '</span>' : '') + '</div>' +
+      '<div class="pills"><span class="pk">' + escH(x.kind) + '</span><span class="ps ' + escH(x.st) + '">' + escH(x.status) + '</span></div>' +
+      (x.place ? '<div class="by">المكان حسب الموظف: ' + escH(x.place) + '</div>' : '') +
+      (x.near ? '<div class="by">أقرب موقع: ' + escH(x.near) + '</div>' : '') +
+      (x.by ? '<div class="by">بصمة بواسطة ' + escH(x.by) + '</div>' : '') +
+      (map ? '<a class="maplnk" href="' + map + '" target="_blank" rel="noopener">🗺️ افتح المكان على الخريطة</a>' : '<div class="by">من غير لوكيشن</div>') + '</div>';
+  }).join('');
 }
 function setBreak(i, el){
   var x = presentRows[i];
@@ -1651,9 +1689,22 @@ function openPay(){
 })();
 
 /* ---- 1أ: كارت النهارده ---- */
+/* 28/12: آخر بصمة حضور مفتوح من يوم قبل النهارده (اليوم بيتقلب 6 الصبح) */
+function ndOld(){
+  var l = boot && boot.last;
+  return !!(l && l.type === 'IN' && l.iso && new Date(new Date(l.iso).getTime() - 6 * 3600000).toDateString() !== new Date(Date.now() + CLK - 6 * 3600000).toDateString());
+}
 function todayCard(){
   var el = $('today'), pc = $('pCard'); if (!el) return;
   var l = boot && boot.last;
+  if (ndOld()) {   // 28/12: مش «لسه مبصمتش» — عنده حضور مفتوح من امبارح
+    var di = new Date(new Date(l.iso).getTime() - 6 * 3600000), dn = new Date(Date.now() + CLK - 6 * 3600000), y = new Date(dn.getTime() - 864e5);
+    var dw = di.toDateString() === y.toDateString() ? 'من امبارح' : 'من يوم ' + di.getDate() + '/' + (di.getMonth() + 1);
+    el.className = 'today ndc'; pc && pc.classList.add('hide');
+    el.innerHTML = '<div class="ic">' + IC('wait') + '</div><div><div class="t1">عندك حضور ' + dw + ' الساعة ' + escH(tClean(l.time)) + ' من غير انصراف</div>' +
+      '<div class="t2">لو لسه في الشغل من ساعتها دوس «انصراف». لو نسيت تبصم انصراف، دوس الزرار البرتقاني اللي تحت.</div></div>';
+    return;
+  }
   var age = l && l.iso ? Date.now() - new Date(l.iso).getTime() : Infinity, recent = l && age <= BLOCK_HOURS * 3600000;
   var rj = punchRj(l);
   if (!recent && !rj) {
