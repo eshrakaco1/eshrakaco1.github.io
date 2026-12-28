@@ -197,7 +197,7 @@
   }
   function nDays(ym){ return new Date(Number(ym.slice(0, 4)), Number(ym.slice(5)), 0).getDate(); }
   function skTemplate(btn){
-    var k = skWho(); if (!k.ok) { say('skMsg', 'اختار الموظف والشهر الأول'); return; }
+    var k = skWho(); if (!/^\d{4}-\d\d$/.test(k.ym)) { say('skMsg', 'اختار الشهر الأول'); return; }   // 28/12: النموذج عام من غير اسم أو كود موظف
     if (btn) btn.disabled = true; say('skMsg', 'جاري تجهيز النموذج…', true);
     xjs().then(function(X){
       var wb = new X.Workbook(), ws = wb.addWorksheet('السركي', { views: [{ rightToLeft: true, state: 'frozen', ySplit: 3 }] });
@@ -207,7 +207,7 @@
       st.forEach(function(n, i){ sl.getCell(i + 1, 1).value = n; });
       ws.columns = [{ width: 13 }, { width: 10 }, { width: 11 }, { width: 11 }, { width: 24 }, { width: 13 }];
       ws.mergeCells('A1:F1');
-      var t = ws.getCell('A1'); t.value = 'سركي ' + k.code + ' — ' + k.name + ' — شهر ' + k.ym.slice(5) + '/' + k.ym.slice(0, 4);
+      var t = ws.getCell('A1'); t.value = 'سركي موظف — شهر ' + k.ym.slice(5) + '/' + k.ym.slice(0, 4);
       t.font = { bold: true, size: 14, color: { argb: 'FF12365A' } }; t.alignment = { horizontal: 'center' };
       ws.mergeCells('A2:F2');
       var n2 = ws.getCell('A2'); n2.value = 'اكتب الساعة بالشكل 08:30 أو 17:15 · اليوم الفاضي معناه «مفيش شغل» وبصماته هتتمسح · بعد ما تخلّص: حدد من «التاريخ» لآخر يوم، انسخ (Ctrl+C)، والصق في «📋 لصق من إكسيل» في السركي';
@@ -227,7 +227,7 @@
         r.getCell(6).dataValidation = { type: 'list', allowBlank: true, formulae: ['"نعم,لا"'], showErrorMessage: true, errorTitle: 'ساعة الراحة', error: 'اكتب نعم أو لا' };
       }
       return wb.xlsx.writeBuffer().then(function(buf){
-        save(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), 'نموذج سركي ' + k.code + ' ' + k.ym + '.xlsx');
+        save(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), 'نموذج سركي ' + k.ym + '.xlsx');
         say('skMsg', 'اتنزّل النموذج ✔ — املاه وانسخه والصقه في «📋 لصق من إكسيل»', true);
       });
     }).catch(function(){ say('skMsg', 'معرفتش أجهّز الملف — اتأكد من النت وجرّب تاني'); })
@@ -331,7 +331,7 @@
     var ref = document.querySelector('section[data-tab="sarki"] button[onclick="printSarki()"]');
     if (!ref || $$('skTplB')) return;
     var a = document.createElement('button'); a.className = 'btn sec'; a.id = 'skTplB'; a.type = 'button'; a.textContent = '⬇️ نموذج فاضي';
-    a.title = 'ملف إكسيل فاضي للموظف والشهر اللي مختارهم: التواريخ مكتوبة، وانت تملا الحضور والانصراف والموقع وساعة الراحة';
+    a.title = 'ملف إكسيل فاضي عام (من غير اسم موظف) للشهر اللي مختاره: التواريخ مكتوبة، وانت تملا الحضور والانصراف والموقع وساعة الراحة';
     a.onclick = function(){ skTemplate(a); };
     var b = document.createElement('button'); b.className = 'btn sec'; b.id = 'skPasteB'; b.type = 'button'; b.textContent = '📋 لصق من إكسيل';
     b.title = 'الصق السركي من إكسيل: الشهر كله بيتبدّل باللي لصقته، وبتشوف معاينة قبل التنفيذ';
