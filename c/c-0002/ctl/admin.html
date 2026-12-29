@@ -2450,7 +2450,7 @@ function renderReqs(){
       '<td class="nw">' + esc(q.name) + ' <span class="muted">(' + esc(q.code) + ')</span></td>' +
       '<td class="nw">' + (q.type === 'PRE' ? '<span class="pill pre">🕘 إذن مسبق</span> <span class="kind">' + esc(q.kind) + ' ' + esc(preWhenA(q)) + '</span>'
           : q.type === 'REST'
-          ? (isLv(q.kind) ? '<span class="pill lv">🏖️ ' + esc(q.kind) + '</span>' : '<span class="pill rest">🌴 راحة</span>') + ' <span class="kind">' + esc(restRange(q)) + '</span>'
+          ? (isLv(q.kind) ? '<span class="pill lv">🏖️ ' + esc(q.kind) + '</span>' : q.kind === 'مرضي' ? '<span class="pill lv">🤒 مرضي</span>' : '<span class="pill rest">🌴 راحة</span>') + ' <span class="kind">' + esc(restRange(q)) + '</span>'
           : '<span class="pill ' + (q.type === 'IN' ? 'in">حضور' : 'out">انصراف') + '</span> <span class="kind">' + esc(q.kind) + '</span>') +
         (devK(q.kind) ? '<div style="margin-top:4px"><span class="pill out">📱 طلب موبايل جديد</span>' + (/موبايل اتوقف/.test(q.notes || '') ? ' <span class="pill off">⚠️ ' + esc((q.notes.split('، ').filter(function(z){ return /موبايل اتوقف/.test(z); })[0]) || '') + '</span>' : '') + '</div>' : '') +
         phThumb(q, 'R') +
@@ -2479,7 +2479,7 @@ function decideA(i, d, v){
   if (d === 'reject') {
     var hint = (q.type === 'OUT' && String(q.kind || '').indexOf('انصراف بدري') >= 0) ? 'البصمة مش هتتسجل، وهيظهر للموظف إنه لازم يكمّل يومه ويبصم انصراف آخر اليوم'
       : q.rej || (q.kind === 'حضور بدري' ? 'هيتسجل حضوره 8:00' : q.kind === 'تأخير' ? 'هيتسجل بوقته ومعاه «تأخير مرفوض»' : q.kind === 'انصراف متأخر' ? 'هيتسجل انصرافه 8:00 م' : 'مش هيتسجل');
-    if (q.type === 'REST') hint = isLv(q.kind) ? 'أيام الإجازة مش هتتسجل' : 'أيام الراحة مش هتتسجل';
+    if (q.type === 'REST') hint = isLv(q.kind) ? 'أيام الإجازة مش هتتسجل' : q.kind === 'مرضي' ? 'أيام المرضي مش هتتسجل — ولو ما حضرش، اليوم بيتحسب غياب' : 'أيام الراحة مش هتتسجل';
     if (q.type === 'PRE') hint = q.rej || 'الإذن مش هيتعمل';
     if (v === undefined) { uiPrompt('✖ رفض طلب ' + q.name, '', { msg: (q.kind || '') + ' — ' + hint + ' — السبب اختياري', danger: true, ok: 'رفض',
       chips: ['مفيش سبب مقنع', 'كلّمني الأول', 'متكررة كتير'] }).then(function(t){ if (t !== null) decideA(i, d, t); }); return; }
@@ -2747,7 +2747,7 @@ var sortState = {};
 var SORT = {
   reqs: { data: function(){ return reqs; }, k: {
     id: function(q){ return q.id; }, time: function(q){ return q.iso; }, who: function(q){ return q.name; },
-    kind: function(q){ return q.type === 'REST' ? (isLv(q.kind) ? q.kind : 'راحة') : q.kind; }, why: function(q){ return q.reason; },
+    kind: function(q){ return q.type === 'REST' ? (isLv(q.kind) || q.kind === 'مرضي' ? q.kind : 'راحة') : q.kind; }, why: function(q){ return q.reason; },
     place: function(q){ return q.type === 'PRE' ? (q.perm_site || '') : q.place || q.site || ''; }, st: function(q){ return q.status; } } },
   workers: { data: function(){ return workers; }, k: {
     code: function(w){ return codeNum(w.code); }, name: function(w){ return w.name; }, phone: function(w){ return w.phone || ''; },
@@ -2774,7 +2774,7 @@ var SORT = {
     hrs: function(p){ return Number(p.hrs) || 0; }, ot: function(p){ return Number(p.ot) || 0; }, notes: function(p){ return String(p.notes || ''); } } },
   report: { data: function(){ return report; }, k: {   // المرحلة 2
     code: function(x){ return codeNum(x.code); }, name: function(x){ return x.name; }, dept: function(x){ return x.dept || 'ي'; }, shift: function(x){ return x.shift || ''; },
-    days: function(x){ return x.days; }, absent: function(x){ return x.absent; }, rest: function(x){ return x.rest; }, late_n: function(x){ return x.late_n; },
+    days: function(x){ return x.days; }, absent: function(x){ return x.absent; }, rest: function(x){ return x.rest; }, sick: function(x){ return x.sick || 0; }, late_n: function(x){ return x.late_n; },
     late_min: function(x){ return x.late_min; }, late_perm: function(x){ return x.late_perm; }, hrs: function(x){ return x.hrs; }, ot: function(x){ return x.ot; },
     offwork: function(x){ return x.offwork; }, brk: function(x){ return x.brk; }, alw: function(x){ return x.alw; } } }
 };
@@ -4166,7 +4166,7 @@ function renderSarki(){
   var s = r.sum || {};
   var tile = function(n, label, cls){ return '<div class="kpi ' + (cls || '') + '"><b>' + n + '</b><span>' + label + '</span></div>'; };
   $('skSum').innerHTML = tile(s.work || 0, 'أيام العمل' + (s.ep ? ' (منها ' + s.ep + ' قبض مبكر — تقدير)' : ''), 'g') + (s.ep ? tile(s.ep, 'أيام قبض مبكر (تقدير)', 'g') : '') + tile(fmtHM(s.hrs), 'ساعات العمل') + tile(fmtHM(s.ot), 'ساعات إضافي') +
-    tile(s.absent || 0, 'أيام غياب', 'r') + tile(s.rest || 0, 'أيام راحة') + (s.leave ? tile(s.leave, 'أيام إجازة') : '') + (s.susp ? tile(s.susp, 'أيام إيقاف') : '') + tile(s.wk_work || 0, 'شغل يوم إجازة أسبوعية', 'v') + tile(s.hol_work || 0, 'شغل يوم إجازة رسمية', 'v') +
+    tile(s.absent || 0, 'أيام غياب', 'r') + tile(s.rest || 0, 'أيام راحة') + (s.leave ? tile(s.leave, 'أيام إجازة') : '') + (s.sick ? tile(s.sick, 'أيام مرضي') : '') + (s.susp ? tile(s.susp, 'أيام إيقاف') : '') + tile(s.wk_work || 0, 'شغل يوم إجازة أسبوعية', 'v') + tile(s.hol_work || 0, 'شغل يوم إجازة رسمية', 'v') +
     tile(s.late || 0, 'مرات تأخير', 'o') + tile(s.alw_days || 0, 'أيام بعلاوة موقع') +
     (s.short ? tile(s.short, 'أيام اتحسبت بالساعات', 'o') : '') + (s.brk_h ? tile(fmtHM(s.brk_h), 'ساعات راحة اشتغلها') : '');
   var n = [], att = (s.work || 0) + (s.absent || 0);
@@ -4296,7 +4296,8 @@ function rpCols(all){
   if (report.some(function(x){ return x.short; })) c('short', 'أيام اتحسبت بالساعات', function(x){ return x.short || 0; }, '', TG);   // 12/23 بند ٧
   if (report.some(function(x){ return x.brk_h; })) c('brk_h', 'ساعات راحة اشتغلها', function(x){ return x.brk_h || 0; }, 'h', TG);   // 12/23 بند ١٧
   if (full) {
-    c('rest', 'راحة بتصريح', function(x){ return x.rest || 0; }); c('late_n', 'مرات التأخير', function(x){ return x.late_n || 0; });
+    c('rest', 'راحة بتصريح', function(x){ return x.rest || 0; }); if (report.some(function(x){ return x.sick; })) c('sick', 'أيام مرضي', function(x){ return x.sick || 0; });   // 29/12
+    c('late_n', 'مرات التأخير', function(x){ return x.late_n || 0; });
     c('late_min', 'دقايق التأخير', function(x){ return x.late_min || 0; }); c('late_perm', 'منها بتصريح', function(x){ return x.late_perm || 0; });
     c('hrs', 'ساعات الشغل', function(x){ return x.hrs || 0; }, 'h'); c('offwork', 'شغل في راحة/إجازة', function(x){ return x.offwork || 0; });
     c('brk', 'ساعة الراحة', function(x){ return x.brk || 0; }); c('alw', 'إجمالي العلاوة', function(x){ return x.alw || 0; });
@@ -4504,12 +4505,12 @@ var HELP_JS = null, HELP_AI = '';
 /* 25/12: «اسأل إشراقة» جوه صفحة المساعدة — المساعدة يمين والمساعد شمال (وعلى الموبايل تابين) */
 function helpOpt(){ var t = HELP_AI; HELP_AI = ''; return (s24On() && window.S24 && S24.aiMount) ? { ai: S24.aiMount, tab: t } : null; }
 function loadHelp(){
-  var box = $('helpBox'), f = { pay: payOn(), leave: !!(ME && ME.leave_on), selfie: true, owner: !!(ME && ME.owner), erp: !!(ME && ME.erp_on), log: logOn(), s24: s24On() };
+  var box = $('helpBox'), f = { pay: payOn(), leave: !!(ME && ME.leave_on), selfie: true, owner: !!(ME && ME.owner), erp: !!(ME && ME.erp_on), log: logOn(), s24: s24On(), s29: !!window.S29 };
   var opt = helpOpt();
   if (window.HELP) return HELP.open(box, 'ctl', f, opt);
   box.innerHTML = '<div class="card"><span class="muted">جاري تحميل المساعدة…</span></div>';
   if (!HELP_JS) HELP_JS = new Promise(function(ok, bad){
-    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=20'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=21'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
   });
   HELP_JS.then(function(){ HELP.open(box, 'ctl', f, opt); }).catch(function(){
     TAB_LOADED.help = false; box.innerHTML = '<div class="card"><div class="msg err">المساعدة محتاجة نت. اتأكد من النت وافتحها تاني</div></div>';
@@ -5040,7 +5041,7 @@ function cosAdd(){
 document.addEventListener('DOMContentLoaded', cosBtns);
 (window.COS_PEND || []).forEach(function(p){ cosMark(p[0], p[1]); }); window.COS_PEND = [];
 </script>
-<script src="/mods/s26.js?v=3"></script><script src="/mods/s27.js?v=6"></script><script src="/mods/s28.js?v=3"></script><!-- 24/12: الرسائل والجزاءات والجرس وشريط «من غير انصراف» وتعديل البصمة الموحّد -->
+<script src="/mods/s26.js?v=3"></script><script src="/mods/s27.js?v=6"></script><script src="/mods/s28.js?v=3"></script><script src="/mods/s29.js?v=1"></script><!-- 24/12: الرسائل والجزاءات والجرس وشريط «من غير انصراف» وتعديل البصمة الموحّد -->
 <style>.undoBar{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#263238;color:#fff;padding:10px 14px;border-radius:12px;display:flex;gap:12px;align-items:center;z-index:9999;box-shadow:0 6px 20px #0005}
 .undoBar .btn{background:#ffca28;color:#222}.undoBar .btn:active{transform:scale(.94)}
 tr.pgHide{display:none}body.pgAll tr.pgHide{display:table-row}body.pgAll tr.pgMore{display:none}tr.pgMore td{text-align:center;padding:10px}
