@@ -597,11 +597,11 @@ function openAppr(){ show('appr'); }
 var HELP_JS = null;
 function openHelp(){
   if (window.ESX) $('dkB').textContent = ESX.isDark() ? '☀️ الوضع العادي' : '🌙 الوضع الليلي';
-  show('hlp'); var box = $('hlpBox'), f = { leave: !!(boot && boot.leave), pay: !!(boot && boot.pay), appr: !!(boot && boot.approver), selfie: !!(boot && boot.selfie), s24: !!(boot && typeof boot.msgs === 'number'), s29: true };
+  show('hlp'); var box = $('hlpBox'), f = { leave: !!(boot && boot.leave), pay: !!(boot && boot.pay), appr: !!(boot && boot.approver), selfie: !!(boot && boot.selfie), s24: !!(boot && typeof boot.msgs === 'number'), s29: true, s30: true };
   if (window.HELP) return HELP.open(box, 'emp', f);
   box.innerHTML = '<div class="card last">جاري تحميل المساعدة…</div>';
   if (!HELP_JS) HELP_JS = new Promise(function(ok, bad){
-    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=21'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=22'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
   });
   HELP_JS.then(function(){ HELP.open(box, 'emp', f); }).catch(function(){ box.innerHTML = '<div class="card last">المساعدة محتاجة نت. اتأكد من النت ودوس «مساعدة» تاني</div>'; });
 }
@@ -1593,6 +1593,8 @@ function mRender(r){
     var hrs = Number(x.hrs) || 0, l1 = '<span class="k">دخول</span> ' + t(x.in_time, x.in_tag) + ' / ' +
       (x.out_time ? '<span class="k">خروج</span> ' + t(x.out_time, x.out_tag) : 'لسه ما سجلش خروج') +
       (hrs && x.out_time ? ' / <span class="k">المجموع</span> ' + durTxt(hrs * 60) : '');
+    // 30/12: يوم فيه فترتين (سهرة) ← كل فترة في سطر تحت نفس اليوم + مجموع اليوم
+    if (x.per && x.per.length > 1) l1 = x.per.map(function(p, k){ return '<span class="k">فترة ' + (k + 1) + ':</span> ' + t(p.i) + ' ← ' + (p.o ? t(p.o) + ' (' + durTxt((Number(p.h) || 0) * 60) + ')' : 'لسه ما سجلش خروج'); }).join('<br>') + (hrs ? '<br><span class="k">مجموع اليوم</span> ' + durTxt(hrs * 60) : '');
     var tags = [x.in_tag, x.out_tag].filter(function(v){ return v; });
     var l2 = [x.site, x.site_out ? 'انصراف: ' + x.site_out : '', x.hol ? x.hol : '', x.leave ? (x.leave === 'مرضي' ? '🤒 ' : '🌴 ') + x.leave : '', tags.length ? tags[0] : ''].filter(function(v){ return v; }).map(escH).join(' · ');
     var side = (x.ot ? '<span class="bd">+' + fmtH(x.ot) + ' س</span>' : '') + (x.late ? '<span class="bd lt">متأخر</span>' : '') + (x.brk ? '<span class="bd">☕ الراحة</span>' : '') + (x.short ? '<span class="bd lt">بالساعات (' + fmtH(x.tot_h) + ' س)</span>' : '');   // 12/23 بند ٧: أقل من الحد ← مايتحسبش يوم

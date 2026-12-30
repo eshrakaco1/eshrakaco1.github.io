@@ -366,6 +366,7 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
   .legend span { display: inline-flex; align-items: center; gap: 5px; }
   .legend i { width: 16px; height: 16px; border-radius: 4px; display: inline-block; border: 1px solid #c7ced8; }
   .tg { font-size: 12px; color: #4b5563; display: block; }
+  .pertg { color: #1e3a8a; font-weight: 600; }
   .fwhint { font-size: 12px; color: #146c3c; margin-top: 6px; }
   @media print {
     header, .tabbar, .tabhint, .noprint, #emHint, #mail, #login { display: none !important; }
@@ -3930,6 +3931,8 @@ function loadDaily(silent){
   }).catch(function(){ if (!silent) msg('dMsg', 'مفيش نت — دوس تحديث'); return false; });
 }
 function dTag(t){ return t ? '<span class="tg">' + esc(t) + '</span>' : ''; }
+/* 30/12: يوم فيه كذا فترة (سهرة) ← كل فترة بدخولها وخروجها وساعاتها تحت نفس اليوم */
+function perTag(P){ if (!P || P.length < 2) return ''; return '<span class="tg pertg">' + P.map(function(p, k){ return 'فترة ' + (k + 1) + ': ' + esc(p.i) + ' ← ' + (p.o ? esc(p.o) + ' (' + fmtHM(p.h) + ' س)' : 'لسه ما انصرفش'); }).join('<br>') + '</span>'; }
 function dcPick(id){ document.querySelectorAll('#dCats details').forEach(function(d){ d.open = d.id === id ? !d.open : false; }); dcAllSync(); document.querySelectorAll('#dCards .dcard').forEach(function(b){ var d = $(b.getAttribute('data-id')); b.classList.toggle('on', !!(d && d.open)); }); }   // 12/22 بند ١٧: كارت واحد مفتوح
 /* 12/22 بند ١٨: فلتر القسم في كل التقارير (الشاشة والطباعة والإكسيل بياخدوا من الجدول بعد الفلتر) */
 function dfFill(){
@@ -3982,7 +3985,7 @@ function renderDaily(){
       '<td class="nw">' + esc(x.name) + (x.absent ? ' <span class="tg">' + esc(x.absent === 'مبصمش' ? 'غياب' : x.absent) + '</span>' : '') + (x.late ? ' <span class="tg">متأخر ' + (x.late_min || 0) + ' د</span>' : '') + '</td>' +
       '<td>' + esc(x.site || '') + (x.site_out ? '<span class="tg">انصرف من: ' + esc(x.site_out) + '</span>' : '') + '</td>' +
       '<td class="nw">' + esc(x.dept || '') + '</td>' + (ms ? '<td class="nw">' + esc(x.shift || '') + '</td>' : '') +
-      '<td class="nw">' + esc(x.in_time || '') + dTag(x.in_tag) + '</td>' +
+      '<td class="nw">' + esc(x.in_time || '') + dTag(x.in_tag) + perTag(x.per) + '</td>' +
       '<td class="nw">' + esc(x.out_time || '') + dTag(x.out_tag) + '</td>' +
       '<td class="nw ctr">' + brkCell(x) + '</td></tr>';
   }).join('');
@@ -4148,7 +4151,7 @@ function renderSarki(){
       '<details class="edd"><summary>' + E.length + ' تعديلات' + (E[E.length - 1].by ? ' — آخرها ' + esc(E[E.length - 1].by) : '') + '</summary>' + E.map(function(e, k){ return '<div>' + (k + 1) + '. ' + skEd(e) + '</div>'; }).join('') + '</details>';
     var C = {
       date: '<td class="nw">' + esc(d.dm || d.date) + '</td>', day: '<td class="nw">' + esc(d.day || '') + '</td>',
-      in: '<td class="nw">' + (d.fut ? (d.ep ? '<span class="eppill">📅 قبض مبكر</span> <span class="tg">تقدير — يوم حضور كامل لحد ما ييجي</span>' : d.off ? 'إجازة أسبوعية' : (d.hol ? 'إجازة رسمية: ' + esc(d.hol) + ' — ' : '') + '<span class="muted">' + (d.tdy ? 'النهارده — لسه ما بصمش' : 'لسه ما جاش') + '</span>') : worked ? esc(d.in_time) + dTag(d.in_tag) :
+      in: '<td class="nw">' + (d.fut ? (d.ep ? '<span class="eppill">📅 قبض مبكر</span> <span class="tg">تقدير — يوم حضور كامل لحد ما ييجي</span>' : d.off ? 'إجازة أسبوعية' : (d.hol ? 'إجازة رسمية: ' + esc(d.hol) + ' — ' : '') + '<span class="muted">' + (d.tdy ? 'النهارده — لسه ما بصمش' : 'لسه ما جاش') + '</span>') : worked ? esc(d.in_time) + dTag(d.in_tag) + perTag(d.per) :
         d.leave ? '<span class="pill lv">' + esc(d.leave) + '</span>' : d.susp ? '<span class="pill">موقوف</span>' : d.absent ? '<span class="bad">غياب</span>' : d.hol ? 'إجازة رسمية' + (typeof d.hol === 'string' ? ': ' + esc(d.hol) : '') : d.off ? 'إجازة أسبوعية' : d.rest ? 'راحة' : '') + '</td>',
       out: '<td class="nw">' + (d.epc && d.ep && !d.out_time ? '<span class="eppill">انصراف مستني (قبض مبكر)</span>' : esc(d.out_time || '') + dTag(d.out_tag)) + '</td>',
       cnt: '<td class="num">' + (d.fut && d.ep ? '1 <span class="tg">تقدير</span>' : !real ? '' : d.short ? '<span class="skshort" title="الحضور أقل من ' + esc(r.min_day || '') + ' ساعات، فاليوم بيتحسب بساعاته مش يوم">' + fmtHM(d.tot_h) + ' س</span>' : '1') + '</td>',
@@ -4505,12 +4508,12 @@ var HELP_JS = null, HELP_AI = '';
 /* 25/12: «اسأل إشراقة» جوه صفحة المساعدة — المساعدة يمين والمساعد شمال (وعلى الموبايل تابين) */
 function helpOpt(){ var t = HELP_AI; HELP_AI = ''; return (s24On() && window.S24 && S24.aiMount) ? { ai: S24.aiMount, tab: t } : null; }
 function loadHelp(){
-  var box = $('helpBox'), f = { pay: payOn(), leave: !!(ME && ME.leave_on), selfie: true, owner: !!(ME && ME.owner), erp: !!(ME && ME.erp_on), log: logOn(), s24: s24On(), s29: !!window.S29 };
+  var box = $('helpBox'), f = { pay: payOn(), leave: !!(ME && ME.leave_on), selfie: true, owner: !!(ME && ME.owner), erp: !!(ME && ME.erp_on), log: logOn(), s24: s24On(), s29: !!window.S29, s30: true };
   var opt = helpOpt();
   if (window.HELP) return HELP.open(box, 'ctl', f, opt);
   box.innerHTML = '<div class="card"><span class="muted">جاري تحميل المساعدة…</span></div>';
   if (!HELP_JS) HELP_JS = new Promise(function(ok, bad){
-    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=21'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=22'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
   });
   HELP_JS.then(function(){ HELP.open(box, 'ctl', f, opt); }).catch(function(){
     TAB_LOADED.help = false; box.innerHTML = '<div class="card"><div class="msg err">المساعدة محتاجة نت. اتأكد من النت وافتحها تاني</div></div>';
