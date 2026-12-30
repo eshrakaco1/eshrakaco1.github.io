@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إشراقة — الحضور والانصراف</title>
+<meta name="description" content="افتح صفحة الحضور والانصراف بتاعتك في إشراقة باللينك اللي بعتتهولك شركتك.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="/app-512.png">
+<meta name="theme-color" content="#12365a">
+<!-- 30/12: صفحة البداية لتطبيق إشراقة على جوجل بلاي (TWA). مفيش فيها تسجيل حسابات ولا أسعار ولا دفع. -->
+<script src="/mods/play.js?v=1"></script>
+<style>
+  :root { --brand: #12365a; --bg: #f3f5f8; --ink: #111827; --mute: #4b5563; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Tahoma, "Segoe UI", Arial, sans-serif; background: var(--bg); color: var(--ink); }
+  header { background: var(--brand); color: #fff; text-align: center; padding: 22px 16px 16px; }
+  header img { width: 88px; height: 88px; border-radius: 20px; display: block; margin: 0 auto 8px; }
+  header h1 { margin: 0; font-size: 22px; } header p { margin: 4px 0 0; color: #cfe0f2; font-size: 15px; }
+  main { max-width: 560px; margin: 0 auto; padding: 16px; }
+  .card { background: #fff; border-radius: 16px; padding: 14px 16px; margin-bottom: 14px; line-height: 1.9; font-size: 16px; }
+  h2 { margin: 0 0 6px; font-size: 18px; color: var(--brand); }
+  .btn { display: block; width: 100%; text-align: center; background: var(--brand); color: #fff; border: 0; border-radius: 12px; padding: 13px 16px; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; margin-top: 8px; text-decoration: none; }
+  .btn.sec { background: #e8eef6; color: var(--brand); }
+  .btn:active { filter: brightness(.85); transform: scale(.98); }
+  input { width: 100%; font: inherit; font-size: 16px; padding: 11px 12px; border: 1.5px solid #c9d6e6; border-radius: 10px; direction: ltr; text-align: left; }
+  .mute { color: var(--mute); font-size: 14px; } .err { color: #b42318; font-weight: 700; }
+  .eshlegal a { color: var(--brand); }
+</style>
+</head>
+<body>
+<header><img src="/app-512.png" alt=""><h1>إشراقة</h1><p>الحضور والانصراف</p></header>
+<main>
+  <div class="card" id="rc" hidden><h2>صفحاتك على الموبايل ده</h2><div id="rcl"></div><p class="mute" id="auto" hidden></p></div>
+  <div class="card">
+    <h2>افتح صفحتك باللينك</h2>
+    <p>الحسابات بتعملها <b>شركتك</b>. المسؤول في شركتك بيبعتلك لينك صفحتك (صفحة الموظف أو صفحة المتحكم) على واتساب أو رسالة. الصق اللينك هنا مرة واحدة، وبعد كده هتلاقيه فوق.</p>
+    <input id="u" type="url" inputmode="url" placeholder="https://eshrakaco1.github.io/c/…" autocomplete="off">
+    <button class="btn" onclick="openU()">افتح الصفحة</button>
+    <p class="err" id="e" hidden></p>
+    <p class="mute">مالكش لينك؟ اطلبه من المسؤول عن الحضور في شركتك.</p>
+  </div>
+  <div class="card mute">
+    إشراقة بتاخد مكانك (وصورتك لو شركتك طالباها) لحظة ما تدوس البصمة بس، وقبلها بتوريك شرح وتطلب موافقتك. مفيش متابعة في الخلفية.
+  </div>
+  <div id="lg"></div>
+</main>
+<script>
+var KIND = { emp: 'صفحة البصمة (الموظف)', ctl: 'صفحة المتحكم' }, AT = null;
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function okPath(p){ return /^\/c\/[a-z0-9-]+\/[A-Za-z0-9_\-\/.]*$/.test(p) && p.indexOf('..') < 0; }
+function go(p){ if (AT) clearTimeout(AT); if (okPath(p)) location.href = p; }
+function openU(){
+  var v = document.getElementById('u').value.trim(), e = document.getElementById('e'), x;
+  e.hidden = true;
+  try { x = new URL(v, location.origin); } catch (er) { x = null; }
+  if (!x || x.origin !== location.origin || !okPath(x.pathname)) { e.textContent = 'اللينك ده مش لينك صفحة إشراقة. لازم يبدأ بـ ' + location.origin + '/c/'; e.hidden = false; return; }
+  location.href = x.pathname + x.search + x.hash;   // صفحة الموظف بتحفظ الكود من اللينك أول مرة
+}
+(function(){
+  document.getElementById('lg').innerHTML = window.ESHP ? ESHP.legal() : '';
+  var a = (window.ESHP ? ESHP.recent() : []).filter(function(x){ return x && okPath(x.p); });
+  if (!a.length) return;
+  document.getElementById('rc').hidden = false;
+  document.getElementById('rcl').innerHTML = a.map(function(x){
+    return '<button class="btn sec" data-p="' + esc(x.p) + '">' + esc(x.n || 'شركتك') + ' — ' + esc(KIND[x.k] || 'صفحة') + '</button>';
+  }).join('');
+  [].forEach.call(document.querySelectorAll('#rcl button'), function(b){ b.onclick = function(){ go(b.getAttribute('data-p')); }; });
+  if (a.length === 1 && !/[?&]pick=1/.test(location.search)) {   // صفحة واحدة بس: نفتحها على طول
+    var m = document.getElementById('auto'); m.hidden = false;
+    m.innerHTML = 'هتفتح لوحدها… <a href="#" id="stop">لا، استنى</a>';
+    document.getElementById('stop').onclick = function(ev){ ev.preventDefault(); clearTimeout(AT); m.hidden = true; };
+    AT = setTimeout(function(){ go(a[0].p); }, 900);
+  }
+})();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});
+</script>
+</body>
+</html>
