@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>طلب حذف الحساب والبيانات — إشراقة لتتبع الحضور والانصراف</title>
+<meta name="description" content="إزاي تطلب حذف حسابك وبياناتك من تطبيق إشراقة للحضور والانصراف، إيه اللي بيتمسح، وإيه اللي بيفضل ومدته.">
+<link rel="icon" href="../app-512.png">
+<meta property="og:title" content="طلب حذف الحساب والبيانات — إشراقة">
+<meta property="og:url" content="https://eshrakaco1.github.io/delete-account/">
+<meta property="og:image" content="https://eshrakaco1.github.io/logo-wide.png">
+<meta name="theme-color" content="#13294b">
+<style>
+  :root { --brand: #13294b; --sun: #f5a623; --bg: #f3f5f8; --ink: #1d2430; --mute: #5b6676; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Tahoma, "Segoe UI", Arial, sans-serif; background: var(--bg); color: var(--ink); }
+  header { background: var(--brand); color: #fff; text-align: center; padding: 24px 16px 18px; }
+  header img { width: 100%; max-width: 300px; height: auto; display: block; margin: 0 auto; }
+  header h1 { margin: 10px 0 4px; font-size: 22px; }
+  header p { margin: 0; color: #cfe0f2; font-size: 14px; }
+  main { max-width: 760px; margin: 0 auto; padding: 16px; }
+  section { background: #fff; border-radius: 16px; padding: 14px 18px; margin-bottom: 14px; line-height: 1.95; font-size: 16px; }
+  h2 { margin: 0 0 6px; font-size: 19px; color: var(--brand); }
+  h3 { margin: 10px 0 2px; font-size: 16px; color: var(--brand); }
+  ul { margin: 4px 0; padding-inline-start: 22px; }
+  li { margin: 2px 0; }
+  a { color: #1a5fb4; }
+  .note { background: #fff7e6; border-inline-start: 4px solid var(--sun); padding: 8px 12px; border-radius: 8px; }
+  .toc a { display: inline-block; margin: 2px 0; }
+  .en { direction: ltr; text-align: left; font-family: "Segoe UI", Arial, sans-serif; }
+  .en h2 { font-size: 18px; }
+  footer { text-align: center; color: #7a8494; font-size: 13px; padding: 18px; }
+  label { display: block; margin: 10px 0 2px; font-weight: 600; }
+  input, select, textarea { width: 100%; font: inherit; font-size: 16px; padding: 10px 12px; border: 1.5px solid #c9d6e6; border-radius: 10px; background: #fff; color: var(--ink); }
+  textarea { min-height: 90px; }
+  .btn { display: inline-block; background: var(--brand); color: #fff; border: 0; border-radius: 12px; padding: 12px 22px; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; margin-top: 14px; }
+  .btn:active { filter: brightness(.85); transform: scale(.98); }
+  .btn:disabled { opacity: .6; }
+  .msg { margin-top: 10px; padding: 10px 12px; border-radius: 10px; display: none; }
+  .msg.ok { display: block; background: #e8f6ec; color: #1b5e20; }
+  .msg.err { display: block; background: #fdecea; color: #b71c1c; }
+  .hp { position: absolute; left: -9999px; }
+  @keyframes ishShake { 0%, 100% { translate: 0 0; } 20% { translate: -3px 0; } 40% { translate: 3px 0; } 60% { translate: -2px 0; } 80% { translate: 2px 0; } }
+  .ish-shake { animation: ishShake .35s ease; }
+  @media (prefers-reduced-motion: reduce) { .ish-shake { animation: none; filter: brightness(.9); } }
+</style>
+</head>
+<body>
+<header>
+  <img src="../logo-wide.png" alt="إشراقة">
+  <h1>طلب حذف الحساب والبيانات</h1>
+  <p>تطبيق «إشراقة» لتتبع الحضور والانصراف — بواسطة إشراقة</p>
+</header>
+<main>
+
+<section>
+  <h2>إزاي تطلب الحذف</h2>
+  <ul>
+    <li>املا الطلب اللي تحت ودوس «ابعت طلب الحذف». الطلب بيوصل لإشراقة على طول.</li>
+    <li>أو ابعت رسالة على إيميل <a href="mailto:eshraka.co1@gmail.com?subject=%D8%B7%D9%84%D8%A8%20%D8%AD%D8%B0%D9%81%20%D8%AD%D8%B3%D8%A7%D8%A8" dir="ltr">eshraka.co1@gmail.com</a> أو واتساب <a href="https://wa.me/201515743774" dir="ltr">01515743774</a>، واكتب اسمك ورقم موبايلك واسم الشركة وكود الموظف لو تعرفه.</li>
+    <li>هنتواصل معاك على الموبايل أو الإيميل اللي كتبته علشان نتأكد إن الطلب منك قبل ما نمسح أي حاجة، وده بيبقى خلال 7 أيام.</li>
+    <li>بعد التأكيد، الحذف بيخلص خلال 30 يوم.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>إيه اللي بيتمسح</h2>
+  <h3>لو إنت موظف</h3>
+  <ul>
+    <li>بياناتك في إشراقة صاحبتها الشركة اللي بتشتغل فيها (شوف <a href="../privacy/#who">سياسة الخصوصية</a>). علشان كده بنوصّل طلبك للشركة ونتابعه معاها.</li>
+    <li>لما الشركة توافق: بيتمسح اسمك ورقم موبايلك وكودك وكود جهازك من قايمة موظفين الشركة، وصور السيلفي بتاعتك لو الشركة كانت مشغّلاها، والدخول بالكود بتاعك بيتقفل.</li>
+    <li>سجلات الحضور والانصراف والمرتبات القديمة ممكن الشركة تحتفظ بيها المدة اللي محتاجاها لحساب المرتبات وقانون العمل، وده قرارها هي كصاحبة البيانات. لو احتفظت بيها بتفضل جوه فولدر الشركة بس ومحدش تاني بيشوفها.</li>
+    <li>على موبايلك نفسه: لو مسحت التطبيق أو مسحت بيانات الموقع من المتصفح، كودك وكود جهازك والبصمات اللي لسه ما اتبعتتش بيتمسحوا من الموبايل على طول.</li>
+  </ul>
+  <h3>لو إنت متحكم أو مسؤول تصاريح</h3>
+  <ul>
+    <li>بيتمسح اسمك وإيميلك ورقم موبايلك من حسابات الدخول بتاعة الشركة، والأجهزة المتسجلة بتاعتك، وصلاحية مشاهدة ملف السجل لو كانت متدّية لإيميلك.</li>
+    <li>القرارات اللي اتاخدت باسمك قبل كده (موافقة أو رفض تصريح أو تعديل بصمة) بتفضل في سجل الشركة علشان حساباتها تفضل صح، والشركة تقدر تطلب مسحها مع حساب الشركة كله.</li>
+  </ul>
+  <h3>لو إنت صاحب الشركة (حذف حساب الشركة كله)</h3>
+  <ul>
+    <li>بنمسح فولدر الشركة كله: سجل البصمات، الموظفين، الأماكن، التصاريح، المرتبات، النسخ الاحتياطية، الأرشيف، وصور السيلفي، وكمان نسخة البرنامج وصفحات الشركة.</li>
+    <li>الملفات بتروح سلة Google Drive وبتتمسح منها نهائيًا خلال 30 يوم.</li>
+    <li>بيفضل عندنا بس: اسم الشركة ومدة الاشتراك والمبالغ اللي اتدفعت، علشان الحسابات والضرايب، المدة اللي القانون بيطلبها. ومش بنستخدمها في أي حاجة تانية.</li>
+    <li>لو حابب نسخة من بياناتك قبل الحذف، اكتب ده في الطلب وهنبعتهالك الأول.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>ابعت طلب الحذف</h2>
+  <form id="f" onsubmit="return send(event)">
+    <label for="role">انت مين؟</label>
+    <select id="role" required>
+      <option value="">اختار…</option>
+      <option value="emp">موظف (عايز أمسح حسابي وبياناتي)</option>
+      <option value="ctl">متحكم أو مسؤول تصاريح</option>
+      <option value="co">صاحب الشركة (عايز أمسح حساب الشركة كله)</option>
+    </select>
+    <label for="name">اسمك</label>
+    <input id="name" required maxlength="80" autocomplete="name">
+    <label for="phone">رقم موبايلك (هنتواصل عليه علشان نتأكد)</label>
+    <input id="phone" required maxlength="20" inputmode="tel" dir="ltr" placeholder="01012345678" autocomplete="tel">
+    <label for="company">اسم الشركة اللي بتستخدم إشراقة</label>
+    <input id="company" required maxlength="100">
+    <label for="code">كود الموظف (لو تعرفه، زي E-005)</label>
+    <input id="code" maxlength="20" dir="ltr">
+    <label for="email">إيميلك (اختياري)</label>
+    <input id="email" type="email" maxlength="100" dir="ltr" autocomplete="email">
+    <label for="note">تفاصيل (اختياري)</label>
+    <textarea id="note" maxlength="600" placeholder="مثلاً: عايز نسخة من بياناتي الأول"></textarea>
+    <input id="hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button class="btn" id="go" type="submit">ابعت طلب الحذف</button>
+    <div id="msg" class="msg"></div>
+  </form>
+</section>
+
+<section class="en" id="en">
+  <h2>Eshraqa — Account and data deletion</h2>
+  <p>This page is for the Android app <b>Eshraqa (إشراقة) attendance tracking</b>, developed by Eshraqa.</p>
+  <ul>
+    <li><b>How to request:</b> fill in the form above, or email <a href="mailto:eshraka.co1@gmail.com">eshraka.co1@gmail.com</a> / WhatsApp +20 1515743774 with your name, phone, company and employee code. We verify the request within 7 days and complete deletion within 30 days of verification.</li>
+    <li><b>Employees:</b> employee data belongs to the employer company. We forward the request to the company; once it approves, your name, phone, employee code, device ID and selfie photos are deleted and your code is disabled. The company may keep past attendance and payroll records as long as it needs them for payroll and labour-law purposes. Uninstalling the app or clearing site data removes your code, device ID and unsent punches from your phone immediately.</li>
+    <li><b>Controllers / approvers:</b> your name, email, phone, registered devices and log view access are deleted. Past decisions recorded in the company log are kept unless the whole company account is deleted.</li>
+    <li><b>Company owners:</b> the whole company folder is deleted (attendance log, employees, sites, permits, payroll, backups, archives, selfies, the company's program copy and pages). Files go to Google Drive trash and are permanently removed within 30 days. We keep only the company name, subscription period and amounts paid, for accounting and tax purposes, for the period required by law.</li>
+  </ul>
+</section>
+
+</main>
+<footer><a href="../privacy/">سياسة الخصوصية</a> · <a href="../terms/">شروط الاستخدام</a> · <a href="../">إشراقة</a></footer>
+<script>
+var PANEL = 'https://script.google.com/macros/s/AKfycby9zjVdciHbzKEpDuQGtSZGJdIfQZzgK4PGBZ8eXN7vjmVf7TkU2nS1X42c1gq-l4qu/exec';
+function v(id){ return document.getElementById(id).value.trim(); }
+function say(t, bad){ var m = document.getElementById('msg'); m.className = 'msg ' + (bad ? 'err' : 'ok'); m.innerHTML = t; }
+function fallback(b){
+  var body = 'طلب حذف حساب\nانا: ' + b.role_t + '\nالاسم: ' + b.name + '\nالموبايل: ' + b.phone + '\nالشركة: ' + b.company + '\nكود الموظف: ' + (b.code || '-') + '\nإيميل: ' + (b.email || '-') + '\nتفاصيل: ' + (b.note || '-');
+  return 'الطلب ما وصلش أوتوماتيك. ابعته بدوسة من هنا: <a href="mailto:eshraka.co1@gmail.com?subject=' + encodeURIComponent('طلب حذف حساب') + '&body=' + encodeURIComponent(body) + '">بالإيميل</a> أو <a href="https://wa.me/201515743774?text=' + encodeURIComponent(body) + '">على واتساب</a>.';
+}
+function send(e){
+  e.preventDefault();
+  var r = document.getElementById('role');
+  var b = { action: 'delreq', role: r.value, role_t: r.options[r.selectedIndex].text, name: v('name'), phone: v('phone'), company: v('company'), code: v('code'), email: v('email'), note: v('note'), hp: v('hp') };
+  if (!b.role || !b.name || !b.company) { say('اختار انت مين واكتب اسمك واسم الشركة', true); return false; }
+  if (b.phone.replace(/\D/g, '').length < 8) { say('رقم الموبايل مش مظبوط (مثال: 01012345678)', true); return false; }
+  if (b.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(b.email)) { say('الإيميل مش مظبوط', true); return false; }
+  var go = document.getElementById('go'); go.disabled = true; go.textContent = 'جاري الإرسال…';
+  fetch(PANEL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(b) })
+    .then(function(x){ return x.json(); })
+    .then(function(x){
+      if (x && x.ok) { say(x.msg || 'طلبك وصل ✅ هنتواصل معاك خلال 7 أيام علشان نتأكد إنه منك.'); document.getElementById('f').reset(); go.textContent = 'اتبعت ✅'; }
+      else { say(fallback(b), true); go.disabled = false; go.textContent = 'ابعت طلب الحذف'; }
+    })
+    .catch(function(){ say(fallback(b), true); go.disabled = false; go.textContent = 'ابعت طلب الحذف'; });
+  return false;
+}
+/* كل زرار بيهتز لما يتداس */
+(function(){
+  var SEL = 'button, .btn';
+  function shake(el){ if (!el || el.disabled) return; el.classList.remove('ish-shake'); void el.offsetWidth; el.classList.add('ish-shake'); }
+  document.addEventListener('pointerdown', function(e){ shake(e.target.closest && e.target.closest(SEL)); }, { capture: true, passive: true });
+  document.addEventListener('animationend', function(e){ if (e.animationName === 'ishShake') e.target.classList.remove('ish-shake'); }, true);
+})();
+</script>
+</body>
+</html>

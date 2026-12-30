@@ -422,7 +422,7 @@ function showHelp(tab) {
   // 25/12: المساعدة يمين و«اسأل إشراقة» شمال (وعلى الموبايل تابين)
   var go = function () { window.PHELP.open($('phHost'), { ai: function (el) { el.innerHTML = aiHtml(); }, tab: tab }); var q = $(tab === 'ai' ? 'aiQ' : 'hlpQ'); if (q && (tab === 'ai' || innerWidth >= 900)) q.focus(); };
   if (window.PHELP) return go();
-  var sc = document.createElement('script'); sc.src = 'help.js?v=15'; sc.onload = go;
+  var sc = document.createElement('script'); sc.src = 'help.js?v=16'; sc.onload = go;
   sc.onerror = function () { $('phHost').textContent = 'المساعدة مافتحتش. اتأكد من النت وجرّب تاني.'; };
   document.head.appendChild(sc);
 }
@@ -440,12 +440,25 @@ function emClose() { var o = $('emOv'); if (o) o.remove(); document.body.style.o
 function outsMark() { var n = (CFG && CFG.outs_open) || 0, b = $('outsBtn'); if (b) b.textContent = '📮 البلاغات والإلغاء' + (n ? ' (' + n + ')' : '');
   var m = CFG && CFG.maint, mb = $('mtBtn'); if (mb) { mb.textContent = m && m.on ? '🛠️ الصيانة شغالة' : '🛠️ الصيانة'; mb.style.background = m && m.on ? '#ffe08a' : ''; } }
 function showOuts() { emOv('📮 البلاغات وطلبات الإلغاء', '<div class="muted">البلاغات اللي العملاء والموظفين بعتوها من «⚠️ بلّغ عن مشكلة»، وطلبات «🛑 إلغاء الحساب» من أصحاب الحسابات. كل واحد بيوصلك إيميل كمان على eshraka.co1.</div><div id="outsL">جاري التحميل…</div>');
-  call({ action: 'outs' }, outsDraw, function () { $('outsL').textContent = 'ماقدرناش نجيب القايمة'; }); }
+  call({ action: 'outs' }, outsDraw, function () { $('outsL').textContent = 'ماقدرناش نجيب القايمة'; }); delsLoad(); }
 function outsDraw(r) { if (CFG) CFG.outs_open = r.open; outsMark(); var L = r.rows || [];
   $('outsL').innerHTML = !L.length ? '<div class="card">مفيش بلاغات ولا طلبات ✔</div>' : L.map(function (x) {
     return '<div class="card" style="' + (x.done ? 'opacity:.55' : (x.kind === 'cancel' ? 'border-right:5px solid #c62828' : 'border-right:5px solid #f0a000')) + '"><b>' + (x.kind === 'cancel' ? '🛑 طلب إلغاء حساب' : '⚠️ بلاغ مشكلة') + '</b> — ' + esc(x.company) + ' (' + esc(x.id) + ')<div class="muted">' + esc(x.at) + ' — من ' + esc(x.from || '') + ': ' + esc(x.name) + (x.code ? ' (' + esc(x.code) + ')' : '') + (x.page ? ' — الصفحة: ' + esc(x.page) : '') + '</div>' +
       '<div style="white-space:pre-wrap;margin:6px 0">' + esc(x.text || '—') + '</div>' +
       '<button class="a" onclick="outAct(\'outdone\',\'' + x.rid + '\')">' + (x.done ? '↩️ رجّعه مفتوح' : '✔ اتحل') + '</button> <button class="a" onclick="outAct(\'outdel\',\'' + x.rid + '\')">🗑️ مسح</button>' + (x.done ? ' <span class="muted">اتقفل ' + esc(x.done) + '</span>' : '') + '</div>'; }).join(''); }
+/* 30/12: طلبات حذف البيانات من صفحة eshrakaco1.github.io/delete-account (جوجل بلاي) — بتظهر تحت البلاغات */
+function delsLoad() { var s = sessionStorage.getItem(SK); if (!s) return;
+  post({ action: 'panel', s: s, req: { action: 'dellist' } }).then(function (r) { if (r && r.ok) delsDraw(r); }).catch(function () {}); }
+var DEL_ROLE = { emp: 'موظف', ctl: 'متحكم أو مسؤول تصاريح', co: 'صاحب الشركة — حذف حساب الشركة كله' };
+function delsDraw(r) { var L = r.rows || [], b = $('delsL'); if (!b) { var o = $('outsL'); if (!o) return; b = document.createElement('div'); b.id = 'delsL'; o.parentNode.insertBefore(b, o); }
+  b.innerHTML = !L.length ? '' : '<h3 style="margin:8px 0">🗑️ طلبات حذف البيانات (' + L.filter(function (x) { return !x.done; }).length + ' مفتوح)</h3>' + L.map(function (x) {
+    return '<div class="card" style="' + (x.done ? 'opacity:.55' : 'border-right:5px solid #6a1b9a') + '"><b>🗑️ طلب حذف — ' + esc(DEL_ROLE[x.role] || x.role || '') + '</b> — ' + esc(x.company || '') +
+      '<div class="muted">' + esc(x.at || '') + ' — ' + esc(x.name || '') + ' · <span dir="ltr">' + esc(x.phone || '') + '</span>' + (x.email ? ' · <span dir="ltr">' + esc(x.email) + '</span>' : '') + (x.code ? ' · كود ' + esc(x.code) : '') + '</div>' +
+      (x.note ? '<div style="white-space:pre-wrap;margin:6px 0">' + esc(x.note) + '</div>' : '') +
+      '<div class="muted">اتأكد إن الطلب منه (كلّمه على الموبايل) قبل أي مسح. موظف ← وصّل الطلب لشركته. صاحب شركة ← «🗑️ مسح نهائي» للعميل بعد التأكيد.</div>' +
+      '<button class="a" onclick="delAct(\'deldone\',\'' + esc(x.rid) + '\')">' + (x.done ? '↩️ رجّعه مفتوح' : '✔ اتنفذ') + '</button> <button class="a" onclick="delAct(\'deldel\',\'' + esc(x.rid) + '\')">🗑️ مسح من القايمة</button>' + (x.done ? ' <span class="muted">اتقفل ' + esc(x.done) + '</span>' : '') + '</div>'; }).join(''); }
+function delAct(a, rid) { var go = function () { call({ action: a, rid: rid }, delsDraw, function () {}); };
+  if (a === 'deldel') dlg({ title: 'مسح طلب الحذف من القايمة؟', msg: 'هيتشال من القايمة بس (الإيميل اللي وصلك بيفضل).', ok: 'امسح' }).then(function (y) { if (y) go(); }); else go(); }
 function outAct(a, rid) { var go = function () { call({ action: a, rid: rid }, outsDraw, function () {}); };
   if (a === 'outdel') dlg({ title: 'مسح البلاغ؟', msg: 'هيتشال من القايمة بس (الإيميل اللي وصلك بيفضل).', ok: 'امسح' }).then(function (y) { if (y) go(); }); else go(); }
 function showMaint() { var m = (CFG && CFG.maint) || {};
