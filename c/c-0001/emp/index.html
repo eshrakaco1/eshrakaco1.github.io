@@ -9,7 +9,8 @@ function cosOk(c){ window.COS_OK = !!(c && c.multi); window.COS_CT = String((c &
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>الحضور والانصراف</title>
 <script src="../config.js"></script>
-<link rel="stylesheet" href="/ui/ui.css?v=5"><script src="/ui/extra.js?v=1"></script><script src="/ui/ui.js?v=2" defer></script><!-- 12/18: مكتبة الواجهة المشتركة -->
+<script src="/mods/play.js?v=1"></script><script>try{ESHP.remember('emp')}catch(e){}</script><!-- 30/12: تجهيز جوجل بلاي -->
+<link rel="stylesheet" href="/ui/ui.css?v=6"><script src="/ui/extra.js?v=1"></script><script src="/ui/ui.js?v=3" defer></script><!-- 12/18: مكتبة الواجهة المشتركة -->
 <script>/* إشراقة: إعدادات العميل من config.js (اللينك والاسم والألوان) — الصفحات نفسها واحدة لكل العملاء */
 var ISH = self.ISH || { slug: 'x', exec: '', name: 'شركتك', title: 'شركتك', colors: {} };
 var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين باسم العميل (كل العملاء على نفس الدومين)
@@ -453,7 +454,7 @@ html,body{overscroll-behavior-y:contain}
   <div id="hlp" class="hide">
     <div class="hbar"><button class="hb" onclick="ESX.dark();this.textContent=ESX.isDark()?'☀️ الوضع العادي':'🌙 الوضع الليلي'" id="dkB">🌙 الوضع الليلي</button>
       <button class="hb" onclick="empTour(true)">🧭 جولة في الصفحة</button><button class="hb rp" onclick="empReport()">⚠️ بلّغ عن مشكلة</button></div>
-    <div id="hlpBox"></div></div>
+    <div id="hlpBox"></div><div class="eshlegal"><a href="/privacy/" target="_blank" rel="noopener">سياسة الخصوصية</a>·<a href="/terms/" target="_blank" rel="noopener">شروط الاستخدام</a>·<a href="/delete-account/" target="_blank" rel="noopener">حذف الحساب والبيانات</a></div></div>
 
   <!-- المصرح: الحاضرين النهارده -->
   <div id="present" class="hide">
@@ -601,7 +602,7 @@ function openHelp(){
   if (window.HELP) return HELP.open(box, 'emp', f);
   box.innerHTML = '<div class="card last">جاري تحميل المساعدة…</div>';
   if (!HELP_JS) HELP_JS = new Promise(function(ok, bad){
-    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=22'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=24'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
   });
   HELP_JS.then(function(){ HELP.open(box, 'emp', f); }).catch(function(){ box.innerHTML = '<div class="card last">المساعدة محتاجة نت. اتأكد من النت ودوس «مساعدة» تاني</div>'; });
 }
@@ -693,7 +694,7 @@ function api(body){
     headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
     .then(function(r){ return r.json(); }).then(function(j){ clearTimeout(tm); return j; }, function(e){ clearTimeout(tm); throw e; }); };
   var P = go().then(function(r){ return mvSeen(r) ? go() : r; });   // 12/21 بند ٥١
-  if (window.UI) UI.track(P);   // 12/18: الزرار يتقفل بمؤشر تحميل لحد الرد
+  if (window.UI) UI.track(P, null, { quiet: !!lim });   // 12/18: الزرار يتقفل بمؤشر تحميل لحد الرد · 31/12: البصمة ليها رسايلها هي (والطابور)
   return P;
 }
 
@@ -752,8 +753,11 @@ function go(type){
       'مش محتاج تبصم تاني، البصمة اتسجلت بوقتها. دوس «📤 ابعتها دلوقتي» تحت الزراير، أو استنى وهي هتتبعت لوحدها.');
     return;
   }
-  if (!store(KP + 'intro') && !ckGet(KP + 'intro')) {   // 12/22 بند ١٣: شرح قبل الكاميرا والمكان — مرة واحدة لكل موبايل
-    var sf = !!(boot && boot.selfie);
+  var sf = !!(boot && boot.selfie);
+  if (window.ESHP) {   // 30/12 جوجل بلاي: شرح واضح (إيه اللي بيتاخد وليه) + موافقة، قبل ما الموبايل يطلب إذن المكان أو الكاميرا — مرة واحدة لكل موبايل
+    if (!ESHP.ok('loc')) { ESHP.disc('loc').then(function(y){ if (y) go(type); else toast('ما اتسجلش', 'err', 'البصمة محتاجة مكانك. لما تحب تبصم دوس الزرار تاني ووافق.'); }); return; }
+    if (sf && !ESHP.ok('cam')) { ESHP.disc('cam').then(function(y){ if (y) go(type); else toast('ما اتسجلش', 'err', 'شركتك طالبة صورة مع البصمة. لما تحب تبصم دوس الزرار تاني ووافق.'); }); return; }
+  } else if (!store(KP + 'intro') && !ckGet(KP + 'intro')) {   // 12/22 بند ١٣: شرح قبل الكاميرا والمكان — مرة واحدة لكل موبايل
     ask({ title: 'قبل أول بصمة', noInput: true,
       msg: (sf ? 'هنبصم صورتك ومكانك عشان الحضور.' : 'هنبصم مكانك عشان الحضور.') + '\nلما الموبايل يسألك، دوس «سماح» (Allow).',
       ok: sf ? 'الخطوة ١: افتح الكاميرا' : 'الخطوة ١: حدّد مكاني' }).then(function(v){
@@ -1028,7 +1032,8 @@ function done(r){
   if (r && r.need_reason) { askReason(r); return; }
   if (r && r.need_photo) {   // 12/18: الإدارة لسه مفعّلة الصورة للموظف ده
     if (boot) boot.selfie = true;
-    ask({ title: '📸 لازم تتصور مع البصمة', msg: 'صوّر وشّك بالكاميرا الأمامية وهتتسجل على طول.', noInput: true, ok: '📸 افتح الكاميرا' }).then(function(v){
+    (window.ESHP && !ESHP.ok('cam') ? ESHP.disc('cam').then(function(y){ return y ? '' : null; })   // 30/12 جوجل بلاي: شرح الكاميرا الأول
+      : ask({ title: '📸 لازم تتصور مع البصمة', msg: 'صوّر وشّك بالكاميرا الأمامية وهتتسجل على طول.', noInput: true, ok: '📸 افتح الكاميرا' })).then(function(v){
       if (v === null) { result(false, 'ما اتسجلش!', 'لازم تتصور مع البصمة', 'دوس الزرار تاني وصوّر'); return; }
       snap().then(function(p){ if (!p) { result(false, 'ما اتسجلش!', 'لازم تتصور مع البصمة', 'دوس الزرار تاني وصوّر'); return; } PH = p; send(pending, lastCoords, lastPlace, LAST_REASON, LAST_ROK); });
     });
@@ -1387,6 +1392,7 @@ function pxGo(type){
   if (!$('pxSite').value) { $('pxMsg').innerHTML = '<span class="err">اختار الموقع</span>'; return; }
   PXPH = null;
   if (pxWorker.selfie) {   // 12/18: الموظف ده لازم يتصور — مدير الموقع بيصوّره
+    if (window.ESHP && !ESHP.ok('cam', 'proxy')) { ESHP.disc('cam', 'proxy').then(function(y){ if (y) pxGo(type); }); return; }   // 30/12 جوجل بلاي
     snap().then(function(p){ if (!p) { $('pxMsg').innerHTML = '<span class="err">ما اتسجلش — الموظف ده لازم يتصور مع البصمة</span>'; return; } PXPH = p; pxSend(type, ''); });
     return;
   }
@@ -1465,9 +1471,10 @@ function decideMany(){
   if (!ids.length) { toast('علّم على الطلبات الأول', 'err'); return; }
   ask({ title: 'موافقة على ' + ids.length + ' طلب؟', msg: ids.map(function(q){ return q.name.split(' ')[0] + ' (' + q.time + ')'; }).join('، '), noInput: true, ok: '✔ موافقة على الكل' }).then(function(v){
     if (v === null) return;
-    var ok = 0, bad = 0;
+    var ok = 0, bad = 0, fin, bt = window.UI && UI.pick ? UI.pick() : null;   // 31/12: الزرار مقفول لحد آخر طلب
+    if (bt) UI.track(new Promise(function(res){ fin = res; }), bt);
     (function next(k){
-      if (k >= ids.length) { beep(!bad); toast('اتوافق على ' + ok + (bad ? ' — ومشكلة في ' + bad : '') + ' ✔', bad ? 'err' : 'ok'); openReqs(); return; }
+      if (k >= ids.length) { if (fin) fin({ ok: !bad, error: bad ? 'مشكلة في ' + bad + ' طلب' : '' }); beep(!bad); toast('اتوافق على ' + ok + (bad ? ' — ومشكلة في ' + bad : '') + ' ✔', bad ? 'err' : 'ok'); openReqs(); return; }
       toast('جاري الموافقة ' + (k + 1) + ' من ' + ids.length + '…');
       api({ action: 'decide', t: token, id: ids[k].id, decision: 'approve', note: '' })
         .then(function(r){ if (r && r.ok) ok++; else bad++; next(k + 1); })
