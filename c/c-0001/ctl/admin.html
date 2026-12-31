@@ -2158,7 +2158,7 @@ function assignSave(i){
   api({ action: 'admin_unk_assign', by: by, id: u.id, site: site }).then(function(r){
     if (!r.ok) { msg('siteMsg', r.error); return; }
     msg('siteMsg', 'بصمة ' + u.name + ' اتسجلت على «' + site + '» ✔ — السطر الجديد رقم ' + r.id, true);
-    unknown.splice(i, 1); renderUnknown(); loadPunches();
+    dropById(unknown, u.id); renderUnknown(); loadPunches();
   }).catch(function(){ msg('siteMsg', 'مفيش نت — جرّب تاني'); });
 }
 function renderSites(){
@@ -2608,18 +2608,20 @@ function reqHideAll(btn){
 }
 
 /* ---- إخفاء من الشاشة بس (البيانات بتفضل في الشيت) ---- */
+/* 31/12: بعد ما السيرفر يأكد بنشيل السطر برقمه (مش بمكانه في القايمة)، علشان لو القايمة اتحدّثت في النص مايختفيش سطر تاني */
+function dropById(L, id){ for (var k = L.length - 1; k >= 0; k--) if (String(L[k].id) === String(id)) L.splice(k, 1); }
 function reqHide(i){
   var q = reqs[i];
   api({ action: 'admin_req_hide', id: q.id }).then(function(r){
     if (!r.ok) { msg('reqMsg', r.error); return; }
-    reqs.splice(i, 1); renderReqs();
+    dropById(reqs, q.id); renderReqs();
   }).catch(function(){ msg('reqMsg', 'مفيش نت — جرّب تاني'); });
 }
 function unkHide(i){
   var u = unknown[i];
   api({ action: 'admin_unk_hide', id: u.id }).then(function(r){
     if (!r.ok) { msg('siteMsg', r.error); return; }
-    unknown.splice(i, 1); renderUnknown();
+    dropById(unknown, u.id); renderUnknown();
   }).catch(function(){ msg('siteMsg', 'مفيش نت — جرّب تاني'); });
 }
 
@@ -4520,7 +4522,7 @@ function loadHelp(){
   if (window.HELP) return HELP.open(box, 'ctl', f, opt);
   box.innerHTML = '<div class="card"><span class="muted">جاري تحميل المساعدة…</span></div>';
   if (!HELP_JS) HELP_JS = new Promise(function(ok, bad){
-    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=26'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=27'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
   });
   HELP_JS.then(function(){ HELP.open(box, 'ctl', f, opt); }).catch(function(){
     TAB_LOADED.help = false; box.innerHTML = '<div class="card"><div class="msg err">المساعدة محتاجة نت. اتأكد من النت وافتحها تاني</div></div>';
