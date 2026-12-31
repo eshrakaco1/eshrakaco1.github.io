@@ -222,7 +222,10 @@ function showSettings() {
     ':<br><input id="sf_OWNER_MAIL" ' + secAttrs() + ' placeholder="name@gmail.com"></label>' +
     (CFG.omail ? '<div class="muted">الأجهزة الموثوقة: ' + (CFG.tdev || 0) + ' <button class="a r" onclick="tdevClear()">🧹 امسح كل الأجهزة الموثوقة</button> (أي جهاز بعد كده هيطلب كود من إيميلك)</div>' : '') +
     '<br><button class="a p" onclick="saveSettings()">حفظ</button> <button class="a" onclick="ghTest()">🔌 جرّب الاتصال بـ GitHub</button>' +
-    '<hr><b>☁️ الحساب التاني (التجارب والمجاني)</b><br>' + (CFG.h2 && CFG.h2.on ? '<b style="color:#1f9d55">✅ مربوط</b> <span dir="ltr">' + esc(CFG.h2.email) + '</span> ' : '<b style="color:#d64545">لسه مش مربوط</b> ') +
+    '<hr><b>📚 مكتبة إشراقة</b> <span class="muted">(للعملاء اللي ملفاتهم على حسابهم)</span><br>' +
+    '<label>آخر رقم نسخة للمكتبة: <input id="sf_LIBVER" type="number" min="1" step="1" dir="ltr" style="width:80px" value="' + esc((CFG.lib && CFG.lib.ver) || '') + '"></label> <button class="a p" onclick="libSetVer()">📚 احفظ رقم المكتبة</button>' +
+    '<div class="muted">بعد Deploy ← New version في مشروع «مكتبة إشراقة» اكتب رقم النسخة الجديدة هنا، وبعدين «🔄 حدّث كل العملاء». الرقم ده بيتحفظ لوحده (مش مع زرار «حفظ» اللي فوق).</div>' +
+    '<hr><b>☁️ الحساب التاني (للعملاء القدام اللي عليه بس — العملاء الجداد مابيروحوش عليه)</b><br>' + (CFG.h2 && CFG.h2.on ? '<b style="color:#1f9d55">✅ مربوط</b> <span dir="ltr">' + esc(CFG.h2.email) + '</span> ' : '<b style="color:#d64545">لسه مش مربوط</b> ') +
     '<button class="a" onclick="pair2()">🔗 اربط الحساب التاني</button><div class="muted">الربط بيقرا ملف بيعمله «مساعد لوحة إشراقة» على الحساب التاني (pair). محدش بيكتب أي مفتاح بإيده.</div>' +
     '<hr><b>🔑 تغيير كلمة سر اللوحة</b><br><label>القديمة: <input id="pwO" type="password" autocomplete="current-password" dir="ltr"></label>' +
     '<label>الجديدة: <input id="pwN" type="password" autocomplete="new-password" dir="ltr"></label>' +
@@ -422,7 +425,7 @@ function showHelp(tab) {
   // 25/12: المساعدة يمين و«اسأل إشراقة» شمال (وعلى الموبايل تابين)
   var go = function () { window.PHELP.open($('phHost'), { ai: function (el) { el.innerHTML = aiHtml(); }, tab: tab }); var q = $(tab === 'ai' ? 'aiQ' : 'hlpQ'); if (q && (tab === 'ai' || innerWidth >= 900)) q.focus(); };
   if (window.PHELP) return go();
-  var sc = document.createElement('script'); sc.src = 'help.js?v=23'; sc.onload = go;
+  var sc = document.createElement('script'); sc.src = 'help.js?v=25'; sc.onload = go;
   sc.onerror = function () { $('phHost').textContent = 'المساعدة مافتحتش. اتأكد من النت وجرّب تاني.'; };
   document.head.appendChild(sc);
 }
@@ -659,6 +662,9 @@ function card(v) {
     (L.sheet ? '<a class="l" target="_blank" rel="noopener" href="' + esc(L.sheet) + '">📊 السجل</a>' : '') + (L.script ? '<a class="l" target="_blank" rel="noopener" href="' + esc(L.script) + '">⚙️ السيرفر</a>' : '') +
     (L.admin ? '<a class="l" target="_blank" rel="noopener" href="' + esc(L.admin) + '">🔑 صفحة المتحكم</a>' : '') + '</div><div class="row">';
   if (v.hold) h += '<div class="muted" style="color:#b45309">⚠️ نفس الموبايل أو الإيميل ده عنده حساب قبل كده: ' + esc(v.hold.replace(/,/g, '، ')) + '. التفعيل مقفول لحد ما تدوس «اسمح».</div>';
+  if (isLib(v)) h += '<div class="muted">📚 عميل بالمكتبة: ملفاته على حساب جوجل بتاعه <span dir="ltr">' + esc(libMail(v)) + '</span></div>';
+  if (v.status === 'طلب جديد' && !v.links.script && CFG.lib && CFG.lib.on) h += '<button class="a g" onclick="libRegAsk(\'' + id + '\')">📚 تسجيل عميل بالمكتبة (ملفاته على حسابه)</button>';   // 31/12
+  if (isLib(v) && v.exec) h += '<button class="a" onclick="libVer(\'' + id + '\')">🔍 رقم مكتبته</button><button class="a" onclick="libPush(\'' + id + '\')">⬆️ حدّث مكتبته لآخر رقم</button>';
   if (v.status === 'طلب جديد' || v.status === 'ملغي') h += (v.hold ? '<button class="a g" onclick="allow2(\'' + id + '\')">✅ اسمح بشركة تانية</button>' : '<button class="a g" onclick="act(\'trial\',\'' + id + '\')">▶️ تفعيل تجربة أو فترة مجانية</button>');
   h += '<button class="a p" onclick="showRenew(\'' + id + '\')">📅 تمديد / تجديد</button>' +
     '<button class="a" onclick="showEdit(\'' + id + '\')">✏️ تعديل البيانات</button>' +
@@ -755,6 +761,7 @@ function tlimAsk(id) {
 function upd(r) { if (r && r.row) { ROWS = ROWS.map(function (v) { return v.id === r.row.id ? r.row : v; }); draw(); } }
 function provTxt(p) { if (!p) return ''; return (p.made.length ? ' اتعمل: ' + p.made.join('، ') + '.' : '') + (p.scriptMsg ? ' ⚠️ ' + p.scriptMsg : ''); }
 function nextStep(p) {
+  if (p && p.lib) return ' ✅ فاضل خطوة على حساب العميل: افتح «⚙️ السيرفر» (السكريبت الصغير) ← اختار setup ← Run ← Allow (لازم الدخول بإيميل العميل نفسه).';
   return p && p.exec ? ' ✅ السيرفر اتنشر ولينكه اتسجل لوحده. فاضل خطوة واحدة: افتح «⚙️ السيرفر»' + (p.acct === 'co2' ? ' (بيفتح على الحساب التاني)' : '') + ' ← اختار setup ← Run ← Allow.'
     : ' الخطوة الجاية: افتح «⚙️ السيرفر» وشغّل setup، وبعدين انشره.';
 }
@@ -793,19 +800,58 @@ function act(a, id) {
   say('جاري التنفيذ…');
   call({ action: a, id: id }, function (r) { upd(r); say('تمام ✅' + provTxt(r.prov) + ghTxt(r.gh) + (a === 'trial' ? nextStep(r.prov) : '')); });
 }
+/* 31/12: مكتبة إشراقة — عميل ملفاته (شيت + فولدر + سكريبت صغير) على حساب جوجل بتاعه */
+function isLib(v) { return !!(CFG.lib && CFG.lib.ids && CFG.lib.ids.indexOf(v.id) >= 0); }
+function libMail(v) { return (CFG.lib && CFG.lib.gmail && CFG.lib.gmail[v.id]) || ''; }
+function libRegAsk(id) {
+  var v = row(id), L = 'https://script.google.com/home/projects/' + ((CFG.lib && CFG.lib.libId) || '') + '/edit';
+  dlg({ title: '📚 تسجيل ' + v.company + ' بالمكتبة', ok: '📚 سجّل',
+    msg: 'اعمل الأول على حساب جوجل بتاع العميل (بالترتيب، والتفاصيل كلها في ❓ المساعدة ← «إنشاء عميل جديد بالمكتبة»):\n' +
+      '1) فولدر «إشراقة — اسم الشركة» وجواه شيت «سجل الحضور — اسم الشركة».\n2) مشروع سكريبت صغير (من script.google.com) فيه ملف Code.gs و appsscript.json بتوع «سكريبت العميل الصغير» والمكتبة مربوطة برقم ثابت.\n' +
+      '3) Apps Script API شغالة على حساب العميل (script.google.com/home/usersettings).\n4) Deploy ← New deployment ← Web app (Execute as: Me، Who has access: Anyone) وانسخ لينك /exec.\n' +
+      '5) العميل يشارك الفولدر والسكريبت مع eshraka.co1@gmail.com «محرر».\n6) إيميل العميل لازم ياخد «مشاهدة» (Viewer) على مشروع «مكتبة إشراقة» من حساب إشراقة: ' + L + '\n\n' + LIB_NOTE,
+    fields: [
+      { k: 'gmail', label: 'إيميل جوجل بتاع العميل (اللي الملفات عليه)', value: '', type: 'email', ph: 'name@gmail.com', re: '^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$', msg: 'اكتب إيميل جوجل صحيح' },
+      { k: 'folder', label: 'لينك الفولدر', value: '', ph: 'https://drive.google.com/drive/folders/…' },
+      { k: 'sheet', label: 'لينك الشيت', value: '', ph: 'https://docs.google.com/spreadsheets/d/…' },
+      { k: 'script', label: 'لينك مشروع السكريبت الصغير', value: '', ph: 'https://script.google.com/home/projects/…/edit' },
+      { k: 'exec', label: 'لينك السيرفر (آخره /exec)', value: '', ph: 'https://script.google.com/macros/s/…/exec' }] }).then(function (x) {
+    if (!x) return;
+    say('جاري التسجيل…');
+    call({ action: 'lib_reg', id: id, gmail: x.gmail, folder: x.folder, sheet: x.sheet, script: x.script, exec: x.exec }, function (r) {
+      upd(r); load(); say('اتسجل بالمكتبة ✅' + (r.warn ? ' ⚠️ ' + r.warn : '') + ' الخطوة الجاية: «▶️ تفعيل تجربة أو فترة مجانية».', !!r.warn); });
+  });
+}
+function libVer(id) { say('بسأل سيرفر العميل…'); call({ action: 'lib_ver', id: id }, function (r) { say(r.ok ? 'العميل على مكتبة رقم ' + r.lib + ' (آخر رقم متسجل في اللوحة: ' + ((CFG.lib && CFG.lib.ver) || '—') + ')' : '⚠️ ' + (r.error || 'مفيش رد'), !r.ok); }); }
+function libPush(id) {
+  var n = (CFG.lib && CFG.lib.ver) || 0;
+  if (!n) return say('⚠️ اكتب رقم المكتبة الأول من ⚙️ الإعدادات ← «📚 مكتبة إشراقة»', true);
+  dlg({ title: 'تحديث مكتبة ' + row(id).company, ok: '⬆️ حدّث', msg: 'سكريبت العميل هيغيّر رقم المكتبة لـ ' + n + ' ويعمل نسخة جديدة ويحدّث نفس النشر. لينك /exec مابيتغيرش.' }).then(function (x) {
+    if (!x) return; say('بحدّث…'); call({ action: 'lib_push', id: id, ver: n }, function (r) { say(r.ok ? 'اتحدث لمكتبة ' + (r.lib || n) + ' ✅' : '⚠️ ' + (r.error || 'ماتحدثش'), !r.ok); load(); }); });
+}
+function libSetVer() {
+  var el = document.getElementById('sf_LIBVER'), n = parseInt(el && el.value, 10);
+  if (!(n > 0)) return say('⚠️ اكتب رقم صحيح', true);
+  call({ action: 'lib_setver', ver: n }, function (r) { if (CFG.lib) CFG.lib.ver = r.ver; say('رقم المكتبة بقى ' + r.ver + ' ✅ — العملاء بياخدوه لما تدوس «🔄 حدّث كل العملاء».'); });
+}
 /* 12/18: تفعيل تجربة عادية أو فترة مجانية للشركة الصغيرة — الأرقام من «⚙️ إعدادات اللوحة» */
+var LIB_NOTE = 'مهم: الإيميل ده لازم يكون بتاع العميل نفسه، وهو اللي عامله ومعاه كلمة سره (مش إيميل إشراقة ولا إيميل حد تاني). ' +
+  'والعميل لازم يدي حساب إشراقة (eshraka.co1@gmail.com) صلاحية تعديل على الاتنين: سكريبت إشراقة اللي على حسابه، وفولدر إشراقة اللي في الدرايف بتاعه. ' +
+  'من غير الصلاحية دي إشراقة ماتقدرش تحدّث البرنامج ولا تساعده لو حصلت مشكلة.';
 function trialAsk(id) {
   var v = row(id), m = /عدد الموظفين:\s*(\d+)/.exec(v.note || ''), emp = m ? Number(m[1]) : 0;
   var sm = Number(CFG.smallLimit) || 5, d = Number(CFG.trialDays) || 7, n = Number(CFG.trialLimit) || 20, h2 = CFG.h2 && CFG.h2.on;
   var fs = [{ k: 'plan', label: 'نوع التفعيل', value: emp && emp <= sm ? 'small' : 'trial',
       opts: [{ v: 'trial', t: 'تجربة ' + (d === 7 ? 'أسبوع' : d + ' أيام') + ' لحد ' + n + ' موظف' }, { v: 'small', t: 'شركة صغيرة: مجاني على طول لحد ' + sm + ' موظفين' }] }];
-  if (!v.links.script) fs.push({ k: 'acct', label: 'الحساب اللي هتتعمل عليه النسخة', value: h2 ? 'co2' : 'main',   // 12/21 بند ٥٤
-    opts: [{ v: 'co2', t: '☁️ الحساب التاني (التجارب والمجاني)' + (h2 ? '' : ' — لسه مش مربوط') }, { v: 'main', t: 'الحساب الأساسي' }] });
-  dlg({ title: 'تفعيل حساب ' + v.company, ok: '▶️ تفعيل', msg: 'هيتعمل للعميل فولدر وشيت ونسخة سيرفر.',
+  // 31/12 (كلام شهاب): العملاء الجداد مابيروحوش على الحساب التاني (co2) خالص — مجاني أو تجربة أو مدفوع
+  if (!v.links.script) fs.push({ k: 'acct', label: 'الحساب اللي هتتعمل عليه النسخة', value: 'main', opts: [{ v: 'main', t: 'الحساب الأساسي' }] });
+  var libOn = CFG.lib && CFG.lib.on;   // 31/12 مكتبة إشراقة: الخانة بتظهر لما اللوحة تبقى جاهزة لها
+  // 31/12: إيميل عميل المكتبة بيتسجل من «📚 تسجيل عميل بالمكتبة» مش من هنا
+  dlg({ title: 'تفعيل حساب ' + v.company, ok: '▶️ تفعيل', msg: isLib(v) ? 'العميل ده متسجل بالمكتبة: مفيش أي نسخ هتتعمل على حساب إشراقة. هيتعمل مفتاح الاشتراك وتذكرة التشغيل وصفحات العميل بس، وبعدين العميل يشغّل setup من السكريبت الصغير بتاعه.' : 'هيتعمل للعميل فولدر وشيت ونسخة سيرفر على حساب إشراقة (الطريقة القديمة).' + (libOn ? ' لو عايزه بالمكتبة (ملفاته على حسابه)، دوس «إلغاء» هنا وسجّله الأول بـ«📚 تسجيل عميل بالمكتبة».' : ''),
     facts: emp ? [['عدد الموظفين اللي كتبه', emp]] : null, fields: fs }).then(function (x) {
     if (!x) return;
     say('جاري التنفيذ…');
-    call({ action: 'trial', id: id, plan: x.plan, acct: x.acct || '' }, function (r) { upd(r); say('تمام ✅' + provTxt(r.prov) + ghTxt(r.gh) + nextStep(r.prov)); });
+    call({ action: 'trial', id: id, plan: x.plan, acct: x.acct || '', gmail: x.gmail || '' }, function (r) { upd(r); say('تمام ✅' + provTxt(r.prov) + ghTxt(r.gh) + nextStep(r.prov)); });
   });
 }
 function showRenew(id) {
