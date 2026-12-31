@@ -113,7 +113,8 @@
   var QR = { st: 0, list: [] };   // st: 0 لسه، 1 بيحمّل، 2 شغال، 3 السيرفر قديم
   function qrLoad(){
     QR.st = 1;
-    return W.api({ action: 'admin_qr_list' }).then(function(r){
+    var bp = W.bootPart ? W.bootPart('qr') : null;   // 01/01: من admin_boot لو الصفحة لسه فاتحة
+    return (bp ? bp.then(function(x){ return x || W.api({ action: 'admin_qr_list' }); }) : W.api({ action: 'admin_qr_list' })).then(function(r){
       if (r && r.ok) { QR.st = 2; QR.list = r.sites || []; }
       else if (r && r.auth === false) { QR.st = 0; return qrRetry(); }   // لسه بيدخل ← نجرّب تاني
       else QR.st = 3;   // سيرفر قديم مايعرفش الأمر

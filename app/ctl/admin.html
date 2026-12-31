@@ -1539,7 +1539,7 @@ function nbRestore(i, ok){
   }).catch(function(){ msg('nbFMsg', 'مفيش نت'); });
 }
 /* 12/17: بعد أي حفظ أو قرار ← الصفحة المفتوحة تتحدث، وباقي الصفحات والتقارير تتحسب من جديد أول ما تتفتح (من غير ريفرش) */
-var AS_READ = /^admin_(noout|msg_list|msg_det|pen_list|audit|ai_ask|esh_msgs|esh_read|esh_del|pk_hold|pk_test|archives|backups|boot|ctl_list|ctl_req|daily|dash|hols|leave_det|leave_sum|list|log_open|logview|me|punches|report|reqs|sarki|erp_export|sites|unknown|cal\w*|login|join|forgot|owner_link|map_link|chpw|set_email|reset_req|restore_req|delbk_req|settings_req|logo|short|req_hide|req_hide_all|unk_hide|photo|digest|trial_rpt|nb|nb_now|nb_files|nb_peek|nb_restore_req|pay_\w+)$/;   // 12/18: المرتبات مالهاش دعوة بصفحات الحضور · 25/12 المسا: قراية الشريط والرسائل والمساعد كانت بتعمل دايرة تحديث كل ثانيتين
+var AS_READ = /^admin_(noout|msg_list|msg_det|pen_list|audit|ai_ask|esh_msgs|esh_read|esh_del|pk_hold|pk_test|archives|backups|boot|ctl_list|ctl_req|daily|dash|hols|leave_det|leave_sum|list|log_open|logview|me|punches|report|reqs|sarki|erp_export|sites|unknown|cal\w*|login|join|forgot|owner_link|map_link|qr_list|chpw|set_email|reset_req|restore_req|delbk_req|settings_req|logo|short|req_hide|req_hide_all|unk_hide|photo|digest|trial_rpt|nb|nb_now|nb_files|nb_peek|nb_restore_req|pay_\w+)$/;   // 12/18: المرتبات مالهاش دعوة بصفحات الحضور · 25/12 المسا: قراية الشريط والرسائل والمساعد كانت بتعمل دايرة تحديث كل ثانيتين
 var AS_SELF = { workers: 1, reqs: 1, punches: 1, places: 1, hols: 1, company: 1, archctl: 1 };   // دول بيحدّثوا نفسهم بعد الحفظ
 var AS_T = null;
 function afterSave(){
@@ -1812,7 +1812,13 @@ function addWorker(){
 
 /* 12/16: فتح الصفحة بطلب واحد admin_boot. آخر رد بيتحفظ على الجهاز فالصفحة بتظهر على طول وبعدين تتحدّث */
 var PAY_TABS = { payrun: 1, paybank: 1, paydist: 1, payadv: 1, paylog: 1, paycfg: 1 }, PAY_JS = null;   // 12/19: لازم تتعرّف قبل أول applyBoot (الدخول من الكاش)
-var DEF_RAD = 300, BOOT_BUSY = null, BOOT_SEEN = false;
+var DEF_RAD = 300, BOOT_BUSY = null, BOOT_SEEN = false, BOOT_NET = null;
+/* 01/01: الأجزاء الزيادة (بصمات غير مكتملة، مواقع الـQR، رسائل إشراقة) بتيجي مع admin_boot — الملفات التانية بتاخد منه بدل ما تبعت طلب لوحدها.
+   بيرجّع null لو مفيش فتحة شغالة أو خلصت من أكتر من 8 ثواني، أو السيرفر قديم مابيبعتش الجزء ده ← اللي سأل يبعت طلبه العادي */
+function bootPart(k){
+  var B = BOOT_NET; if (!B || (B.done && Date.now() - B.done > 8000)) return null;
+  return B.p.then(function(r){ var x = r && r.ok && r.x && r.x[k]; return x && x.ok ? x : null; }, function(){ return null; });
+}
 function applyBoot(r){
   if (!r) return;
   if (r.rad) DEF_RAD = Number(r.rad) || DEF_RAD;
@@ -1835,7 +1841,9 @@ function bootLoad(){
   var c = null; try { c = JSON.parse(localStorage.getItem(KP + 'boot') || 'null'); } catch (e) {}
   var shown = false;
   if (c && ME && c.u === ME.u && !BOOT_SEEN) { BOOT_SEEN = true; applyBoot(c.r); shown = true; swrInd(1); }
-  BOOT_BUSY = api({ action: 'admin_boot', days: 30 }).then(function(r){
+  var net = api({ action: 'admin_boot', days: 30 }), B0 = BOOT_NET = { p: net, done: 0 };
+  net.then(function(){ B0.done = Date.now(); }, function(){ B0.done = Date.now(); });
+  BOOT_BUSY = net.then(function(r){
     BOOT_BUSY = null; if (shown) { shown = false; swrInd(-1); }
     if (!r || !r.ok) { if (r && (r.auth === false || r.locked)) return false; meRefresh(); return Promise.all([load(), loadSites(), loadReqs(), loadDash()]); }   // نسخة سيرفر قديمة
     applyBoot(r); if (r.me && r.me.terms_need) termsAsk(r.me.terms_need.v);   // 26/12
@@ -2834,7 +2842,16 @@ function autoRefresh(){
   repWrite();   // المرحلة 2: التاب اليومي في الشيت (مرة كل ساعة بس)
 }
 setInterval(autoRefresh, 60 * 1000);
-document.addEventListener('visibilitychange', function(){ if (!document.hidden) autoRefresh(); });
+/* 01/01: رجعت للصفحة بعد دقيقة أو أكتر (الموبايل كان مقفول أو كنت في تطبيق تاني) ← كل حاجة تتحدّث بطلب واحد، والطلبات الجديدة تبان على طول */
+var HID_AT = 0;
+document.addEventListener('visibilitychange', function(){
+  if (document.hidden) { HID_AT = Date.now(); return; }
+  var away = HID_AT && Date.now() - HID_AT >= 60 * 1000; HID_AT = 0;
+  if (away && S && !busy()) { lastRefresh = Date.now(); bootLoad(); return; }
+  autoRefresh();
+});
+/* 01/01: قايمة الطلبات (وعدّادها) بتتحدّث لوحدها كل دقيقتين وإنت في أي تاب (تاب الطلبات نفسه بيتحدّث كل دقيقة ونص) */
+setInterval(function(){ if (document.hidden || !S || busy() || CUR_TAB === 'reqs' || BOOT_BUSY) return; loadReqs(); }, 2 * 60 * 1000);
 
 /* ---- أيقونة المتحكم على الموبايل ---- */
 var installEvt = null;
@@ -4517,12 +4534,12 @@ var HELP_JS = null, HELP_AI = '';
 /* 25/12: «اسأل إشراقة» جوه صفحة المساعدة — المساعدة يمين والمساعد شمال (وعلى الموبايل تابين) */
 function helpOpt(){ var t = HELP_AI; HELP_AI = ''; return (s24On() && window.S24 && S24.aiMount) ? { ai: S24.aiMount, tab: t } : null; }
 function loadHelp(){
-  var box = $('helpBox'), f = { pay: payOn(), leave: !!(ME && ME.leave_on), selfie: true, owner: !!(ME && ME.owner), erp: !!(ME && ME.erp_on), log: logOn(), s24: s24On(), s29: !!window.S29, s30: true };
+  var box = $('helpBox'), f = { pay: payOn(), leave: !!(ME && ME.leave_on), selfie: true, owner: !!(ME && ME.owner), erp: !!(ME && ME.erp_on), log: logOn(), s24: s24On(), s29: !!window.S29, s30: true, s31: true };
   var opt = helpOpt();
   if (window.HELP) return HELP.open(box, 'ctl', f, opt);
   box.innerHTML = '<div class="card"><span class="muted">جاري تحميل المساعدة…</span></div>';
   if (!HELP_JS) HELP_JS = new Promise(function(ok, bad){
-    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=30'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=31'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
   });
   HELP_JS.then(function(){ HELP.open(box, 'ctl', f, opt); }).catch(function(){
     TAB_LOADED.help = false; box.innerHTML = '<div class="card"><div class="msg err">المساعدة محتاجة نت. اتأكد من النت وافتحها تاني</div></div>';

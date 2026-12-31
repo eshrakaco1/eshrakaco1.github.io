@@ -86,7 +86,7 @@
   };
 
   /* 31/12: بعد أي حفظ أو قرار من أي شاشة (السركي، التصاريح، تعديل البصمة…) ← شريط وعدّاد «بصمات غير مكتملة» يتحسبوا تاني على طول (كان كل 5 دقايق) */
-  var NOAT = null, NOREAD = /^admin_(noout|noout_act|pay_|esh_|msg_list|msg_det|pen_list|audit|ai_ask|login|join|forgot)/;
+  var NOAT = null, NOREAD = /^admin_(noout|noout_act|pay_|esh_|msg_list|msg_det|pen_list|audit|ai_ask|login|join|forgot|qr_list)/;   // 01/01: + qr_list (قراية بس)
   function noAfter(a){
     if (!/^admin_|^decide$/.test(a) || NOREAD.test(a) || (W.AS_READ && W.AS_READ.test(a))) return;
     clearTimeout(NOAT); NOAT = setTimeout(function(){ try { if (S24.on && typeof nooutLoad === 'function') nooutLoad(); } catch (e) {} }, 1500);
@@ -309,7 +309,13 @@
     b.classList.toggle('hide', !S24.on || !document.body.classList.contains('in'));
     var c = b.querySelector('b'); c.textContent = ESH.unread > 99 ? '99+' : ESH.unread; c.classList.toggle('hide', !ESH.unread);
   }
-  function eshLoad(){ return W.api({ action: 'admin_esh_msgs' }).then(function(r){ if (r && r.ok) { ESH.rows = r.rows || []; ESH.unread = r.unread || 0; bell(); eshDraw(); } return r; }).catch(function(){}); }
+  /* 01/01: أول ما الصفحة تفتح، الرسائل بتيجي مع admin_boot (من الكاش). لو مش معاه ← نسأل بعد 8 ثواني علشان الفتح يبقى بطلب واحد */
+  function eshGet(){
+    var p = W.bootPart ? W.bootPart('esh') : null;
+    if (!p) return W.api({ action: 'admin_esh_msgs' });
+    return p.then(function(x){ return x || new Promise(function(ok){ setTimeout(ok, 8000); }).then(function(){ return W.api({ action: 'admin_esh_msgs' }); }); });
+  }
+  function eshLoad(){ return eshGet().then(function(r){ if (r && r.ok) { ESH.rows = r.rows || []; ESH.unread = r.unread || 0; bell(); eshDraw(); } return r; }).catch(function(){}); }
   var ESHW = null;
   function eshDraw(){
     if (!ESHW || !document.body.contains(ESHW)) return;
@@ -339,7 +345,8 @@
     b.querySelector('.nx').onclick = function(e){ e.stopPropagation(); NO.hid = true; nooutBar(); if (W.toast) W.toast('الشريط اتقفل لحد ما تفتح الصفحة تاني، والسطور لسه مستنية تتقفل', 'ok'); };
     b.classList.toggle('hide', NO.hid || !S24.on || !NO.n || !document.body.classList.contains('in'));
   }
-  function nooutLoad(){ return W.api({ action: 'admin_noout' }).then(function(r){ if (r && r.ok) { NO.rows = r.rows || []; NO.n = r.n || 0; nooutBar(); nooutDraw(); } return r; }).catch(function(){}); }
+  function nooutGet(){ var p = W.bootPart ? W.bootPart('noout') : null; return p ? p.then(function(x){ return x || W.api({ action: 'admin_noout' }); }) : W.api({ action: 'admin_noout' }); }   // 01/01: من admin_boot لو الصفحة لسه فاتحة
+  function nooutLoad(){ return nooutGet().then(function(r){ if (r && r.ok) { NO.rows = r.rows || []; NO.n = r.n || 0; nooutBar(); nooutDraw(); } return r; }).catch(function(){}); }
   var NOW_ = null, NOSEL = {}, NOBUSY = {};
   /* 26/12: «بصمات غير مكتملة» — حضور من غير انصراف (أخضر) + انصراف من غير حضور (أحمر)، تحديد وإجراء على أكتر من سطر */
   function nooutDraw(){

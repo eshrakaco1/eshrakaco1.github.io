@@ -1,7 +1,7 @@
 // خدمة بسيطة: بتخلي الصفحة قابلة للتثبيت وتفتح بسرعة. التسجيل نفسه لازم نت.
 // إشراقة: الملف ده واحد لكل العملاء — اسم الكاش بياخد اسم فولدر العميل من config.js.
 // اللوحة بتكبّر رقم V لكل عميل مع كل رفع، والصفحة المفتوحة بتلاحظ وتعمل ريفرش لوحدها.
-const V = 'v94';
+const V = 'v95';
 try { importScripts('config.js'); } catch (e) {}
 const SLUG = (self.ISH && self.ISH.slug) || 'x';
 const P = 'ish-' + SLUG + '-';
@@ -35,7 +35,8 @@ self.addEventListener('fetch', e => {
     if (r.ok && !r.redirected) { const cp = r.clone(); caches.open(C).then(c => c.put(e.request, cp)); } return r;
   });
   // 12/21 بند ٤٦: صفحة الموظف و config.js — لو النت بطيء (أكتر من 3 ثواني) تفتح من الكاش، والنسخة الجديدة بتتحفظ في الخلفية للمرة الجاية
-  const fast = (nav && u.pathname.indexOf('/emp/') > 0) || /\/config\.js$/.test(u.pathname);
+  // 01/01: وصفحة المتحكم كمان — كانت بتستنى النت للآخر (اتقاس 37 ثانية على نت موبايل ضعيف)
+  const fast = (nav && (u.pathname.indexOf('/emp/') > 0 || u.pathname.indexOf('/ctl/') > 0)) || /\/config\.js$/.test(u.pathname);
   e.respondWith((fast ? slow_(P, e.request, nav) : P).catch(() => caches.match(e.request, { ignoreSearch: isUI || nav }).then(r => r || (isUI ? Response.error() : caches.match(home).then(h => h || caches.match('index.html'))))));
 });
 
