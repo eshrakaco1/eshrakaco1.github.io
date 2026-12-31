@@ -63,13 +63,19 @@
   var coA = W.coApply; if (typeof coA === 'function') { W.coApply = function(){ var r = coA.apply(this, arguments); try { hco(); } catch (e) {} return r; }; }
   hco();
 
-  /* ---------- «السيستم مشغول»: الموافقة والرفض بيعيدوا لوحدهم مرتين ---------- */
-  var RETRY = /^admin_(req_decide|appr_decide|day_edit|noout_act|edit|manual_add|holsug|pen_act)$/;
+  /* ---------- «السيستم مشغول»: أي زرار بيكتب بيعيد لوحده لحد دقيقة تقريبًا (31/12: كان الموافقة والرفض بس) ----------
+   * بنعيد بس لما السيرفر يقول إنه مشغول (القفل) — ساعتها العملية ما اتعملتش خالص، فالإعادة مش بتسجل حاجة مرتين.
+   * مش بنعيد: البصمة (ليها طابور لوحدها)، الدخول، و«طلبات كتير ورا بعض». */
+  var NORETRY = /^(punch|admin_login|admin_join|admin_forgot|admin_forgot_user)$/, WAIT = [3, 6, 10, 15, 20];
   var api0 = W.api;
   W.api = function(body){
-    var n = 0;
+    var n = 0, told = false;
     var go = function(){ return api0(body).then(function(r){
-      if (r && r.busy && RETRY.test(body.action || '') && n < 2) { n++; return new Promise(function(res){ setTimeout(res, 2500 * n); }).then(go); }
+      var lk = r && r.busy && !r.moved && (r.lock_busy || r.error === 'السيستم مشغول، جرّب تاني بعد دقيقة');
+      if (lk && !NORETRY.test((body && body.action) || '') && n < WAIT.length) {
+        if (!told && W.UI && UI.toast) { told = true; try { UI.toast('السيستم مشغول شوية، بعيد المحاولة لوحدي… متدوسش تاني'); } catch (e) {} }
+        var w = WAIT[n++] * 1000; return new Promise(function(res){ setTimeout(res, w); }).then(go);
+      }
       if (r && r.busy && !r.error) r.error = 'السيستم مشغول، جرّب تاني بعد دقيقة';
       return r;
     }); };
