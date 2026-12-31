@@ -112,6 +112,9 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
   .wa { display: block; background: var(--ok); color: #fff; text-decoration: none; border-radius: 14px; padding: 14px; font-size: 19px;
         font-weight: bold; margin-top: 12px; text-align: center; }
   .wa.sm { display: inline-block; font-size: 15px; padding: 8px 14px; margin-top: 6px; }
+  .wa:active, .qb:active { transform: scale(.95); filter: brightness(1.12); }   /* 31/12-ب: كل زرار ليه أثر دوس */
+  .qls { margin-top: 6px; } .qr { background: #fff7e6; border: 1px solid #f3d9a4; border-radius: 10px; padding: 6px 8px; margin-top: 5px; color: #5c3b00; }
+  .qr .qt { font-weight: bold; display: block; } .qr .qw { display: block; font-size: 14px; } .qr .qb { margin-top: 4px; }
   .to { font-size: 15px; color: #3a4352; margin-top: 8px; }
   /* المرحلة 5: راحة + أدوات المصرح */
   .restBtn { border: 0; border-radius: 18px; background: #2b6cb0; color: #fff; font-size: 24px; font-weight: bold;
@@ -602,7 +605,7 @@ function openHelp(){
   if (window.HELP) return HELP.open(box, 'emp', f);
   box.innerHTML = '<div class="card last">جاري تحميل المساعدة…</div>';
   if (!HELP_JS) HELP_JS = new Promise(function(ok, bad){
-    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=27'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=28'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
   });
   HELP_JS.then(function(){ HELP.open(box, 'emp', f); }).catch(function(){ box.innerHTML = '<div class="card last">المساعدة محتاجة نت. اتأكد من النت ودوس «مساعدة» تاني</div>'; });
 }
@@ -746,6 +749,15 @@ function snap(){
 }
 function go(type){
   PH = null;
+  var qw = qAsk(type);   // 31/12-ب: بصمة قديمة مستنية ردك ← يا ترد عليها يا تلغيها وتبصم بالوقت الجديد (عمرها ما تقفل البصمة الجديدة)
+  if (qw) {
+    ask({ title: 'بصمة ' + (type === 'IN' ? 'حضور' : 'انصراف') + ' ' + qDayTxt(qw.at) + ' ' + hmOf(qw.at) + ' مستنية ردك', noInput: true, danger: true, ok: '✖ الغيها وابصم دلوقتي',
+          msg: 'البصمة دي محفوظة على الموبايل ومستنية السبب منك.\nلو عايز تتسجل بوقتها القديم: ارجع ودوس «✍️ رد» جنبها.\nلو اتسجلت بالغلط: الغيها وابصم دلوقتي بالوقت الجديد.' }).then(function(v){
+      if (v == null) { toast('البصمة لسه محفوظة', 'ok', 'دوس «✍️ رد» جنبها في قايمة البصمات المحفوظة تحت الزراير.'); return; }
+      offDrop(qw.oid); go(type);
+    });
+    return;
+  }
   var qd = qMine(type);   // 25/12 المسا: بصمة من نفس النوع لسه محفوظة على الموبايل ← ما تتسجلش تاني بوقت جديد
   if (qd) {
     beep(false); offShow();
@@ -864,8 +876,9 @@ function send(type, c, place, reason, rok){
   api(body).then(function(r){
     if (r && r.busy) { offQueue(body, true, t0); return; }    // 12/20: السيستم مشغول ← الطابور بنفس الوقت
     done(r);
-  }).catch(function(){ offQueue(body, false, t0); });
+  }).catch(function(e){ offQueue(body, slowErr(e), t0); });   // 31/12-ب: النت شغال والسيستم ما ردّش في 15 ثانية ← «السيستم بطيء» وتتبعت تاني بسرعة
 }
+function slowErr(e){ return (navigator.onLine !== false && e && e.name === 'AbortError') ? 'slow' : false; }
 function newOid(){ return 'K' + deviceId().replace(/[^\w]/g, '').slice(-8) + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 
 /* ==== 12/18: البصمة من غير نت — بتتحفظ على الموبايل بوقتها ومكانها وتتبعت لوحدها لما النت يرجع ==== */
@@ -890,7 +903,9 @@ function offQueue(body, busy, t0, px){
   if (q.length >= Q_MAX) { qFull(px, busy); return false; }   // 12/20: الطابور مليان ← رسالة واضحة إن البصمة ما اتسجلتش (ممنوع تضيع في صمت)
   var it = JSON.parse(JSON.stringify(body)); it.at = (body.oid && t0) || (Date.now() + CLK);
   if (!it.oid) it.oid = 'O' + deviceId().slice(-8) + it.at.toString(36);   // 12/20: لو ليها مفتاح من الأول بنفس المفتاح (علشان ماتتسجلش مرتين)
-  if (busy) { it.bq = 1; it.tr = 0; it.q0 = Date.now(); }
+  if (busy) { it.bq = 1; it.tr = 0; it.q0 = Date.now(); if (busy === 'slow') it.ls = 'slow'; } else it.ls = 'net';
+  var mx = clkMax(); if (mx && it.at < mx - 120000) it.rb = 1;   // 31/12-ب: ساعة الموبايل رجعت لورا ← البصمة تتبعت عادي بس تروح للمتحكم يراجع وقتها
+  clkSeen(it.at);
   if (px && pxWorker) it.px = pxWorker.name + ' (' + pxWorker.code + ')';   // 12/20: بصمة بالنيابة — بنفس الطابور
   var ph = it.photo ? { photo: it.photo, thumb: it.thumb } : null;
   if (ph) { delete it.photo; delete it.thumb; it.phk = 1; }   // 12/21 بند ١٠: الصورة في IndexedDB مش في التخزين العادي (الصور بتملاه)
@@ -907,7 +922,7 @@ function offQueue(body, busy, t0, px){
   if (px) {
     beep(true);
     $('pxMsg').innerHTML = '<span class="pend">' + (busy ? '⏳' : '📴') + ' بصمة ' + what + ' ' + escH(it.px || '') + ' اتحفظت على الموبايل الساعة ' + escH(hmOf(it.at)) + ' — ' +
-      (busy ? 'السيستم مشغول ثواني، وهتتبعت لوحدها بنفس الوقت ده' : 'مفيش نت، وهتتبعت لوحدها بنفس الوقت ده أول ما يرجع') + '</span>';
+      (busy === 'slow' ? 'السيستم بطيء دلوقتي، وهتتبعت تاني لوحدها بعد ثواني بنفس الوقت ده' : busy ? 'السيستم مشغول ثواني، وهتتبعت لوحدها بنفس الوقت ده' : 'مفيش نت، وهتتبعت لوحدها بنفس الوقت ده أول ما يرجع') + (it.rb ? ' — ساعة الموبايل كانت راجعة لورا، فهتروح للمتحكم يراجع وقتها' : '') + '</span>';
     $('pxFound').classList.add('hide'); $('pxCode').value = ''; pxWorker = null; PXPH = null;
   } else {
     PH = null; $('placeIn').value = ''; $('reasonIn').value = '';
@@ -915,65 +930,118 @@ function offQueue(body, busy, t0, px){
     $('resTo').classList.add('hide'); $('resWa').classList.add('hide');
     $('resI').innerHTML = IC(busy ? 'wait' : 'off'); $('resI').className = 'huge pend';
     $('resT').className = 'big pend'; $('resT').textContent = 'اتسجلت على الموبايل';
-    $('resD').innerHTML = what + ' الساعة ' + escH(hmOf(it.at)) + '<br>' + (busy ? 'السيستم مشغول ثواني' : 'مفيش نت دلوقتي');
-    $('resW').textContent = busy ? 'هتتبعت للشركة لوحدها بعد ثواني بنفس الوقت ده — مش محتاج تبصم تاني.'
-      : 'هتتبعت للشركة لوحدها بنفس الوقت ده أول ما النت يرجع. لازم يرجع خلال ' + (boot && boot.off_h || 48) + ' ساعة.';
+    $('resD').innerHTML = what + ' الساعة ' + escH(hmOf(it.at)) + '<br>' + (busy === 'slow' ? 'السيستم بطيء دلوقتي' : busy ? 'السيستم مشغول ثواني' : 'مفيش نت دلوقتي');
+    $('resW').textContent = (busy ? 'هتتبعت للشركة لوحدها بعد ثواني بنفس الوقت ده — مش محتاج تبصم تاني.'
+      : 'هتتبعت للشركة لوحدها بنفس الوقت ده أول ما النت يرجع. لازم يرجع خلال ' + (boot && boot.off_h || 48) + ' ساعة.') +
+      (it.rb ? ' ساعة الموبايل كانت راجعة لورا عن آخر مرة، فالبصمة هتروح للمتحكم يراجع وقتها. ظبط ساعة الموبايل على «تلقائي».' : '');
     beep(true); show('res');
   }
   offShow();
   if (busy) setTimeout(offFlush, qWait());
   return true;
 }
+/* 31/12-ب: طابور البصمات — قايمة بكل بصمة (يومها ووقتها) وسببها الحقيقي، والبصمة اللي مستنية رد الموظف بتتركن على جنب وباقي البصمات تكمّل */
+var OFF_TMO = 20000, OFF_ASK = '', OFF_CUR = '', OFF_T0 = 0, OFF_GEN = 0;
+function clkMax(){ return Number(store(KP + 'clkmx')) || 0; }
+function clkSeen(t){ if (t > clkMax()) store(KP + 'clkmx', String(t)); }   // أكبر وقت شافه الموبايل (بعد تصحيح السيرفر)
+function qDay(ms){ return new Date(ms).toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' }); }
+function qDayTxt(ms){ return new Date(ms).toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'numeric', timeZone: 'Africa/Cairo' }); }
+function qWaitIt(x){ return !!(x.wait || (OFF_ASK && x.oid === OFF_ASK)); }
+function qHeld(q){   // البصمات اللي في نفس يوم بصمة مستنية ردك وبعدها ← بتستنى وراها (علشان الحضور يتبعت قبل الانصراف)
+  var hd = {}, out = {};
+  q.forEach(function(x){ var d = qDay(x.at); if (qWaitIt(x)) hd[d] = 1; else if (hd[d]) out[x.oid] = 1; });
+  return out;
+}
+function offPick(q){ var h = qHeld(q); for (var i = 0; i < q.length; i++) if (!qWaitIt(q[i]) && !h[q[i].oid]) return q[i]; return null; }
+function qWhy(x, held){
+  if (OFF_BUSY && x.oid === OFF_CUR) return '📤 جاري الإرسال…';
+  if (qWaitIt(x)) return '✋ مستنية ردك — دوس «رد»';
+  if (held) return '⏸ مستنية ردك على البصمة اللي قبلها في نفس اليوم';
+  if (x.stuck) return '⚠️ السيستم فضل مشغول ربع ساعة — دوس «ابعت تاني»';
+  if (navigator.onLine === false) return '📴 مفيش نت — هتتبعت لوحدها أول ما يرجع';
+  if (x.ls === 'slow') return '🐢 السيستم بطيء — بتتبعت تاني لوحدها';
+  if (x.ls === 'busy' || x.bq) return '⏳ السيستم مشغول — بتتبعت لوحدها';
+  if (x.ls === 'net0') return '📶 النت مش واصل للسيستم — بتتبعت لوحدها كل دقيقة';
+  return '⏳ في الدور — هتتبعت لوحدها';
+}
+function qShort(iso){   // لكارت البصمة فوق
+  var t = iso ? new Date(iso).getTime() : 0, x = offList().filter(function(y){ return !y.px && Math.abs(y.at - t) < 1500; })[0];
+  if (!x) return 'هيتبعت لوحده أول ما النت يرجع (خلال ' + (boot && boot.off_h || 48) + ' ساعة)';
+  return qWhy(x, qHeld(offList())[x.oid]).replace(/^\S+ /, '');
+}
 function offShow(){
   var q = offList(), h = '';
-  var bq = q.length && q.every(function(x){ return x.bq; });   // 12/20: مستنية علشان السيستم كان مشغول (مش النت)
-  var stuck = q.filter(function(x){ return x.stuck; }).length;  // 12/20: الموبايل فضل يحاول ربع ساعة والسيستم لسه مشغول
-  var lng = !stuck && q.some(function(x){ return (x.tr || 0) >= Q_TRIES; });   // 12/20: عدّى الـ5 محاولات وبيحاول لوحده بفاصل أطول
-  var n1 = q.length === 1 ? 'بصمة ' + (q[0].type === 'IN' ? 'حضور' : 'انصراف') + ' الساعة ' + hmOf(q[0].at) + (q[0].px ? ' لـ ' + q[0].px : '') : q.length + ' بصمات';   // 25/12 المسا: نوعها ووقتها
-  if (q.length) h = stuck
-    ? '⚠️ ' + n1 + ' لسه ما اتسجلتش في الشركة — السيستم فضل مشغول ربع ساعة. البصمة محفوظة على الموبايل بوقتها: دوس «ابعتها دلوقتي» (وكمان بتتبعت لوحدها أول ما تفتح الصفحة)'
-    : lng ? '⏳ ' + n1 + ' محفوظة ومستنية تتبعت — السيستم لسه مشغول، والموبايل بيحاول لوحده كل شوية لحد ربع ساعة'
-    : (bq ? '⏳ ' : '📴 ') + n1 + ' محفوظة ومستنية تتبعت' + (bq ? ' (السيستم كان مشغول)' : ' (مستنية النت)') + ' — مش محتاج تبصم تاني';
-  if (q.length) h += ' <button type="button" class="wa sm" onclick="offNow()">📤 ' + (q.some(function(x){ return x.wait; }) && !stuck ? 'كمّل وابعت' : q.length > 1 ? 'ابعتهم دلوقتي' : 'ابعتها دلوقتي') + '</button>';
+  if (q.length) {
+    var held = qHeld(q), stuck = q.some(function(x){ return x.stuck; }), can = q.some(function(x){ return !qWaitIt(x) && !held[x.oid]; });
+    h = '<b>' + (q.length === 1 ? 'بصمة واحدة محفوظة' : q.length + ' بصمات محفوظة') + ' على الموبايل بوقتها — مش محتاج تبصم تاني</b>' +
+      (can ? ' <button type="button" class="wa sm qb" onclick="offNow()">📤 ' + (stuck ? 'ابعت تاني' : 'ابعت دلوقتي') + '</button>' : '') +
+      '<div class="qls">' + q.map(function(x){
+        return '<div class="qr"><span class="qt">' + (x.type === 'IN' ? '🟢 حضور' : '🔴 انصراف') + ' ' + escH(qDayTxt(x.at)) + ' ' + escH(hmOf(x.at)) + (x.px ? ' لـ ' + escH(x.px) : '') + '</span>' +
+          '<span class="qw">' + escH(qWhy(x, held[x.oid])) + '</span>' +
+          (x.rb ? '<span class="err qw">ساعة الموبايل كانت راجعة لورا — هتروح للمتحكم يراجع وقتها</span>' : '') +
+          (x.wait && x.oid !== OFF_ASK ? ' <button type="button" class="wa sm qb" data-o="' + escH(x.oid) + '" onclick="offReply(this.dataset.o)">✍️ رد</button>' : '') + '</div>';
+      }).join('') + '</div>';
+  }
   var lost = offLost();   // 12/20: اللي السيرفر رفضها علشان قديمة (48 ساعة من غير نت، 24 لطابور «مشغول») ← تفضل ظاهرة لحد «تمام»
   if (lost.length) h += (h ? '<br>' : '') + lost.map(function(x){ return '<span class="err">✖ بصمة ' + escH(x.w) + ' ما اتسجلتش — ' + escH(x.m) + '</span>'; }).join('<br>') +
-    ' <button type="button" class="sm" onclick="offLostOk()">تمام</button>';
+    ' <button type="button" class="sm qb" onclick="offLostOk()">تمام</button>';
   ['offLine', 'pxOff'].forEach(function(id){ var el = $(id); if (!el) return; el.classList.toggle('hide', !h); el.innerHTML = h; });
 }
-function offFlush(manual){
+function offReply(oid){
+  if (navigator.onLine === false) { toast('مفيش نت دلوقتي', 'err', 'ردك محتاج نت علشان السيستم يقولك محتاج إيه. البصمة محفوظة بوقتها.'); return; }
+  if (OFF_BUSY) { toast('جاري إرسال بصمة تانية — دوس «رد» تاني بعد ثانية', 'ok'); return; }
+  offFlush(true, oid);
+}
+function offDrop(oid){   // الموظف لغى البصمة المحفوظة (علشان يبصم بوقت جديد) — بتتمسح هي وصورتها
+  var q = offList(), x = q.filter(function(y){ return y.oid === oid; })[0];
+  offSave(q.filter(function(y){ return y.oid !== oid; })); if (x && x.phk) kIdb('ph', oid, null);
+  if (boot && boot.last && boot.last.off && x && Math.abs(new Date(boot.last.iso).getTime() - x.at) < 1500) { boot.last = null; try { store(KP + 'boot', JSON.stringify(boot)); } catch (e) {} }
+  offShow(); if (boot) lastLine();
+}
+function qRetry(oid, kind, rs, what){   // مشغول أو بطيء ← 5 محاولات كل 5–15 ثانية، وبعدها بفاصل بيزيد لحد ربع ساعة، وبعدها «ابعت تاني»
+  var q3 = offList(), y = q3.filter(function(z){ return z.oid === oid; })[0], now = Date.now(), d = 0;
+  if (y) {
+    y.ls = kind; y.tr = (y.tr || 0) + 1; if (!y.q0) y.q0 = now;
+    var left = Q_LONG - (now - y.q0);
+    if (left <= 0) { y.stuck = 1; delete y.nx; }
+    else { d = y.tr < Q_TRIES ? (Math.min(15, Math.max(5, Number(rs) || 0)) * 1000 || qWait()) : qBack(y.tr); d = Math.max(5000, Math.min(d, left)); y.nx = now + d; }
+    offSave(q3);
+  }
+  offShow();
+  if (y && y.stuck) toast('بصمة ' + what + ' لسه ما اتسجلتش', 'err', 'السيستم فضل ' + (kind === 'slow' ? 'بطيء' : 'مشغول') + ' ربع ساعة. البصمة محفوظة على الموبايل — دوس «📤 ابعت تاني» تحت زراير البصمة، أو افتح الصفحة تاني بعد شوية');
+  else if (y) setTimeout(offFlush, d);
+}
+function offFlush(manual, oid){
+  if (OFF_BUSY && Date.now() - OFF_T0 > OFF_TMO + 5000) { OFF_BUSY = false; OFF_CUR = ''; }   // 31/12-ب: حماية — الطابور عمره ما يفضل واقف
   if (OFF_BUSY || !token || navigator.onLine === false) { offShow(); return; }
   var q = offList(); if (!q.length) { offShow(); return; }
-  if (manual && q.some(function(x){ return x.stuck || x.nx; })) { q.forEach(function(x){ if (x.stuck) { delete x.stuck; x.tr = 0; x.q0 = Date.now(); } delete x.nx; }); offSave(q); }   // 12/20: «ابعت تاني» ← دورة جديدة (5 سريعة + لحد ربع ساعة)
-  var it = q[0];
-  if ((it.wait || it.stuck || (it.nx && Date.now() < it.nx - 500)) && !manual) { offShow(); return; }
-  OFF_BUSY = true; delete it.wait;
-  var b = JSON.parse(JSON.stringify(it)); delete b.px; delete b.tr; delete b.stuck; delete b.q0; delete b.nx; delete b.phk;
+  if (manual && !oid && q.some(function(x){ return x.stuck || x.nx; })) { q.forEach(function(x){ if (x.stuck) { delete x.stuck; x.tr = 0; x.q0 = Date.now(); } delete x.nx; }); offSave(q); }   // 12/20: «ابعت تاني» ← دورة جديدة (5 سريعة + لحد ربع ساعة)
+  var it = oid ? q.filter(function(x){ return x.oid === oid; })[0] : offPick(q);
+  if (!it || it.oid === OFF_ASK) { offShow(); return; }
+  if (!manual && (it.stuck || (it.nx && Date.now() < it.nx - 500))) { offShow(); return; }
+  var my = ++OFF_GEN; OFF_BUSY = true; OFF_CUR = it.oid; OFF_T0 = Date.now(); offShow();
+  var b = JSON.parse(JSON.stringify(it)); ['px', 'tr', 'stuck', 'q0', 'nx', 'phk', 'wait', 'ls'].forEach(function(k){ delete b[k]; });
+  var what = (it.type === 'IN' ? 'الحضور' : 'الانصراف') + ' ' + hmOf(it.at) + (it.px ? ' لـ ' + it.px : '');
+  var fin = function(){ if (my === OFF_GEN) { OFF_BUSY = false; OFF_CUR = ''; } };
   (it.phk ? kIdb('ph', it.oid) : Promise.resolve(null)).then(function(ph){ if (ph && ph.photo) { b.photo = ph.photo; b.thumb = ph.thumb; } return b; }).then(function(b){   // 12/21 بند ١٠: الصورة من IndexedDB
-  return fetch(API, { method: 'POST', credentials: 'omit', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(b) })
+  if (my !== OFF_GEN) return;   // الحماية فكّت الطابور ودورة تانية بدأت
+  var ac = window.AbortController ? new AbortController() : null, tm = ac ? setTimeout(function(){ try { ac.abort(); } catch (e) {} }, OFF_TMO) : 0;   // 31/12-ب: كل محاولة ليها مهلة
+  return fetch(API, { method: 'POST', credentials: 'omit', redirect: 'follow', signal: ac ? ac.signal : undefined, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(b) })
   .then(function(r){ return r.json(); }).then(function(r){
-    OFF_BUSY = false; mvSeen(r);   // 12/21: اتنقلت ← البصمة بتفضل في الطابور وبتتبعت للسيرفر الجديد
-    var what = (it.type === 'IN' ? 'الحضور' : 'الانصراف') + ' ' + hmOf(it.at) + (it.px ? ' لـ ' + it.px : '');
-    if (r && r.busy) {   // 12/20: لسه مشغول ← تفضل في الطابور: 5 محاولات كل 5–15 ثانية، وبعدها بفاصل بيزيد لحد ربع ساعة، وبعدها «ابعت تاني»
-      var q3 = offList(), y = q3.filter(function(z){ return z.oid === it.oid; })[0], now = Date.now(), d = 0;
-      if (y) {
-        y.tr = (y.tr || 0) + 1; if (!y.q0) y.q0 = now;
-        var left = Q_LONG - (now - y.q0);
-        if (left <= 0) { y.stuck = 1; delete y.nx; }
-        else { d = y.tr < Q_TRIES ? (Math.min(15, Math.max(5, Number(r.retry_s) || 0)) * 1000 || qWait()) : qBack(y.tr); d = Math.max(5000, Math.min(d, left)); y.nx = now + d; }
-        offSave(q3);
-      }
-      offShow();
-      if (y && y.stuck) toast('بصمة ' + what + ' لسه ما اتسجلتش', 'err', 'السيستم فضل مشغول ربع ساعة. البصمة محفوظة على الموبايل — دوس «📤 ابعت تاني» تحت زراير البصمة، أو افتح الصفحة تاني بعد شوية');
-      else if (y) setTimeout(offFlush, d);
-      return;
-    }
+    clearTimeout(tm); fin(); mvSeen(r);   // 12/21: اتنقلت ← البصمة بتفضل في الطابور وبتتبعت للسيرفر الجديد
+    if (r && r.busy) { qRetry(it.oid, 'busy', r.retry_s, what); return; }
     if (r && (r.need_place || r.need_reason)) {
+      var q2 = offList(), x = q2.filter(function(y){ return y.oid === it.oid; })[0]; if (!x) { offFlush(); return; }
+      if (OFF_ASK) { x.wait = true; offSave(q2); offShow(); setTimeout(offFlush, 400); return; }   // فيه سؤال مفتوح ← دي تتركن على جنب لحد ما يدوس «رد»
+      OFF_ASK = it.oid; offShow();
       ask({ title: 'بصمة ' + what + (it.bq ? '' : ' (اتسجلت من غير نت)'), msg: r.need_place ? 'كنت بره المواقع المتسجلة — اكتب كنت فين' : (r.msg || 'محتاجة سبب'),
             min: r.need_place ? 3 : 0, placeholder: r.need_place ? '' : 'السبب (اختياري)', ok: 'ابعت', chips: r.need_place ? [] : ['زحمة الطريق', 'مأمورية', 'مشوار للشركة'] }).then(function(v){
-        var q2 = offList(), x = q2.filter(function(y){ return y.oid === it.oid; })[0]; if (!x) return;
-        if (r.need_place ? v : v !== null) { if (r.need_place) x.place = v; else { x.reason = v; x.rok = 1; } delete x.wait; offSave(q2); offFlush(true); }
-        else { x.wait = true; offSave(q2); offShow(); }
+        OFF_ASK = '';
+        var q4 = offList(), z = q4.filter(function(y){ return y.oid === it.oid; })[0]; if (!z) { offShow(); offFlush(); return; }
+        if (r.need_place ? v : v !== null) { if (r.need_place) z.place = v; else { z.reason = v; z.rok = 1; } delete z.wait; offSave(q4); offFlush(true, z.oid); }
+        else { z.wait = true; offSave(q4); offShow(); toast('بصمة ' + what + ' اتركنت على جنب', 'ok', 'مستنية ردك — دوس «✍️ رد» جنبها في قايمة البصمات المحفوظة. باقي البصمات بتتبعت عادي.'); setTimeout(offFlush, 400); }
       });
+      setTimeout(offFlush, 400);   // السؤال مفتوح ← باقي البصمات (في أيام تانية) تكمّل
       return;
     }
     offSave(offList().filter(function(y){ return y.oid !== it.oid; })); if (it.phk) kIdb('ph', it.oid, null);   // 12/21: الصورة تتمسح مع البصمة
@@ -981,12 +1049,18 @@ function offFlush(manual){
     if (r && r.ok) toast('اتبعتت بصمة ' + what + (it.bq ? '' : ' اللي اتسجلت من غير نت') + ' ✔' + (r.pending ? ' — مستنية الموافقة' : ''), 'ok');
     else toast('بصمة ' + what + ' ما اتقبلتش', 'err', (r && (r.msg || r.error)) || 'كلّم الإدارة تضيفها');
     refreshBoot(); setTimeout(offFlush, 400);
-  }); }).catch(function(){ OFF_BUSY = false; offShow(); });
+  }, function(e){ clearTimeout(tm); throw e; }); }).catch(function(e){
+    fin();
+    if (navigator.onLine !== false && e && e.name === 'AbortError') { qRetry(it.oid, 'slow', 0, what); return; }   // النت شغال والسيستم ما ردّش ← تاني بسرعة
+    var q5 = offList(), w = q5.filter(function(y){ return y.oid === it.oid; })[0];
+    if (w) { w.ls = navigator.onLine === false ? 'net' : 'net0'; offSave(q5); }
+    offShow();
+  });
 }
 window.addEventListener('online', function(){ setTimeout(offFlush, 1500); });
 function offNow(){   // 25/12 المسا: زرار «ابعتها دلوقتي»
   if (navigator.onLine === false) { toast('مفيش نت دلوقتي', 'err', 'البصمة محفوظة على الموبايل بوقتها، وهتتبعت لوحدها أول ما النت يرجع.'); return; }
-  if (OFF_BUSY) { toast('جاري الإرسال…', 'ok'); return; }
+  if (OFF_BUSY && Date.now() - OFF_T0 < OFF_TMO + 5000) { toast('جاري الإرسال…', 'ok'); return; }
   toast('جاري الإرسال…', 'ok'); offFlush(true);
 }
 /* 12/20: أول ما الصفحة تتفتح (أو ترجعلها) ← نحاول نبعت فورًا من غير دوس، حتى اللي كانت واقفة بعد ربع ساعة */
@@ -997,7 +1071,7 @@ function offOpen(){
   offFlush();
 }
 document.addEventListener('visibilitychange', function(){ if (!document.hidden) offOpen(); });
-setInterval(function(){ if (offList().length) offFlush(); }, 60000);
+setInterval(function(){ clkSeen(Date.now() + CLK); if (offList().length) offFlush(); }, 60000);   // 31/12-ب: كمان بنحفظ أكبر وقت شافه الموبايل
 
 /* ---- بره أي موقع متسجل: نسأل الموظف هو فين ونبعت تاني بنفس المكان ---- */
 function askPlace(r){
@@ -1139,10 +1213,14 @@ function rjOut(){   // 12/21: انصراف بدري اترفض النهارده 
 function qMine(type){
   var now = Date.now() + CLK, r = null;
   offList().forEach(function(x){
-    if (x.px || (type && x.type !== type) || !(now - x.at < BLOCK_HOURS * 3600000)) return;
+    if (x.px || x.wait || (type && x.type !== type) || !(now - x.at < BLOCK_HOURS * 3600000)) return;   // 31/12-ب: اللي مستنية ردك ما بتقفلش البصمة الجديدة
     if (!r || x.at > r.at) r = x;
   });
   return r;
+}
+function qAsk(type){   // 31/12-ب: بصمة من نفس النوع مستنية رد الموظف (في نفس فترة القفل)
+  var now = Date.now() + CLK;
+  return offList().filter(function(x){ return !x.px && x.wait && x.type === type && now - x.at < BLOCK_HOURS * 3600000; }).pop() || null;
 }
 function lastLine(){
   var ql = qMine();   // 25/12 المسا: بعد أي تحديث من السيرفر، البصمة اللي لسه على الموبايل بتفضل قافلة زرارها
@@ -1312,12 +1390,12 @@ function openPresent(){
         ((s.open && s.open.length) ? '<div class="opnhd">⏳ من امبارح ولسه ما انصرفوش (' + s.open.length + ') — مش محسوبين في عدد النهارده</div>' +   // 28/12 بند ٤
           s.open.map(function(x){ return '<div class="pr opn"><div class="nm2">' + escH(x.name) + ' <span class="last">(' + escH(x.code) + ')</span></div>' +
             '<div class="tm"><span class="i">حضر امبارح ' + escH(x.in_time) + '</span> — من غير انصراف</div></div>'; }).join('') : '');
-    }).join('') + presOutside(r.outside);
+    }).join('') + presOutside(r.outside, r.brk_allow);
   }).catch(function(){ $('presentList').innerHTML = '<div class="card err">مفيش نت — دوس تحديث</div>'; });
 }
 /* 28/12 بند ٤: بصمات بره المواقع المسجّلة (للمصرح العام) */
 function presOutN(L){ return (L || []).filter(function(x){ return !x.yday && x.st !== 'no'; }).length; }   // 29/12: النهارده ومش مرفوضة
-function presOutside(L){
+function presOutside(L, ba){
   if (!L) return '';
   var nn = presOutN(L), h = '<div class="sitehd">📍 بره المواقع المسجّلة — ' + nn + ' محسوبين في العدد' + (L.length > nn ? ' (حضور امبارح والمرفوض مش محسوبين)' : '') + '</div>';
   if (!L.length) return h + '<div class="card last">مفيش بصمات بره المواقع النهارده</div>';
@@ -1329,8 +1407,26 @@ function presOutside(L){
       (x.place ? '<div class="by">المكان حسب الموظف: ' + escH(x.place) + '</div>' : '') +
       (x.near ? '<div class="by">أقرب موقع: ' + escH(x.near) + '</div>' : '') +
       (x.by ? '<div class="by">بصمة بواسطة ' + escH(x.by) + '</div>' : '') +
-      (map ? '<a class="maplnk" href="' + map + '" target="_blank" rel="noopener">🗺️ افتح المكان على الخريطة</a>' : '<div class="by">من غير لوكيشن</div>') + '</div>';
+      (map ? '<a class="maplnk" href="' + map + '" target="_blank" rel="noopener">🗺️ افتح المكان على الخريطة</a>' : '<div class="by">من غير لوكيشن</div>') + presOutBrk(x, ba) + '</div>';
   }).join('');
+}
+/* 31/12-ب: «اشتغل ساعة الراحة» للمصرح العام على بصمات بره المواقع — بصمة اتسجّلت أو طلب لسه مستني (لو الطلب اترفض الاختيار بيتلغي لوحده) */
+function presOutBrk(x, ba){
+  if (x.yday || x.st === 'no' || x.st === 'yday') return '';
+  if (ba === false && !x.brk) return '';
+  presentRows.push(x); var i = presentRows.length - 1;
+  var fn = x.src === 'req' ? 'setBreakReq' : 'setBreak';
+  return '<label class="brk' + (x.brk ? ' on' : '') + '"><input type="checkbox"' + (x.brk ? ' checked' : '') + ' onchange="' + fn + '(' + i + ', this)"> اشتغل ساعة الراحة</label>' +
+    (x.src === 'req' ? '<div class="by">لو المتحكم رفض اليوم، الاختيار ده بيتلغي لوحده</div>' : '');
+}
+function setBreakReq(i, el){
+  var x = presentRows[i];
+  el.disabled = true;
+  api({ action: 'present_break_req', t: token, id: x.req_id, on: el.checked }).then(function(r){
+    el.disabled = false;
+    if (!r || !r.ok) { el.checked = !el.checked; toast((r && r.error) || 'حصلت مشكلة', 'err'); return; }
+    x.brk = r.brk; el.parentNode.classList.toggle('on', !!r.brk); beep(true);
+  }).catch(function(){ el.disabled = false; el.checked = !el.checked; toast('مفيش نت — جرّب تاني', 'err'); });
 }
 function setBreak(i, el){
   var x = presentRows[i];
@@ -1420,7 +1516,7 @@ function pxSend(type, reason, rok){
       $('pxMsg').innerHTML = '<span class="ok">✔ اتسجل ' + (type === 'IN' ? 'حضور' : 'انصراف') + ' ' + escH(r.name) + ' الساعة ' + escH(r.time) + ' — ' + escH(r.site) + '</span>';
     }
     $('pxFound').classList.add('hide'); $('pxCode').value = ''; pxWorker = null; PXPH = null;
-  }).catch(function(){ if (pb.oid) offQueue(pb, false, t0, true); else $('pxMsg').innerHTML = '<span class="err">مفيش نت — جرّب تاني</span>'; });
+  }).catch(function(e){ if (pb.oid) offQueue(pb, slowErr(e), t0, true); else $('pxMsg').innerHTML = '<span class="err">مفيش نت — جرّب تاني</span>'; });
 }
 
 /* ---- المسؤول: طلبات التصاريح ---- */
@@ -1736,7 +1832,7 @@ function todayCard(){
   } else if (l.off) {
     cls = 'wt';
     h = '<div class="p1">' + IC('off') + wd + ' متسجل على الموبايل ' + escH(tm) + '</div>' +
-        '<div class="p2">هيتبعت لوحده أول ما النت يرجع (خلال 48 ساعة)</div>';
+        '<div class="p2">' + escH(qShort(l.iso)) + '</div>';   // 31/12-ب: السبب الحقيقي (مش دايماً النت)
   } else if (l.pending) {
     cls = 'wt';
     h = '<div class="p1">' + IC('wait') + 'طلب ' + wd + ' ' + escH(tm) + '</div>' +
@@ -1846,7 +1942,7 @@ function toast(t, kind, fix){
     if (!b || !b.ok) { BOOT_OLD = false; if (b && b.error && !/مش متسجل|متوقف/.test(b.error)) badShow('err', b.error); else badShow('stop'); return; }   // 12/21 بند ٤٥
     if (SENT1 && boot && boot.last && b.last && boot.last.iso > (b.last.iso || '')) b.last = boot.last;   // بصم قبل ما الرد يوصل ← آخر بصمة تفضل اللي عملها
     boot = b; BOOT_OLD = false; keep(KP + 'name', b.name); if (b.code) keep(KP + 'code', b.code); if (b.ctl_phone) keep(KP + 'ctl', b.ctl_phone);
-    if (b.srv) { CLK = Number(b.srv) - Date.now(); store(KP + 'clk', String(CLK)); }   // 12/18: فرق ساعة الموبايل عن السيرفر
+    if (b.srv) { CLK = Number(b.srv) - Date.now(); store(KP + 'clk', String(CLK)); store(KP + 'clkmx', String(Number(b.srv))); }   // 31/12-ب: وقت السيرفر هو المرجع لقفل رجوع الساعة   // 12/18: فرق ساعة الموبايل عن السيرفر
     try { store(KP + 'boot', JSON.stringify(b)); } catch (e) {}
     setTimeout(offOpen, 800);   // 12/20: أول ما الصفحة تتفتح ← اللي في الطابور يتبعت لوحده (حتى اللي كانت واقفة)
     if (b.co) coSet(b.co);
