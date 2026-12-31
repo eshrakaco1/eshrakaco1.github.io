@@ -605,7 +605,7 @@ function openHelp(){
   if (window.HELP) return HELP.open(box, 'emp', f);
   box.innerHTML = '<div class="card last">جاري تحميل المساعدة…</div>';
   if (!HELP_JS) HELP_JS = new Promise(function(ok, bad){
-    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=28'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=29'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
   });
   HELP_JS.then(function(){ HELP.open(box, 'emp', f); }).catch(function(){ box.innerHTML = '<div class="card last">المساعدة محتاجة نت. اتأكد من النت ودوس «مساعدة» تاني</div>'; });
 }
@@ -884,7 +884,39 @@ function newOid(){ return 'K' + deviceId().replace(/[^\w]/g, '').slice(-8) + Dat
 /* ==== 12/18: البصمة من غير نت — بتتحفظ على الموبايل بوقتها ومكانها وتتبعت لوحدها لما النت يرجع ==== */
 var CLK = Number(store(KP + 'clk')) || 0, OFF_K = KP + 'offq', OFF_BUSY = false;
 function offList(){ try { return JSON.parse(localStorage.getItem(OFF_K) || '[]') || []; } catch (e) { return []; } }
-function offSave(q){ try { localStorage.setItem(OFF_K, JSON.stringify(q)); return true; } catch (e) { return false; } }
+function offSave(q){ try { localStorage.setItem(OFF_K, JSON.stringify(q)); bgMirror(q); return true; } catch (e) { return false; } }
+/* 31/12-ب: الإرسال والتطبيق مقفول (أندرويد بس): نسخة من الطابور في IndexedDB علشان الـservice worker يبعتها في الخلفية.
+   كل بصمة بمفتاحها (oid) والسيرفر بيرفض التكرار. آيفون مالوش الخاصية دي ← بيبعت أول ما التطبيق يتفتح زي الأول. */
+var BG_K = KP + 'bgq', BG_D = KP + 'bgdone', BG_L = KP + 'bglock', BG_MV = KP + 'bgmv', BG_HOLD = 0;
+function bgOk(){ try { return 'serviceWorker' in navigator && 'SyncManager' in window; } catch (e) { return false; } }
+function bgReg(){ if (!bgOk()) return; try { navigator.serviceWorker.ready.then(function(r){
+  if (r.sync) r.sync.register('ish-offq').catch(function(){});
+  if (r.periodicSync) r.periodicSync.register('ish-offq', { minInterval: 15 * 60000 }).catch(function(){});
+}).catch(function(){}); } catch (e) {} }
+function bgMirror(q){ if (!bgOk()) return; try {
+  var h = qHeld(q || []), a = (q || []).filter(function(x){ return !x.wait && !h[x.oid]; }).map(function(x){
+    var b = JSON.parse(JSON.stringify(x)); ['px', 'tr', 'stuck', 'q0', 'nx', 'wait', 'ls'].forEach(function(k){ delete b[k]; });
+    b.__w = (x.type === 'IN' ? 'الحضور' : 'الانصراف') + ' ' + hmOf(x.at) + (x.px ? ' لـ ' + x.px : ''); return b; });
+  kIdb('kv', BG_K, a.length ? JSON.stringify({ api: API, q: a }) : null); if (a.length) bgReg();
+} catch (e) {} }
+function bgPull(){ if (!bgOk()) return Promise.resolve();
+  return Promise.all([kIdb('kv', BG_D), kIdb('kv', BG_L), kIdb('kv', BG_MV)]).then(function(v){
+    if (v[1] && Date.now() - Number(v[1]) < 45000) BG_HOLD = Number(v[1]) + 45000;   // الخلفية شغالة دلوقتي ← الصفحة تستنى شوية
+    if (v[2]) { mvSeen({ moved: String(v[2]) }); kIdb('kv', BG_MV, null); }
+    var d = []; try { d = JSON.parse(v[0] || '[]') || []; } catch (e) {}
+    if (!d.length) return; kIdb('kv', BG_D, null);
+    var q = offList(), have = {}, gone = {}, n = 0, np = 0, bad = []; q.forEach(function(x){ have[x.oid] = 1; });
+    d.forEach(function(x){ gone[x.oid] = 1; if (!have[x.oid]) return;
+      if (x.ok) { n++; if (x.pending) np++; }
+      else if (x.stale) { var ls = offLost(); ls.push({ w: x.w, m: x.m || 'قديمة أوي ومش هتتقبل — كلّم الإدارة تضيفها' }); try { localStorage.setItem(OFF_LOST, JSON.stringify(ls.slice(-20))); } catch (e) {} beep(false); }
+      else bad.push(x); });
+    offSave(q.filter(function(x){ return !gone[x.oid]; }));
+    if (n) toast((n === 1 ? 'بصمة اتبعتت' : n + ' بصمات اتبعتت') + ' لوحدها والتطبيق مقفول ✔', 'ok', 'الموبايل بعتها في الخلفية لما النت رجع' + (np ? '، و' + (np === 1 ? 'واحدة مستنية' : np + ' مستنيين') + ' الموافقة.' : '.'));
+    if (bad.length) toast('بصمة ' + bad[0].w + ' ما اتقبلتش', 'err', bad[0].m || 'كلّم الإدارة تضيفها');
+    if ((n || bad.length) && window.refreshBoot) try { refreshBoot(); } catch (e) {}
+  }).catch(function(){}); }
+document.addEventListener('visibilitychange', function(){ if (document.hidden && offList().length) bgReg(); });   // التطبيق اتقفل أو اتصغّر ← الخلفية تكمّل
+window.addEventListener('pagehide', function(){ if (offList().length) bgReg(); });
 function hmOf(ms){ return new Date(ms).toLocaleTimeString('ar-EG-u-nu-latn', { hour: 'numeric', minute: '2-digit', timeZone: 'Africa/Cairo' }); }
 var Q_MAX = 20, Q_TRIES = 5, Q_LONG = 15 * 60000;   // 12/20: الطابور 20 بصمة؛ أول 5 محاولات كل 5–15 ثانية، وبعدها بفاصل بيزيد لحد ربع ساعة
 function qWait(){ return (5 + Math.floor(Math.random() * 11)) * 1000; }   // 12/20: 5–15 ثانية عشوائي (مش كل الموبايلات في نفس اللحظة)
@@ -1014,6 +1046,7 @@ function qRetry(oid, kind, rs, what){   // مشغول أو بطيء ← 5 محا
 function offFlush(manual, oid){
   if (OFF_BUSY && Date.now() - OFF_T0 > OFF_TMO + 5000) { OFF_BUSY = false; OFF_CUR = ''; }   // 31/12-ب: حماية — الطابور عمره ما يفضل واقف
   if (OFF_BUSY || !token || navigator.onLine === false) { offShow(); return; }
+  if (!manual && Date.now() < BG_HOLD) { offShow(); setTimeout(offFlush, BG_HOLD - Date.now() + 500); return; }   // 31/12-ب: الخلفية بتبعت دلوقتي ← مانبعتش مرتين
   var q = offList(); if (!q.length) { offShow(); return; }
   if (manual && !oid && q.some(function(x){ return x.stuck || x.nx; })) { q.forEach(function(x){ if (x.stuck) { delete x.stuck; x.tr = 0; x.q0 = Date.now(); } delete x.nx; }); offSave(q); }   // 12/20: «ابعت تاني» ← دورة جديدة (5 سريعة + لحد ربع ساعة)
   var it = oid ? q.filter(function(x){ return x.oid === oid; })[0] : offPick(q);
@@ -1064,7 +1097,8 @@ function offNow(){   // 25/12 المسا: زرار «ابعتها دلوقتي»
   toast('جاري الإرسال…', 'ok'); offFlush(true);
 }
 /* 12/20: أول ما الصفحة تتفتح (أو ترجعلها) ← نحاول نبعت فورًا من غير دوس، حتى اللي كانت واقفة بعد ربع ساعة */
-function offOpen(){
+function offOpen(){ bgPull().then(offOpen2); }
+function offOpen2(){
   var q = offList(), ch = false;
   q.forEach(function(x){ if (x.stuck) { delete x.stuck; x.tr = 0; x.q0 = Date.now(); ch = true; } if (x.nx) { delete x.nx; ch = true; } });
   if (ch) offSave(q);
