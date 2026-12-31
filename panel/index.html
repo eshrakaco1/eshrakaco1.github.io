@@ -222,7 +222,7 @@ function showSettings() {
     ':<br><input id="sf_OWNER_MAIL" ' + secAttrs() + ' placeholder="name@gmail.com"></label>' +
     (CFG.omail ? '<div class="muted">الأجهزة الموثوقة: ' + (CFG.tdev || 0) + ' <button class="a r" onclick="tdevClear()">🧹 امسح كل الأجهزة الموثوقة</button> (أي جهاز بعد كده هيطلب كود من إيميلك)</div>' : '') +
     '<br><button class="a p" onclick="saveSettings()">حفظ</button> <button class="a" onclick="ghTest()">🔌 جرّب الاتصال بـ GitHub</button>' +
-    '<hr><b>☁️ الحساب التاني (التجارب والمجاني)</b><br>' + (CFG.h2 && CFG.h2.on ? '<b style="color:#1f9d55">✅ مربوط</b> <span dir="ltr">' + esc(CFG.h2.email) + '</span> ' : '<b style="color:#d64545">لسه مش مربوط</b> ') +
+    '<hr><b>☁️ الحساب التاني (للعملاء القدام اللي عليه بس — العملاء الجداد مابيروحوش عليه)</b><br>' + (CFG.h2 && CFG.h2.on ? '<b style="color:#1f9d55">✅ مربوط</b> <span dir="ltr">' + esc(CFG.h2.email) + '</span> ' : '<b style="color:#d64545">لسه مش مربوط</b> ') +
     '<button class="a" onclick="pair2()">🔗 اربط الحساب التاني</button><div class="muted">الربط بيقرا ملف بيعمله «مساعد لوحة إشراقة» على الحساب التاني (pair). محدش بيكتب أي مفتاح بإيده.</div>' +
     '<hr><b>🔑 تغيير كلمة سر اللوحة</b><br><label>القديمة: <input id="pwO" type="password" autocomplete="current-password" dir="ltr"></label>' +
     '<label>الجديدة: <input id="pwN" type="password" autocomplete="new-password" dir="ltr"></label>' +
@@ -422,7 +422,7 @@ function showHelp(tab) {
   // 25/12: المساعدة يمين و«اسأل إشراقة» شمال (وعلى الموبايل تابين)
   var go = function () { window.PHELP.open($('phHost'), { ai: function (el) { el.innerHTML = aiHtml(); }, tab: tab }); var q = $(tab === 'ai' ? 'aiQ' : 'hlpQ'); if (q && (tab === 'ai' || innerWidth >= 900)) q.focus(); };
   if (window.PHELP) return go();
-  var sc = document.createElement('script'); sc.src = 'help.js?v=21'; sc.onload = go;
+  var sc = document.createElement('script'); sc.src = 'help.js?v=22'; sc.onload = go;
   sc.onerror = function () { $('phHost').textContent = 'المساعدة مافتحتش. اتأكد من النت وجرّب تاني.'; };
   document.head.appendChild(sc);
 }
@@ -794,18 +794,24 @@ function act(a, id) {
   call({ action: a, id: id }, function (r) { upd(r); say('تمام ✅' + provTxt(r.prov) + ghTxt(r.gh) + (a === 'trial' ? nextStep(r.prov) : '')); });
 }
 /* 12/18: تفعيل تجربة عادية أو فترة مجانية للشركة الصغيرة — الأرقام من «⚙️ إعدادات اللوحة» */
+var LIB_NOTE = 'مهم: الإيميل ده لازم يكون بتاع العميل نفسه، وهو اللي عامله ومعاه كلمة سره (مش إيميل إشراقة ولا إيميل حد تاني). ' +
+  'والعميل لازم يدي حساب إشراقة (eshraka.co1@gmail.com) صلاحية تعديل على الاتنين: سكريبت إشراقة اللي على حسابه، وفولدر إشراقة اللي في الدرايف بتاعه. ' +
+  'من غير الصلاحية دي إشراقة ماتقدرش تحدّث البرنامج ولا تساعده لو حصلت مشكلة.';
 function trialAsk(id) {
   var v = row(id), m = /عدد الموظفين:\s*(\d+)/.exec(v.note || ''), emp = m ? Number(m[1]) : 0;
   var sm = Number(CFG.smallLimit) || 5, d = Number(CFG.trialDays) || 7, n = Number(CFG.trialLimit) || 20, h2 = CFG.h2 && CFG.h2.on;
   var fs = [{ k: 'plan', label: 'نوع التفعيل', value: emp && emp <= sm ? 'small' : 'trial',
       opts: [{ v: 'trial', t: 'تجربة ' + (d === 7 ? 'أسبوع' : d + ' أيام') + ' لحد ' + n + ' موظف' }, { v: 'small', t: 'شركة صغيرة: مجاني على طول لحد ' + sm + ' موظفين' }] }];
-  if (!v.links.script) fs.push({ k: 'acct', label: 'الحساب اللي هتتعمل عليه النسخة', value: h2 ? 'co2' : 'main',   // 12/21 بند ٥٤
-    opts: [{ v: 'co2', t: '☁️ الحساب التاني (التجارب والمجاني)' + (h2 ? '' : ' — لسه مش مربوط') }, { v: 'main', t: 'الحساب الأساسي' }] });
-  dlg({ title: 'تفعيل حساب ' + v.company, ok: '▶️ تفعيل', msg: 'هيتعمل للعميل فولدر وشيت ونسخة سيرفر.',
+  // 31/12 (كلام شهاب): العملاء الجداد مابيروحوش على الحساب التاني (co2) خالص — مجاني أو تجربة أو مدفوع
+  if (!v.links.script) fs.push({ k: 'acct', label: 'الحساب اللي هتتعمل عليه النسخة', value: 'main', opts: [{ v: 'main', t: 'الحساب الأساسي' }] });
+  var libOn = CFG.lib && CFG.lib.on;   // 31/12 مكتبة إشراقة: الخانة بتظهر لما اللوحة تبقى جاهزة لها
+  if (!v.links.script && libOn) fs.push({ k: 'gmail', label: 'إيميل جوجل اللي بيانات العميل هتتحفظ عليه', value: v.gmail || '', type: 'email', ph: 'name@gmail.com',
+    re: '^$|^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$', msg: 'اكتب إيميل جوجل صحيح (أو سيبه فاضي)' });
+  dlg({ title: 'تفعيل حساب ' + v.company, ok: '▶️ تفعيل', msg: 'هيتعمل للعميل فولدر وشيت ونسخة سيرفر.' + (libOn ? '\n\n' + LIB_NOTE : ''),
     facts: emp ? [['عدد الموظفين اللي كتبه', emp]] : null, fields: fs }).then(function (x) {
     if (!x) return;
     say('جاري التنفيذ…');
-    call({ action: 'trial', id: id, plan: x.plan, acct: x.acct || '' }, function (r) { upd(r); say('تمام ✅' + provTxt(r.prov) + ghTxt(r.gh) + nextStep(r.prov)); });
+    call({ action: 'trial', id: id, plan: x.plan, acct: x.acct || '', gmail: x.gmail || '' }, function (r) { upd(r); say('تمام ✅' + provTxt(r.prov) + ghTxt(r.gh) + nextStep(r.prov)); });
   });
 }
 function showRenew(id) {
