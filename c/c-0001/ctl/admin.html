@@ -1411,6 +1411,7 @@ function licShow(l){
   else if (l.mode === 'expired') { t = '⏳ الاشتراك انتهى يوم ' + licDmy(l.end) + '. البصمات لسه بتتسجل عادي، بس السجلات بعد التاريخ ده مستخبية لحد التجديد.' + ct; cls += ' bad'; }
   else if (l.mode === 'ok' && l.small) { t = (String(l.end || '') >= '2099' ? '🎁 مجاني على طول لحد ' + (l.limit || '') + ' موظفين' : '🎁 فترة مجانية للشركات الصغيرة لحد ' + licDmy(l.end)) + (l.limit ? ' — الموظفين ' + (l.used >= 0 ? l.used : '') + ' من ' + l.limit : '') + (String(l.end || '') >= '2099' || (window.ESHP && ESHP.on) ? '.' : '. بعدها الاشتراك بالشهر.') + ct; }   // 12/21 بند ٥٣   // 12/18
   else if (l.mode === 'ok' && l.trial) { t = '🎁 نسخة تجريبية لحد ' + licDmy(l.end) + (l.limit ? ' — الموظفين ' + (l.used >= 0 ? l.used : '') + ' من ' + l.limit : '') + '.' + ct; }
+  if (l.msg) { t = l.msg + ct; cls = 'licbar ' + (l.mode === 'ok' ? 'warn' : 'bad'); }   // 31/12: مكتبة إشراقة — رسالة جاهزة من السيرفر (3 أيام / أسبوع)
   var h = esc(t), wa = window.ESHP && ESHP.on ? '' : String(l.contact || '').replace(/\D/g, '');   // 30/12: جوه تطبيق جوجل بلاي مفيش زرار اشتراك   // 12/20: حد التجربة + تقرير التجربة
   if (l.hid > 0) { h += (h ? '<br>' : '') + '⏸ عندك ' + l.hid + ' موظف فوق حد التجربة (' + (l.limit || '') + ' موظف). بصماتهم بتتسجل عادي، بس مش هتظهر في التقارير غير بعد الاشتراك.'; if (!/bad/.test(cls)) cls += ' warn'; }
   if (l.hid > 0 || l.trpt) h += '<div class="licbt">' + (l.trpt ? '<button class="btn sm" onclick="trptOpen()">📊 إشراقة عملت إيه في فترة التجربة</button> ' : '') +
