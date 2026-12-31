@@ -70,7 +70,9 @@
       if (r && r.busy && !r.error) r.error = 'السيستم مشغول، جرّب تاني بعد دقيقة';
       return r;
     }); };
-    return go();
+    var bt = W.UI && UI.pick ? UI.pick() : null, P = go();   // 31/12: الزرار يفضل مقفول لحد آخر محاولة
+    if (bt) UI.track(P, bt);
+    return P;
   };
 
   /* ---------- كشف السيرفر الجديد ---------- */

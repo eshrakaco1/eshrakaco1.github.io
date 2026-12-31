@@ -76,3 +76,18 @@ html body td input:not([type=checkbox]):not([type=radio]):not([type=range]):not(
 html body input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]):not([type=hidden]), html body select { padding-top: 2px !important; padding-bottom: 2px !important; line-height: 1.3 !important; }
 html body select { text-overflow: ellipsis; }
 html body td .btn { height: auto; }
+
+/* 31/12: زراير السيرفر — جاري / النتيجة / الجيران مقفولين */
+.ui-lock { opacity: .55; pointer-events: none; cursor: not-allowed !important; filter: grayscale(.35); }
+.ui-press, .ui-done { opacity: 1 !important; filter: none !important; color: #fff !important; transition: background .15s; }
+.ui-press-ok { background: #0f766e !important; border-color: #0f766e !important; }
+.ui-press-no { background: #b42318 !important; border-color: #b42318 !important; }
+.ui-done { pointer-events: none; }
+.ui-done-ok { background: #15803d !important; border-color: #15803d !important; }
+.ui-done-no { background: #b91c1c !important; border-color: #b91c1c !important; }
+.ui-row-ok, .ui-row-ok > td { background: #dcfce7 !important; transition: background .3s; }
+.ui-row-no, .ui-row-no > td { background: #fee2e2 !important; transition: background .3s; }
+.ui-just-ok, .ui-just-ok > td { animation: uiJustOk 2.4s ease; }
+.ui-just-no, .ui-just-no > td { animation: uiJustNo 2.4s ease; }
+@keyframes uiJustOk { 0%, 60% { background: #bbf7d0; } 100% { background: transparent; } }
+@keyframes uiJustNo { 0%, 60% { background: #fecaca; } 100% { background: transparent; } }

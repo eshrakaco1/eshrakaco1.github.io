@@ -28,7 +28,7 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
 <meta name="apple-mobile-web-app-title" content="المتحكم">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" media="print" onload="this.media='all'"><!-- 24/12: الخط مايأخرش فتح الصفحة -->
-<link rel="stylesheet" href="/ui/ui.css?v=5"><script src="/ui/ui.js?v=2" defer></script><script src="/ui/extra.js?v=1" defer></script><!-- 12/18: مكتبة الواجهة المشتركة -->
+<link rel="stylesheet" href="/ui/ui.css?v=6"><script src="/ui/ui.js?v=3" defer></script><script src="/ui/extra.js?v=1" defer></script><!-- 12/18: مكتبة الواجهة المشتركة -->
 <style>
   /* الألوان الافتراضية — ألوان كل عميل بتيجي من config.js */
   :root { --brand: #12365a; --ok: #1f9d55; --bad: #d64545; --bg: #f3f5f8; --ink: #0f1620; --head: #4a7aab; }
@@ -1396,8 +1396,10 @@ function post(body){
   var go = function(){ return fetch(API, { method: 'POST', credentials: 'omit', redirect: 'follow',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
     .then(function(r){ return r.json(); }); };
-  return go().then(function(r){ return mvSeen(r) ? go() : r; })   // 12/21 بند ٥١
+  var P = go().then(function(r){ return mvSeen(r) ? go() : r; })   // 12/21 بند ٥١
     .then(function(r){ if (r && r.lic) licShow(r.lic); return r; });
+  if (window.UI) UI.track(P);   // 31/12: حتى الطلبات اللي برّه api (الدخول، صفحة الموافقة من الإيميل) الزرار يتقفل ويتلوّن
+  return P;
 }
 /* إشراقة: شريط حالة الاشتراك (تجربة / انتهى / متوقف) */
 function licDmy(d){ return d ? d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4) : ''; }
@@ -2427,6 +2429,7 @@ function loadReqs(pre){
   }).catch(function(){ msg('reqMsg', 'مفيش نت — دوس تحديث'); return false; });
 }
 var RJO = false;   // 12/21: قايمة الانصراف البدري المرفوض
+var RQJ = {};   // 31/12: الطلبات اللي اتحسمت دلوقتي ← السطر يتلوّن أخضر/أحمر ثانيتين
 function rjoK(q){ return q.type === 'OUT' && q.status === 'مرفوض' && String(q.kind || '').indexOf('انصراف بدري') >= 0 && q.log_id === ''; }
 function rjoT(){ RJO = !RJO; renderReqs(); }
 function renderReqs(){
@@ -2448,7 +2451,9 @@ function renderReqs(){
       : '<span class="pill ' + (q.status === 'موافق' ? 'in' : 'out') + '">' + esc(q.status) + '</span> <span class="muted">' + esc(q.by) + ' — ' + esc(q.decided) +
         (q.note ? ' — ' + esc(q.note) : '') + (q.type === 'PRE' ? '' : q.log_id !== '' ? ' — سطر ' + esc(q.log_id) : ' — متسجلش') + '</span>';
     var hid = q.status === 'مستني' ? '' : '<button class="btn sec sm" onclick="reqHide(' + i + ')" title="يشيله من الشاشة بس — بيفضل في الشيت">✖ إخفاء</button>';
-    return '<tr' + (q.status === 'مستني' ? '' : ' class="stopped"') + '><td class="nw">' + esc(q.id) + '</td><td class="nw">' + esc(q.time) + '</td>' +
+    var jj = RQJ[q.id] && Date.now() - RQJ[q.id].t < 2600 ? RQJ[q.id] : null;
+    if (jj && q.status !== 'مستني') dec = '<span class="pill ' + (jj.d === 'approve' ? 'in">اتوافق ✓' : 'out">اترفض ✗') + '</span> ' + dec;
+    return '<tr' + (jj ? ' class="ui-just-' + (jj.d === 'approve' ? 'ok' : 'no') + '"' : q.status === 'مستني' ? '' : ' class="stopped"') + '><td class="nw">' + esc(q.id) + '</td><td class="nw">' + esc(q.time) + '</td>' +
       '<td class="nw">' + esc(q.name) + ' <span class="muted">(' + esc(q.code) + ')</span></td>' +
       '<td class="nw">' + (q.type === 'PRE' ? '<span class="pill pre">🕘 إذن مسبق</span> <span class="kind">' + esc(q.kind) + ' ' + esc(preWhenA(q)) + '</span>'
           : q.type === 'REST'
@@ -2490,6 +2495,7 @@ function decideA(i, d, v){
   }
   api({ action: 'admin_req_decide', by: by, id: q.id, decision: d, note: note }).then(function(r){
     if (!r.ok) { msg('reqMsg', r.error); loadReqs(); return; }
+    RQJ[q.id] = { d: d, t: Date.now() }; setTimeout(function(){ if (typeof renderReqs === 'function' && reqs) renderReqs(); }, 2700);   // 31/12
     if (r.dev) msg('reqMsg', r.status === 'موافق' ? 'موبايل ' + q.name + ' الجديد اتربط ✔ والقديم وقف — اتسجل ' + r.recorded_n + ' بصمة بوقتها' + (r.left_n ? '، و' + r.left_n + ' لسه محتاجة تصريح' : '')
         : 'موبايل ' + q.name + ' الجديد اترفض ووقف — اتشال ' + r.removed_n + ' بصمة', true);   // 12/21
     else if (q.type === 'PRE') msg('reqMsg', 'طلب ' + q.name + ': ' + r.status + (r.recorded ? ' ✔ — ' + r.recorded + ' (بصمته جوه الحدود دي هتتسجل «بتصريح مسبق»)' : ''), true);   // 12/21
@@ -4514,7 +4520,7 @@ function loadHelp(){
   if (window.HELP) return HELP.open(box, 'ctl', f, opt);
   box.innerHTML = '<div class="card"><span class="muted">جاري تحميل المساعدة…</span></div>';
   if (!HELP_JS) HELP_JS = new Promise(function(ok, bad){
-    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=23'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=24'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
   });
   HELP_JS.then(function(){ HELP.open(box, 'ctl', f, opt); }).catch(function(){
     TAB_LOADED.help = false; box.innerHTML = '<div class="card"><div class="msg err">المساعدة محتاجة نت. اتأكد من النت وافتحها تاني</div></div>';
@@ -5045,7 +5051,7 @@ function cosAdd(){
 document.addEventListener('DOMContentLoaded', cosBtns);
 (window.COS_PEND || []).forEach(function(p){ cosMark(p[0], p[1]); }); window.COS_PEND = [];
 </script>
-<script src="/mods/s26.js?v=3"></script><script src="/mods/s27.js?v=6"></script><script src="/mods/s28.js?v=3"></script><script src="/mods/s29.js?v=1"></script><!-- 24/12: الرسائل والجزاءات والجرس وشريط «من غير انصراف» وتعديل البصمة الموحّد -->
+<script src="/mods/s26.js?v=4"></script><script src="/mods/s27.js?v=6"></script><script src="/mods/s28.js?v=3"></script><script src="/mods/s29.js?v=1"></script><!-- 24/12: الرسائل والجزاءات والجرس وشريط «من غير انصراف» وتعديل البصمة الموحّد -->
 <style>.undoBar{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#263238;color:#fff;padding:10px 14px;border-radius:12px;display:flex;gap:12px;align-items:center;z-index:9999;box-shadow:0 6px 20px #0005}
 .undoBar .btn{background:#ffca28;color:#222}.undoBar .btn:active{transform:scale(.94)}
 tr.pgHide{display:none}body.pgAll tr.pgHide{display:table-row}body.pgAll tr.pgMore{display:none}tr.pgMore td{text-align:center;padding:10px}

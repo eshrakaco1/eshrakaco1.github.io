@@ -5,6 +5,7 @@
  * UI.toast(نص, 'ok'|'err'|'warn', الحل) — بيختفي لوحده. UI.err(السبب, الحل).
  * UI.busy(زرار, true/false) و UI.track(promise): الزرار اللي اتداس قبلها مباشرة بيتقفل بمؤشر تحميل لحد الرد.
  * UI.steps(عنصر, [أسماء], رقم الخطوة) — UI.help(عنصر, شرح) «؟» — UI.check(خانة, دالة ترجع رسالة الخطأ) — UI.dirty(عنصر) — UI.empty(tbody, أعمدة, رسالة)
+ * UI.track(promise, زرار, {quiet, hold}) — 31/12: بيقفل الزرار وجيرانه ويكتب «جاري …»، وبعد الرد النتيجة ثانيتين، ولو فشل رسالة «العملية ما اتمّتش».
  * وكمان: تأثير الضغط على كل زرار (اهتزاز خفيف) — قاعدة دائمة في البرنامج. */
 (function () {
   if (window.UI) return;
@@ -21,6 +22,7 @@
     o = o || {}; css();
     return new Promise(function (done) {
       var f = o.fields || [], w = el('div', 'ui-mdl'), b = el('div', 'ui-box' + (o.danger ? ' ui-danger' : ''));
+      w._uiOp = U.opener();   // 31/12: الزرار اللي فتح النافذة هو اللي يتقفل ويتلوّن بعد التأكيد
       b.setAttribute('role', 'dialog'); b.setAttribute('aria-modal', 'true');
       var h = el('h3'); h.textContent = (o.danger ? '⚠️ ' : '') + (o.title || ''); b.appendChild(h);
       if (o.msg) b.appendChild(el('div', 'ui-mm', o.msg));
@@ -109,23 +111,98 @@
   U.netErr = function () { U.toast('مفيش نت أو النت ضعيف', 'err', 'اتأكد من النت وجرّب تاني'); };
 
   /* ---------- مؤشر التحميل وقفل الزرار ---------- */
-  var LAST = { b: null, t: 0 };
+  /* 31/12: أي زرار بيكلّم السيرفر: لحظة الضغط الزرار وجيرانه (الموافقة والرفض مثلاً) يتقفلوا على طول، والزرار اللي اتداس يتلوّن ويكتب «جاري …».
+   * لما السيرفر يأكد: الزرار يكتب النتيجة («اتوافق ✓» / «اترفض ✗» / «اتحفظ ✓» …) ثانيتين وبعدها يرجع. لو حصل خطأ أو النت فصل: الزراير ترجع تشتغل ورسالة واضحة إن العملية ما اتمّتش.
+   * الزرار اللي بيفتح نافذة (زي الرفض بسبب) هو اللي بيتقفل بعد ما تدوس تأكيد في النافذة. ومفيش دوسة تانية تتبعت والأولى لسه شغالة. */
+  var LAST = { b: null, t: 0 }, OUT = { b: null, t: 0 };
   d.addEventListener('click', function (e) {
     var b = e.target && e.target.closest && e.target.closest('button, input[type=button], input[type=submit], .btn');
-    if (b) { LAST.b = b; LAST.t = Date.now(); }
+    if (!b) return;
+    LAST.b = b; LAST.t = Date.now();
+    if (!(b.closest && b.closest('.ui-mdl, .mdl'))) { OUT.b = b; OUT.t = LAST.t; }
   }, true);
+  U.opener = function () { return Date.now() - OUT.t < 2500 ? OUT.b : null; };   // U.ask بيحفظه على النافذة
+  U.pick = function () {
+    if (Date.now() - LAST.t >= 700 || !LAST.b) return null;
+    var m = LAST.b.closest && LAST.b.closest('.ui-mdl, .mdl');
+    if (!m) return LAST.b;
+    if (LAST.b.classList.contains('ui-sec') || LAST.b.classList.contains('cn')) return null;   // «رجوع» في النافذة
+    return m._uiOp && m._uiOp.isConnected ? m._uiOp : null;
+  };
+  var KINDS = [
+    [/رفض|ارفض/, 'جاري الرفض...', 'اترفض ✗', 'no', 1],
+    [/موافق|وافق|اعتمد|قبول|اقبل/, 'جاري الموافقة...', 'اتوافق ✓', 'ok', 1],
+    [/حذف|امسح|مسح نهائي|^\W*مسح/, 'جاري الحذف...', 'اتمسح ✓', 'no', 1],
+    [/إخفاء|اخفي|شيل/, 'جاري الإخفاء...', 'اتشال ✓', 'ok', 1],
+    [/إلغاء|الغ[يى]|ألغ/, 'جاري الإلغاء...', 'اتلغى ✓', 'no', 1],
+    [/إرسال|ابعت|أرسل|ارسل|ابعتها|دعوة/, 'جاري الإرسال...', 'اتبعت ✓', 'ok', 1],
+    [/إضافة|ضيف|أضف|اضف|سجّل|تسجيل|انضم/, 'جاري التسجيل...', 'اتسجل ✓', 'ok', 1],
+    [/حفظ|احفظ|عدّل|تعديل|غيّر|تغيير|ثبّت/, 'جاري الحفظ...', 'اتحفظ ✓', 'ok', 1],
+    [/حدّث كل|حدّث العميل|ارفع|رفع|نسخة|استرجع|فعّل|تفعيل|شغّل|وقّف|إيقاف|اقفل|افتح الشهر|فك|ربط|اربط|تمديد|مدّ|جدد|جدّد/, 'جاري التنفيذ...', 'تم ✓', 'ok', 1]
+  ];
+  function kindOf(b) {
+    var t = (b.getAttribute('data-busy') || b.textContent || b.value || '').replace(/\s+/g, ' ').trim();
+    if (b.hasAttribute('data-busy')) return [null, t, b.getAttribute('data-done') || 'تم ✓', 'ok', 1];
+    for (var i = 0; i < KINDS.length; i++) if (KINDS[i][0].test(t)) return KINDS[i];
+    return null;   // زرار عرض/تحديث: مؤشر التحميل بس
+  }
+  function grpOf(b) {
+    var g = b.closest('[data-grp], .acts, .ui-mb, .mb, .row, td, li, .rq, .ai') || b.parentElement;
+    if (!g || g === d.body) return [b];
+    var l = [].filter.call(g.querySelectorAll('button, input[type=button], input[type=submit], .btn'), function (x) { return x.closest('.ui-mdl, .mdl') === b.closest('.ui-mdl, .mdl'); });
+    return l.length && l.length <= 8 && l.indexOf(b) >= 0 ? l : [b];
+  }
+  function lockAll(l, on) {
+    l.forEach(function (x) {
+      if (on) { if (x._uiL) return; x._uiL = 1; x._uiLD = x.disabled; x.disabled = true; x.classList.add('ui-lock'); }
+      else { if (!x._uiL) return; x._uiL = 0; x.disabled = !!x._uiLD; x.classList.remove('ui-lock'); }
+    });
+  }
   U.busy = function (b, on) {
     if (!b) return;
-    if (on) { if (b._uiB) return; b._uiB = 1; b._uiD = b.disabled; b.disabled = true; b.classList.add('ui-busy'); b.setAttribute('aria-busy', 'true'); }
-    else { if (!b._uiB) return; b._uiB = 0; b.disabled = !!b._uiD; b.classList.remove('ui-busy'); b.removeAttribute('aria-busy'); }
+    if (on) { b._uiN = (b._uiN || 0) + 1; if (b._uiB) return; b._uiB = 1; b._uiD = b.disabled; b.disabled = true; b.classList.add('ui-busy'); b.setAttribute('aria-busy', 'true'); }
+    else { b._uiN = Math.max(0, (b._uiN || 1) - 1); if (b._uiN || !b._uiB) return; b._uiB = 0; b.disabled = !!b._uiD; b.classList.remove('ui-busy'); b.removeAttribute('aria-busy'); }
   };
-  U.track = function (p, btn) {
-    var b = btn || (Date.now() - LAST.t < 700 ? LAST.b : null);
+  function failOf(r) {
+    if (!r || typeof r !== 'object') return '';
+    if (r.ok !== false || r.needpw || r.wcode || r.auth === false || r.queued || r.prev_only || r.moved) return '';
+    return r.error || r.msg || 'حصلت مشكلة';
+  }
+  U.track = function (p, btn, o) {
+    o = o || {};
+    var b = btn || U.pick();
     if (!b || !p || !p.then) return p;
     if (b.closest && b.closest('.ui-mdl')) return p;   // زرار نافذة اتقفلت خلاص
+    if (!b._uiT) {   // أول طلب للزرار ده: قفل وتلوين
+      var k = kindOf(b), l = k ? grpOf(b) : [b];   // زراير العرض/التابات: هي بس، علشان التنقل مايتقفلش
+      b._uiT = { k: k, l: l, h: b.innerHTML, w: b.style.minWidth };
+      if (b.offsetWidth) b.style.minWidth = b.offsetWidth + 'px';
+      lockAll(l, true);
+      if (k) { b.textContent = k[1]; b.classList.add('ui-press', 'ui-press-' + k[3]); }
+    }
+    b._uiTN = (b._uiTN || 0) + 1;
     U.busy(b, true);
-    var off = function () { U.busy(b, false); };
-    p.then(off, off);
+    var end = function (r, net) {
+      U.busy(b, false); b._uiTN--;
+      if (b._uiTN > 0) return;
+      var T = b._uiT; if (!T) return;
+      var bad = net ? (o.quiet ? '' : 'net') : failOf(r);
+      var back = function () { if (b._uiT !== T) return; b._uiT = null; b.innerHTML = T.h; b.style.minWidth = T.w; b.classList.remove('ui-press', 'ui-press-ok', 'ui-press-no', 'ui-done', 'ui-done-ok', 'ui-done-no'); lockAll(T.l, false); };
+      if (net || bad) {
+        back();
+        if (o.quiet) return;
+        if (bad === 'net') U.toast('العملية ما اتمّتش ✖ — مفيش نت أو النت ضعيف', 'err', 'مفيش حاجة اتعملت. اتأكد من النت ودوس تاني');
+        else U.toast('العملية ما اتمّتش ✖ — ' + bad, 'err', r && r.busy ? 'جرّب تاني بعد دقيقة' : '');
+        return;
+      }
+      if (!T.k || !b.isConnected || (r && r.ok === false)) { back(); return; }   // كلمة سر/كود مطلوب: يرجع على طول
+      b.classList.remove('ui-press', 'ui-press-ok', 'ui-press-no'); b.classList.add('ui-done', 'ui-done-' + (r && r.ok === false ? 'no' : T.k[3]));
+      b.textContent = T.k[2];
+      var row = b.closest('tr, .rq, .ai, li, .card');
+      if (row && T.k[4] && /رفض|موافق|وافق|اعتمد|حذف|امسح|إخفاء|إلغاء/.test(T.h)) row.classList.add('ui-row-' + T.k[3]);
+      setTimeout(function () { if (row) row.classList.remove('ui-row-ok', 'ui-row-no'); back(); }, o.hold || 2000);
+    };
+    p.then(function (r) { end(r, false); }, function () { end(null, true); });
     return p;
   };
 

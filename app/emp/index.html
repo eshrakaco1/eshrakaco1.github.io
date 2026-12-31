@@ -10,7 +10,7 @@ function cosOk(c){ window.COS_OK = !!(c && c.multi); window.COS_CT = String((c &
 <title>الحضور والانصراف</title>
 <script src="../config.js"></script>
 <script src="/mods/play.js?v=1"></script><script>try{ESHP.remember('emp')}catch(e){}</script><!-- 30/12: تجهيز جوجل بلاي -->
-<link rel="stylesheet" href="/ui/ui.css?v=5"><script src="/ui/extra.js?v=1"></script><script src="/ui/ui.js?v=2" defer></script><!-- 12/18: مكتبة الواجهة المشتركة -->
+<link rel="stylesheet" href="/ui/ui.css?v=6"><script src="/ui/extra.js?v=1"></script><script src="/ui/ui.js?v=3" defer></script><!-- 12/18: مكتبة الواجهة المشتركة -->
 <script>/* إشراقة: إعدادات العميل من config.js (اللينك والاسم والألوان) — الصفحات نفسها واحدة لكل العملاء */
 var ISH = self.ISH || { slug: 'x', exec: '', name: 'شركتك', title: 'شركتك', colors: {} };
 var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين باسم العميل (كل العملاء على نفس الدومين)
@@ -602,7 +602,7 @@ function openHelp(){
   if (window.HELP) return HELP.open(box, 'emp', f);
   box.innerHTML = '<div class="card last">جاري تحميل المساعدة…</div>';
   if (!HELP_JS) HELP_JS = new Promise(function(ok, bad){
-    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=23'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=24'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
   });
   HELP_JS.then(function(){ HELP.open(box, 'emp', f); }).catch(function(){ box.innerHTML = '<div class="card last">المساعدة محتاجة نت. اتأكد من النت ودوس «مساعدة» تاني</div>'; });
 }
@@ -694,7 +694,7 @@ function api(body){
     headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
     .then(function(r){ return r.json(); }).then(function(j){ clearTimeout(tm); return j; }, function(e){ clearTimeout(tm); throw e; }); };
   var P = go().then(function(r){ return mvSeen(r) ? go() : r; });   // 12/21 بند ٥١
-  if (window.UI) UI.track(P);   // 12/18: الزرار يتقفل بمؤشر تحميل لحد الرد
+  if (window.UI) UI.track(P, null, { quiet: !!lim });   // 12/18: الزرار يتقفل بمؤشر تحميل لحد الرد · 31/12: البصمة ليها رسايلها هي (والطابور)
   return P;
 }
 
@@ -1471,9 +1471,10 @@ function decideMany(){
   if (!ids.length) { toast('علّم على الطلبات الأول', 'err'); return; }
   ask({ title: 'موافقة على ' + ids.length + ' طلب؟', msg: ids.map(function(q){ return q.name.split(' ')[0] + ' (' + q.time + ')'; }).join('، '), noInput: true, ok: '✔ موافقة على الكل' }).then(function(v){
     if (v === null) return;
-    var ok = 0, bad = 0;
+    var ok = 0, bad = 0, fin, bt = window.UI && UI.pick ? UI.pick() : null;   // 31/12: الزرار مقفول لحد آخر طلب
+    if (bt) UI.track(new Promise(function(res){ fin = res; }), bt);
     (function next(k){
-      if (k >= ids.length) { beep(!bad); toast('اتوافق على ' + ok + (bad ? ' — ومشكلة في ' + bad : '') + ' ✔', bad ? 'err' : 'ok'); openReqs(); return; }
+      if (k >= ids.length) { if (fin) fin({ ok: !bad, error: bad ? 'مشكلة في ' + bad + ' طلب' : '' }); beep(!bad); toast('اتوافق على ' + ok + (bad ? ' — ومشكلة في ' + bad : '') + ' ✔', bad ? 'err' : 'ok'); openReqs(); return; }
       toast('جاري الموافقة ' + (k + 1) + ' من ' + ids.length + '…');
       api({ action: 'decide', t: token, id: ids[k].id, decision: 'approve', note: '' })
         .then(function(r){ if (r && r.ok) ok++; else bad++; next(k + 1); })
