@@ -4520,7 +4520,7 @@ function loadHelp(){
   if (window.HELP) return HELP.open(box, 'ctl', f, opt);
   box.innerHTML = '<div class="card"><span class="muted">جاري تحميل المساعدة…</span></div>';
   if (!HELP_JS) HELP_JS = new Promise(function(ok, bad){
-    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=24'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=26'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
   });
   HELP_JS.then(function(){ HELP.open(box, 'ctl', f, opt); }).catch(function(){
     TAB_LOADED.help = false; box.innerHTML = '<div class="card"><div class="msg err">المساعدة محتاجة نت. اتأكد من النت وافتحها تاني</div></div>';
@@ -5051,7 +5051,7 @@ function cosAdd(){
 document.addEventListener('DOMContentLoaded', cosBtns);
 (window.COS_PEND || []).forEach(function(p){ cosMark(p[0], p[1]); }); window.COS_PEND = [];
 </script>
-<script src="/mods/s26.js?v=4"></script><script src="/mods/s27.js?v=6"></script><script src="/mods/s28.js?v=3"></script><script src="/mods/s29.js?v=1"></script><!-- 24/12: الرسائل والجزاءات والجرس وشريط «من غير انصراف» وتعديل البصمة الموحّد -->
+<script src="/mods/s26.js?v=6"></script><script src="/mods/s27.js?v=6"></script><script src="/mods/s28.js?v=3"></script><script src="/mods/s29.js?v=1"></script><!-- 24/12: الرسائل والجزاءات والجرس وشريط «من غير انصراف» وتعديل البصمة الموحّد -->
 <style>.undoBar{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#263238;color:#fff;padding:10px 14px;border-radius:12px;display:flex;gap:12px;align-items:center;z-index:9999;box-shadow:0 6px 20px #0005}
 .undoBar .btn{background:#ffca28;color:#222}.undoBar .btn:active{transform:scale(.94)}
 tr.pgHide{display:none}body.pgAll tr.pgHide{display:table-row}body.pgAll tr.pgMore{display:none}tr.pgMore td{text-align:center;padding:10px}
