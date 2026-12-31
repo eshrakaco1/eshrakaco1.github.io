@@ -741,10 +741,10 @@ input:disabled,select:disabled,textarea:disabled{color:#4b5563;background:#f3f4f
   <!-- طلب انضمام -->
   <form id="fJoin" class="auth hide" onsubmit="join(); return false;" autocomplete="on">
     <h2>طلب انضمام كمتحكم جديد</h2>
-    <div class="muted">الطلب بيروح <span class="aprTo">لإيميل الشركة</span>، وأول ما يوافق تقدر تدخل باسم المستخدم وكلمة السر دول.</div>
+    <div class="muted">لو إنت صاحب الشركة: اكتب إيميل الشركة وموبايلها المتسجلين عند إشراقة، وحسابك هيتعمل على طول. غير كده الطلب بيروح <span class="aprTo">لإيميل الشركة</span> يوافق عليه.</div><!-- 31/12: كلام الفورم الجديد (موافقته «نفّذ الكلام») -->
     <label>رقم موبايلك (اسمك بيتجاب من قايمة الموظفين بيه)<input id="jPhone" name="tel" autocomplete="tel" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx"></label>
     <label id="jNameL">اسمك (لو رقمك مش في قايمة الموظفين)<input id="jName" name="name" autocomplete="name"></label>
-    <label>إيميل جوجل بتاعك (Gmail) — بيتفتحلك بيه السجل على Drive<input id="jEmail" type="email" name="email" autocomplete="email" autocapitalize="none" spellcheck="false" dir="ltr" placeholder="name@gmail.com"></label>
+    <label>إيميل جوجل بتاعك (Gmail): بيه بتاخد صلاحية تشوف شيت البصمات على Google Drive<span class="libCo" style="display:none"> بتاع الشركة</span><input id="jEmail" type="email" name="email" autocomplete="email" autocapitalize="none" spellcheck="false" dir="ltr" placeholder="name@gmail.com"></label><script>if (ISH.lib) document.querySelectorAll('.libCo').forEach(function(e){ e.style.display = ''; });</script><!-- 31/12: عملاء المكتبة: الشيت على Drive بتاع الشركة -->
     <div class="muted" style="color:#9a5b00">⚠️ لازم يكون إيميل عليه حساب جوجل: Gmail، أو إيميل شركة على Google Workspace، أو أي إيميل معمول بيه حساب جوجل. من غيره مش هتعرف تفتح السجل على Drive.</div>
     <label>اسم المستخدم (بالإنجليزي، من غير مسافات)<input id="jU" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" dir="ltr" placeholder="مثلاً: ahmed.ali"></label>
     <label>كلمة السر (8 على الأقل)<input type="password" id="jP" name="new-password" autocomplete="new-password" dir="ltr"></label>
@@ -4522,7 +4522,7 @@ function loadHelp(){
   if (window.HELP) return HELP.open(box, 'ctl', f, opt);
   box.innerHTML = '<div class="card"><span class="muted">جاري تحميل المساعدة…</span></div>';
   if (!HELP_JS) HELP_JS = new Promise(function(ok, bad){
-    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=29'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=30'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
   });
   HELP_JS.then(function(){ HELP.open(box, 'ctl', f, opt); }).catch(function(){
     TAB_LOADED.help = false; box.innerHTML = '<div class="card"><div class="msg err">المساعدة محتاجة نت. اتأكد من النت وافتحها تاني</div></div>';
