@@ -77,12 +77,20 @@
         var w = WAIT[n++] * 1000; return new Promise(function(res){ setTimeout(res, w); }).then(go);
       }
       if (r && r.busy && !r.error) r.error = 'السيستم مشغول، جرّب تاني بعد دقيقة';
+      if (r && r.ok) noAfter((body && body.action) || '');
       return r;
     }); };
     var bt = W.UI && UI.pick ? UI.pick() : null, P = go();   // 31/12: الزرار يفضل مقفول لحد آخر محاولة
     if (bt) UI.track(P, bt);
     return P;
   };
+
+  /* 31/12: بعد أي حفظ أو قرار من أي شاشة (السركي، التصاريح، تعديل البصمة…) ← شريط وعدّاد «بصمات غير مكتملة» يتحسبوا تاني على طول (كان كل 5 دقايق) */
+  var NOAT = null, NOREAD = /^admin_(noout|noout_act|pay_|esh_|msg_list|msg_det|pen_list|audit|ai_ask|login|join|forgot)/;
+  function noAfter(a){
+    if (!/^admin_|^decide$/.test(a) || NOREAD.test(a) || (W.AS_READ && W.AS_READ.test(a))) return;
+    clearTimeout(NOAT); NOAT = setTimeout(function(){ try { if (S24.on && typeof nooutLoad === 'function') nooutLoad(); } catch (e) {} }, 1500);
+  }
 
   /* ---------- كشف السيرفر الجديد ---------- */
   S24.srv = function(on){
@@ -337,6 +345,7 @@
   function nooutDraw(){
     noTabDraw();
     if (!NOW_ || !document.body.contains(NOW_)) return;
+    var h3 = NOW_.querySelector('h3'); if (h3) h3.textContent = '⚠️ بصمات غير مكتملة (' + NO.n + ')';   // 31/12: العنوان بيتحدّث مع القايمة
     var L = NOW_.querySelector('.s24l'), ids = {}; NO.rows.forEach(function(x){ ids[x.id] = 1; });
     Object.keys(NOSEL).forEach(function(k){ if (!ids[k]) delete NOSEL[k]; });
     L.innerHTML = NO.rows.length ? NO.rows.map(function(x, i){
