@@ -889,7 +889,6 @@ function send(type, c, place, reason, rok){
         lat: c ? c.latitude : null, lng: c ? c.longitude : null, acc: c ? c.accuracy : null, dev: deviceId(),
         place: place || '', reason: reason || '' };
   if (ND_ && type === 'IN') body.nd = 1; ND_ = false;   // 26/12: حضور النهارده والحضور القديم يفضل مفتوح للمتحكم
-  body.pf = 1;   // 01/01 قياس: كل بصمة بتتسجل في «_قياس الأداء» (TailorGift بس، مؤقت)
   if (rok) body.rok = 1;   // 12/19: اتسأل عن السبب — يتبعت حتى لو فاضي
   if (PH) { body.photo = PH.photo; body.thumb = PH.thumb; }
   if (window.QRM && QRM.tok()) body.qr = QRM.tok();   // 27/12 بند ٧: كود الـQR اللي اتمسح (صالح دقيقتين)
