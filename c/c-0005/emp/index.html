@@ -195,6 +195,11 @@ var KP = 'ish_' + (ISH.slug || 'x') + '_';   // مفاتيح التخزين با
 .today .t2{font-size:14px;color:#3a4352;margin-top:2px}
 .today .du{margin-inline-start:auto;text-align:center;background:#e7f6ee;color:#146c3c;border-radius:12px;padding:6px 10px;font-weight:bold;font-size:18px;white-space:nowrap}
 .today .du small{display:block;font-size:11px;font-weight:normal}
+/* 02/01: آخر حالة محفوظة بتظهر فورًا، باهتة شوية مع «بنحدّث…» لحد ما السيرفر يرد (الزراير شغالة عادي) */
+#today,#pCard,#pick .btns{transition:opacity .25s}
+body.syncing #today,body.syncing #pCard,body.syncing #pick .btns{opacity:.55}
+.syncMk{display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;color:#3a4352;margin:0 0 8px}
+.syncMk .sp{width:14px;height:14px;border:2px solid #c7ced8;border-top-color:var(--brand);border-radius:50%;animation:s 1s linear infinite}
 .today.in{border-right:5px solid var(--ok)}.today.out{border-right:5px solid var(--bad)}.today.pend{border-right:5px solid #b7791f}
 .mstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 8px}
 .mstats div{background:#fff;border-radius:12px;padding:8px 4px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.06)}
@@ -325,6 +330,7 @@ html,body{overscroll-behavior-y:contain}
   </div>
 
   <div id="pick" class="hide">
+    <div class="syncMk hide" id="syncMk"><span class="sp"></span><span>بنحدّث من السيرفر…</span></div>
     <div class="today hide" id="today"></div>
     <div class="last" id="last"></div>
     <div class="last hide" id="offLine" style="color:#9a5b00"></div>
@@ -601,11 +607,11 @@ function openAppr(){ show('appr'); }
 var HELP_JS = null;
 function openHelp(){
   if (window.ESX) $('dkB').textContent = ESX.isDark() ? '☀️ الوضع العادي' : '🌙 الوضع الليلي';
-  show('hlp'); var box = $('hlpBox'), f = { leave: !!(boot && boot.leave), pay: !!(boot && boot.pay), appr: !!(boot && boot.approver), selfie: !!(boot && boot.selfie), s24: !!(boot && typeof boot.msgs === 'number'), s29: true, s30: true, s31: true };
+  show('hlp'); var box = $('hlpBox'), f = { leave: !!(boot && boot.leave), pay: !!(boot && boot.pay), appr: !!(boot && boot.approver), selfie: !!(boot && boot.selfie), s24: !!(boot && typeof boot.msgs === 'number'), s29: true, s30: true, s31: true, s32: true };
   if (window.HELP) return HELP.open(box, 'emp', f);
   box.innerHTML = '<div class="card last">جاري تحميل المساعدة…</div>';
   if (!HELP_JS) HELP_JS = new Promise(function(ok, bad){
-    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=30'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=31'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
   });
   HELP_JS.then(function(){ HELP.open(box, 'emp', f); }).catch(function(){ box.innerHTML = '<div class="card last">المساعدة محتاجة نت. اتأكد من النت ودوس «مساعدة» تاني</div>'; });
 }
@@ -1278,9 +1284,22 @@ function qAsk(type){   // 31/12-ب: بصمة من نفس النوع مستنية
   var now = Date.now() + CLK;
   return offList().filter(function(x){ return !x.px && x.wait && x.type === type && now - x.at < BLOCK_HOURS * 3600000; }).pop() || null;
 }
+/* 02/01: الحالة المحفوظة + علامة «بنحدّث…» */
+function bootKeep(){ try { if (boot && boot.ok) store(KP + 'boot', JSON.stringify(boot)); } catch (e) {} }
+var SYNC_T = 0;
+function syncOn(){ document.body.classList.add('syncing'); $('syncMk').classList.remove('hide'); clearTimeout(SYNC_T); SYNC_T = setTimeout(syncOff, 8000); }   // 8 ثواني بالكتير، بعدها تبان عادي (النت بطيء أو مفيش)
+function syncOff(){ clearTimeout(SYNC_T); document.body.classList.remove('syncing'); $('syncMk').classList.add('hide'); }
+var HID_AT = 0;
+document.addEventListener('visibilitychange', function(){   // رجع للتطبيق بعد دقيقة أو أكتر ← يتحدّث وهو باهت
+  if (document.hidden) { HID_AT = Date.now(); return; }
+  if (!HID_AT || Date.now() - HID_AT < 60000 || !token || !boot || !boot.ok || PTR_BUSY) return;
+  HID_AT = 0; lastLine(); syncOn();
+  api({ action: 'boot', t: token, dev: deviceId() }).then(function(b){ if (b && b.ok) { boot = b; if (b.block_hours) BLOCK_HOURS = Number(b.block_hours) || 14; lastLine(); } }).catch(function(){}).then(syncOff);
+});
 function lastLine(){
   var ql = qMine();   // 25/12 المسا: بعد أي تحديث من السيرفر، البصمة اللي لسه على الموبايل بتفضل قافلة زرارها
   if (boot && ql && (!boot.last || !boot.last.iso || ql.at > new Date(boot.last.iso).getTime())) boot.last = { type: ql.type, time: hmOf(ql.at), iso: new Date(ql.at).toISOString(), off: true };
+  bootKeep();   // 02/01: آخر حالة (بعد كل بصمة أو تحديث) بتتحفظ على الموبايل، فالمرة الجاية الصفحة تفتح على الزرار الصح
   var l = boot && boot.last;
   codeLine(); devBar();
   $('last').textContent = ''; todayCard();   // 1أ
@@ -1992,10 +2011,11 @@ function toast(t, kind, fix){
   var ob0 = null; try { ob0 = JSON.parse(store(KP + 'boot') || 'null'); } catch (e) {}
   if (cached && ob0 && ob0.ok && ob0.name === cached) {   // 12/21 بند ٤٦: آخر بيانات اتحفظت تظهر على طول والزراير شغالة — والجديد بييجي من السيرفر في الخلفية
     $('nm').textContent = cached; boot = ob0; BOOT_OLD = true; if (ob0.block_hours) BLOCK_HOURS = Number(ob0.block_hours) || 14;
-    lastLine(); show('pick'); setupInstall();
+    lastLine(); show('pick'); setupInstall(); syncOn();
   } else if (cached) { $('nm').textContent = cached; boot = { last: null }; codeLine(); $('bIn').disabled = $('bOut').disabled = true; $('last').textContent = 'لحظة…'; show('pick'); }
 
   api({ action: 'boot', t: token, dev: deviceId() }).then(function(b){
+    syncOff();
     if (!b || !b.ok) { BOOT_OLD = false; if (b && b.error && !/مش متسجل|متوقف/.test(b.error)) badShow('err', b.error); else badShow('stop'); return; }   // 12/21 بند ٤٥
     if (SENT1 && boot && boot.last && b.last && boot.last.iso > (b.last.iso || '')) b.last = boot.last;   // بصم قبل ما الرد يوصل ← آخر بصمة تفضل اللي عملها
     boot = b; BOOT_OLD = false; keep(KP + 'name', b.name); if (b.code) keep(KP + 'code', b.code); if (b.ctl_phone) keep(KP + 'ctl', b.ctl_phone);
@@ -2011,6 +2031,7 @@ function toast(t, kind, fix){
     maintShow(b.maint);
     setupInstall();
   }).catch(function(){
+    syncOff();
     if (!cached) badShow('net');
     else {
       var ob = null; try { ob = JSON.parse(store(KP + 'boot') || 'null'); } catch (e) {}
