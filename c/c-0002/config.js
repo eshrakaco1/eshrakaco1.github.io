@@ -1,7 +1,7 @@
 // إشراقة — إعدادات صفحات العميل C-0002
 self.ISH = {
   slug: "c-0002",
-  exec: "https://script.google.com/macros/s/AKfycbxPJix3B-QR-tvQE6kif_BfgPNhgo0x_mjOIZlsHyLkaeoHB5JWTa-bCNrOXmcKgKcIzQ/exec",
+  exec: "https://script.google.com/macros/s/AKfycbxOu3IqKz2174y_3q5nabx3p3MQhaTjqZpsQQ3hOJuiPbvSnd4OjbyniGKBKhhL2f15rQ/exec",
   name: '',
   title: '',
   short: '',
