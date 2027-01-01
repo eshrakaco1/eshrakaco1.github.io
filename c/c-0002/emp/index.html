@@ -601,11 +601,11 @@ function openAppr(){ show('appr'); }
 var HELP_JS = null;
 function openHelp(){
   if (window.ESX) $('dkB').textContent = ESX.isDark() ? '☀️ الوضع العادي' : '🌙 الوضع الليلي';
-  show('hlp'); var box = $('hlpBox'), f = { leave: !!(boot && boot.leave), pay: !!(boot && boot.pay), appr: !!(boot && boot.approver), selfie: !!(boot && boot.selfie), s24: !!(boot && typeof boot.msgs === 'number'), s29: true, s30: true };
+  show('hlp'); var box = $('hlpBox'), f = { leave: !!(boot && boot.leave), pay: !!(boot && boot.pay), appr: !!(boot && boot.approver), selfie: !!(boot && boot.selfie), s24: !!(boot && typeof boot.msgs === 'number'), s29: true, s30: true, s31: true };
   if (window.HELP) return HELP.open(box, 'emp', f);
   box.innerHTML = '<div class="card last">جاري تحميل المساعدة…</div>';
   if (!HELP_JS) HELP_JS = new Promise(function(ok, bad){
-    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=29'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = '/mods/help.js?v=30'; sc.onload = ok; sc.onerror = function(){ HELP_JS = null; sc.remove(); bad(); }; document.head.appendChild(sc);
   });
   HELP_JS.then(function(){ HELP.open(box, 'emp', f); }).catch(function(){ box.innerHTML = '<div class="card last">المساعدة محتاجة نت. اتأكد من النت ودوس «مساعدة» تاني</div>'; });
 }
@@ -790,6 +790,7 @@ function locate(type){
   pending = type;
   $('busyT').textContent = 'جاري تحديد مكانك…';
   show('busy');
+  var wc = warmGet(); if (wc) { send(type, wc); return; }   // 01/01: المكان اتحدد من أول ما الصفحة اتفتحت (نفس شرط الدقة 100 م، وعمره أقل من 30 ثانية)
   if (!navigator.geolocation) { noLoc('الموبايل مش بيدعم تحديد المكان'); return; }
   navigator.geolocation.getCurrentPosition(function(p){
     if (!(p.coords.accuracy > GOOD_ACC) || (window.QRM && QRM.tok())) { send(type, p.coords); return; }   // 27/12: مع الـQR الدقة مش شرط
@@ -802,6 +803,27 @@ function locate(type){
 
 /* ---- الدقة أسوأ من 100 م: نستنى لحد 8 ثواني دقة أحسن، وإلا شاشة «فعّل الموقع الدقيق» ---- */
 var GOOD_ACC = 100, weakCoords = null;
+/* ---- 01/01: تحديد المكان بيبدأ أول ما الصفحة تتفتح، فلما الموظف يدوس يكون المكان جاهز ----
+ * بيشتغل بس لو إذن المكان متاخد قبل كده (مابنسألش الإذن من غير ما الموظف يدوس)، ولمدة دقيقة ونص بس علشان البطارية،
+ * وبيقف لما الصفحة تتقفل أو تتصغّر ويرجع لما تتفتح. نفس الشرط: الدقة 100 م أو أحسن، ولو المكان أقدم من 30 ثانية بنحدد من الأول */
+var WARM = null, WARM_ID = null, WARM_T = null;
+function warmOk(){
+  if (!navigator.geolocation || !navigator.permissions || !navigator.permissions.query) return Promise.resolve(false);
+  if (window.ESHP ? !ESHP.ok('loc') : (!store(KP + 'intro') && !ckGet(KP + 'intro'))) return Promise.resolve(false);   // لسه ماشافش الشرح بتاع المكان
+  return navigator.permissions.query({ name: 'geolocation' }).then(function(s){ return s.state === 'granted'; }, function(){ return false; });
+}
+function warmStart(){
+  if (WARM_ID !== null || document.hidden || !token) return;
+  warmOk().then(function(y){
+    if (!y || WARM_ID !== null || document.hidden) return;
+    try { WARM_ID = navigator.geolocation.watchPosition(function(p){ if (p.coords.accuracy <= GOOD_ACC) WARM = { c: p.coords, at: Date.now() }; }, function(){}, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 }); }
+    catch (e) { WARM_ID = null; return; }
+    clearTimeout(WARM_T); WARM_T = setTimeout(warmStop, 90 * 1000);
+  });
+}
+function warmStop(){ clearTimeout(WARM_T); try { if (WARM_ID !== null) navigator.geolocation.clearWatch(WARM_ID); } catch (e) {} WARM_ID = null; }
+function warmGet(){ return WARM && Date.now() - WARM.at <= 30000 && WARM.c.accuracy <= GOOD_ACC ? WARM.c : null; }
+document.addEventListener('visibilitychange', function(){ if (document.hidden) warmStop(); else warmStart(); });
 function improveLoc(type, best){
   $('busyT').textContent = 'جاري تحسين دقة مكانك…';
   var fin = false, wid = null, tm = null;
@@ -1963,6 +1985,7 @@ function toast(t, kind, fix){
   if (token && SA0 && !q) history.replaceState(null, '', location.pathname + '?t=' + encodeURIComponent(token) + (APPM ? '&app=1' : ''));   // 26/12: أيقونة قديمة من غير كود ← الكود يرجع لرابطها
   if (!token) { badShow('lost'); return; }   // 12/21 بند ٤٥: «الكود مش محفوظ على الموبايل ده» (مش «اتوقف»)
   chrTip(); rinstTip(q);
+  warmStart();   // 01/01: المكان يبدأ يتحدد من دلوقتي
 
   // الاسم من آخر مرة (علشان الصفحة تفتح بسرعة حتى لو النت بطيء)
   var cached = store(KP + 'name');
